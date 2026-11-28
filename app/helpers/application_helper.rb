@@ -8,6 +8,10 @@ module ApplicationHelper
     cookies[SIDEBAR_COOKIE] == "1"
   end
 
+  def theme_preference
+    Current.user.theme if Current.user && !Current.user.theme_system?
+  end
+
   def format_duration(seconds)
     minutes, secs = seconds.divmod(60)
     "#{minutes}m #{format("%02d", secs)}s"

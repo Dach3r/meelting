@@ -37,10 +37,22 @@
   --color-on-selected-chip: var(--color-forest);
 }
 
-/* Dark mode follows the OS setting: "zinc lime" palette. */
-@layer base {
+/* Dark mode: the user's theme (data-theme on <html>), else the OS setting. "zinc lime" palette. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+
   @media (prefers-color-scheme: dark) {
-    :root {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    @variant dark {
       color-scheme: dark;
       --color-forest: #1c2608;
       --color-forest-active: #2c2f24;

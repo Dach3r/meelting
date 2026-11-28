@@ -131,4 +131,13 @@ class UserTest < ActiveSupport::TestCase
     assert_equal [repositories(:public_notes)], alan.repositories_visible_to(users(:one)).to_a
     assert_equal [repositories(:public_notes)], alan.repositories_visible_to(nil).to_a
   end
+
+  test "theme defaults to system and rejects unknown values" do
+    user = users(:one)
+    assert user.theme_system?
+
+    user.theme = "sepia"
+    assert_not user.valid?
+    assert user.errors[:theme].any?
+  end
 end

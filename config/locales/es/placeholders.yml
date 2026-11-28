@@ -12,3 +12,8 @@ es:
       access_tokens: "Tokens de acceso"
       model_keys: "Model keys"
       mirrors: "Mirrors"
+      theme: "Tema"
+      themes:
+        system: "Sistema"
+        light: "Claro"
+        dark: "Oscuro"

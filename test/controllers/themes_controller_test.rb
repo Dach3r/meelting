@@ -1,0 +1,39 @@
+require "test_helper"
+
+class ThemesControllerTest < ActionDispatch::IntegrationTest
+  test "saves the chosen theme and applies it to the page" do
+    sign_in_as users(:one)
+
+    patch theme_path, params: { theme: "dark" }
+
+    assert_redirected_to settings_path
+    assert users(:one).reload.theme_dark?
+
+    follow_redirect!
+    assert_select "html[data-theme=dark]"
+    assert_select "#theme button[value=dark][aria-pressed=true]"
+  end
+
+  test "system theme leaves the page to the OS setting" do
+    sign_in_as users(:one)
+    get settings_path
+
+    assert_select "html[data-theme]", count: 0
+    assert_select "#theme button[value=system][aria-pressed=true]"
+  end
+
+  test "rejects an unknown theme" do
+    sign_in_as users(:one)
+
+    patch theme_path, params: { theme: "sepia" }
+
+    assert_response :unprocessable_entity
+    assert users(:one).reload.theme_system?
+  end
+
+  test "requires authentication" do
+    patch theme_path, params: { theme: "dark" }
+
+    assert_redirected_to new_session_path
+  end
+end
