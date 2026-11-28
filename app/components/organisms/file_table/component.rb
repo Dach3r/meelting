@@ -17,7 +17,7 @@ module Organisms
       end
 
       def name_classes(entry)
-        class_names("min-w-0 truncate", "text-lime" => MEMORY_PATHS.include?(entry.path))
+        class_names("min-w-0 truncate", "text-lime-deep dark:text-lime" => MEMORY_PATHS.include?(entry.path))
       end
 
       def author(commit)

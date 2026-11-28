@@ -16,7 +16,7 @@ class Organisms::FileTable::ComponentTest < ViewComponent::TestCase
     assert_includes node.css("#last_commit").text, "hace 4 minutos"
     assert_equal "/ada/repositories/meelting/tree/.project?ref=feature", node.css("[data-entry='.project'] a").attr("href").value
     assert_equal "/ada/repositories/meelting/blob/README.md?ref=feature", node.css("[data-entry='README.md'] a").attr("href").value
-    assert_equal ".project", node.css(".text-lime").text
+    assert_equal ".project", node.css(".text-lime-deep").text
     assert_empty node.css("a[aria-label]")
   end
 end

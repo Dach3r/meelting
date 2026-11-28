@@ -6,7 +6,7 @@
     <p class="px-2.5 py-2 text-xs font-semibold text-muted"><%= t("repositories.code.branches_title") %></p>
     <% branches.each do |branch| %>
       <%= link_to helpers.repository_code_path(repository, ref: branch), class: "flex h-9 items-center gap-2 rounded-lg px-2.5 font-mono text-[13px] hover:bg-field", "aria-current": (branch == current ? "true" : nil) do %>
-        <span class="w-4 flex-none"><% if branch == current %><%= render Atoms::Icon::Component.new(name: :check, class: "size-4 text-lime", "stroke-width": 2) %><% end %></span>
+        <span class="w-4 flex-none"><% if branch == current %><%= render Atoms::Icon::Component.new(name: :check, class: "size-4 text-lime-deep dark:text-lime", "stroke-width": 2) %><% end %></span>
         <span class="min-w-0 flex-1 truncate"><%= branch %></span>
         <% if branch == repository.default_branch %><span class="font-sans text-[11px] text-muted"><%= t("repositories.code.default_branch") %></span><% end %>
       <% end %>

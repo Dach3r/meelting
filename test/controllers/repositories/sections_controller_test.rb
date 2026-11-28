@@ -47,7 +47,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_equal %w[.project app README.md], css_select("#file_table [data-entry]").map { |row_| row_["data-entry"] }
       assert_select "#file_table [data-entry='app'] a[href=?]", repository_tree_path("ada", "meelting", "app")
       assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md")
-      assert_select "#file_table [data-entry='.project'] .text-lime", ".project"
+      assert_select "#file_table [data-entry='.project'] .text-lime-deep", ".project"
       assert_select "#readme", /# Meelting/
     end
   end
