@@ -41,7 +41,7 @@
     <nav id="clone_actions" aria-label="<%= t("repositories.clone_menu.actions") %>" class="flex flex-col gap-0.5 border-t border-line p-2">
       <% ARCHIVE_FORMATS.each do |format| %>
         <%= link_to archive_path(format), data: { archive: format, turbo: false }, class: "group flex items-center gap-3 rounded-[10px] px-2 py-1.5 text-sm font-medium transition-colors hover:bg-raised" do %>
-          <span class="grid size-8 flex-none place-items-center rounded-lg bg-raised text-muted transition-colors group-hover:bg-lime group-hover:text-on-lime">
+          <span class="grid size-8 flex-none place-items-center rounded-lg bg-raised text-muted">
             <%= render Atoms::Icon::Component.new(name: :file_archive, class: "size-4", "stroke-width": 2) %>
           </span>
           <span class="min-w-0 flex-1 truncate"><%= t("repositories.clone_menu.download", kind: t("repositories.clone_menu.formats.#{format.tr(".", "_")}")) %></span>
