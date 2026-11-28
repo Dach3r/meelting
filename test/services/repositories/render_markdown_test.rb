@@ -27,12 +27,23 @@ class Repositories::RenderMarkdownTest < ActiveSupport::TestCase
   test "points relative links and images at the repository" do
     html = render("[a](setup.md#install) [b](../app/) [c](/x) [d](#top) [e](../../out.md) ![logo](img/logo.png)\n", ref: "dev")
 
-    assert_includes html, %(href="/ada/repositories/meelting/blob/docs/setup.md?ref=dev#install")
+    assert_includes html, %(href="/ada/repositories/meelting/blob/docs/setup.md?ref=dev#user-content-install")
     assert_includes html, %(href="/ada/repositories/meelting/tree/app?ref=dev")
     assert_includes html, %(href="/x")
-    assert_includes html, %(href="#top")
+    assert_includes html, %(href="#user-content-top")
     assert_includes html, %(href="../../out.md")
     assert_includes html, %(src="/ada/repositories/meelting/raw/docs/img/logo.png?ref=dev")
+  end
+
+  test "namespaces ids and keeps in-page links working" do
+    html = render("# What is it?\n\n[go](#what-is-it) [top](#)\n\nText[^1]\n\n[^1]: Note\n\n<div id=\"blob\">x</div>\n")
+
+    assert_includes html, %(<h1 id="user-content-what-is-it">What is it?<a href="#user-content-what-is-it" class="heading-anchor"></a></h1>)
+    assert_includes html, %(<a href="#user-content-what-is-it">go</a>)
+    assert_includes html, %(<a href="#">top</a>)
+    assert_includes html, %(href="#user-content-fn-1" id="user-content-fnref-1")
+    assert_includes html, %(<section class="footnotes">)
+    assert_includes html, %(<div id="user-content-blob">)
   end
 
   test "highlights fenced code" do
