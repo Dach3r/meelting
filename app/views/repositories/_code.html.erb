@@ -1,28 +1,30 @@
 <div class="flex w-full flex-col gap-6 self-start">
   <% clone_menu = Molecules::CloneMenu::Component.new(repository: repository, ref: tree.ref, size: repository_size, branches_count: branches.size, git_token: git_token) %>
-  <%= render Molecules::RepositoryHeader::Component.new(repository: repository, clone_menu: clone_menu) %>
+  <div id="code_header" class="sticky top-0 z-10 -mt-6 -mb-3 flex flex-col gap-6 bg-surface pt-6 pb-3 sm:-mt-9 sm:pt-9">
+    <%= render Molecules::RepositoryHeader::Component.new(repository: repository, clone_menu: clone_menu) %>
 
-  <div id="code_toolbar" class="flex flex-wrap items-center gap-2">
-    <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, branches: branches) %>
-    <% if tree.root? %>
-      <span class="px-2 text-muted"><%= t("repositories.code.branches", count: branches.size) %></span>
-      <span class="px-2 text-muted"><%= t("repositories.code.tags", count: tags_count) %></span>
-    <% else %>
-      <nav id="tree_breadcrumb" aria-label="<%= t("repositories.code.breadcrumb") %>" class="flex min-w-0 flex-wrap items-center gap-1.5 px-2 font-mono text-[13px] text-muted">
-        <%= link_to repository.slug, repository_code_path(repository, ref: tree.ref), class: "hover:text-link" %>
-        <% segments = tree.path.split("/") %>
-        <% segments.each_with_index do |segment, index| %>
-          <span class="text-dashed">/</span>
-          <% if index == segments.size - 1 %>
-            <span class="font-medium text-ink" aria-current="page"><%= segment %></span>
-          <% else %>
-            <%= link_to segment, repository_code_path(repository, ref: tree.ref, path: segments[0..index].join("/")), class: "hover:text-link" %>
+    <div id="code_toolbar" class="flex flex-wrap items-center gap-2">
+      <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, branches: branches) %>
+      <% if tree.root? %>
+        <span class="px-2 text-muted"><%= t("repositories.code.branches", count: branches.size) %></span>
+        <span class="px-2 text-muted"><%= t("repositories.code.tags", count: tags_count) %></span>
+      <% else %>
+        <nav id="tree_breadcrumb" aria-label="<%= t("repositories.code.breadcrumb") %>" class="flex min-w-0 flex-wrap items-center gap-1.5 px-2 font-mono text-[13px] text-muted">
+          <%= link_to repository.slug, repository_code_path(repository, ref: tree.ref), class: "hover:text-link" %>
+          <% segments = tree.path.split("/") %>
+          <% segments.each_with_index do |segment, index| %>
+            <span class="text-dashed">/</span>
+            <% if index == segments.size - 1 %>
+              <span class="font-medium text-ink" aria-current="page"><%= segment %></span>
+            <% else %>
+              <%= link_to segment, repository_code_path(repository, ref: tree.ref, path: segments[0..index].join("/")), class: "hover:text-link" %>
+            <% end %>
           <% end %>
-        <% end %>
-      </nav>
-    <% end %>
-    <div class="flex-1"></div>
-    <%= render Molecules::FileFinder::Component.new(repository: repository, ref: tree.ref) %>
+        </nav>
+      <% end %>
+      <div class="flex-1"></div>
+      <%= render Molecules::FileFinder::Component.new(repository: repository, ref: tree.ref) %>
+    </div>
   </div>
 
   <%= render Organisms::FileTable::Component.new(repository: repository, tree: tree) %>
