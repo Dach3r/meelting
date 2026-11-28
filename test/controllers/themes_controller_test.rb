@@ -14,6 +14,13 @@ class ThemesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#theme button[value=dark][aria-pressed=true]"
   end
 
+  test "theme buttons switch the page theme without a reload" do
+    sign_in_as users(:one)
+    get settings_path
+
+    assert_select "#theme form[data-controller=theme] button[data-action='theme#apply']", count: 3
+  end
+
   test "system theme leaves the page to the OS setting" do
     sign_in_as users(:one)
     get settings_path
