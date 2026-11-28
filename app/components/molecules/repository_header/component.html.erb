@@ -1,19 +1,17 @@
-<section id="repository_header" class="flex flex-col">
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <div class="flex min-w-0 flex-col gap-1.5">
-      <div class="flex flex-wrap items-center gap-2.5 text-2xl">
-        <%= link_to username, user_path(username), class: "text-muted hover:text-lime-deep dark:hover:text-lime" %><span class="text-dashed">/</span><h1 class="font-bold"><%= repository.name %></h1>
-        <span class="rounded-full border border-edge px-2.5 py-[3px] text-xs font-medium text-muted"><%= t("repositories.visibilities.#{repository.visibility}") %></span>
-      </div>
-      <% if repository.description.present? %>
-        <p class="text-sm text-muted"><%= repository.description %></p>
-      <% end %>
+<section id="repository_header" class="flex flex-col gap-1.5">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex min-w-0 flex-wrap items-center gap-2.5 text-2xl">
+      <%= link_to username, user_path(username), class: "text-muted hover:text-lime-deep dark:hover:text-lime" %><span class="text-dashed">/</span><h1 class="font-bold"><%= repository.name %></h1>
+      <span class="rounded-full border border-edge px-2.5 py-[3px] text-xs font-medium text-muted"><%= t("repositories.visibilities.#{repository.visibility}") %></span>
     </div>
-    <div class="flex gap-2">
+    <div class="flex items-center gap-2">
       <button type="button" disabled title="<%= t("repositories.code.assign_soon") %>" class="flex h-[38px] cursor-not-allowed items-center gap-2 rounded-full bg-field px-4 text-sm font-medium">
         <%= render Atoms::Icon::Component.new(name: :bot, class: "size-4", "stroke-width": 2) %><%= t("repositories.code.assign") %>
       </button>
       <%= render clone_menu %>
     </div>
   </div>
+  <% if repository.description.present? %>
+    <p class="text-sm text-muted"><%= repository.description %></p>
+  <% end %>
 </section>
