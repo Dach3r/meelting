@@ -1,7 +1,7 @@
 <li class="<%= classes %>" id="<%= dom_id(repository) %>">
   <div class="flex flex-wrap items-center gap-2.5">
     <% if href %>
-      <%= link_to repository.name, href, class: "text-[17px] font-bold text-ink hover:underline" %>
+      <%= link_to repository.name, href, class: "text-[17px] font-bold text-ink hover:text-lime-deep dark:hover:text-lime" %>
     <% else %>
       <span class="text-[17px] font-bold"><%= repository.name %></span>
     <% end %>

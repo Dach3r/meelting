@@ -30,10 +30,10 @@
         <div id="clone_token_notice" data-state="<%= token_notice %>" class="flex items-start gap-2.5 rounded-[10px] border border-dashed border-edge bg-raised px-3 py-2.5 text-[13px]">
           <% if token_notice == :missing %>
             <%= render Atoms::Icon::Component.new(name: :key_round, class: "mt-0.5 size-4 flex-none text-warn", "stroke-width": 2) %>
-            <p><%= t("repositories.clone_menu.token_missing") %> <%= link_to t("repositories.clone_menu.token_create"), helpers.new_access_token_path, class: "font-medium text-link hover:underline" %></p>
+            <p><%= t("repositories.clone_menu.token_missing") %> <%= link_to t("repositories.clone_menu.token_create"), helpers.new_access_token_path, class: "font-medium text-link hover:text-lime-deep dark:hover:text-lime" %></p>
           <% else %>
             <%= render Atoms::Icon::Component.new(name: :triangle_alert, class: "mt-0.5 size-4 flex-none text-warn", "stroke-width": 2) %>
-            <p><%= t("repositories.clone_menu.token_expiring", name: git_token.name, time: helpers.distance_of_time_in_words_to_now(git_token.expires_at)) %> <%= link_to t("repositories.clone_menu.token_renew"), helpers.access_tokens_path, class: "font-medium text-link hover:underline" %></p>
+            <p><%= t("repositories.clone_menu.token_expiring", name: git_token.name, time: helpers.distance_of_time_in_words_to_now(git_token.expires_at)) %> <%= link_to t("repositories.clone_menu.token_renew"), helpers.access_tokens_path, class: "font-medium text-link hover:text-lime-deep dark:hover:text-lime" %></p>
           <% end %>
         </div>
       </section>

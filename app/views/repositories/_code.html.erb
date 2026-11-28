@@ -11,14 +11,14 @@
       <span class="px-2 text-muted"><%= t("repositories.code.tags", count: tags_count) %></span>
     <% else %>
       <nav id="tree_breadcrumb" aria-label="<%= t("repositories.code.breadcrumb") %>" class="flex min-w-0 flex-wrap items-center gap-1.5 px-2 font-mono text-[13px] text-muted">
-        <%= link_to repository.slug, repository_code_path(repository, ref: tree.ref), class: "hover:text-link" %>
+        <%= link_to repository.slug, repository_code_path(repository, ref: tree.ref), class: "hover:text-lime-deep dark:hover:text-lime" %>
         <% segments = tree.path.split("/") %>
         <% segments.each_with_index do |segment, index| %>
           <span class="text-dashed">/</span>
           <% if index == segments.size - 1 %>
             <span class="font-medium text-ink" aria-current="page"><%= segment %></span>
           <% else %>
-            <%= link_to segment, repository_code_path(repository, ref: tree.ref, path: segments[0..index].join("/")), class: "hover:text-link" %>
+            <%= link_to segment, repository_code_path(repository, ref: tree.ref, path: segments[0..index].join("/")), class: "hover:text-lime-deep dark:hover:text-lime" %>
           <% end %>
         <% end %>
       </nav>
