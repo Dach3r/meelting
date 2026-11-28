@@ -19,5 +19,7 @@ module RepositoryScoped
     @branches = @repository.git.branches
     @tags_count = @repository.git.tags_count
     @signals = Workspace::PlaceholderData.repository_signals
+    @repository_size = @repository.disk_size
+    @git_token = Current.user.access_tokens.longest_lived_for_git
   end
 end

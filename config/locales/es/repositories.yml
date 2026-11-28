@@ -58,12 +58,35 @@ es:
     empty:
       title: "Sube tu código"
       detail: "Este repositorio está vacío. Agrega el remoto y haz push. Genera un token para autenticarte por HTTPS."
+    clone_menu:
+      trigger: "Clonar"
+      https: "Clonar con HTTPS"
+      copy: "Copiar URL"
+      copied: "URL copiada"
+      hint_html: "Git pedirá tu usuario y un %{token} como contraseña."
+      token_link: "token de acceso"
+      stats:
+        size: "tamaño"
+        branches:
+          one: "rama"
+          other: "ramas"
+        default_branch: "rama por defecto"
+      token_missing: "Aún no tienes un token con acceso a Git."
+      token_create: "Crear token"
+      token_expiring: "Tu token «%{name}» expira en %{time}."
+      token_renew: "Renovar"
+      actions: "Otras formas de obtener el código"
+      open_in: "Abrir en %{editor}"
+      editors:
+        vscode: "VS Code"
+        cursor: "Cursor"
+      download: "Descargar %{kind}"
+      formats:
+        zip: "ZIP"
+        tar_gz: "tar.gz"
     code:
       assign: "Asignar issue a un agente"
       assign_soon: "Disponible cuando lleguen los agentes (Fase 3)."
-      clone: "Clonar"
-      clone_https: "Clonar con HTTPS"
-      clone_hint: "Git pedirá tu usuario y un token de acceso como contraseña."
       switch_branch: "Cambiar de rama"
       branches_title: "Ramas"
       default_branch: "por defecto"

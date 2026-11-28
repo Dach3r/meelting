@@ -1,5 +1,6 @@
 <div class="flex w-full flex-col gap-6 self-start">
-  <%= render Molecules::RepositoryHeader::Component.new(repository: repository, license: license, signals: signals) %>
+  <% clone_menu = Molecules::CloneMenu::Component.new(repository: repository, ref: tree.ref, size: repository_size, branches_count: branches.size, git_token: git_token) %>
+  <%= render Molecules::RepositoryHeader::Component.new(repository: repository, license: license, signals: signals, clone_menu: clone_menu) %>
 
   <div id="code_toolbar" class="flex flex-wrap items-center gap-2">
     <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, branches: branches) %>

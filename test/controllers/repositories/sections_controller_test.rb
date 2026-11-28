@@ -39,6 +39,9 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#repository_header button[disabled]", "Asignar issue a un agente"
       assert_select "#repository_signals_preview", "Datos de ejemplo"
       assert_select "#clone_menu code", "http://www.example.com/ada/meelting.git"
+      assert_select "#clone_stats dd", "1"
+      assert_select "#clone_token_notice", 0
+      assert_select "#clone_actions a[href=?]", repository_archive_path("ada", "meelting", "main.zip")
       assert_select "#branch_menu summary", /main/
       assert_select "#code_toolbar span", "1 rama"
       assert_select "#code_toolbar span", "0 etiquetas"

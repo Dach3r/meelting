@@ -2,6 +2,7 @@ class AccessToken < ApplicationRecord
   PREFIX = "mlt_".freeze
   SCOPES = %w[git_read git_write api].freeze
   LAST_USED_THROTTLE = 1.hour
+  EXPIRY_WARNING = 7.days
 
   belongs_to :user
 
@@ -14,6 +15,11 @@ class AccessToken < ApplicationRecord
   validate :scopes_are_known
 
   scope :active, -> { where(revoked_at: nil).where("expires_at IS NULL OR expires_at > ?", Time.current) }
+  scope :granting, ->(scope_) { where("? = ANY(scopes)", scope_.to_s) }
+
+  def self.longest_lived_for_git
+    active.granting(:git_read).order(arel_table[:expires_at].desc.nulls_first).first
+  end
 
   def self.digest(plain_token)
     Digest::SHA256.hexdigest(plain_token.to_s)
@@ -39,6 +45,10 @@ class AccessToken < ApplicationRecord
 
   def expired?
     expires_at.present? && expires_at <= Time.current
+  end
+
+  def expiring_soon?
+    expires_at.present? && expires_at <= EXPIRY_WARNING.from_now
   end
 
   def touch_last_used

@@ -1,13 +1,55 @@
 <details id="clone_menu" class="relative" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
   <summary class="flex h-[38px] cursor-pointer list-none items-center gap-1.5 rounded-full bg-lime px-4 text-sm font-semibold text-on-lime [&::-webkit-details-marker]:hidden">
-    <%= t("repositories.code.clone") %><%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5", "stroke-width": 2.4) %>
+    <%= t("repositories.clone_menu.trigger") %><%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5", "stroke-width": 2.4) %>
   </summary>
-  <div class="absolute top-full right-0 z-20 mt-2 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-3 rounded-[14px] border border-line bg-surface p-4 shadow-xl">
-    <p class="text-sm font-semibold"><%= t("repositories.code.clone_https") %></p>
-    <div class="flex h-9 items-center overflow-hidden rounded-[10px] border border-edge" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.push.copied") %>">
-      <code class="min-w-0 flex-1 overflow-x-auto px-2.5 font-mono text-xs whitespace-nowrap select-all" data-clipboard-target="source"><%= helpers.repository_remote_url(repository) %></code>
-      <button type="button" class="h-full flex-none cursor-pointer border-l border-edge px-3 text-xs font-semibold text-muted hover:text-link" data-action="clipboard#copy" data-clipboard-target="label"><%= t("repositories.push.copy") %></button>
-    </div>
-    <p class="text-xs text-muted"><%= t("repositories.code.clone_hint") %></p>
+  <div class="absolute top-full right-0 z-20 mt-2 flex w-[min(400px,calc(100vw-2rem))] flex-col rounded-[14px] border border-line bg-surface shadow-xl">
+    <section class="flex flex-col gap-2.5 p-4">
+      <p class="flex items-center gap-2 text-sm font-semibold">
+        <%= render Atoms::Icon::Component.new(name: :square_terminal, class: "size-4", "stroke-width": 2) %><%= t("repositories.clone_menu.https") %>
+      </p>
+      <div class="flex h-9 items-center overflow-hidden rounded-[10px] border border-edge bg-field" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.clone_menu.copied") %>">
+        <code class="min-w-0 flex-1 overflow-x-auto px-2.5 font-mono text-xs whitespace-nowrap select-all" data-clipboard-target="source"><%= remote_url %></code>
+        <button type="button" title="<%= t("repositories.clone_menu.copy") %>" class="grid h-full w-[38px] flex-none cursor-pointer place-items-center border-l border-edge text-muted hover:text-link" data-action="clipboard#copy">
+          <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-[15px]", "stroke-width": 2) %></span>
+          <span class="hidden text-lime-deep dark:text-lime" data-clipboard-target="doneIcon"><%= render Atoms::Icon::Component.new(name: :check, class: "size-[15px]", "stroke-width": 2.4) %></span>
+          <span class="sr-only" aria-live="polite" data-clipboard-target="label"><%= t("repositories.clone_menu.copy") %></span>
+        </button>
+      </div>
+      <p class="text-xs text-muted"><%= t("repositories.clone_menu.hint_html", token: link_to(t("repositories.clone_menu.token_link"), helpers.access_tokens_path, class: "font-medium text-link hover:underline")) %></p>
+      <dl id="clone_stats" class="grid grid-cols-3 gap-2">
+        <% stats.each do |value, label| %>
+          <div class="flex min-w-0 flex-col-reverse gap-0.5 rounded-[10px] bg-raised px-2.5 py-2">
+            <dt class="truncate text-[11px] text-muted"><%= label %></dt>
+            <dd class="truncate text-sm font-semibold tabular-nums"><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
+    <% if token_notice %>
+      <section class="border-t border-line p-4">
+        <div id="clone_token_notice" data-state="<%= token_notice %>" class="flex items-start gap-2.5 rounded-[10px] border border-dashed border-edge bg-raised px-3 py-2.5 text-[13px]">
+          <% if token_notice == :missing %>
+            <%= render Atoms::Icon::Component.new(name: :key_round, class: "mt-0.5 size-4 flex-none text-warn", "stroke-width": 2) %>
+            <p><%= t("repositories.clone_menu.token_missing") %> <%= link_to t("repositories.clone_menu.token_create"), helpers.new_access_token_path, class: "font-medium text-link hover:underline" %></p>
+          <% else %>
+            <%= render Atoms::Icon::Component.new(name: :triangle_alert, class: "mt-0.5 size-4 flex-none text-warn", "stroke-width": 2) %>
+            <p><%= t("repositories.clone_menu.token_expiring", name: git_token.name, time: helpers.distance_of_time_in_words_to_now(git_token.expires_at)) %> <%= link_to t("repositories.clone_menu.token_renew"), helpers.access_tokens_path, class: "font-medium text-link hover:underline" %></p>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+    <nav id="clone_actions" aria-label="<%= t("repositories.clone_menu.actions") %>" class="flex flex-col gap-0.5 border-t border-line p-2">
+      <% EDITORS.each do |editor| %>
+        <%= link_to editor_url(editor), data: { editor: editor }, class: "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-raised" do %>
+          <%= render Atoms::Icon::Component.new(name: :external_link, class: "size-4 text-muted", "stroke-width": 2) %><%= t("repositories.clone_menu.open_in", editor: t("repositories.clone_menu.editors.#{editor}")) %>
+        <% end %>
+      <% end %>
+      <% ARCHIVE_FORMATS.each do |format| %>
+        <%= link_to archive_path(format), data: { archive: format, turbo: false }, class: "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-raised" do %>
+          <%= render Atoms::Icon::Component.new(name: :download, class: "size-4 text-muted", "stroke-width": 2) %><%= t("repositories.clone_menu.download", kind: t("repositories.clone_menu.formats.#{format.tr(".", "_")}")) %>
+          <span class="ml-auto font-mono text-xs text-muted"><%= ref %></span>
+        <% end %>
+      <% end %>
+    </nav>
   </div>
 </details>

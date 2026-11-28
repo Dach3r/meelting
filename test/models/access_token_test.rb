@@ -85,4 +85,22 @@ class AccessTokenTest < ActiveSupport::TestCase
       @user.destroy
     end
   end
+
+  test "longest_lived_for_git prefers tokens without expiry and skips tokens without git access" do
+    user = users(:one)
+    assert_equal access_tokens(:git), user.access_tokens.longest_lived_for_git
+
+    access_tokens(:git).update!(expires_at: 2.days.from_now)
+    later = user.access_tokens.create!(name: "Desktop", scopes: %w[git_read], expires_at: 30.days.from_now)
+    user.access_tokens.create!(name: "API", scopes: %w[api])
+    assert_equal later, user.access_tokens.longest_lived_for_git
+
+    assert_nil users(:two).access_tokens.longest_lived_for_git
+  end
+
+  test "expiring_soon? is true within a week of expiry" do
+    assert_not AccessToken.new.expiring_soon?
+    assert_not AccessToken.new(expires_at: 8.days.from_now).expiring_soon?
+    assert AccessToken.new(expires_at: 6.days.from_now).expiring_soon?
+  end
 end

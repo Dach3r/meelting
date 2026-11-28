@@ -53,6 +53,11 @@ class Repository < ApplicationRecord
     head_sha.present?
   end
 
+  def disk_size
+    sha = head_sha or return
+    Rails.cache.fetch(["repository_size", id, sha]) { git.size_bytes }
+  end
+
   private
 
   def assign_slug

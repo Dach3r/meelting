@@ -16,7 +16,7 @@
       <button type="button" disabled title="<%= t("repositories.code.assign_soon") %>" class="flex h-[38px] cursor-not-allowed items-center gap-2 rounded-full border border-edge px-3.5 text-sm font-medium">
         <%= render Atoms::Icon::Component.new(name: :bot, class: "size-4", "stroke-width": 2) %><%= t("repositories.code.assign") %>
       </button>
-      <%= render Molecules::CloneMenu::Component.new(repository: repository) %>
+      <%= render clone_menu %>
     </div>
   </div>
   <ul class="flex flex-wrap items-center gap-2" aria-label="<%= t("repositories.code.signals.label") %>">

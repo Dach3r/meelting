@@ -100,4 +100,14 @@ class RepositoryTest < ActiveSupport::TestCase
 
     assert_equal Rails.configuration.x.git_root.join("#{repository.id}.git"), repository.git_path
   end
+
+  test "disk_size is nil for an empty repository and positive once pushed" do
+    repository = repositories(:meelting)
+    with_git_root do
+      assert_nil repository.disk_size
+
+      create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
+      assert_operator repository.disk_size, :>, 0
+    end
+  end
 end

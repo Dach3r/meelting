@@ -57,12 +57,35 @@ en:
     empty:
       title: "Push your code"
       detail: "This repository is empty. Add the remote and push. Generate a token to authenticate over HTTPS."
+    clone_menu:
+      trigger: "Clone"
+      https: "Clone over HTTPS"
+      copy: "Copy URL"
+      copied: "URL copied"
+      hint_html: "Git will ask for your username and an %{token} as the password."
+      token_link: "access token"
+      stats:
+        size: "size"
+        branches:
+          one: "branch"
+          other: "branches"
+        default_branch: "default branch"
+      token_missing: "You don't have a token with Git access yet."
+      token_create: "Create token"
+      token_expiring: "Your token “%{name}” expires in %{time}."
+      token_renew: "Renew"
+      actions: "Other ways to get the code"
+      open_in: "Open in %{editor}"
+      editors:
+        vscode: "VS Code"
+        cursor: "Cursor"
+      download: "Download %{kind}"
+      formats:
+        zip: "ZIP"
+        tar_gz: "tar.gz"
     code:
       assign: "Assign issue to an agent"
       assign_soon: "Available when agents arrive (Phase 3)."
-      clone: "Clone"
-      clone_https: "Clone over HTTPS"
-      clone_hint: "Git will ask for your username and an access token as the password."
       switch_branch: "Switch branch"
       branches_title: "Branches"
       default_branch: "default"

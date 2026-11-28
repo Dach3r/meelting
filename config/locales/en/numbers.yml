@@ -1,0 +1,22 @@
+en:
+  number:
+    format:
+      separator: "."
+      delimiter: ","
+    human:
+      format:
+        separator: "."
+        delimiter: ","
+        precision: 3
+        significant: true
+        strip_insignificant_zeros: true
+      storage_units:
+        format: "%n %u"
+        units:
+          byte:
+            one: "byte"
+            other: "bytes"
+          kb: "KB"
+          mb: "MB"
+          gb: "GB"
+          tb: "TB"

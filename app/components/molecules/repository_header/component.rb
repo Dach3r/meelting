@@ -3,15 +3,16 @@ module Molecules
     class Component < ViewComponent::Base
       DOT_CLASSES = { neutral: "bg-forest-muted", ok: "bg-lime", agent: "bg-info" }.freeze
 
-      def initialize(repository:, license: nil, signals: [])
+      def initialize(repository:, license: nil, signals: [], clone_menu: nil)
         @repository = repository
         @license = license
         @signals = signals
+        @clone_menu = clone_menu || Molecules::CloneMenu::Component.new(repository: repository)
       end
 
       private
 
-      attr_reader :repository, :license, :signals
+      attr_reader :repository, :license, :signals, :clone_menu
 
       def username
         repository.user.username
