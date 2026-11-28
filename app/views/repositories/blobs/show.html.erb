@@ -1,7 +1,7 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, @blob.path %>
 <div class="flex w-full max-w-5xl flex-col gap-6">
-  <%= render Molecules::PageHeader::Component.new(title: @blob.path) %>
+  <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @blob.path, size: :page, id: "blob_breadcrumb") %>
   <% if @license %>
     <%= render Molecules::LicenseSummary::Component.new(license: @license) %>
   <% end %>

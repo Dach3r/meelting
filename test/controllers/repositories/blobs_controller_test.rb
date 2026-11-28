@@ -31,6 +31,9 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#license_summary", 0
+      assert_select "#blob_breadcrumb a[href=?]", repository_path("ada", "meelting"), "meelting"
+      assert_select "#blob_breadcrumb a[href=?]", repository_tree_path("ada", "meelting", "docs"), "docs"
+      assert_select "#blob_breadcrumb [aria-current=page]", "notes.txt"
       assert_select "#blob[data-kind=text] tr#L1 td", "<b>hi</b>"
       assert_select "#blob_header", /1 línea/
       assert_select "#blob_raw[href=?]", "/ada/repositories/meelting/raw/docs/notes.txt"
