@@ -14,6 +14,8 @@ class Repository
     end
 
     COMMIT_FORMAT = %w[%H %an %ae %at %s].join("%x00")
+    ARCHIVE_FORMATS = %w[zip tar.gz].freeze
+    ARCHIVE_CHUNK_SIZE = 64.kilobytes
 
     attr_reader :path
 
@@ -106,6 +108,24 @@ class Repository
       cat_blob(sha) if git("cat-file", "-t", sha).strip == "blob"
     end
 
+    def size_bytes
+      counts = git("count-objects", "-v").lines.to_h { |line_| line_.split(":", 2).map(&:strip) }
+      (counts["size"].to_i + counts["size-pack"].to_i) * 1.kilobyte
+    end
+
+    def archive(commit, format:, prefix:)
+      raise ArgumentError, "unknown archive format #{format}" unless ARCHIVE_FORMATS.include?(format)
+
+      stream("archive", "--format=#{format}", "--prefix=#{prefix}", commit) do |stdin_, stdout_, process_|
+        stdin_.close
+        stdout_.binmode
+        while (chunk = stdout_.read(ARCHIVE_CHUNK_SIZE))
+          yield chunk
+        end
+        raise Error, "git archive failed" unless process_.value.success?
+      end
+    end
+
     private
 
     def git(*args, stdin: nil, env: {}, git_dir: true)
@@ -113,6 +133,10 @@ class Repository
       raise Error, "git #{args.first} failed: #{err.strip}" unless status.success?
 
       out
+    end
+
+    def stream(*args, &)
+      Open3.popen2("git", "--git-dir=#{path}", *args, err: File::NULL, &)
     end
 
     def capture(*args, stdin: nil, env: {}, git_dir: true)

@@ -67,4 +67,33 @@ class Repository::GitTest < ActiveSupport::TestCase
       assert_equal "Initial commit", git.last_commit(second, "app").subject
     end
   end
+
+  test "size_bytes counts loose and packed objects" do
+    Dir.mktmpdir do |dir_|
+      git = Repository::Git.new(Pathname(dir_).join("x.git"))
+      git.init_bare(default_branch: "main")
+      assert_equal 0, git.size_bytes
+
+      git.hash_object("x" * 10_000)
+      assert_operator git.size_bytes, :>, 0
+    end
+  end
+
+  test "archive streams a commit and rejects unknown formats" do
+    Dir.mktmpdir do |dir_|
+      git = Repository::Git.new(Pathname(dir_).join("x.git"))
+      git.init_bare(default_branch: "main")
+      tree = git.mktree([Repository::Git::Entry.new(mode: "100644", type: "blob", sha: git.hash_object("hi\n"), name: "a.txt")])
+      person = Repository::Git::Identity.new(name: "Ada", email: "ada@example.com")
+      commit = git.commit_tree(tree, message: "Initial commit", author: person, committer: person)
+
+      zip = +""
+      git.archive(commit, format: "zip", prefix: "x-main/") { |chunk_| zip << chunk_ }
+
+      assert zip.start_with?("PK")
+      assert_includes zip, "x-main/a.txt"
+      assert_raises(ArgumentError) { git.archive(commit, format: "rar", prefix: "x/") { } }
+      assert_raises(Repository::Git::Error) { git.archive("0" * 40, format: "zip", prefix: "x/") { } }
+    end
+  end
 end
