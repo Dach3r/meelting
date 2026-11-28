@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
-/* "Grafito Musgo": cool graphite neutrals, moss green accent, blue links, light shell. Token names predate the palette. */
+/* "Grafito Lima Dev": deep graphite neutrals, brand lime accent, blue links, light shell. Token names predate the palette. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-forest: #1e1f22;
-  --color-forest-active: #36383b;
-  --color-forest-muted: #575b60;
-  --color-forest-soft: #bbbec2;
-  --color-lime: #8fd465;
-  --color-lime-soft: #d1f0c1;
-  --color-lime-deep: #356a02;
-  --color-cream: #e1e3e6;
-  --color-cream-line: #d5d8db;
-  --color-ink: #181b1e;
-  --color-line: #d5d8db;
-  --color-line-soft: #e9ebee;
-  --color-edge: #b4b8bc;
-  --color-raised: #f2f4f6;
-  --color-dashed: #a2a5a9;
+  --color-forest: #1d1f23;
+  --color-forest-active: #35383c;
+  --color-forest-muted: #565b63;
+  --color-forest-soft: #babec3;
+  --color-lime: #a0d157;
+  --color-lime-soft: #d7eebc;
+  --color-lime-deep: #466702;
+  --color-cream: #e0e3e8;
+  --color-cream-line: #d4d8dd;
+  --color-ink: #171b20;
+  --color-line: #d4d8dd;
+  --color-line-soft: #e9ebef;
+  --color-edge: #b3b8bf;
+  --color-raised: #f1f4f7;
+  --color-dashed: #a1a5ab;
   --color-danger: #b3251f;
   --color-danger-soft: #fbe4e2;
   --color-danger-bright: #ff7a66;
@@ -28,11 +28,11 @@
   --color-link: #0465af;
 
   --color-shell: var(--color-cream);
-  --color-shell-active: #cdd1d6;
+  --color-shell-active: #ccd1d8;
   --color-canvas: var(--color-cream);
   --color-surface: #fdfdfe;
-  --color-field: #eceff2;
-  --color-chip: #eceff2;
+  --color-field: #ebeff3;
+  --color-chip: #ebeff3;
   --color-muted: var(--color-forest-muted);
   --color-ring: var(--color-forest);
   --color-selected: var(--color-forest);
@@ -40,11 +40,11 @@
   --color-selected-icon: var(--color-lime);
   --color-selected-chip: var(--color-lime);
   --color-on-selected-chip: var(--color-on-lime);
-  --color-on-lime: #0b1b03;
+  --color-on-lime: #0f1a01;
   --color-on-forest: var(--color-lime);
 }
 
-/* Dark mode: the user's theme (data-theme on <html>), else the OS setting. "Grafito Musgo" dark palette. */
+/* Dark mode: the user's theme (data-theme on <html>), else the OS setting. "Grafito Lima Dev" dark palette. */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
     @slot;
@@ -61,30 +61,30 @@
   :root {
     @variant dark {
       color-scheme: dark;
-      --color-forest: #34383d;
-      --color-forest-active: #44484d;
-      --color-forest-muted: #83868b;
-      --color-forest-soft: #b0b5ba;
-      --color-lime: #96d273;
-      --color-lime-soft: #b5ea99;
-      --color-lime-deep: #609043;
-      --color-ink: #eff0f2;
-      --color-line: #373b3f;
-      --color-line-soft: #24272a;
-      --color-edge: #52565b;
-      --color-raised: #26292d;
-      --color-cream-line: #373b3f;
-      --color-dashed: #5f6469;
+      --color-forest: #2d3239;
+      --color-forest-active: #3d434a;
+      --color-forest-muted: #82878d;
+      --color-forest-soft: #afb5bc;
+      --color-lime: #a3cf68;
+      --color-lime-soft: #c1e790;
+      --color-lime-deep: #6b8d38;
+      --color-ink: #eef0f3;
+      --color-line: #31363c;
+      --color-line-soft: #1e2227;
+      --color-edge: #4b5058;
+      --color-raised: #1f2328;
+      --color-cream-line: #31363c;
+      --color-dashed: #585e66;
       --color-danger: #f08b80;
       --color-danger-soft: #372424;
       --color-info: #67b0f9;
       --color-warn: #f6b84d;
-      --color-shell: #0c0d10;
-      --color-shell-active: #292c30;
-      --color-canvas: #0c0d10;
-      --color-surface: #1d1f22;
-      --color-field: #292c30;
-      --color-chip: #34383d;
+      --color-shell: #080a0e;
+      --color-shell-active: #23272c;
+      --color-canvas: #080a0e;
+      --color-surface: #161a1e;
+      --color-field: #23272c;
+      --color-chip: #2d3239;
       --color-muted: var(--color-forest-soft);
       --color-ring: var(--color-lime);
       --color-selected: var(--color-lime);
@@ -92,7 +92,7 @@
       --color-selected-icon: var(--color-on-lime);
       --color-selected-chip: var(--color-forest);
       --color-on-selected-chip: var(--color-lime);
-      --color-on-lime: #0e1a07;
+      --color-on-lime: #111905;
       --color-on-forest: var(--color-lime);
       --color-link: #6fb6fe;
     }
