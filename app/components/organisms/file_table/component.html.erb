@@ -1,0 +1,31 @@
+<div id="file_table" class="overflow-hidden rounded-[14px] border border-line">
+  <% if (commit = tree.last_commit) %>
+    <div id="last_commit" class="flex items-center gap-3 bg-raised px-4 py-3">
+      <span class="grid size-6 flex-none place-items-center rounded-full bg-lime text-xs font-bold text-forest" aria-hidden="true"><%= author(commit).first.upcase %></span>
+      <strong class="font-semibold"><%= author(commit) %></strong>
+      <span class="min-w-0 flex-1 truncate text-muted"><%= commit.subject %></span>
+      <span class="font-mono text-xs text-muted"><%= commit.short_sha %></span>
+      <span class="whitespace-nowrap text-muted"><time datetime="<%= commit.authored_at.iso8601 %>"><%= ago(commit) %></time></span>
+      <span class="font-semibold whitespace-nowrap"><%= t("repositories.code.commits", count: tree.commit_count) %></span>
+    </div>
+  <% end %>
+  <% unless tree.root? %>
+    <%= link_to helpers.repository_code_path(repository, ref: tree.ref, path: parent_path), class: "grid h-[42px] grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(200px,1fr)_minmax(0,3fr)_110px] items-center gap-4 border-t border-line-soft px-4 text-muted hover:text-lime", "aria-label": t("repositories.code.parent") do %>
+      <span class="flex items-center gap-2.5"><%= render Atoms::Icon::Component.new(name: :folder, class: "size-4 fill-current text-forest-muted", "stroke-width": 0) %>..</span>
+    <% end %>
+  <% end %>
+  <% tree.entries.each do |entry| %>
+    <div class="grid h-[42px] grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(200px,1fr)_minmax(0,3fr)_110px] items-center gap-4 border-t border-line-soft px-4" data-entry="<%= entry.path %>">
+      <%= link_to entry_href(entry), class: "flex min-w-0 items-center gap-2.5 hover:text-lime" do %>
+        <% if entry.tree? %>
+          <%= render Atoms::Icon::Component.new(name: :folder, class: "size-4 flex-none fill-current text-forest-muted", "stroke-width": 0) %>
+        <% else %>
+          <%= render Atoms::Icon::Component.new(name: :file, class: "size-4 flex-none text-forest-muted", "stroke-width": 2) %>
+        <% end %>
+        <span class="<%= name_classes(entry) %>"><%= entry.name %></span>
+      <% end %>
+      <span class="hidden truncate text-muted sm:block"><%= entry.commit&.subject %></span>
+      <span class="text-right whitespace-nowrap text-muted"><% if entry.commit %><time datetime="<%= entry.commit.authored_at.iso8601 %>"><%= ago(entry.commit) %></time><% end %></span>
+    </div>
+  <% end %>
+</div>

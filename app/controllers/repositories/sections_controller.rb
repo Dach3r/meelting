@@ -11,7 +11,7 @@ module Repositories
       return unless @section == "code"
 
       @empty = !@repository.initialized?
-      @license = Repositories::DetectLicense.call(@repository) unless @empty
+      load_code_view unless @empty
     end
   end
 end

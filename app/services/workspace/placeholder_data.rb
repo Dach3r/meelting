@@ -20,6 +20,21 @@ module Workspace
       RepositoryEntry.new(name: "veta", slug: "veta", username: nil, mirror: :ok, real: false)
     ].freeze
 
+    # Signals on the repository Code view, always shown and labelled as example data:
+    # mirror (Phase 1), memory (Phase 4), agent pull requests and runs (Phases 2 and 3).
+    # Delete each one when its feature lands, together with the assign-to-agent button.
+    REPOSITORY_SIGNALS = [
+      RepositorySignal.new(key: :mirror, tone: :ok),
+      RepositorySignal.new(key: :decisions, tone: :ok, count: 7),
+      RepositorySignal.new(key: :agents_md, tone: :ok),
+      RepositorySignal.new(key: :agent_pull_requests, tone: :agent, count: 2),
+      RepositorySignal.new(key: :runs, tone: :agent, count: 1)
+    ].freeze
+
+    def self.repository_signals
+      REPOSITORY_SIGNALS
+    end
+
     def self.items(scenario)
       scenario == :inbox ? ITEMS.sort_by { |item_| -item_.waiting_seconds } : []
     end

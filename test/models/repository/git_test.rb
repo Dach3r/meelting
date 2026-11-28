@@ -39,4 +39,32 @@ class Repository::GitTest < ActiveSupport::TestCase
       assert_raises(Repository::Git::Error) { git.create_ref("refs/heads/main", first) }
     end
   end
+
+  test "reads trees, paths, branches, tags and commits for the code view" do
+    Dir.mktmpdir do |dir_|
+      git = Repository::Git.new(Pathname(dir_).join("x.git"))
+      git.init_bare(default_branch: "main")
+      person = Repository::Git::Identity.new(name: "Ada", email: "ada@example.com")
+      blob = git.hash_object("hi\n")
+      inner = git.mktree([Repository::Git::Entry.new(mode: "100644", type: "blob", sha: blob, name: "user.rb")])
+      root = git.mktree([Repository::Git::Entry.new(mode: "040000", type: "tree", sha: inner, name: "app"), Repository::Git::Entry.new(mode: "100644", type: "blob", sha: blob, name: "README.md")])
+      first = git.commit_tree(root, message: "Initial commit", author: person, committer: person)
+      second = git.commit_tree(root, message: "Second", author: person, committer: person, parents: [first])
+      git.create_ref("refs/heads/main", second)
+      git.create_ref("refs/heads/feature", first)
+
+      assert_equal %w[README.md app], git.tree_at(second, nil).map(&:name)
+      assert_equal ["user.rb"], git.tree_at(second, "app").map(&:name)
+      assert_nil git.tree_at(second, "README.md")
+      assert_nil git.tree_at(second, "missing")
+      assert_equal %w[README.md app/user.rb], git.paths(second)
+      assert_equal %w[feature main], git.branches
+      assert_equal 0, git.tags_count
+      assert_equal 2, git.commit_count(second)
+
+      commit = git.last_commit(second)
+      assert_equal ["Second", "Ada", "ada@example.com", second.first(7)], [commit.subject, commit.author_name, commit.author_email, commit.short_sha]
+      assert_equal "Initial commit", git.last_commit(second, "app").subject
+    end
+  end
 end

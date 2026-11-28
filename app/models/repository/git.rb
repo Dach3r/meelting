@@ -7,6 +7,13 @@ class Repository
     Error = Class.new(StandardError)
     Entry = Data.define(:mode, :type, :sha, :name)
     Identity = Data.define(:name, :email)
+    Commit = Data.define(:sha, :author_name, :author_email, :authored_at, :subject) do
+      def short_sha
+        sha.first(7)
+      end
+    end
+
+    COMMIT_FORMAT = %w[%H %an %ae %at %s].join("%x00")
 
     attr_reader :path
 
@@ -55,6 +62,36 @@ class Repository
         meta, name = line_.split("\t", 2)
         Entry.new(*meta.split(" "), name)
       end
+    end
+
+    def tree_at(commit, dir_path)
+      treeish = dir_path.blank? ? "#{commit}^{tree}" : "#{commit}:#{dir_path}"
+      out, status = capture("cat-file", "-t", treeish)
+      ls_tree(treeish) if status.success? && out.strip == "tree"
+    end
+
+    def paths(commit)
+      git("ls-tree", "-r", "-z", "--name-only", commit).split("\0")
+    end
+
+    def branches
+      git("for-each-ref", "--format=%(refname:short)", "refs/heads").split("\n").sort
+    end
+
+    def tags_count
+      git("for-each-ref", "--format=%(refname)", "refs/tags").count("\n")
+    end
+
+    def commit_count(commit)
+      git("rev-list", "--count", commit).to_i
+    end
+
+    def last_commit(commit, file_path = nil)
+      out = git("log", "-1", "--format=#{COMMIT_FORMAT}", commit, "--", *file_path.presence)
+      return if out.blank?
+
+      sha, name, email, time, subject = out.chomp.force_encoding(Encoding::UTF_8).scrub.split("\0", 5)
+      Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s)
     end
 
     def cat_blob(sha)

@@ -1,0 +1,22 @@
+module RepositoriesHelper
+  def repository_code_path(repository, ref:, path: nil)
+    options = ref_options(repository, ref)
+    return repository_path(repository.user.username, repository.slug, options) if path.blank?
+
+    repository_tree_path(repository.user.username, repository.slug, path, options)
+  end
+
+  def repository_file_path(repository, path, ref:)
+    repository_blob_path(repository.user.username, repository.slug, path, ref_options(repository, ref))
+  end
+
+  def repository_remote_url(repository)
+    URI.join(root_url, "#{repository.user.username}/#{repository.slug}.git").to_s
+  end
+
+  private
+
+  def ref_options(repository, ref)
+    ref == repository.default_branch ? {} : { ref: ref }
+  end
+end

@@ -42,7 +42,11 @@ class Repository < ApplicationRecord
   end
 
   def head_sha
-    git.resolve(default_branch) if git_path.directory?
+    commit_for(default_branch)
+  end
+
+  def commit_for(branch)
+    git.resolve(branch) if git_path.directory? && branch.present?
   end
 
   def initialized?

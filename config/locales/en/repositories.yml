@@ -57,3 +57,44 @@ en:
     empty:
       title: "Push your code"
       detail: "This repository is empty. Add the remote and push. Generate a token to authenticate over HTTPS."
+    code:
+      assign: "Assign issue to an agent"
+      assign_soon: "Available when agents arrive (Phase 3)."
+      clone: "Clone"
+      clone_https: "Clone over HTTPS"
+      clone_hint: "Git will ask for your username and an access token as the password."
+      switch_branch: "Switch branch"
+      branches_title: "Branches"
+      default_branch: "default"
+      branches:
+        one: "1 branch"
+        other: "%{count} branches"
+      tags:
+        one: "1 tag"
+        other: "%{count} tags"
+      commits:
+        one: "1 commit"
+        other: "%{count} commits"
+      go_to_file: "Go to file"
+      finder_empty: "No files match."
+      breadcrumb: "Path"
+      parent: "Parent folder"
+      ago: "%{time} ago"
+      readme: "README"
+      preview_label: "Sample data"
+      signals:
+        label: "Repository status"
+        license:
+          label: "License"
+        mirror:
+          label: "GitHub mirror"
+          value: "up to date"
+        decisions:
+          label: "Decisions"
+        agents_md:
+          label: "AGENTS.md"
+          value: "up to date"
+        agent_pull_requests:
+          label: "Agent PRs"
+        runs:
+          label: "Runs in progress"

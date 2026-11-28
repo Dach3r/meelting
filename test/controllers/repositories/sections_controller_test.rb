@@ -11,21 +11,44 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#push_commands form[action=?] button", repository_push_token_path("ada", "meelting"), "Generar token"
   end
 
-  test "shows the phase that builds each section once the repository has commits" do
+  test "shows the phase that builds each section other than code" do
     with_git_root do
       create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
       sign_in_as users(:one)
 
-      phases = { repository_path("ada", "meelting") => 1 }
-      { "issues" => 2, "pull_requests" => 2, "runs" => 3, "memory" => 4 }.each { |section, phase| phases[repository_section_path("ada", "meelting", section)] = phase }
-
-      phases.each do |path, phase|
-        get path
+      { "issues" => 2, "pull_requests" => 2, "runs" => 3, "memory" => 4 }.each do |section, phase|
+        get repository_section_path("ada", "meelting", section)
 
         assert_response :success
         assert_select "p", "Se construye en la Fase #{phase}."
-        assert_select "#repository_license", 0
+        assert_select "#repository_header", 0
       end
+    end
+  end
+
+  test "code shows the header, toolbar, file table and readme" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n", "app/models/user.rb" => "class User; end\n", ".project/overview.md" => "Overview\n" })
+      sign_in_as users(:one)
+
+      get repository_path("ada", "meelting")
+
+      assert_response :success
+      assert_select "#repository_header h1", "Meelting"
+      assert_select "#repository_header p", "Open source forge for working with AI agents"
+      assert_select "#repository_header button[disabled]", "Asignar issue a un agente"
+      assert_select "#repository_signals_preview", "Datos de ejemplo"
+      assert_select "#clone_menu code", "http://www.example.com/ada/meelting.git"
+      assert_select "#branch_menu summary", /main/
+      assert_select "#code_toolbar span", "1 rama"
+      assert_select "#code_toolbar span", "0 etiquetas"
+      assert_select "#last_commit", /Initial commit/
+      assert_select "#last_commit", /1 commit/
+      assert_equal %w[.project app README.md], css_select("#file_table [data-entry]").map { |row_| row_["data-entry"] }
+      assert_select "#file_table [data-entry='app'] a[href=?]", repository_tree_path("ada", "meelting", "app")
+      assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md")
+      assert_select "#file_table [data-entry='.project'] .text-lime", ".project"
+      assert_select "#readme", /# Meelting/
     end
   end
 
@@ -36,7 +59,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
 
       get repository_path("ada", "meelting")
 
-      assert_select "#repository_license a[href=?]", repository_blob_path("ada", "meelting", "LICENSE"), "Licencia AGPL-3.0"
+      assert_select "#repository_license a[href=?]", repository_blob_path("ada", "meelting", "LICENSE"), "LicenciaAGPL-3.0"
     end
   end
 
@@ -47,7 +70,34 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
 
       get repository_path("ada", "meelting")
 
-      assert_select "#repository_license a[href=?]", repository_blob_path("ada", "meelting", "LICENSE.md"), "Otra"
+      assert_select "#repository_license a[href=?]", repository_blob_path("ada", "meelting", "LICENSE.md"), "LicenciaOtra"
+    end
+  end
+
+  test "code browses another branch through the ref param" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
+      repository.git.create_ref("refs/heads/feature", repository.head_sha)
+      sign_in_as users(:one)
+
+      get repository_path("ada", "meelting", ref: "feature")
+
+      assert_response :success
+      assert_select "#branch_menu summary", /feature/
+      assert_select "#branch_menu a[href=?]", repository_path("ada", "meelting"), /main/
+      assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md", ref: "feature")
+    end
+  end
+
+  test "code returns not found for an unknown branch" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
+      sign_in_as users(:one)
+
+      get repository_path("ada", "meelting", ref: "missing")
+
+      assert_response :not_found
     end
   end
 

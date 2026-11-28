@@ -58,3 +58,44 @@ es:
     empty:
       title: "Sube tu código"
       detail: "Este repositorio está vacío. Agrega el remoto y haz push. Genera un token para autenticarte por HTTPS."
+    code:
+      assign: "Asignar issue a un agente"
+      assign_soon: "Disponible cuando lleguen los agentes (Fase 3)."
+      clone: "Clonar"
+      clone_https: "Clonar con HTTPS"
+      clone_hint: "Git pedirá tu usuario y un token de acceso como contraseña."
+      switch_branch: "Cambiar de rama"
+      branches_title: "Ramas"
+      default_branch: "por defecto"
+      branches:
+        one: "1 rama"
+        other: "%{count} ramas"
+      tags:
+        one: "1 etiqueta"
+        other: "%{count} etiquetas"
+      commits:
+        one: "1 commit"
+        other: "%{count} commits"
+      go_to_file: "Ir a archivo"
+      finder_empty: "Ningún archivo coincide."
+      breadcrumb: "Ruta"
+      parent: "Carpeta superior"
+      ago: "hace %{time}"
+      readme: "README"
+      preview_label: "Datos de ejemplo"
+      signals:
+        label: "Estado del repositorio"
+        license:
+          label: "Licencia"
+        mirror:
+          label: "Mirror GitHub"
+          value: "al día"
+        decisions:
+          label: "Decisiones"
+        agents_md:
+          label: "AGENTS.md"
+          value: "al día"
+        agent_pull_requests:
+          label: "PR de agentes"
+        runs:
+          label: "Runs en curso"
