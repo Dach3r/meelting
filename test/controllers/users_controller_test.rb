@@ -11,6 +11,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_profile_path, count: 0
     assert_select "nav[aria-label='Secciones del perfil'] a[aria-current=page]", text: "Resumen"
     assert_select "#contributions"
+    assert_select "main.rounded-\\[28px\\].bg-surface"
   end
 
   test "shows all repositories and the edit link to the owner" do
