@@ -18,6 +18,12 @@ class Repository < ApplicationRecord
   validates :slug, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 100 }, format: { with: SLUG_FORMAT }
 
   scope :active, -> { where(archived_at: nil) }
+  scope :recently_pushed, -> { order(arel_table[:pushed_at].desc.nulls_last, updated_at: :desc) }
+  scope :matching, ->(query_) { where("repositories.name ILIKE ?", "%#{sanitize_sql_like(query_)}%") }
+
+  def last_activity_at
+    pushed_at || updated_at
+  end
 
   def touch_pushed
     update_column(:pushed_at, Time.current)

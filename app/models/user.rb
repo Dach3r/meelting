@@ -1,4 +1,8 @@
 class User < ApplicationRecord
+  RESERVED_USERNAMES = %w[
+    access_tokens assets passwords profile provider_credentials rails registration repositories runs session settings username_availability
+  ].freeze
+
   has_secure_password
 
   has_many :sessions, dependent: :destroy
@@ -9,11 +13,15 @@ class User < ApplicationRecord
   normalizes :username, with: ->(username_) { username_.strip }
   normalizes :email_address, with: ->(email_address_) { email_address_.strip.downcase }
   normalizes :first_name, :last_name, with: ->(name_) { name_.strip }
+  normalizes :bio, :location, with: ->(text_) { text_.strip.presence }
 
   validates :first_name, :last_name, presence: true
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :username, presence: true, uniqueness: true, length: { in: 3..39 }, format: { with: /\A[a-z][a-z0-9_]*\z/ }
+  validates :username, presence: true, uniqueness: true, length: { in: 3..39 }, format: { with: /\A[a-z][a-z0-9_]*\z/ },
+    exclusion: { in: RESERVED_USERNAMES }
+  validates :bio, length: { maximum: 160 }
+  validates :location, length: { maximum: 100 }
 
   def self.username_errors(username)
     new(username: username).tap(&:valid?).errors[:username]
@@ -21,6 +29,10 @@ class User < ApplicationRecord
 
   def full_name
     "#{first_name} #{last_name}"
+  end
+
+  def repositories_visible_to(viewer)
+    viewer == self ? repositories.active : repositories.active.visibility_public
   end
 
   def initials

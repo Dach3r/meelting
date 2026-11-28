@@ -13,3 +13,10 @@ public_notes:
   slug: notes
   visibility: public
   default_branch: main
+
+secret_notes:
+  user: two
+  name: Secret notes
+  slug: secret-notes
+  visibility: private
+  default_branch: main

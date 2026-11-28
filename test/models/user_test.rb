@@ -110,4 +110,25 @@ class UserTest < ActiveSupport::TestCase
   test "initials come from first and last name" do
     assert_equal "AL", users(:one).initials
   end
+
+  test "rejects usernames taken by top level routes" do
+    user = User.new(username: "settings")
+    assert_not user.valid?
+    assert_includes user.errors[:username], "Este usuario no está disponible"
+  end
+
+  test "limits bio and location and stores blanks as nil" do
+    user = users(:one)
+    user.assign_attributes(bio: "  ", location: "x" * 101)
+    assert_nil user.bio
+    assert_not user.valid?
+    assert user.errors[:location].any?
+  end
+
+  test "repositories visible to the owner include private ones" do
+    alan = users(:two)
+    assert_equal [repositories(:public_notes), repositories(:secret_notes)].sort, alan.repositories_visible_to(alan).sort
+    assert_equal [repositories(:public_notes)], alan.repositories_visible_to(users(:one)).to_a
+    assert_equal [repositories(:public_notes)], alan.repositories_visible_to(nil).to_a
+  end
 end

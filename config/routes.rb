@@ -30,8 +30,16 @@ Rails.application.routes.draw do
     post "git-upload-pack", to: "git_http#upload_pack", as: :repository_git_upload_pack
     post "git-receive-pack", to: "git_http#receive_pack", as: :repository_git_receive_pack
   end
+
+  resources :provider_credentials, only: %i[new create destroy]
+  resources :runs, only: :index
+  resource :settings, only: :show
+  resource :profile, only: %i[edit update]
+
   scope ":username", constraints: { username: /[a-z][a-z0-9_]*/ } do
-    get "repositories", to: "repositories#index", as: :user_repositories
+    get "/", to: "users#show", as: :user
+    get "repositories", to: "users/repositories#index", as: :user_repositories
+    get "stars", to: "users/stars#index", as: :user_stars
     resources :repositories, only: [], param: :slug do
       get "blob/*path", to: "repositories/blobs#show", as: :blob, format: false
       get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /issues|pull_requests|runs|memory/ }
@@ -39,8 +47,4 @@ Rails.application.routes.draw do
     end
     get "repositories/:repository_slug", to: "repositories/sections#show", as: :repository, defaults: { section: "code" }
   end
-
-  resources :provider_credentials, only: %i[new create destroy]
-  resources :runs, only: :index
-  resource :settings, only: :show
 end

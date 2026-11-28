@@ -7,6 +7,7 @@ en:
             username:
               blank: "Enter a username"
               taken: "This username is not available"
+              exclusion: "This username is not available"
               too_short: "At least %{count} characters"
               too_long: "At most %{count} characters"
               invalid: "Start with a letter; lowercase letters, numbers and underscores only"

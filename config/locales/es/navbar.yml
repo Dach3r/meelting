@@ -4,6 +4,7 @@ es:
     product: "Producto"
     memory: "Memoria"
     self_host: "Self-hosting"
+    profile: "Tu perfil"
     settings: "Configuración"
     sign_out: "Cerrar sesión"
     sign_in: "Iniciar sesión"

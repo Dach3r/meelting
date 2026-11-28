@@ -1,0 +1,51 @@
+es:
+  activerecord:
+    attributes:
+      user:
+        bio: "Bio"
+        location: "Ubicación"
+  users:
+    layout:
+      title: "%{name} (%{username})"
+    tabs:
+      label: "Secciones del perfil"
+      overview: "Resumen"
+      repositories: "Repositorios"
+      stars: "Estrellas"
+    profile_card:
+      label: "Perfil"
+      edit: "Editar perfil"
+      repositories:
+        one: "1 repositorio"
+        other: "%{count} repositorios"
+      public_repositories:
+        one: "1 público"
+        other: "%{count} públicos"
+      member_since: "Miembro desde %{date}"
+    repository:
+      updated: "Actualizado hace %{time}"
+    empty:
+      own: "Aún no tienes repositorios."
+      other: "%{username} no tiene repositorios públicos."
+    contributions:
+      title: "Contribuciones"
+      soon: "Pronto verás aquí tus commits, issues y pull requests."
+      less: "Menos"
+      more: "Más"
+      days:
+        mon: "Lun"
+        wed: "Mié"
+        fri: "Vie"
+    show:
+      popular: "Repositorios populares"
+      all: "Ver todos"
+    repositories:
+      index:
+        search_label: "Buscar un repositorio"
+        search_placeholder: "Buscar un repositorio…"
+        new: "Nuevo"
+        no_match: "Ningún repositorio coincide con «%{query}»."
+    stars:
+      index:
+        title: "Todavía no hay estrellas"
+        body: "Pronto podrás marcar repositorios con una estrella y verlos aquí."

@@ -1,0 +1,10 @@
+en:
+  profiles:
+    edit:
+      title: "Edit profile"
+      bio_placeholder: "Tell others who you are"
+      location_placeholder: "Medellín, Colombia"
+      cancel: "Cancel"
+      submit: "Save profile"
+    update:
+      updated: "Profile updated."

@@ -7,6 +7,7 @@
     <% end %>
   </summary>
   <div class="<%= panel_classes %>">
+    <%= render Atoms::Link::Component.new(href: user_path(user.username), tone: :menu) do %><%= t("navbar.profile") %><% end %>
     <%= render Atoms::Link::Component.new(href: settings_path, tone: :menu) do %><%= t("navbar.settings") %><% end %>
     <%= render Atoms::Button::Component.new(href: session_path, method: :delete, tone: :menu) do %><%= t("navbar.sign_out") %><% end %>
   </div>

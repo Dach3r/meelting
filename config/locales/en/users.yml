@@ -1,0 +1,51 @@
+en:
+  activerecord:
+    attributes:
+      user:
+        bio: "Bio"
+        location: "Location"
+  users:
+    layout:
+      title: "%{name} (%{username})"
+    tabs:
+      label: "Profile sections"
+      overview: "Overview"
+      repositories: "Repositories"
+      stars: "Stars"
+    profile_card:
+      label: "Profile"
+      edit: "Edit profile"
+      repositories:
+        one: "1 repository"
+        other: "%{count} repositories"
+      public_repositories:
+        one: "1 public"
+        other: "%{count} public"
+      member_since: "Member since %{date}"
+    repository:
+      updated: "Updated %{time} ago"
+    empty:
+      own: "You have no repositories yet."
+      other: "%{username} has no public repositories."
+    contributions:
+      title: "Contributions"
+      soon: "Your commits, issues and pull requests will show up here soon."
+      less: "Less"
+      more: "More"
+      days:
+        mon: "Mon"
+        wed: "Wed"
+        fri: "Fri"
+    show:
+      popular: "Popular repositories"
+      all: "View all"
+    repositories:
+      index:
+        search_label: "Find a repository"
+        search_placeholder: "Find a repository…"
+        new: "New"
+        no_match: "No repository matches “%{query}”."
+    stars:
+      index:
+        title: "No stars yet"
+        body: "Soon you will be able to star repositories and see them here."

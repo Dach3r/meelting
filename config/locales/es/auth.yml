@@ -7,6 +7,7 @@ es:
             username:
               blank: "Escribe un usuario"
               taken: "Este usuario no está disponible"
+              exclusion: "Este usuario no está disponible"
               too_short: "Mínimo %{count} caracteres"
               too_long: "Máximo %{count} caracteres"
               invalid: "Empieza con una letra; solo minúsculas, números y guion bajo"

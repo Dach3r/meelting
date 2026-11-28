@@ -1,0 +1,13 @@
+<nav class="overflow-x-auto border-b border-line" aria-label="<%= t("users.tabs.label") %>">
+  <ul class="m-0 flex list-none gap-1 p-0">
+    <% tabs.each do |tab| %>
+      <li>
+        <%= link_to tab.href, class: tab_classes(tab), "aria-current": ("page" if tab.key == current) do %>
+          <%= render Atoms::Icon::Component.new(name: tab.icon, class: "size-[18px]", "stroke-width": 2) %>
+          <%= t("users.tabs.#{tab.key}") %>
+          <% if tab.count %><span class="rounded-full bg-field px-2 text-xs leading-5 font-semibold text-ink tabular-nums"><%= tab.count %></span><% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

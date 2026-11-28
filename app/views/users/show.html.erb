@@ -1,0 +1,19 @@
+<section class="flex flex-col gap-4" aria-labelledby="popular_repositories_title">
+  <div class="flex items-baseline justify-between gap-4">
+    <h2 class="text-lg font-bold" id="popular_repositories_title"><%= t(".popular") %></h2>
+    <% if @popular_repositories.any? %>
+      <%= render Atoms::Link::Component.new(href: user_repositories_path(@profile.username), tone: :underline) do %><%= t(".all") %><% end %>
+    <% end %>
+  </div>
+  <% if @popular_repositories.empty? %>
+    <p class="border-t border-line pt-5 text-muted" id="no_repositories"><%= profile_owner? ? t("users.empty.own") : t("users.empty.other", username: @profile.username) %></p>
+  <% else %>
+    <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+      <% @popular_repositories.each do |repository| %>
+        <%= render Molecules::RepositorySummary::Component.new(repository: repository, href: (repository_path(@profile.username, repository.slug) if profile_owner?), variant: :card) %>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<%= render Molecules::ContributionGraph::Component.new %>

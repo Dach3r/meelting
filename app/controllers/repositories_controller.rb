@@ -1,10 +1,4 @@
 class RepositoriesController < ApplicationController
-  def index
-    raise ActiveRecord::RecordNotFound unless params[:username] == Current.user.username
-
-    @repositories = Current.user.repositories.active.order(:name)
-  end
-
   def new
     @repository = Current.user.repositories.new
     @taken_slugs = Current.user.repositories.pluck(:slug)
