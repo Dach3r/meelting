@@ -54,6 +54,12 @@ class Organisms::Navbar::ComponentTest < ViewComponent::TestCase
     assert_includes nav.css("a[href='/session/new']").attr("class").value, "bg-lime"
   end
 
+  test "sign in link is lime outside the app shell too" do
+    link = render_inline(Organisms::Navbar::Component.new(authenticated: false)).css("a[href='/session/new']")
+
+    assert_includes link.attr("class").value, "bg-lime"
+  end
+
   test "sign in link has the same height as the signed in controls" do
     link = render_inline(Organisms::Navbar::Component.new(authenticated: false)).css("a[href='/session/new']")
 
