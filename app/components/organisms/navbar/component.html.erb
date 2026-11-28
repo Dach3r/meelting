@@ -6,8 +6,8 @@
   <% end %>
   <nav class="<%= class_names("flex items-center gap-3", "ml-auto" => !shell) %>" aria-label="<%= t("navbar.label") %>">
     <% if authenticated %>
-      <button type="button" class="flex size-[54px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/8 dark:bg-surface text-forest-muted transition-colors hover:text-white" aria-label="<%= t("navbar.notifications_label") %>"><%= render Atoms::Icon::Component.new(name: :bell, class: "size-5", "stroke-width": 1.75) %></button>
-      <a href="<%= new_repository_path %>" class="flex size-[54px] shrink-0 items-center justify-center rounded-full bg-white/8 dark:bg-surface text-forest-muted transition-colors hover:text-white" aria-label="<%= t("navbar.new_repository_label") %>"><%= render Atoms::Icon::Component.new(name: :plus, class: "size-5", "stroke-width": 1.75) %></a>
+      <button type="button" class="flex size-[54px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface text-forest-muted transition-colors hover:text-ink" aria-label="<%= t("navbar.notifications_label") %>"><%= render Atoms::Icon::Component.new(name: :bell, class: "size-5", "stroke-width": 1.75) %></button>
+      <a href="<%= new_repository_path %>" class="flex size-[54px] shrink-0 items-center justify-center rounded-full bg-surface text-forest-muted transition-colors hover:text-ink" aria-label="<%= t("navbar.new_repository_label") %>"><%= render Atoms::Icon::Component.new(name: :plus, class: "size-5", "stroke-width": 1.75) %></a>
     <% else %>
       <%= render Atoms::LinkButton::Component.new(href: new_session_path, variant: :accent, size: :lg) do %><%= render Atoms::Icon::Component.new(name: :log_in, class: "size-[18px]") %><%= t("navbar.sign_in") %><% end %>
     <% end %>

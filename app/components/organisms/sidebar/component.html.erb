@@ -2,7 +2,7 @@
 <div class="flex items-center justify-between px-5 pb-3 pt-6 lg:hidden">
   <%= render Molecules::Brand::Component.new(tone: :light) %>
   <% if user %>
-  <button type="button" class="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-forest-active px-4 text-[15px] font-semibold text-white" aria-expanded="false" aria-controls="sidebar-menu" data-sidebar-target="menuButton" data-action="sidebar#menu">
+  <button type="button" class="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-shell-active px-4 text-[15px] font-semibold text-ink" aria-expanded="false" aria-controls="sidebar-menu" data-sidebar-target="menuButton" data-action="sidebar#menu">
     <%= t("sidebar.menu") %>
     <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-4") %>
   </button>
@@ -29,7 +29,7 @@
   </div>
   <% end %>
   <div class="mt-auto flex flex-col gap-1 pt-8">
-    <button type="button" class="flex h-11 cursor-pointer items-center justify-center rounded-xl text-forest-muted hover:bg-forest-active/50" aria-label="<%= t("sidebar.expand") %>" data-action="sidebar#expand">
+    <button type="button" class="flex h-11 cursor-pointer items-center justify-center rounded-xl text-forest-muted hover:bg-shell-active" aria-label="<%= t("sidebar.expand") %>" data-action="sidebar#expand">
       <%= render Atoms::Icon::Component.new(name: :chevrons_right, class: "size-5", "stroke-width": 1.75) %>
     </button>
     <% if user %>
@@ -45,7 +45,7 @@
     <%= render Molecules::Brand::Component.new(tone: :light) %>
   </div>
   <% if workspace&.placeholder? %>
-    <span class="mb-2 ml-4 self-start rounded-full border border-dashed border-forest-muted px-2.5 py-0.5 text-xs font-medium text-forest-soft"><%= t("sidebar.preview") %></span>
+    <span class="mb-2 ml-4 self-start rounded-full border border-dashed border-forest-muted px-2.5 py-0.5 text-xs font-medium text-forest-muted"><%= t("sidebar.preview") %></span>
   <% end %>
 
   <% if user %>
@@ -67,7 +67,7 @@
   <% end %>
 
   <div class="mt-auto flex flex-col gap-1 pt-8">
-    <button type="button" class="hidden h-11 cursor-pointer items-center gap-3.5 rounded-xl px-4 text-left text-sm font-medium text-forest-muted hover:bg-forest-active/50 lg:flex" data-action="sidebar#collapse">
+    <button type="button" class="hidden h-11 cursor-pointer items-center gap-3.5 rounded-xl px-4 text-left text-sm font-medium text-forest-muted hover:bg-shell-active lg:flex" data-action="sidebar#collapse">
       <%= render Atoms::Icon::Component.new(name: :chevrons_left, class: "mx-px size-5 shrink-0", "stroke-width": 1.75) %>
       <span><%= t("sidebar.collapse") %></span>
     </button>

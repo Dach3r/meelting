@@ -16,19 +16,19 @@ class Molecules::Brand::ComponentTest < ViewComponent::TestCase
     assert_equal 1, brand.css("span.rounded-full.bg-lime-deep").size
   end
 
-  test "light tone uses white text with lime braces and i dot for the forest background" do
+  test "light tone uses ink text with deep accent braces and i dot for the stone shell" do
     brand = render_inline(Molecules::Brand::Component.new(tone: :light))
 
-    assert_includes brand.css("a").attr("class").value, "text-white"
-    assert_equal 2, brand.css("span.text-lime").size
-    assert_equal 1, brand.css("span.rounded-full.bg-lime").size
+    assert_includes brand.css("a").attr("class").value, "text-ink"
+    assert_equal 2, brand.css("span.text-lime-deep").size
+    assert_equal 1, brand.css("span.rounded-full.bg-lime-deep").size
   end
 
-  test "compact renders braces around a white dot without the name" do
+  test "compact renders braces around an ink dot without the name" do
     brand = render_inline(Molecules::Brand::Component.new(tone: :light, compact: true))
 
     assert_equal ApplicationHelper::APP_NAME, brand.css("a[href='/']").attr("aria-label").value
     assert_equal "{}", brand.css("a").text.gsub(/\s/, "")
-    assert_equal 1, brand.css("a span.rounded-full.bg-white").size
+    assert_equal 1, brand.css("a span.rounded-full.bg-ink").size
   end
 end

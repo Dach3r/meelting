@@ -23,7 +23,7 @@ module Molecules
       def classes
         class_names(
           "relative flex h-[50px] w-full items-center justify-center rounded-xl",
-          current ? "bg-forest-active text-lime" : "text-forest-muted hover:bg-forest-active/50"
+          current ? "bg-shell-active text-lime-deep dark:text-lime" : "text-forest-muted hover:bg-shell-active"
         )
       end
     end

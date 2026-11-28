@@ -20,12 +20,12 @@ module Molecules
         class_names(
           "flex items-center gap-3.5 rounded-xl px-4 text-[15px] font-semibold",
           compact ? "h-[46px]" : "h-[50px]",
-          current ? "bg-forest-active text-lime" : (muted ? "text-forest-muted hover:bg-forest-active/50" : "text-forest-soft hover:bg-forest-active/50")
+          current ? "bg-shell-active text-ink dark:text-lime" : (muted ? "text-forest-muted hover:bg-shell-active" : "text-ink hover:bg-shell-active")
         )
       end
 
       def icon_classes
-        class_names("size-[22px] shrink-0", current ? "text-lime" : "text-forest-muted")
+        class_names("size-[22px] shrink-0", current ? "text-lime-deep dark:text-lime" : "text-forest-muted")
       end
     end
   end
