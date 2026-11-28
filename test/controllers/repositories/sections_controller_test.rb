@@ -82,11 +82,37 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "scopes repositories to the current user" do
+  test "hides private repositories of other users" do
     sign_in_as users(:one)
-    get repository_path("alan", "notes")
+    get repository_path("alan", "secret-notes")
 
     assert_response :not_found
+  end
+
+  test "shows a public repository to visitors without owner actions" do
+    with_git_root do
+      create_bare_repository(repositories(:public_notes), files: { "README.md" => "# Notes\n" })
+
+      [nil, users(:one)].each do |viewer|
+        viewer ? sign_in_as(viewer) : sign_out
+        get repository_path("alan", "notes")
+
+        assert_response :success
+        assert_select "#repository_header h1", "Notes"
+        assert_select "#repository_header button[disabled]", 0
+        assert_select "#clone_menu code", "http://www.example.com/alan/notes.git"
+        assert_select "#clone_token_notice", 0
+        assert_select "#readme .markdown-body h1", "Notes"
+      end
+    end
+  end
+
+  test "shows an empty public repository to visitors without push commands" do
+    get repository_path("alan", "notes")
+
+    assert_response :success
+    assert_select "#empty_repository p", "Este repositorio aún no tiene código."
+    assert_select "#push_commands", 0
   end
 
   test "requires the username of the owner" do
@@ -103,9 +129,9 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     assert_raises(ActionController::UrlGenerationError) { repository_section_path("ada", "meelting", "code") }
   end
 
-  test "requires authentication" do
+  test "hides private repositories without a session" do
     get repository_path("ada", "meelting")
 
-    assert_redirected_to new_session_path
+    assert_response :not_found
   end
 end

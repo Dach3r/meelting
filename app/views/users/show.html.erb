@@ -10,7 +10,7 @@
   <% else %>
     <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
       <% @popular_repositories.each do |repository| %>
-        <%= render Molecules::RepositorySummary::Component.new(repository: repository, href: (repository_path(@profile.username, repository.slug) if profile_owner?), variant: :card) %>
+        <%= render Molecules::RepositorySummary::Component.new(repository: repository, href: repository_path(@profile.username, repository.slug), variant: :card) %>
       <% end %>
     </ul>
   <% end %>

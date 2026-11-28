@@ -43,17 +43,17 @@ class Repositories::ArchivesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "scopes repositories to the current user" do
-    get repository_archive_path("alan", "notes", "main.zip")
+  test "hides private repositories of other users" do
+    get repository_archive_path("alan", "secret-notes", "main.zip")
 
     assert_response :not_found
   end
 
-  test "requires a session" do
+  test "hides private repositories without a session" do
     sign_out
 
     get repository_archive_path("ada", "meelting", "main.zip")
 
-    assert_redirected_to new_session_path
+    assert_response :not_found
   end
 end

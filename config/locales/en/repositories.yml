@@ -64,6 +64,7 @@ en:
     empty:
       title: "Push your code"
       detail: "This repository is empty. Add the remote and push. Generate a token to authenticate over HTTPS."
+      visitor: "This repository has no code yet."
     clone_menu:
       trigger: "Clone"
       https: "Clone over HTTPS"

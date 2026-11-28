@@ -19,7 +19,7 @@
   <% else %>
     <ul class="m-0 flex list-none flex-col border-t border-line p-0">
       <% @repositories.each do |repository| %>
-        <%= render Molecules::RepositorySummary::Component.new(repository: repository, href: (repository_path(@profile.username, repository.slug) if profile_owner?)) %>
+        <%= render Molecules::RepositorySummary::Component.new(repository: repository, href: repository_path(@profile.username, repository.slug)) %>
       <% end %>
     </ul>
   <% end %>

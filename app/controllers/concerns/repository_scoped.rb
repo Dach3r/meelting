@@ -1,12 +1,21 @@
 module RepositoryScoped
   extend ActiveSupport::Concern
 
+  included do
+    allow_unauthenticated_access
+    before_action :resume_session
+    helper_method :repository_owner?
+  end
+
   private
 
   def find_repository
-    raise ActiveRecord::RecordNotFound unless params[:username] == Current.user.username
+    owner = User.find_by!(username: params[:username])
+    owner.repositories_visible_to(Current.user).find_by!(slug: params[:repository_slug])
+  end
 
-    Current.user.repositories.active.find_by!(slug: params[:repository_slug])
+  def repository_owner?
+    @repository.present? && @repository.user == Current.user
   end
 
   def requested_ref(repository)
@@ -26,6 +35,6 @@ module RepositoryScoped
     @branches = @repository.git.branches
     @tags_count = @repository.git.tags_count
     @repository_size = @repository.disk_size
-    @git_token = Current.user.access_tokens.longest_lived_for_git
+    @git_token = Current.user.access_tokens.longest_lived_for_git if repository_owner?
   end
 end

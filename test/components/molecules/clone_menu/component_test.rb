@@ -23,7 +23,7 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
   end
 
   test "asks to create a token when there is none" do
-    node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting)))
+    node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), owner: true))
 
     assert_equal "missing", node.css("#clone_token_notice").attr("data-state").value
     assert_equal "/access_tokens/new", node.css("#clone_token_notice a").attr("href").value
@@ -33,8 +33,16 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
     token = access_tokens(:git)
     token.expires_at = 5.days.from_now
 
-    node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), git_token: token))
+    node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), git_token: token, owner: true))
 
     assert_equal "Tu token «Laptop» expira en 5 días. Renovar", node.css("#clone_token_notice p").text.squish
+  end
+
+  test "hides token hints from visitors" do
+    node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:public_notes)))
+
+    assert_empty node.css("#clone_token_notice")
+    assert_empty node.css("a[href='/access_tokens']")
+    assert_equal "http://test.host/alan/notes.git", node.css("code").text
   end
 end

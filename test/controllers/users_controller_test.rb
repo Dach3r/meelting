@@ -27,11 +27,10 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", repository_path("alan", "notes")
   end
 
-  test "does not link repositories for visitors" do
-    sign_in_as users(:one)
+  test "links public repositories for visitors" do
     get user_path("alan")
 
-    assert_select "a[href=?]", repository_path("alan", "notes"), count: 0
+    assert_select "a[href=?]", repository_path("alan", "notes")
   end
 
   test "says when a user has no public repositories" do

@@ -15,7 +15,9 @@
           <span class="sr-only" aria-live="polite" data-clipboard-target="label"><%= t("repositories.clone_menu.copy") %></span>
         </button>
       </div>
+      <% if owner %>
       <p class="text-xs text-muted"><%= t("repositories.clone_menu.hint_html", token: link_to(t("repositories.clone_menu.token_link"), helpers.access_tokens_path, class: "font-medium text-lime-deep hover:underline dark:text-lime")) %></p>
+      <% end %>
       <dl id="clone_stats" class="grid grid-cols-3 gap-2">
         <% stats.each do |value, label| %>
           <div class="flex min-w-0 flex-col-reverse gap-0.5 rounded-[10px] bg-raised px-2.5 py-2">

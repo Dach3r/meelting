@@ -65,6 +65,7 @@ es:
     empty:
       title: "Sube tu código"
       detail: "Este repositorio está vacío. Agrega el remoto y haz push. Genera un token para autenticarte por HTTPS."
+      visitor: "Este repositorio aún no tiene código."
     clone_menu:
       trigger: "Clonar"
       https: "Clonar con HTTPS"

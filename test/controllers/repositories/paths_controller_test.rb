@@ -24,10 +24,10 @@ class Repositories::PathsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "requires authentication" do
+  test "hides private repositories without a session" do
     sign_out
     get repository_paths_path("ada", "meelting")
 
-    assert_redirected_to new_session_path
+    assert_response :not_found
   end
 end

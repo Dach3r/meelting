@@ -5,9 +5,11 @@
       <%= render Atoms::Chip::Component.new(class: "h-6 gap-1 px-2.5 text-xs") do %><%= render Atoms::Icon::Component.new(name: visibility_icon, class: "size-3", "stroke-width": 2) %><%= t("repositories.visibilities.#{repository.visibility}") %><% end %>
     </div>
     <div class="flex items-center gap-2">
+      <% if owner %>
       <button type="button" disabled title="<%= t("repositories.code.assign_soon") %>" class="flex h-[38px] cursor-not-allowed items-center gap-2 rounded-full bg-field px-4 text-sm font-medium">
         <%= render Atoms::Icon::Component.new(name: :bot, class: "size-4", "stroke-width": 2) %><%= t("repositories.code.assign") %>
       </button>
+      <% end %>
       <%= render clone_menu %>
     </div>
   </div>
