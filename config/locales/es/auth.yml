@@ -46,7 +46,6 @@ es:
         title: "Restablecer contraseña"
         email_address_placeholder: "tu@empresa.com"
         submit: "Enviar instrucciones"
-        back_to_sign_in: "Volver a iniciar sesión"
       edit:
         title: "Actualiza tu contraseña"
         password_placeholder: "Escribe la nueva contraseña"

@@ -46,7 +46,6 @@ en:
         title: "Reset password"
         email_address_placeholder: "you@company.com"
         submit: "Email reset instructions"
-        back_to_sign_in: "Back to sign in"
       edit:
         title: "Update your password"
         password_placeholder: "Enter new password"
