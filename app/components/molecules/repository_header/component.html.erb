@@ -19,23 +19,4 @@
       <%= render clone_menu %>
     </div>
   </div>
-  <ul class="flex flex-wrap items-center gap-2" aria-label="<%= t("repositories.code.signals.label") %>">
-    <% if license %>
-      <li id="repository_license">
-        <%= link_to helpers.repository_file_path(repository, license.path, ref: repository.default_branch), class: "inline-flex h-[34px] items-center gap-2 rounded-full bg-field px-3.5 text-[13px] hover:text-link" do %>
-          <span class="size-[7px] rounded-full <%= DOT_CLASSES[:neutral] %>"></span><span class="text-muted"><%= t("repositories.code.signals.license.label") %></span><strong class="font-semibold"><%= license_name %></strong>
-        <% end %>
-      </li>
-    <% end %>
-    <% signals.each do |signal| %>
-      <li data-signal="<%= signal.key %>">
-        <span class="inline-flex h-[34px] items-center gap-2 rounded-full bg-field px-3.5 text-[13px]">
-          <span class="size-[7px] rounded-full <%= DOT_CLASSES.fetch(signal.tone) %>"></span><span class="text-muted"><%= t("repositories.code.signals.#{signal.key}.label") %></span><strong class="font-semibold"><%= signal_value(signal) %></strong>
-        </span>
-      </li>
-    <% end %>
-    <% if signals.any? %>
-      <li><%= render Atoms::Chip::Component.new(id: "repository_signals_preview") do %><%= t("repositories.code.preview_label") %><% end %></li>
-    <% end %>
-  </ul>
 </section>

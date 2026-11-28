@@ -48,9 +48,6 @@ en:
       permissions_note_html: "Works for all your repositories and never expires. You can revoke it in %{tokens}."
       tokens_link: "access tokens"
       scopes_blank: "Choose at least one permission."
-    license:
-      named: "%{name} license"
-      other: "Other"
     blobs:
       show:
         too_large: "This file is too large to display."
@@ -104,20 +101,3 @@ en:
       parent: "Parent folder"
       ago: "%{time} ago"
       readme: "README"
-      preview_label: "Sample data"
-      signals:
-        label: "Repository status"
-        license:
-          label: "License"
-        mirror:
-          label: "GitHub mirror"
-          value: "up to date"
-        decisions:
-          label: "Decisions"
-        agents_md:
-          label: "AGENTS.md"
-          value: "up to date"
-        agent_pull_requests:
-          label: "Agent PRs"
-        runs:
-          label: "Runs in progress"

@@ -49,9 +49,6 @@ es:
       permissions_note_html: "Sirve para todos tus repositorios y no expira. Puedes revocarlo en %{tokens}."
       tokens_link: "tokens de acceso"
       scopes_blank: "Elige al menos un permiso."
-    license:
-      named: "Licencia %{name}"
-      other: "Otra"
     blobs:
       show:
         too_large: "Este archivo es demasiado grande para mostrarlo."
@@ -105,20 +102,3 @@ es:
       parent: "Carpeta superior"
       ago: "hace %{time}"
       readme: "README"
-      preview_label: "Datos de ejemplo"
-      signals:
-        label: "Estado del repositorio"
-        license:
-          label: "Licencia"
-        mirror:
-          label: "Mirror GitHub"
-          value: "al día"
-        decisions:
-          label: "Decisiones"
-        agents_md:
-          label: "AGENTS.md"
-          value: "al día"
-        agent_pull_requests:
-          label: "PR de agentes"
-        runs:
-          label: "Runs en curso"

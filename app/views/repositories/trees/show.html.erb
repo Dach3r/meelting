@@ -1,2 +1,2 @@
 <% content_for :title, "#{@tree.path} · #{@repository.name}" %>
-<%= render "repositories/code", repository: @repository, tree: @tree, license: @license, branches: @branches, tags_count: @tags_count, signals: @signals, repository_size: @repository_size, git_token: @git_token %>
+<%= render "repositories/code", repository: @repository, tree: @tree, branches: @branches, tags_count: @tags_count, repository_size: @repository_size, git_token: @git_token %>

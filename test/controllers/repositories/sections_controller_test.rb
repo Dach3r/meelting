@@ -37,7 +37,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#repository_header h1", "Meelting"
       assert_select "#repository_header p", "Open source forge for working with AI agents"
       assert_select "#repository_header button[disabled]", "Asignar issue a un agente"
-      assert_select "#repository_signals_preview", "Datos de ejemplo"
+      assert_select "#repository_header ul", 0
       assert_select "#clone_menu code", "http://www.example.com/ada/meelting.git"
       assert_select "#clone_stats dd", "1"
       assert_select "#clone_token_notice", 0
@@ -52,28 +52,6 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md")
       assert_select "#file_table [data-entry='.project'] .text-lime-deep", ".project"
       assert_select "#readme", /# Meelting/
-    end
-  end
-
-  test "code shows meelting's own agpl license linking to the file" do
-    with_git_root do
-      create_bare_repository(repositories(:meelting), files: { "LICENSE" => Rails.root.join("LICENSE").read })
-      sign_in_as users(:one)
-
-      get repository_path("ada", "meelting")
-
-      assert_select "#repository_license a[href=?]", repository_blob_path("ada", "meelting", "LICENSE"), "LicenciaAGPL-3.0"
-    end
-  end
-
-  test "code shows other for an unrecognized license file" do
-    with_git_root do
-      create_bare_repository(repositories(:meelting), files: { "LICENSE.md" => "All rights reserved.\n" })
-      sign_in_as users(:one)
-
-      get repository_path("ada", "meelting")
-
-      assert_select "#repository_license a[href=?]", repository_blob_path("ada", "meelting", "LICENSE.md"), "LicenciaOtra"
     end
   end
 
