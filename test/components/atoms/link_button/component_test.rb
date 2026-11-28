@@ -23,6 +23,13 @@ class Atoms::LinkButton::ComponentTest < ViewComponent::TestCase
     assert_includes link.attr("class").value, "bg-surface"
   end
 
+  test "soft variant is filled without a border colour" do
+    link = render_inline(Atoms::LinkButton::Component.new(href: "/go", variant: :soft)) { "Go" }.css("a")
+
+    assert_includes link.attr("class").value, "bg-field"
+    assert_not_includes link.attr("class").value, "border-ink"
+  end
+
   test "raises on an unknown variant" do
     assert_raises(KeyError) do
       render_inline(Atoms::LinkButton::Component.new(href: "/go", variant: :nope)) { "Go" }
