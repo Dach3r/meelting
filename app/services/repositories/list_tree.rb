@@ -16,7 +16,7 @@ module Repositories
         kind == :tree
       end
     end
-    Readme = Data.define(:name, :text)
+    Readme = Data.define(:name, :text, :html)
 
     def self.call(repository, ref:, path: nil)
       new(repository, ref: ref, path: path).call
@@ -58,7 +58,11 @@ module Repositories
       entry = entries.find { |entry_| !entry_.tree? && entry_.name.match?(README_PATTERN) } or return
       blob_sha = raw.find { |raw_| raw_.name.dup.force_encoding(Encoding::UTF_8) == entry.name }.sha
       content = git.cat_blob(blob_sha)
-      Readme.new(entry.name, content.force_encoding(Encoding::UTF_8).scrub) if content.bytesize <= README_MAX_BYTES
+      return if content.bytesize > README_MAX_BYTES
+
+      blob = Repository::Blob.new(path: entry.path, bytes: content)
+      html = RenderMarkdown.call(blob.text, repository: repository, ref: ref, path: entry.path) if blob.kind == :markdown
+      Readme.new(entry.name, blob.text, html)
     end
 
     def authors(commits)

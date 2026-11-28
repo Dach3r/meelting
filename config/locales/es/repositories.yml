@@ -56,6 +56,8 @@ es:
       copy: "Copiar contenido"
       copied: "Copiado"
       raw: "Raw"
+      preview: "Vista previa"
+      code: "Código"
       download: "Descargar archivo"
       truncated: "Mostrando las primeras %{count} filas."
       binary: "Este es un archivo binario y no se puede mostrar."

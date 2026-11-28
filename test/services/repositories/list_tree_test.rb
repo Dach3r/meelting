@@ -16,6 +16,7 @@ class Repositories::ListTreeTest < ActiveSupport::TestCase
       assert_equal 1, tree.commit_count
       assert_equal "README.md", tree.readme.name
       assert_equal "# Meelting\n", tree.readme.text
+      assert_includes tree.readme.html, "<h1>Meelting</h1>"
       assert_equal "Test", tree.authors["test@example.com"]
     end
   end

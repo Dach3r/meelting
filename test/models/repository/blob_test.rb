@@ -21,6 +21,13 @@ class Repository::BlobTest < ActiveSupport::TestCase
     assert_equal :too_large, blob("a.txt", "a" * (Repository::Blob::MAX_TEXT_BYTES + 1)).kind
   end
 
+  test "markdown files and code languages" do
+    assert_equal :markdown, blob("docs/README.md", "# Hi\n").kind
+    assert_equal Rouge::Lexers::Ruby, blob("app.rb", "puts 1\n").lexer
+    assert_equal Rouge::Lexers::Ruby, blob("bin/tool", "#!/usr/bin/env ruby\nputs 1\n").lexer
+    assert_nil blob("LICENSE", "MIT\n").lexer
+  end
+
   test "malformed csv falls back to text" do
     assert_equal :text, blob("a.csv", %(a,"b\n1,2\n)).kind
   end

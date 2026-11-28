@@ -12,7 +12,7 @@ module Molecules
       attr_reader :repository, :blob, :ref
 
       def stats
-        [(t("repositories.blob.lines", count: blob.lines.size) if blob.text?), helpers.number_to_human_size(blob.size)].compact
+        [(t("repositories.blob.lines", count: blob.lines.size) if blob.text?), helpers.number_to_human_size(blob.size), (blob.lexer.title if blob.text? && blob.lexer)].compact
       end
     end
   end

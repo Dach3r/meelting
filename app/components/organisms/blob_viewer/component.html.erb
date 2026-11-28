@@ -1,4 +1,4 @@
-<article id="blob" data-kind="<%= blob.kind %>" class="overflow-hidden rounded-[14px] border border-line">
+<article id="blob" data-kind="<%= blob.kind %>" class="group overflow-hidden rounded-[14px] border border-line">
   <%= render Molecules::BlobHeader::Component.new(repository: repository, blob: blob, ref: ref) %>
   <% case blob.kind %>
   <% when :image %>
@@ -28,23 +28,28 @@
         <p id="blob_truncated" class="border-t border-line px-4 py-3 text-[13px] text-muted"><%= t("repositories.blob.truncated", count: Repository::Blob::TABLE_MAX_ROWS) %></p>
       <% end %>
     </div>
-  <% when :text %>
-    <div class="overflow-x-auto">
+  <% when :binary, :too_large %>
+    <p id="blob_unavailable" class="flex flex-col items-center gap-3 px-6 py-12 text-center text-[15px] text-muted">
+      <%= t("repositories.blob.#{blob.kind}") %>
+      <%= link_to t("repositories.blob.download"), helpers.repository_raw_file_path(repository, blob.path, ref: ref, download: true), class: "font-semibold text-link hover:text-lime-deep dark:hover:text-lime", data: { turbo: false } %>
+    </p>
+  <% end %>
+  <% if blob.kind == :markdown %>
+    <div class="markdown-body px-8 pt-7 pb-8 group-has-[#blob_mode_code:checked]:hidden"><%= markdown %></div>
+  <% end %>
+  <% if blob.kind.in?(%i[text markdown]) %>
+    <% code_toggle = "hidden group-has-[#blob_mode_code:checked]:block" if blob.kind == :markdown %>
+    <div class="<%= class_names("highlight overflow-x-auto", code_toggle) %>">
       <table class="w-full border-collapse font-mono text-[13px] leading-5">
         <tbody>
-          <% blob.lines.each.with_index(1) do |line, number| %>
+          <% code_lines.each.with_index(1) do |line, number| %>
             <tr id="L<%= number %>">
-              <td class="w-px px-3 text-right align-top text-dashed select-none"><a href="#L<%= number %>" class="hover:text-lime-deep dark:hover:text-lime"><%= number %></a></td>
+              <td class="w-px px-3 text-right align-top text-dashed select-none"><a href="#L<%= number %>" class="hover:text-link"><%= number %></a></td>
               <td class="pr-4 whitespace-pre"><%= line %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
-  <% else %>
-    <p id="blob_unavailable" class="flex flex-col items-center gap-3 px-6 py-12 text-center text-[15px] text-muted">
-      <%= t("repositories.blob.#{blob.kind}") %>
-      <%= link_to t("repositories.blob.download"), helpers.repository_raw_file_path(repository, blob.path, ref: ref, download: true), class: "font-semibold text-link hover:text-lime-deep dark:hover:text-lime", data: { turbo: false } %>
-    </p>
   <% end %>
 </article>

@@ -51,7 +51,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#file_table [data-entry='app'] a[href=?]", repository_tree_path("ada", "meelting", "app")
       assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md")
       assert_select "#file_table [data-entry='.project'] .text-lime-deep", ".project"
-      assert_select "#readme", /# Meelting/
+      assert_select "#readme .markdown-body h1", "Meelting"
     end
   end
 

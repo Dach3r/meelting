@@ -1,0 +1,86 @@
+module Repositories
+  # GitHub-flavored Markdown from a repository file: raw HTML goes through a safe list, relative
+  # links and images point at the repository, and fenced code is highlighted with Rouge.
+  class RenderMarkdown
+    include Rails.application.routes.url_helpers
+    include RepositoriesHelper
+
+    OPTIONS = {
+      extension: { table: true, strikethrough: true, autolink: true, tasklist: true, footnotes: true, header_ids: nil },
+      render: { unsafe: true }
+    }.freeze
+    TAGS = %w[
+      a abbr b blockquote br code dd del details div dl dt em h1 h2 h3 h4 h5 h6 hr i img input ins kbd li mark
+      ol p picture pre s section source span strong sub summary sup table tbody td tfoot th thead tr ul
+    ].freeze
+    ATTRIBUTES = %w[align alt checked colspan disabled height href lang media open rowspan src srcset start title type width].freeze
+    SCHEME = /\A[a-z][a-z0-9+.-]*:/i
+
+    def self.call(text, repository:, ref:, path:)
+      new(text, repository:, ref:, path:).call
+    end
+
+    def initialize(text, repository:, ref:, path:)
+      @text = text
+      @repository = repository
+      @ref = ref
+      @path = path
+    end
+
+    def call
+      Rails.cache.fetch(["markdown", repository.id, ref, path, Digest::SHA256.hexdigest(text)]) do
+        html = Commonmarker.to_html(text, options: OPTIONS, plugins: { syntax_highlighter: nil })
+        fragment = Nokogiri::HTML5.fragment(sanitizer.sanitize(html, tags: TAGS, attributes: ATTRIBUTES))
+        fragment.css("input").each { |input_| input_["type"] == "checkbox" ? input_["disabled"] = "" : input_.remove }
+        fragment.css("a[href]").each { |link_| link_["href"] = link_target(link_["href"]) }
+        fragment.css("img[src], source[src]").each { |image_| image_["src"] = image_target(image_["src"]) }
+        fragment.css("pre[lang]").each { |pre_| highlight(pre_) }
+        fragment.to_html
+      end.html_safe # rubocop:disable Rails/OutputSafety
+    end
+
+    private
+
+    attr_reader :text, :repository, :ref, :path
+
+    def sanitizer
+      Rails::HTML::Sanitizer.best_supported_vendor.safe_list_sanitizer.new
+    end
+
+    def link_target(url)
+      target, fragment = resolve(url)
+      return url unless target
+
+      location = target.end_with?("/") ? repository_code_path(repository, ref: ref, path: target.delete_suffix("/")) : repository_file_path(repository, target, ref: ref)
+      [location, fragment].compact.join("#")
+    end
+
+    def image_target(url)
+      target, = resolve(url)
+      return url unless target
+
+      repository_raw_file_path(repository, target, ref: ref)
+    end
+
+    # A relative URL resolved against the file's folder, or nil for absolute URLs and anchors.
+    def resolve(url)
+      return if url.blank? || url.start_with?("#", "/") || url.match?(SCHEME)
+
+      target, fragment = url.split("#", 2)
+      target = target.split("?", 2).first.to_s
+      clean = Pathname(File.dirname(path)).join(target).cleanpath.to_s
+      return if clean.start_with?("..") || clean == "."
+
+      [target.end_with?("/") ? "#{clean}/" : clean, fragment]
+    end
+
+    def highlight(pre)
+      lexer = Rouge::Lexer.find_fancy(pre["lang"]) or return
+      code = pre.at_css("code") or return
+      code.inner_html = Rouge::Formatters::HTML.new.format(lexer.lex(code.text))
+      pre["class"] = "highlight"
+    rescue StandardError
+      nil
+    end
+  end
+end

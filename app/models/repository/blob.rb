@@ -13,6 +13,7 @@ class Repository
       audio: %w[audio/mpeg audio/ogg audio/wav audio/x-wav audio/flac audio/x-flac audio/webm audio/mp4]
     }.freeze
     TABLE_SEPARATORS = { ".csv" => ",", ".tsv" => "\t" }.freeze
+    MARKDOWN_EXTENSIONS = %w[.md .markdown .mdown .mkd].freeze
 
     Table = Data.define(:rows, :truncated)
 
@@ -44,7 +45,18 @@ class Repository
     end
 
     def text?
-      %i[text table].include?(kind)
+      %i[text markdown table].include?(kind)
+    end
+
+    def digest
+      @digest ||= Digest::SHA256.hexdigest(bytes)
+    end
+
+    def lexer
+      return @lexer if defined?(@lexer)
+
+      guess = Rouge::Lexer.guess(filename: name, source: text.byteslice(0, SNIFF_BYTES).scrub)
+      @lexer = guess unless guess == Rouge::Lexers::PlainText
     end
 
     def text
@@ -82,6 +94,7 @@ class Repository
     def text_kind
       return :binary if binary?
       return :too_large if size > MAX_TEXT_BYTES
+      return :markdown if MARKDOWN_EXTENSIONS.include?(extension)
       return :table if TABLE_SEPARATORS.key?(extension) && table
 
       :text
