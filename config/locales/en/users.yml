@@ -15,12 +15,6 @@ en:
     profile_card:
       label: "Profile"
       edit: "Edit profile"
-      repositories:
-        one: "1 repository"
-        other: "%{count} repositories"
-      public_repositories:
-        one: "1 public"
-        other: "%{count} public"
       member_since: "Member since %{date}"
     repository:
       updated: "Updated %{time} ago"

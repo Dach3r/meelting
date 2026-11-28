@@ -11,27 +11,22 @@
     <%= render Atoms::LinkButton::Component.new(href: helpers.edit_profile_path, variant: :soft, size: :sm, class: "w-full") do %><%= render Atoms::Icon::Component.new(name: :pencil, class: "size-4", "stroke-width": 2) %><%= t("users.profile_card.edit") %><% end %>
   <% end %>
 
-  <% if user.bio %>
-    <p class="text-[15px] leading-relaxed" id="profile_bio"><%= user.bio %></p>
-  <% end %>
-
   <ul class="m-0 flex list-none flex-col gap-3 rounded-[18px] bg-field p-4 text-sm">
-    <li class="flex items-start gap-3">
-      <%= render Atoms::Icon::Component.new(name: :folder_git_2, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
-      <span>
-        <%= t("users.profile_card.repositories", count: total_count) %>
-        <% if owner %><span class="text-muted">&middot; <%= t("users.profile_card.public_repositories", count: public_count) %></span><% end %>
-      </span>
-    </li>
-    <% if user.location %>
-      <li class="flex items-start gap-3" id="profile_location">
-        <%= render Atoms::Icon::Component.new(name: :map_pin, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
-        <span><%= user.location %></span>
-      </li>
-    <% end %>
     <li class="flex items-start gap-3">
       <%= render Atoms::Icon::Component.new(name: :calendar, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
       <span><%= t("users.profile_card.member_since", date: l(user.created_at.to_date, format: :month_year)) %></span>
     </li>
+    <% if user.location %>
+      <li class="flex items-start gap-3">
+        <%= render Atoms::Icon::Component.new(name: :map_pin, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
+        <span id="profile_location"><%= user.location %></span>
+      </li>
+    <% end %>
+    <% if user.bio %>
+      <li class="flex items-start gap-3">
+        <%= render Atoms::Icon::Component.new(name: :quote, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
+        <p class="m-0 leading-relaxed" id="profile_bio"><%= user.bio %></p>
+      </li>
+    <% end %>
   </ul>
 </aside>
