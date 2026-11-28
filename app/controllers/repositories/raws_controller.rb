@@ -10,10 +10,24 @@ module Repositories
       blob = find_blob(find_repository)
 
       response.headers["Content-Security-Policy"] = SANDBOX unless blob.kind == :pdf
-      send_data blob.bytes, filename: blob.name, type: content_type(blob), disposition: download?(blob) ? "attachment" : "inline"
+      response.headers["Accept-Ranges"] = "bytes"
+      options = { filename: blob.name, type: content_type(blob), disposition: download?(blob) ? "attachment" : "inline" }
+
+      if (range = requested_range(blob))
+        response.headers["Content-Range"] = "bytes #{range.begin}-#{range.end}/#{blob.size}"
+        send_data blob.bytes.byteslice(range), status: :partial_content, **options
+      else
+        send_data blob.bytes, **options
+      end
     end
 
     private
+
+    # Safari only plays media that it can fetch in byte ranges. Multi-range requests get the whole file.
+    def requested_range(blob)
+      ranges = Rack::Utils.get_byte_ranges(request.get_header("HTTP_RANGE"), blob.size)
+      ranges.first if ranges&.one?
+    end
 
     def content_type(blob)
       return blob.mime_type if blob.media?

@@ -47,6 +47,25 @@ class Repositories::RawsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "serves byte ranges for media players" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "clip.mp4" => "\x00\x00\x00\x18ftypmp42abcdef".b })
+
+      get repository_raw_path("ada", "meelting", "clip.mp4"), headers: { "Range" => "bytes=4-7" }
+      assert_response :partial_content
+      assert_equal "ftyp", response.body
+      assert_equal "bytes 4-7/18", response.headers["Content-Range"]
+      assert_equal "bytes", response.headers["Accept-Ranges"]
+
+      get repository_raw_path("ada", "meelting", "clip.mp4"), headers: { "Range" => "bytes=-6" }
+      assert_equal "abcdef", response.body
+
+      get repository_raw_path("ada", "meelting", "clip.mp4"), headers: { "Range" => "bytes=0-1,4-5" }
+      assert_response :success
+      assert_equal 18, response.body.bytesize
+    end
+  end
+
   test "pdfs are not sandboxed so the browser viewer can render them" do
     with_git_root do
       create_bare_repository(repositories(:meelting), files: { "doc.pdf" => "%PDF-1.4\n" })
