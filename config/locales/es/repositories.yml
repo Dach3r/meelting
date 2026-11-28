@@ -49,9 +49,17 @@ es:
       permissions_note_html: "Sirve para todos tus repositorios y no expira. Puedes revocarlo en %{tokens}."
       tokens_link: "tokens de acceso"
       scopes_blank: "Elige al menos un permiso."
-    blobs:
-      show:
-        too_large: "Este archivo es demasiado grande para mostrarlo."
+    blob:
+      lines:
+        one: "1 línea"
+        other: "%{count} líneas"
+      copy: "Copiar contenido"
+      copied: "Copiado"
+      raw: "Raw"
+      download: "Descargar archivo"
+      truncated: "Mostrando las primeras %{count} filas."
+      binary: "Este es un archivo binario y no se puede mostrar."
+      too_large: "Este archivo es demasiado grande para mostrarlo."
     empty:
       title: "Sube tu código"
       detail: "Este repositorio está vacío. Agrega el remoto y haz push. Genera un token para autenticarte por HTTPS."

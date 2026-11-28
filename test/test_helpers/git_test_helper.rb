@@ -15,7 +15,7 @@ module GitTestHelper
       git.call("init", "-q", "-b", branch)
       files.each do |path_, content_|
         FileUtils.mkdir_p(File.dirname(File.join(work_, path_)))
-        File.write(File.join(work_, path_), content_)
+        File.binwrite(File.join(work_, path_), content_)
       end
       git.call("add", "-A")
       git.call("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "--allow-empty", "-m", "Initial commit")

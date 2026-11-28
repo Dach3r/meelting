@@ -1,0 +1,23 @@
+<div id="blob_header" class="flex h-[46px] items-center gap-3 border-b border-line bg-raised px-4 text-[13px]">
+  <span class="flex min-w-0 flex-1 items-center gap-2 text-muted tabular-nums">
+    <% stats.each_with_index do |stat, index| %>
+      <% if index.positive? %><span class="text-dashed" aria-hidden="true">·</span><% end %>
+      <span><%= stat %></span>
+    <% end %>
+  </span>
+  <% if blob.text? %>
+    <span data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.blob.copied") %>">
+      <textarea hidden readonly data-clipboard-target="source"><%= blob.text %></textarea>
+      <button type="button" title="<%= t("repositories.blob.copy") %>" class="grid size-8 cursor-pointer place-items-center rounded-lg text-muted hover:bg-field hover:text-ink" data-action="clipboard#copy">
+        <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-[15px]", "stroke-width": 2) %></span>
+        <span class="hidden text-lime-deep dark:text-lime" data-clipboard-target="doneIcon"><%= render Atoms::Icon::Component.new(name: :check, class: "size-[15px]", "stroke-width": 2.4) %></span>
+        <span class="sr-only" aria-live="polite" data-clipboard-target="label"><%= t("repositories.blob.copy") %></span>
+      </button>
+    </span>
+  <% end %>
+  <%= link_to t("repositories.blob.raw"), helpers.repository_raw_file_path(repository, blob.path, ref: ref), id: "blob_raw", class: "rounded-lg px-2.5 py-1.5 font-semibold text-muted hover:bg-field hover:text-ink", target: "_blank", rel: "noopener" %>
+  <%= link_to helpers.repository_raw_file_path(repository, blob.path, ref: ref, download: true), id: "blob_download", title: t("repositories.blob.download"), class: "grid size-8 place-items-center rounded-lg text-muted hover:bg-field hover:text-ink", data: { turbo: false } do %>
+    <%= render Atoms::Icon::Component.new(name: :download, class: "size-[15px]", "stroke-width": 2) %>
+    <span class="sr-only"><%= t("repositories.blob.download") %></span>
+  <% end %>
+</div>

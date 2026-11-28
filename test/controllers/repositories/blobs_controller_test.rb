@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
+  PNG = "\x89PNG\r\n\x1A\n\x00\x00\x00\rIHDR".b
+
   setup do
     License.sync_catalog
     sign_in_as users(:one)
@@ -17,7 +19,7 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#license_summary [data-group=permissions] li", "Uso comercial"
       assert_select "#license_summary [data-group=conditions] li", "Aviso de licencia y copyright"
       assert_select "#license_summary [data-group=limitations] li", "Responsabilidad"
-      assert_select "pre#blob", /Copyright \(c\) \d{4} Ada Lovelace/
+      assert_select "#blob[data-kind=text] td", /Copyright \(c\) \d{4} Ada Lovelace/
     end
   end
 
@@ -29,7 +31,10 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#license_summary", 0
-      assert_select "pre#blob", "<b>hi</b>\n"
+      assert_select "#blob[data-kind=text] tr#L1 td", "<b>hi</b>"
+      assert_select "#blob_header", /1 línea/
+      assert_select "#blob_raw[href=?]", "/ada/repositories/meelting/raw/docs/notes.txt"
+      assert_select "#blob_download[href=?]", "/ada/repositories/meelting/raw/docs/notes.txt?download=1"
     end
   end
 
@@ -40,7 +45,50 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
       get repository_blob_path("ada", "meelting", "LICENSE")
 
       assert_select "#license_summary", 0
-      assert_select "pre#blob"
+      assert_select "#blob[data-kind=text]"
+    end
+  end
+
+  test "embeds images, pdfs, video and audio through the raw endpoint" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: {
+        "logo.png" => PNG, "logo.svg" => %(<svg xmlns="http://www.w3.org/2000/svg"/>), "doc.pdf" => "%PDF-1.4\n",
+        "clip.mp4" => "\x00\x00\x00\x18ftypmp42".b, "song.mp3" => "ID3\x03\x00".b
+      })
+
+      { "logo.png" => "img", "logo.svg" => "img", "doc.pdf" => "iframe", "clip.mp4" => "video", "song.mp3" => "audio" }.each do |path_, element_|
+        get repository_blob_path("ada", "meelting", path_)
+
+        assert_response :success
+        assert_select "#blob #{element_}[src=?]", "/ada/repositories/meelting/raw/#{path_}"
+        assert_select "#blob_header", { text: /línea/, count: 0 }
+      end
+    end
+  end
+
+  test "renders csv and tsv files as tables" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "data.csv" => "name,age\nAda,36\n", "data.tsv" => "a\tb\n1\t2\n" })
+
+      get repository_blob_path("ada", "meelting", "data.csv")
+      assert_equal %w[name age], css_select("#blob[data-kind=table] thead th").map(&:text)
+      assert_equal %w[Ada 36], css_select("#blob[data-kind=table] tbody td").map(&:text)
+
+      get repository_blob_path("ada", "meelting", "data.tsv")
+      assert_equal %w[1 2], css_select("#blob[data-kind=table] tbody td").map(&:text)
+    end
+  end
+
+  test "binary and oversized files offer a download instead" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "app.bin" => "\x7FELF\x00\x01".b, "big.txt" => "a" * (Repository::Blob::MAX_TEXT_BYTES + 1) })
+
+      get repository_blob_path("ada", "meelting", "app.bin")
+      assert_select "#blob_unavailable", /archivo binario/
+      assert_select "#blob_unavailable a[href=?]", "/ada/repositories/meelting/raw/app.bin?download=1"
+
+      get repository_blob_path("ada", "meelting", "big.txt")
+      assert_select "#blob_unavailable", /demasiado grande/
     end
   end
 

@@ -43,6 +43,7 @@ Rails.application.routes.draw do
     get "stars", to: "users/stars#index", as: :user_stars
     resources :repositories, only: [], param: :slug do
       get "blob/*path", to: "repositories/blobs#show", as: :blob, format: false
+      get "raw/*path", to: "repositories/raws#show", as: :raw, format: false
       get "tree/*path", to: "repositories/trees#show", as: :tree, format: false
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false

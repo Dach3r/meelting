@@ -13,6 +13,14 @@ module RepositoryScoped
     params[:ref].presence || repository.default_branch
   end
 
+  def find_blob(repository)
+    sha = repository.commit_for(requested_ref(repository))
+    bytes = sha && repository.git.blob_at(sha, params[:path])
+    raise ActiveRecord::RecordNotFound unless bytes
+
+    Repository::Blob.new(path: params[:path], bytes: bytes)
+  end
+
   def load_code_view(path: nil)
     @tree = Repositories::ListTree.call(@repository, ref: requested_ref(@repository), path: path) or raise ActiveRecord::RecordNotFound
     @branches = @repository.git.branches
