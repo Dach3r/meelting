@@ -30,6 +30,13 @@ class Atoms::LinkButton::ComponentTest < ViewComponent::TestCase
     assert_not_includes link.attr("class").value, "border-ink"
   end
 
+  test "accent variant is lime" do
+    link = render_inline(Atoms::LinkButton::Component.new(href: "/go", variant: :accent)) { "Go" }.css("a")
+
+    assert_includes link.attr("class").value, "bg-lime"
+    assert_includes link.attr("class").value, "text-forest"
+  end
+
   test "raises on an unknown variant" do
     assert_raises(KeyError) do
       render_inline(Atoms::LinkButton::Component.new(href: "/go", variant: :nope)) { "Go" }

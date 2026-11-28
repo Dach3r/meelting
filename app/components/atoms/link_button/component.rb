@@ -6,7 +6,8 @@ module Atoms
       VARIANTS = {
         primary: "bg-forest text-lime hover:bg-forest-active",
         secondary: "border-ink bg-surface text-ink hover:bg-field",
-        soft: "bg-field text-ink hover:bg-cream-line"
+        soft: "bg-field text-ink hover:bg-cream-line",
+        accent: "bg-lime text-forest hover:bg-lime-soft"
       }.freeze
 
       SIZES = {

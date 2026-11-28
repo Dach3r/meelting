@@ -51,6 +51,7 @@ class Organisms::Navbar::ComponentTest < ViewComponent::TestCase
     assert_empty nav.css("a[href='/']")
     assert_empty nav.css("button[aria-label='#{I18n.t("navbar.notifications_label")}']")
     assert_empty nav.css("a[href='/repositories/new']")
+    assert_includes nav.css("a[href='/session/new']").attr("class").value, "bg-lime"
   end
 
   test "sign in link has the same height as the signed in controls" do
