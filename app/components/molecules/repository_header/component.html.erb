@@ -13,7 +13,7 @@
       </div>
     </div>
     <div class="flex gap-2">
-      <button type="button" disabled title="<%= t("repositories.code.assign_soon") %>" class="flex h-[38px] cursor-not-allowed items-center gap-2 rounded-full border border-edge px-3.5 text-sm font-medium">
+      <button type="button" disabled title="<%= t("repositories.code.assign_soon") %>" class="flex h-[38px] cursor-not-allowed items-center gap-2 rounded-full bg-field px-4 text-sm font-medium">
         <%= render Atoms::Icon::Component.new(name: :bot, class: "size-4", "stroke-width": 2) %><%= t("repositories.code.assign") %>
       </button>
       <%= render clone_menu %>
