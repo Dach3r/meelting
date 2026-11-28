@@ -5,7 +5,6 @@ class Molecules::RepositoryHeader::ComponentTest < ViewComponent::TestCase
     node = render_inline(Molecules::RepositoryHeader::Component.new(repository: repositories(:meelting)))
 
     assert_equal "Meelting", node.css("h1").text
-    assert_equal "m", node.css("[aria-hidden=true]").first.text
     assert_includes node.text, "Privado"
     assert_equal "Asignar issue a un agente", node.css("button[disabled]").text.strip
     assert node.at_css("#clone_menu")

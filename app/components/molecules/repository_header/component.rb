@@ -13,10 +13,6 @@ module Molecules
       def username
         repository.user.username
       end
-
-      def initial
-        repository.name.first.downcase
-      end
     end
   end
 end
