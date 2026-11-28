@@ -282,6 +282,11 @@
   }
 }
 
+@utility auth-halftone {
+  background-color: color-mix(in srgb, var(--color-lime) 13%, transparent);
+  mask: url("/auth-halftone.svg") left bottom / 1280px 800px no-repeat;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
