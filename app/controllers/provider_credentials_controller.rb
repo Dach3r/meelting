@@ -22,6 +22,7 @@ class ProviderCredentialsController < ApplicationController
   end
 
   private
+
   def provider_credential_params
     params.expect(provider_credential: [:api_key])
   end

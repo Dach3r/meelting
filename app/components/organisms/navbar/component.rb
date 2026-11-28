@@ -6,6 +6,7 @@ module Organisms
       end
 
       private
+
       attr_reader :authenticated
     end
   end

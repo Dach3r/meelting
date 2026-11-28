@@ -25,6 +25,7 @@ module Repositories
       end
 
       private
+
       def metadata
         Licensee::License.find(key)
       end
@@ -47,6 +48,7 @@ module Repositories
     end
 
     private
+
     attr_reader :repository
 
     def detect(sha)

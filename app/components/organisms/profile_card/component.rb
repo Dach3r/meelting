@@ -8,6 +8,7 @@ module Organisms
       end
 
       private
+
       attr_reader :user, :owner, :counts
 
       def total_count

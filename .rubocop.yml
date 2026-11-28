@@ -8,3 +8,7 @@ inherit_mode:
 AllCops:
   Exclude:
     - bin/docker-entrypoint
+
+Layout/EmptyLinesAroundAccessModifier:
+  Enabled: true
+  EnforcedStyle: around

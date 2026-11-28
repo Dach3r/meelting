@@ -17,6 +17,7 @@ module Repositories
     end
 
     private
+
     def license_for(path)
       license = Repositories::DetectLicense.call(@repository)
       license if license && !license.other? && license.path == path

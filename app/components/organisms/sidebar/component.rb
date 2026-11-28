@@ -7,6 +7,7 @@ module Organisms
       end
 
       private
+
       attr_reader :workspace, :user
 
       def current_page_in?(path)

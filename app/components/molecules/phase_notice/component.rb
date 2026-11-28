@@ -8,6 +8,7 @@ module Molecules
       end
 
       private
+
       attr_reader :title, :body, :phase
     end
   end

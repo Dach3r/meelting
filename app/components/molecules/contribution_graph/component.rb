@@ -9,6 +9,7 @@ module Molecules
       end
 
       private
+
       attr_reader :today
 
       def weeks

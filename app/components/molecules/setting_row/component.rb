@@ -8,6 +8,7 @@ module Molecules
       end
 
       private
+
       attr_reader :label, :label_for, :id
 
       def label_tag_name

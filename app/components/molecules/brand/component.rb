@@ -12,6 +12,7 @@ module Molecules
       end
 
       private
+
       attr_reader :tone, :compact
 
       def name_parts

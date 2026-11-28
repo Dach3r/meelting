@@ -13,6 +13,7 @@ module Molecules
       end
 
       private
+
       attr_reader :item, :href
 
       def kind

@@ -17,6 +17,7 @@ module Molecules
       end
 
       private
+
       attr_reader :label, :href, :icon, :current
 
       def classes

@@ -35,6 +35,7 @@ module ProviderCredentials
     end
 
     private
+
     attr_reader :credential, :request
 
     def verify

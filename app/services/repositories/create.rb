@@ -31,6 +31,7 @@ module Repositories
     end
 
     private
+
     attr_reader :repository, :git_class
 
     def build_on_disk

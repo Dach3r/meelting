@@ -22,6 +22,7 @@ module Molecules
       end
 
       private
+
       attr_reader :form, :attribute, :label, :icon, :input, :input_options
 
       def shell_classes

@@ -11,6 +11,7 @@ module Molecules
       end
 
       private
+
       attr_reader :title, :count, :preview, :link, :list, :html_options
 
       def body_tag

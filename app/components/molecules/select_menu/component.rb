@@ -11,6 +11,7 @@ module Molecules
       end
 
       private
+
       attr_reader :form, :attribute, :label, :icon, :options, :labelledby
 
       def selected_value

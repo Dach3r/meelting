@@ -9,6 +9,7 @@ module Organisms
       end
 
       private
+
       attr_reader :runs, :preview
 
       def visible_runs

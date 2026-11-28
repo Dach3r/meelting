@@ -23,6 +23,7 @@ module Workspace
     end
 
     private
+
     attr_reader :user, :scenario
 
     def no_repositories?

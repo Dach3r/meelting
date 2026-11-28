@@ -20,6 +20,7 @@ module Auth
     end
 
     private
+
     def user_params
       params.expect(user: %i[username first_name last_name email_address password])
     end

@@ -9,6 +9,7 @@ module Organisms
       end
 
       private
+
       attr_reader :items, :preview, :assign_href, :repositories_href
 
       def subtitle

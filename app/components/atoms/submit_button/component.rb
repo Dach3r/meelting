@@ -6,6 +6,7 @@ module Atoms
       end
 
       private
+
       attr_reader :html_options
 
       def classes

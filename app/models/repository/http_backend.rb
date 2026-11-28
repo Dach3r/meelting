@@ -27,6 +27,7 @@ class Repository
     end
 
     private
+
     attr_reader :repository
 
     def cgi_env(path, request, remote_user)

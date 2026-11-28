@@ -6,6 +6,7 @@ module Molecules
       end
 
       private
+
       attr_reader :access_token
 
       def field_id(scope)

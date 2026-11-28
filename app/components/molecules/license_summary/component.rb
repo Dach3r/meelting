@@ -6,6 +6,7 @@ module Molecules
       end
 
       private
+
       attr_reader :license
     end
   end

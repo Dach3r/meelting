@@ -7,6 +7,7 @@ module Molecules
       end
 
       private
+
       attr_reader :user, :compact
 
       def initial

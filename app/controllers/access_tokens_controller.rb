@@ -41,6 +41,7 @@ class AccessTokensController < ApplicationController
   end
 
   private
+
   def access_token_params
     params.expect(access_token: [:name, :expires_at, { scopes: [] }])
   end

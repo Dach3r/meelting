@@ -10,6 +10,7 @@ module Molecules
       end
 
       private
+
       attr_reader :current
 
       def tabs

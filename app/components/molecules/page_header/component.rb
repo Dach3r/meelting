@@ -13,6 +13,7 @@ module Molecules
       end
 
       private
+
       attr_reader :title, :subtitle, :icon, :initial, :level, :html_options
     end
   end
