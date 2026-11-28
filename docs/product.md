@@ -291,7 +291,7 @@ Done when: Meelting's repository lives in Meelting, with a push mirror to GitHub
 - [x] Navigation sidebar and Inbox home with placeholder data (see "Authenticated home and navigation")
 - [x] Create bare repositories on disk
 - [x] License on repository creation and license detection: "Add a license" selector on the new repository form (13 licenses from `licensee`), an "Initial commit" with `LICENSE` built with git plumbing, and the detected license shown in the Code view and above a recognized license file (see the "License templates and detection" decision)
-- [ ] Push and clone over HTTPS with a token (`git http-backend`). The push handler (post-receive or `git http-backend` wrapper) must call `Repository#touch_pushed`, so the repository page stops showing its empty state
+- [x] Push and clone over HTTPS with a token (`git http-backend`) at `/:username/:slug.git`. The Rails wrapper calls `Repository#touch_pushed` after a successful push, so the repository page stops showing its empty state
 - [ ] File browser with syntax highlighting, commit history and per-commit diff
 - [ ] Configurable push mirror to GitHub
 

@@ -14,7 +14,6 @@ All placeholder data lives in `app/services/workspace/placeholder_data.rb` and i
 | Phase 3 | Inbox "Approve" and "Failed" items, "In progress" runs and the sidebar counters (Inbox badge, Runs dot) come from runs, updated live with Turbo Streams. Remove `ITEMS`, `RUNS` and the `items` and `runs` methods. |
 | Phase 1 (mirror) | The mirror dot per repository and the "mirror failing" problem come from the real mirror status. Today every real repository reports `:none`. |
 | Phase 3 | The model key only shows up when it is needed: "Assign to agent" is disabled with a link to Settings while there is none. No banner and no Settings dot for the model key until then. |
-| Phase 1 (hosting) | The push handler must call `Repository#touch_pushed`, or the repository page keeps showing its empty state (push URL, commands and "Generate token"). |
 | Phase 3 | The "Docker is not responding" banner, once the sandbox can detect it. |
 | Last placeholder removed | Delete `PlaceholderData`, `Previewable#preview_scenario`, the `?preview` tests and the "Datos de ejemplo" labels. |
 
