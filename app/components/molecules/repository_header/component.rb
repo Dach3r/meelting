@@ -13,6 +13,10 @@ module Molecules
       def username
         repository.user.username
       end
+
+      def visibility_icon
+        repository.visibility_public? ? :globe : :lock
+      end
     end
   end
 end
