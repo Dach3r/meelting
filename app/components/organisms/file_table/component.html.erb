@@ -1,6 +1,6 @@
-<div id="file_table" class="overflow-hidden rounded-[14px] border border-line">
+<div id="file_table" class="overflow-clip rounded-[14px] border border-line">
   <% if (commit = tree.last_commit) %>
-    <div id="last_commit" class="flex items-center gap-3 bg-raised px-4 py-3">
+    <div id="last_commit" class="sticky top-[calc(var(--sticky-header-height)-2.25rem)] z-[1] flex items-center gap-3 bg-raised px-4 py-3 sm:top-[calc(var(--sticky-header-height)-3.5rem)]">
       <span class="grid size-6 flex-none place-items-center rounded-full bg-lime text-xs font-bold text-on-lime" aria-hidden="true"><%= author(commit).first.upcase %></span>
       <strong class="font-semibold"><%= author(commit) %></strong>
       <span class="min-w-0 flex-1 truncate text-muted"><%= commit.subject %></span>
