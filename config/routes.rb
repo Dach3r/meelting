@@ -24,6 +24,12 @@ Rails.application.routes.draw do
 
   resources :access_tokens, only: %i[index new create update destroy]
   resources :repositories, only: %i[new create]
+  scope ":username/:repository_slug.git", module: :repositories, format: false,
+    constraints: { username: /[a-z][a-z0-9_]*/, repository_slug: /[a-z0-9][a-z0-9._-]*/ } do
+    get "info/refs", to: "git_http#info_refs", as: :repository_git_info_refs
+    post "git-upload-pack", to: "git_http#upload_pack", as: :repository_git_upload_pack
+    post "git-receive-pack", to: "git_http#receive_pack", as: :repository_git_receive_pack
+  end
   scope ":username", constraints: { username: /[a-z][a-z0-9_]*/ } do
     get "repositories", to: "repositories#index", as: :user_repositories
     resources :repositories, only: [], param: :slug do
