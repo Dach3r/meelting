@@ -32,6 +32,7 @@
   --color-ring: var(--color-forest);
   --color-selected: var(--color-forest);
   --color-on-selected: #ffffff;
+  --color-selected-icon: var(--color-lime);
   --color-selected-chip: var(--color-lime);
   --color-on-selected-chip: var(--color-forest);
 }
@@ -65,6 +66,7 @@
       --color-ring: var(--color-lime);
       --color-selected: var(--color-lime);
       --color-on-selected: var(--color-forest);
+      --color-selected-icon: var(--color-forest);
       --color-selected-chip: var(--color-forest);
       --color-on-selected-chip: var(--color-lime);
     }

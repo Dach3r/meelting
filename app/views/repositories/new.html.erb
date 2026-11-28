@@ -25,7 +25,7 @@
     <%= render Molecules::SettingRow::Component.new(label: Repository.human_attribute_name(:visibility), id: "repository_visibility_label") do %>
       <div class="flex h-16 gap-1 rounded-full bg-field p-2" role="radiogroup" aria-labelledby="repository_visibility_label">
         <% { private: :lock, public: :globe }.each do |visibility, icon| %>
-          <label class="flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full text-[17px] font-semibold text-muted has-checked:bg-selected has-checked:text-on-selected has-focus-visible:ring-4 has-focus-visible:ring-ring/30 [&:has(:checked)_svg]:text-lime">
+          <label class="flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full text-[17px] font-semibold text-muted has-checked:bg-selected has-checked:text-on-selected has-focus-visible:ring-4 has-focus-visible:ring-ring/30 [&:has(:checked)_svg]:text-selected-icon">
             <%= form.radio_button :visibility, visibility, class: "sr-only" %>
             <%= render Atoms::Icon::Component.new(name: icon, class: "size-[18px]", "stroke-width": 2) %>
             <span><%= t("repositories.visibilities.#{visibility}") %></span>
