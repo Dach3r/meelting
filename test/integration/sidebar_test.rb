@@ -22,6 +22,15 @@ class SidebarTest < ActionDispatch::IntegrationTest
     assert_select "body[data-sidebar-expanded]"
   end
 
+  test "opens the sidebar by default for guests unless they collapsed it" do
+    get user_path("alan")
+    assert_select "body[data-sidebar-expanded]"
+
+    cookies[ApplicationHelper::SIDEBAR_COOKIE] = "0"
+    get user_path("alan")
+    assert_select "body[data-sidebar-expanded]", count: 0
+  end
+
   test "the sidebar is absent for guests" do
     get unauthenticated_root_path
 

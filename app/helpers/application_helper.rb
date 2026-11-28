@@ -3,6 +3,8 @@ module ApplicationHelper
   SIDEBAR_COOKIE = "sidebar_expanded".freeze
 
   def sidebar_expanded?
+    return !authenticated? unless cookies.key?(SIDEBAR_COOKIE)
+
     cookies[SIDEBAR_COOKIE] == "1"
   end
 
