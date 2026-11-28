@@ -1,16 +1,19 @@
 <div class="lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-21.5 lg:flex-col lg:transition-[width] lg:duration-200 lg:ease-out lg:group-data-sidebar-expanded/shell:w-66 motion-reduce:transition-none" data-controller="sidebar" data-sidebar-cookie-value="<%= ApplicationHelper::SIDEBAR_COOKIE %>">
 <div class="flex items-center justify-between px-5 pb-3 pt-6 lg:hidden">
   <%= render Molecules::Brand::Component.new(tone: :light) %>
+  <% if user %>
   <button type="button" class="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-forest-active px-4 text-[15px] font-semibold text-white" aria-expanded="false" aria-controls="sidebar-menu" data-sidebar-target="menuButton" data-action="sidebar#menu">
     <%= t("sidebar.menu") %>
     <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-4") %>
   </button>
+  <% end %>
 </div>
 
 <nav class="hidden h-full flex-col px-4 py-[22px] lg:flex lg:group-data-sidebar-expanded/shell:hidden" aria-label="<%= t("sidebar.label") %>">
   <div class="mb-5 flex h-[54px] items-center justify-center">
     <%= render Molecules::Brand::Component.new(tone: :light, compact: true) %>
   </div>
+  <% if user %>
   <div class="flex flex-col gap-1">
     <%= render Molecules::RailItem::Component.new(label: t("sidebar.inbox"), href: root_path, icon: :inbox, current: current_page_in?(root_path)) do |item| %>
       <% if workspace.inbox_count.positive? %>
@@ -24,13 +27,16 @@
     <% end %>
     <%= render Molecules::RailItem::Component.new(label: t("sidebar.repositories"), href: user_repositories_path(user.username), icon: :folder_git_2, current: current_page_in?(user_repositories_path(user.username))) %>
   </div>
+  <% end %>
   <div class="mt-auto flex flex-col gap-1 pt-8">
     <button type="button" class="flex h-11 cursor-pointer items-center justify-center rounded-xl text-forest-muted hover:bg-forest-active/50" aria-label="<%= t("sidebar.expand") %>" data-action="sidebar#expand">
       <%= render Atoms::Icon::Component.new(name: :chevrons_right, class: "size-5", "stroke-width": 1.75) %>
     </button>
+    <% if user %>
     <div class="mt-2">
       <%= render Molecules::UserMenu::Component.new(user: user, compact: true) %>
     </div>
+    <% end %>
   </div>
 </nav>
 
@@ -38,10 +44,11 @@
   <div class="mb-5 hidden h-[54px] items-center px-[18px] lg:flex">
     <%= render Molecules::Brand::Component.new(tone: :light) %>
   </div>
-  <% if workspace.placeholder? %>
+  <% if workspace&.placeholder? %>
     <span class="mb-2 ml-4 self-start rounded-full border border-dashed border-forest-muted px-2.5 py-0.5 text-xs font-medium text-forest-soft"><%= t("sidebar.preview") %></span>
   <% end %>
 
+  <% if user %>
   <div class="flex flex-col gap-1">
     <%= render Molecules::NavItem::Component.new(label: t("sidebar.inbox"), href: root_path, icon: :inbox, current: current_page_in?(root_path)) do |item| %>
       <% if workspace.inbox_count.positive? %>
@@ -57,15 +64,18 @@
 
     <%= render Molecules::NavItem::Component.new(label: t("sidebar.repositories"), href: user_repositories_path(user.username), icon: :folder_git_2, current: current_page_in?(user_repositories_path(user.username))) %>
   </div>
+  <% end %>
 
   <div class="mt-auto flex flex-col gap-1 pt-8">
     <button type="button" class="hidden h-11 cursor-pointer items-center gap-3.5 rounded-xl px-4 text-left text-sm font-medium text-forest-muted hover:bg-forest-active/50 lg:flex" data-action="sidebar#collapse">
       <%= render Atoms::Icon::Component.new(name: :chevrons_left, class: "mx-px size-5 shrink-0", "stroke-width": 1.75) %>
       <span><%= t("sidebar.collapse") %></span>
     </button>
+    <% if user %>
     <div class="mt-2">
       <%= render Molecules::UserMenu::Component.new(user: user) %>
     </div>
+    <% end %>
   </div>
 </nav>
 </div>

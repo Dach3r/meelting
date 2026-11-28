@@ -59,4 +59,13 @@ class Organisms::Sidebar::ComponentTest < ViewComponent::TestCase
 
     assert_equal 2, node.css("a[href='/#{users(:one).username}/repositories']").count { |link_| link_.text.strip == I18n.t("sidebar.repositories") || link_["aria-label"] == I18n.t("sidebar.repositories") }
   end
+
+  test "shows only the brand and the width toggle to guests" do
+    node = render_inline(Organisms::Sidebar::Component.new(user: nil))
+
+    assert_equal ApplicationHelper::APP_NAME, node.css("#sidebar-menu a[href='/']").first["aria-label"]
+    assert_equal 1, node.css("button[data-action='sidebar#expand']").size
+    assert_empty node.css("button[data-action='sidebar#menu']")
+    assert_empty node.css("a[href='/runs'], a[href='/session/new'], details")
+  end
 end

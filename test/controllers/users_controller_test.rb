@@ -12,6 +12,10 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Secciones del perfil'] a[aria-current=page]", text: "Resumen"
     assert_select "#contributions"
     assert_select "main.rounded-\\[28px\\].bg-surface"
+    assert_select "[data-controller=sidebar]"
+    assert_select "nav[aria-label='#{I18n.t("sidebar.label")}'] a[href=?]", runs_path, count: 0
+    assert_select "header button[aria-label=?]", I18n.t("navbar.search_label")
+    assert_select "header a[href=?]", new_session_path
   end
 
   test "shows all repositories and the edit link to the owner" do

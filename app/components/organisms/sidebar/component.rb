@@ -1,7 +1,7 @@
 module Organisms
   module Sidebar
     class Component < ViewComponent::Base
-      def initialize(workspace:, user:)
+      def initialize(user:, workspace: nil)
         @workspace = workspace
         @user = user
       end

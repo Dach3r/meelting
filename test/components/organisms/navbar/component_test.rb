@@ -43,6 +43,16 @@ class Organisms::Navbar::ComponentTest < ViewComponent::TestCase
     assert_empty guest.css("a[href='/repositories/new']")
   end
 
+  test "guests inside the app shell get search and sign in instead of notifications and new repository" do
+    nav = render_inline(Organisms::Navbar::Component.new(authenticated: false, shell: true))
+
+    assert_equal 1, nav.css("button[aria-label='#{I18n.t("navbar.search_label")}']").size
+    assert_equal 1, nav.css("a[href='/session/new']").size
+    assert_empty nav.css("a[href='/']")
+    assert_empty nav.css("button[aria-label='#{I18n.t("navbar.notifications_label")}']")
+    assert_empty nav.css("a[href='/repositories/new']")
+  end
+
   test "sign in link has the same height as the signed in controls" do
     link = render_inline(Organisms::Navbar::Component.new(authenticated: false)).css("a[href='/session/new']")
 
