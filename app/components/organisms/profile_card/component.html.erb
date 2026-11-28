@@ -8,7 +8,7 @@
   </div>
 
   <% if owner %>
-    <%= render Atoms::LinkButton::Component.new(href: helpers.edit_profile_path, variant: :secondary, size: :sm, class: "w-full border-line") do %><%= t("users.profile_card.edit") %><% end %>
+    <%= render Atoms::LinkButton::Component.new(href: helpers.edit_profile_path, variant: :secondary, size: :sm, class: "w-full border-transparent bg-field hover:bg-cream-line") do %><%= t("users.profile_card.edit") %><% end %>
   <% end %>
 
   <% if user.bio %>

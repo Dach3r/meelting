@@ -23,8 +23,8 @@ module Molecules
 
       def tab_classes(tab)
         class_names(
-          "-mb-px flex h-12 items-center gap-2 border-b-2 px-3.5 text-[15px] whitespace-nowrap",
-          tab.key == current ? "border-lime-deep font-semibold text-ink dark:border-lime" : "border-transparent font-medium text-muted hover:text-ink"
+          "flex h-10 items-center gap-2 rounded-full px-4 text-[15px] whitespace-nowrap transition-colors",
+          tab.key == current ? "bg-field font-semibold text-ink" : "font-medium text-muted hover:bg-field hover:text-ink"
         )
       end
     end
