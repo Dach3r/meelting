@@ -13,13 +13,12 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
     assert_empty node.css("#clone_token_notice")
   end
 
-  test "links editors and archives of the current ref" do
+  test "links archives of the current ref" do
     node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), ref: "feature/x", git_token: access_tokens(:git)))
 
-    assert_equal "vscode://vscode.git/clone?url=http%3A%2F%2Ftest.host%2Fada%2Fmeelting.git", node.css("[data-editor=vscode]").attr("href").value
-    assert_equal "cursor://vscode.git/clone?url=http%3A%2F%2Ftest.host%2Fada%2Fmeelting.git", node.css("[data-editor=cursor]").attr("href").value
     assert_equal "/ada/repositories/meelting/archive/feature/x.zip", node.css("[data-archive=zip]").attr("href").value
     assert_equal "/ada/repositories/meelting/archive/feature/x.tar.gz", node.css("[data-archive='tar.gz']").attr("href").value
+    assert_equal 2, node.css("#clone_actions a").size
     assert_equal ["main"], node.css("#clone_stats dd").map(&:text)
   end
 

@@ -82,10 +82,6 @@ en:
       token_expiring: "Your token “%{name}” expires in %{time}."
       token_renew: "Renew"
       actions: "Other ways to get the code"
-      open_in: "Open in %{editor}"
-      editors:
-        vscode: "VS Code"
-        cursor: "Cursor"
       download: "Download %{kind}"
       formats:
         zip: "ZIP"

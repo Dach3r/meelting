@@ -1,7 +1,6 @@
 module Molecules
   module CloneMenu
     class Component < ViewComponent::Base
-      EDITORS = %i[vscode cursor].freeze
       ARCHIVE_FORMATS = Repository::Git::ARCHIVE_FORMATS
 
       def initialize(repository:, ref: nil, size: nil, branches_count: nil, git_token: nil)
@@ -34,10 +33,6 @@ module Molecules
         elsif git_token.expiring_soon?
           :expiring
         end
-      end
-
-      def editor_url(editor)
-        "#{editor}://vscode.git/clone?url=#{ERB::Util.url_encode(remote_url)}"
       end
 
       def archive_path(format)
