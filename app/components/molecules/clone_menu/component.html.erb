@@ -2,7 +2,7 @@
   <summary class="flex h-[38px] cursor-pointer list-none items-center gap-1.5 rounded-full bg-lime px-4 text-sm font-semibold text-on-lime [&::-webkit-details-marker]:hidden">
     <%= t("repositories.clone_menu.trigger") %><%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5", "stroke-width": 2.4) %>
   </summary>
-  <div class="absolute top-full right-0 z-20 mt-2 flex w-[min(400px,calc(100vw-2rem))] flex-col rounded-[14px] border border-line bg-surface shadow-xl">
+  <div class="absolute top-full right-0 z-20 mt-2 flex w-[min(400px,calc(100vw-2rem))] flex-col rounded-[14px] border border-line bg-surface shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]">
     <section class="flex flex-col gap-2.5 p-4">
       <p class="flex items-center gap-2 text-sm font-semibold">
         <%= render Atoms::Icon::Component.new(name: :square_terminal, class: "size-4", "stroke-width": 2) %><%= t("repositories.clone_menu.https") %>
@@ -40,9 +40,15 @@
     <% end %>
     <nav id="clone_actions" aria-label="<%= t("repositories.clone_menu.actions") %>" class="flex flex-col gap-0.5 border-t border-line p-2">
       <% ARCHIVE_FORMATS.each do |format| %>
-        <%= link_to archive_path(format), data: { archive: format, turbo: false }, class: "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-raised" do %>
-          <%= render Atoms::Icon::Component.new(name: :download, class: "size-4 text-muted", "stroke-width": 2) %><%= t("repositories.clone_menu.download", kind: t("repositories.clone_menu.formats.#{format.tr(".", "_")}")) %>
-          <span class="ml-auto font-mono text-xs text-muted"><%= ref %></span>
+        <%= link_to archive_path(format), data: { archive: format, turbo: false }, class: "group flex items-center gap-3 rounded-[10px] px-2 py-1.5 text-sm font-medium transition-colors hover:bg-raised" do %>
+          <span class="grid size-8 flex-none place-items-center rounded-lg bg-raised text-muted transition-colors group-hover:bg-lime group-hover:text-on-lime">
+            <%= render Atoms::Icon::Component.new(name: :file_archive, class: "size-4", "stroke-width": 2) %>
+          </span>
+          <span class="min-w-0 flex-1 truncate"><%= t("repositories.clone_menu.download", kind: t("repositories.clone_menu.formats.#{format.tr(".", "_")}")) %></span>
+          <span class="flex max-w-[40%] flex-none items-center gap-1 rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">
+            <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-3 flex-none", "stroke-width": 2) %><span class="truncate"><%= ref %></span>
+          </span>
+          <%= render Atoms::Icon::Component.new(name: :download, class: "size-4 flex-none text-muted opacity-0 transition-opacity group-hover:opacity-100", "stroke-width": 2) %>
         <% end %>
       <% end %>
     </nav>
