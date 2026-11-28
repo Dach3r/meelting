@@ -8,11 +8,11 @@ class Molecules::Brand::ComponentTest < ViewComponent::TestCase
     assert_equal "{meeltıng}", brand.css("a").text.gsub(/\s/, "")
   end
 
-  test "dark tone uses ink text, forest braces and a deep lime i dot" do
+  test "dark tone uses ink text with deep accent braces and i dot" do
     brand = render_inline(Molecules::Brand::Component.new(tone: :dark))
 
     assert_includes brand.css("a").attr("class").value, "text-ink"
-    assert_equal 2, brand.css("span.text-forest").size
+    assert_equal 2, brand.css("span.text-lime-deep").size
     assert_equal 1, brand.css("span.rounded-full.bg-lime-deep").size
   end
 

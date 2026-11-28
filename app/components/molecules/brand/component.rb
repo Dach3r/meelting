@@ -3,7 +3,7 @@ module Molecules
     class Component < ViewComponent::Base
       TONES = {
         light: { name: "text-ink", brace: "text-lime-deep dark:text-lime", dot: "bg-lime-deep dark:bg-lime", mark: "bg-ink" },
-        dark: { name: "text-ink", brace: "text-forest dark:text-lime", dot: "bg-lime-deep", mark: "bg-ink" }
+        dark: { name: "text-ink", brace: "text-lime-deep dark:text-lime", dot: "bg-lime-deep", mark: "bg-ink" }
       }.freeze
 
       def initialize(tone: :dark, compact: false)

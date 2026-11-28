@@ -1,47 +1,49 @@
 @import "tailwindcss";
 
-/* "Piedra": warm stone neutrals with a pastel sand accent, light shell. Token names predate the palette. */
+/* "Gris CI": pure greys with a green accent, light shell. Token names predate the palette. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-forest: #27201b;
-  --color-forest-active: #3c342d;
-  --color-forest-muted: #736a63;
-  --color-forest-soft: #cac2bd;
-  --color-lime: #e4d0c1;
-  --color-lime-soft: #f3e5da;
-  --color-lime-deep: #745b47;
-  --color-cream: #f6f1ee;
-  --color-cream-line: #e0d9d4;
-  --color-ink: #312a23;
-  --color-line: #eae5e1;
-  --color-line-soft: #f2eeea;
-  --color-edge: #e0d9d4;
-  --color-raised: #f9f5f1;
-  --color-dashed: #b4aca7;
+  --color-forest: #1f1f1f;
+  --color-forest-active: #383838;
+  --color-forest-muted: #5b5b5b;
+  --color-forest-soft: #bebebe;
+  --color-lime: #057743;
+  --color-lime-soft: #cff2da;
+  --color-lime-deep: #2a8a55;
+  --color-cream: #e3e3e3;
+  --color-cream-line: #d7d7d7;
+  --color-ink: #1b1b1b;
+  --color-line: #d7d7d7;
+  --color-line-soft: #ebebeb;
+  --color-edge: #b7b7b7;
+  --color-raised: #f3f3f3;
+  --color-dashed: #a4a4a4;
   --color-danger: #b3251f;
   --color-danger-soft: #fbe4e2;
   --color-danger-bright: #ff7a66;
-  --color-info: #2f7fd1;
+  --color-info: #2171cc;
   --color-info-soft: #7cc4ff;
-  --color-warn: #f5a524;
+  --color-warn: #d98b09;
 
   --color-shell: var(--color-cream);
-  --color-shell-active: #ebe3dd;
+  --color-shell-active: #d2d2d2;
   --color-canvas: var(--color-cream);
-  --color-surface: #fdfbfa;
-  --color-field: var(--color-cream);
-  --color-chip: var(--color-forest);
+  --color-surface: #fdfdfd;
+  --color-field: #eeeeee;
+  --color-chip: #eeeeee;
   --color-muted: var(--color-forest-muted);
-  --color-ring: var(--color-forest);
+  --color-ring: var(--color-lime);
   --color-selected: var(--color-forest);
-  --color-on-selected: #fdfbfa;
-  --color-selected-icon: var(--color-lime);
+  --color-on-selected: #ffffff;
+  --color-selected-icon: var(--color-lime-soft);
   --color-selected-chip: var(--color-lime);
-  --color-on-selected-chip: var(--color-forest);
+  --color-on-selected-chip: #ffffff;
+  --color-on-lime: #ffffff;
+  --color-on-forest: #ffffff;
 }
 
-/* Dark mode: the user's theme (data-theme on <html>), else the OS setting. "Piedra" dark palette. */
+/* Dark mode: the user's theme (data-theme on <html>), else the OS setting. "Gris CI" dark palette. */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
     @slot;
@@ -58,37 +60,39 @@
   :root {
     @variant dark {
       color-scheme: dark;
-      --color-forest: #292623;
-      --color-forest-active: #433b35;
-      --color-forest-muted: #8e847d;
-      --color-forest-soft: #aca29b;
-      --color-lime: #ddcabb;
-      --color-lime-soft: #eeded1;
-      --color-lime-deep: #9d8b7d;
-      --color-ink: #ede6e1;
-      --color-line: #342e29;
-      --color-line-soft: #2f2924;
-      --color-edge: #3b342e;
-      --color-raised: #27221e;
-      --color-cream-line: #332c27;
-      --color-dashed: #5b544e;
+      --color-forest: #373737;
+      --color-forest-active: #444444;
+      --color-forest-muted: #868686;
+      --color-forest-soft: #b4b4b4;
+      --color-lime: #6ad895;
+      --color-lime-soft: #9bedb8;
+      --color-lime-deep: #3f9b65;
+      --color-ink: #f0f0f0;
+      --color-line: #3a3a3a;
+      --color-line-soft: #2a2a2a;
+      --color-edge: #4f4f4f;
+      --color-raised: #292929;
+      --color-cream-line: #3a3a3a;
+      --color-dashed: #636363;
       --color-danger: #f08b80;
       --color-danger-soft: #372424;
-      --color-info: #7fb2ee;
-      --color-warn: #e5b65e;
-      --color-shell: #1a1614;
-      --color-shell-active: #2c2622;
-      --color-canvas: #1a1614;
-      --color-surface: #231e1b;
-      --color-field: #2c2622;
-      --color-chip: #332c27;
+      --color-info: #67b0f9;
+      --color-warn: #f6b84d;
+      --color-shell: #0d0d0d;
+      --color-shell-active: #2c2c2c;
+      --color-canvas: #0d0d0d;
+      --color-surface: #1f1f1f;
+      --color-field: #2c2c2c;
+      --color-chip: #373737;
       --color-muted: var(--color-forest-soft);
       --color-ring: var(--color-lime);
       --color-selected: var(--color-lime);
-      --color-on-selected: var(--color-forest);
-      --color-selected-icon: var(--color-forest);
+      --color-on-selected: var(--color-on-lime);
+      --color-selected-icon: var(--color-on-lime);
       --color-selected-chip: var(--color-forest);
       --color-on-selected-chip: var(--color-lime);
+      --color-on-lime: #051b0e;
+      --color-on-forest: var(--color-lime);
     }
   }
 }

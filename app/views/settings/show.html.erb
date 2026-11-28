@@ -9,13 +9,13 @@
   <ul class="m-0 flex list-none flex-col border-t border-line p-0">
     <li class="border-b border-line">
       <%= link_to access_tokens_path, class: "flex items-center gap-4 py-5 text-ink" do %>
-        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-lime text-forest" aria-hidden="true"><%= render Atoms::Icon::Component.new(name: :key_round, class: "size-[18px]", "stroke-width": 2) %></span>
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-lime text-on-lime" aria-hidden="true"><%= render Atoms::Icon::Component.new(name: :key_round, class: "size-[18px]", "stroke-width": 2) %></span>
         <span class="flex-1 text-[17px] font-bold"><%= t("placeholders.settings.access_tokens") %></span>
         <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-[18px] text-muted", "stroke-width": 2) %>
       <% end %>
     </li>
     <li class="flex flex-wrap items-center gap-4 border-b border-line py-5" id="model_keys">
-      <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-lime text-forest" aria-hidden="true"><%= render Atoms::Icon::Component.new(name: :bot, class: "size-[18px]", "stroke-width": 2) %></span>
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-lime text-on-lime" aria-hidden="true"><%= render Atoms::Icon::Component.new(name: :bot, class: "size-[18px]", "stroke-width": 2) %></span>
       <div class="flex min-w-0 flex-[1_1_240px] flex-col gap-0.5">
         <span class="text-[17px] font-bold"><%= t("placeholders.settings.model_keys") %></span>
         <span class="text-sm text-muted">
@@ -34,7 +34,7 @@
       </div>
     </li>
     <li class="flex flex-wrap items-center gap-4 border-b border-line py-5" id="theme">
-      <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-lime text-forest" aria-hidden="true"><%= render Atoms::Icon::Component.new(name: :sun_moon, class: "size-[18px]", "stroke-width": 2) %></span>
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-lime text-on-lime" aria-hidden="true"><%= render Atoms::Icon::Component.new(name: :sun_moon, class: "size-[18px]", "stroke-width": 2) %></span>
       <span class="flex-[1_1_240px] text-[17px] font-bold" id="theme_label"><%= t("placeholders.settings.theme") %></span>
       <%= form_with url: theme_path, method: :patch, class: "flex flex-wrap gap-2", role: "group", aria: { labelledby: "theme_label" }, data: { controller: "theme" } do %>
         <% { system: :monitor, light: :sun, dark: :moon }.each do |theme, icon| %>

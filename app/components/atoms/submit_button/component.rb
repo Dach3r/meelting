@@ -11,7 +11,7 @@ module Atoms
 
       def classes
         class_names(
-          "nb-btn flex h-16 w-full bg-lime px-6 text-[17px] text-forest hover:bg-lime-soft",
+          "nb-btn flex h-16 w-full bg-lime px-6 text-[17px] text-on-lime hover:bg-lime/85",
           html_options[:class]
         )
       end

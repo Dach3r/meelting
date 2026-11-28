@@ -2,8 +2,8 @@ module Molecules
   module InboxRow
     class Component < ViewComponent::Base
       KINDS = {
-        approve: { tone: :neutral, icon: :check, button: :primary, tile: "bg-lime text-forest" },
-        merge: { tone: :neutral, icon: :git_pull_request, button: :primary, tile: "bg-lime text-forest" },
+        approve: { tone: :neutral, icon: :check, button: :primary, tile: "bg-lime text-on-lime" },
+        merge: { tone: :neutral, icon: :git_pull_request, button: :primary, tile: "bg-lime text-on-lime" },
         failed: { tone: :bad, icon: :x, button: :secondary, tile: "bg-danger-soft text-danger" }
       }.freeze
 

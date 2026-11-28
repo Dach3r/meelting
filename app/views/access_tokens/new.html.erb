@@ -34,7 +34,7 @@
   </div>
 
   <div class="flex items-center gap-4">
-    <%= form.submit t(".submit"), class: "nb-btn h-14 flex-1 bg-forest px-6 text-[17px] text-lime hover:bg-forest-active" %>
+    <%= form.submit t(".submit"), class: "nb-btn h-14 flex-1 bg-forest px-6 text-[17px] text-on-forest hover:bg-forest-active" %>
     <%= render Atoms::LinkButton::Component.new(href: access_tokens_path, variant: :secondary, size: :lg) do %><%= t(".cancel") %><% end %>
   </div>
 <% end %>

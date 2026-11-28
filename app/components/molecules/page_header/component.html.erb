@@ -1,6 +1,6 @@
 <%= tag.div **html_options, class: class_names("flex flex-wrap items-center gap-4", html_options[:class]) do %>
   <% if icon || initial %>
-    <span class="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-lime text-lg font-bold text-ink dark:text-forest" aria-hidden="true">
+    <span class="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-lime text-lg font-bold text-on-lime" aria-hidden="true">
       <%= icon ? render(Atoms::Icon::Component.new(name: icon, class: "size-[22px]", "stroke-width": 1.75)) : initial %>
     </span>
   <% end %>

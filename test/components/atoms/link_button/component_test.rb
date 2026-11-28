@@ -13,7 +13,7 @@ class Atoms::LinkButton::ComponentTest < ViewComponent::TestCase
     link = render_inline(Atoms::LinkButton::Component.new(href: "/go")) { "Go" }.css("a")
 
     assert_includes link.attr("class").value, "bg-forest"
-    assert_includes link.attr("class").value, "text-lime"
+    assert_includes link.attr("class").value, "text-on-forest"
   end
 
   test "secondary variant is outlined" do
@@ -34,7 +34,7 @@ class Atoms::LinkButton::ComponentTest < ViewComponent::TestCase
     link = render_inline(Atoms::LinkButton::Component.new(href: "/go", variant: :accent)) { "Go" }.css("a")
 
     assert_includes link.attr("class").value, "bg-lime"
-    assert_includes link.attr("class").value, "text-forest"
+    assert_includes link.attr("class").value, "text-on-lime"
   end
 
   test "raises on an unknown variant" do

@@ -17,7 +17,7 @@
   <div class="flex flex-col gap-1">
     <%= render Molecules::RailItem::Component.new(label: t("sidebar.inbox"), href: root_path, icon: :inbox, current: current_page_in?(root_path)) do |item| %>
       <% if workspace.inbox_count.positive? %>
-        <% item.with_badge do %><span class="absolute top-[7px] right-[5px] h-4 min-w-4 rounded-full bg-lime px-1 text-center text-[11px] leading-4 font-bold text-forest" aria-label="<%= t("sidebar.inbox_pending", count: workspace.inbox_count) %>"><%= workspace.inbox_count %></span><% end %>
+        <% item.with_badge do %><span class="absolute top-[7px] right-[5px] h-4 min-w-4 rounded-full bg-lime px-1 text-center text-[11px] leading-4 font-bold text-on-lime" aria-label="<%= t("sidebar.inbox_pending", count: workspace.inbox_count) %>"><%= workspace.inbox_count %></span><% end %>
       <% end %>
     <% end %>
     <%= render Molecules::RailItem::Component.new(label: t("sidebar.runs"), href: runs_path, icon: :play, current: current_page_in?(runs_path)) do |item| %>
@@ -52,7 +52,7 @@
   <div class="flex flex-col gap-1">
     <%= render Molecules::NavItem::Component.new(label: t("sidebar.inbox"), href: root_path, icon: :inbox, current: current_page_in?(root_path)) do |item| %>
       <% if workspace.inbox_count.positive? %>
-        <% item.with_trailing do %><span class="h-[22px] min-w-[22px] rounded-full bg-lime px-[7px] text-center text-xs leading-[22px] font-bold text-forest" aria-label="<%= t("sidebar.inbox_pending", count: workspace.inbox_count) %>"><%= workspace.inbox_count %></span><% end %>
+        <% item.with_trailing do %><span class="h-[22px] min-w-[22px] rounded-full bg-lime px-[7px] text-center text-xs leading-[22px] font-bold text-on-lime" aria-label="<%= t("sidebar.inbox_pending", count: workspace.inbox_count) %>"><%= workspace.inbox_count %></span><% end %>
       <% end %>
     <% end %>
 
