@@ -32,7 +32,7 @@ class Organisms::Sidebar::ComponentTest < ViewComponent::TestCase
     node = render_inline(Organisms::Sidebar::Component.new(workspace: workspace, user: users(:one)))
 
     rail = node.css("nav:not(#sidebar-menu)").first
-    assert_equal [I18n.t("sidebar.inbox"), I18n.t("sidebar.runs"), I18n.t("sidebar.repositories")], rail.css("a[aria-label]").map { |link_| link_["aria-label"] }.drop(1).first(3)
+    assert_equal [I18n.t("sidebar.inbox"), I18n.t("sidebar.runs")], rail.css("a[aria-label]").map { |link_| link_["aria-label"] }.drop(1).first(2)
     assert_equal I18n.t("sidebar.expand"), rail.css("button[data-action='sidebar#expand']").first["aria-label"]
     assert_equal 1, node.css("#sidebar-menu button[data-action='sidebar#collapse']").size
     assert_equal ApplicationHelper::SIDEBAR_COOKIE, node.css("[data-controller=sidebar]").first["data-sidebar-cookie-value"]
@@ -54,10 +54,10 @@ class Organisms::Sidebar::ComponentTest < ViewComponent::TestCase
     assert_empty node.css("[id^=sidebar-repository-]")
   end
 
-  test "links my repositories in both modes" do
+  test "does not link my repositories in either mode" do
     node = render_inline(Organisms::Sidebar::Component.new(workspace: workspace, user: users(:one)))
 
-    assert_equal 2, node.css("a[href='/#{users(:one).username}/repositories']").count { |link_| link_.text.strip == I18n.t("sidebar.repositories") || link_["aria-label"] == I18n.t("sidebar.repositories") }
+    assert_empty node.css("a[href='/#{users(:one).username}/repositories']")
   end
 
   test "shows only the brand and the width toggle to guests" do
