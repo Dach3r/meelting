@@ -4,6 +4,9 @@
     <div class="flex min-w-0 flex-col gap-0.5 lg:w-full lg:items-center">
       <h1 class="text-2xl leading-tight font-bold tracking-[-0.01em] text-balance lg:text-center lg:text-[28px]"><%= user.full_name %></h1>
       <p class="text-base text-muted wrap-break-word lg:text-center">@<%= user.username %></p>
+      <% if !private_view && user.job_title.present? %>
+        <p class="mt-1.5 text-sm font-medium leading-snug text-ink wrap-anywhere lg:text-center" id="profile_job_title"><%= user.job_title %></p>
+      <% end %>
     </div>
   </div>
 
@@ -12,23 +15,22 @@
   <% end %>
 
   <% unless private_view %>
-    <ul class="m-0 flex list-none flex-col gap-3 rounded-[18px] border border-line bg-field p-4 text-sm">
-      <li class="flex items-start gap-3">
-        <%= render Atoms::Icon::Component.new(name: :calendar, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
-        <span><%= t("users.profile_card.member_since", date: l(user.created_at.to_date, format: :month_year)) %></span>
-      </li>
-      <% if user.country %>
-        <li class="flex items-start gap-3">
-          <%= render Atoms::Icon::Component.new(name: :map_pin, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
-          <span id="profile_country"><%= user.country.display_name %></span>
-        </li>
+    <div class="flex min-w-0 flex-col gap-4">
+      <% if user.bio.present? %>
+        <p class="m-0 text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-ink" id="profile_bio"><%= user.bio %></p>
       <% end %>
-      <% if user.bio %>
-        <li class="flex items-start gap-3">
-          <%= render Atoms::Icon::Component.new(name: :quote, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
-          <p class="m-0 leading-relaxed" id="profile_bio"><%= user.bio %></p>
+      <ul class="m-0 flex list-none flex-col gap-3 border-t border-line px-0 pt-4 text-sm leading-snug text-muted">
+        <% if user.country %>
+          <li class="flex items-start gap-2.5">
+            <%= render Atoms::Icon::Component.new(name: :map_pin, class: "size-4 shrink-0", "stroke-width": 2) %>
+            <span id="profile_country"><%= user.country.display_name %></span>
+          </li>
+        <% end %>
+        <li class="flex items-start gap-2.5">
+          <%= render Atoms::Icon::Component.new(name: :calendar, class: "size-4 shrink-0", "stroke-width": 2) %>
+          <time datetime="<%= user.created_at.to_date.iso8601 %>"><%= t("users.profile_card.member_since", date: l(user.created_at.to_date, format: :month_year)) %></time>
         </li>
-      <% end %>
-    </ul>
+      </ul>
+    </div>
   <% end %>
 </aside>

@@ -11,19 +11,20 @@ class Organisms::ProfileCard::ComponentTest < ViewComponent::TestCase
     assert_includes node.text, "Member since March 2026"
     assert_not_includes node.text, "repository"
     assert_empty node.css("a")
-    assert_empty node.css("#profile_bio, #profile_country")
+    assert_empty node.css("#profile_job_title, #profile_bio, #profile_country")
   end
 
-  test "lists country and bio after the member date" do
+  test "shows the job title and bio above country and membership details" do
     user = users(:one)
     user.country = countries(:colombia)
     user.bio = "Poetical science"
-    items = render_inline(Organisms::ProfileCard::Component.new(user: user, owner: false)).css("li")
+    user.job_title = "Mathematician"
+    node = render_inline(Organisms::ProfileCard::Component.new(user: user, owner: false))
 
-    assert_equal 3, items.size
-    assert_includes items[0].text, "Member since"
-    assert_equal "Colombia", items[1].text.strip
-    assert_equal "Poetical science", items[2].text.strip
+    assert_equal "Mathematician", node.css("#profile_job_title").text
+    assert_equal "Poetical science", node.css("#profile_bio").text
+    assert_equal "Colombia", node.css("li").first.text.strip
+    assert_includes node.css("li").last.text, "Member since"
   end
 
   test "offers the edit link to the owner" do

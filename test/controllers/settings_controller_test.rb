@@ -132,7 +132,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     stars_path = user_stars_path(profile.username)
 
     sign_in_as profile
-    patch settings_path, params: { user: { profile_visibility: "private", bio: "Private bio", country_id: countries(:colombia).id } }
+    patch settings_path, params: { user: { profile_visibility: "private", bio: "Private bio", job_title: "Cryptanalyst", country_id: countries(:colombia).id } }
 
     assert_redirected_to settings_path(anchor: "profile")
     assert_predicate profile.reload, :profile_visibility_private?
@@ -141,6 +141,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", profile.full_name
     assert_select "#profile_bio", "Private bio"
+    assert_select "#profile_job_title", "Cryptanalyst"
     assert_select "#contributions"
     assert_select "##{dom_id(repositories(:secret_notes))}"
 
@@ -157,7 +158,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
         assert_select "title", "#{profile.full_name} (#{profile.username})"
         assert_select "h1", profile.full_name
         assert_select "aside p", "@#{profile.username}"
-        assert_select "#profile_bio, #profile_country, #contributions", count: 0
+        assert_select "#profile_job_title, #profile_bio, #profile_country, #contributions", count: 0
         assert_select "nav a[href=?]", repositories_path do
           assert_select "span", text: "1"
         end
