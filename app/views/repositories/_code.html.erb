@@ -1,14 +1,13 @@
 <%= render layout: "repositories/browser", locals: { repository: repository, ref: tree.ref, refs: refs, nodes: file_tree } do %>
   <% context = capture do %>
+    <h1 class="sr-only"><%= tree.root? ? repository.name : tree.path %></h1>
     <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, refs: refs, owner: repository_owner?) %>
     <% if tree.root? %>
-      <h1 class="min-w-0 break-words text-xl font-bold"><%= repository.name %></h1>
       <%= render Atoms::Chip::Component.new(class: "h-6 gap-1.5 px-2.5 text-xs") do %>
         <%= render Atoms::Icon::Component.new(name: repository.visibility_public? ? :globe : :lock, class: "size-3.5", "stroke-width": 2) %><%= t("repositories.visibilities.#{repository.visibility}") %>
       <% end %>
     <% else %>
-      <h1 class="sr-only"><%= tree.path %></h1>
-      <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, trailing_slash: true, id: "tree_breadcrumb") %>
+      <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, id: "tree_breadcrumb") %>
     <% end %>
   <% end %>
   <% actions = capture do %>

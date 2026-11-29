@@ -37,7 +37,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       get repository_path("ada", "meelting")
 
       assert_response :success
-      assert_select "#code_header h1", "Meelting"
+      assert_select "#code_header h1.sr-only", "Meelting"
       assert_select "#tree_breadcrumb", 0
       assert_select "#code_header p", "Open source forge for working with AI agents"
       assert_select "#code_header button[disabled]", 0
@@ -116,7 +116,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
         get repository_path("alan", "notes")
 
         assert_response :success
-        assert_select "#code_header h1", "Notes"
+        assert_select "#code_header h1.sr-only", "Notes"
         assert_select "#code_header button[disabled]", 0
         assert_select "#clone_menu code", "http://www.example.com/alan/notes.git"
         assert_select "#clone_token_notice", 0

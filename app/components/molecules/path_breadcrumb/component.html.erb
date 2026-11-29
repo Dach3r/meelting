@@ -9,7 +9,6 @@
         <% if last %>
           <span class="flex min-w-0 items-center bg-raised px-3 py-1.5 [overflow-wrap:anywhere] text-ink">
             <span aria-current="page"><%= segment %></span>
-            <% if trailing_slash %><span class="text-dashed">/</span><% end %>
           </span>
         <% else %>
           <%= link_to segment, segment_path(index), class: "flex min-w-0 items-center px-3 py-1.5 [overflow-wrap:anywhere] text-muted hover:bg-raised hover:text-lime-deep dark:hover:text-lime" %>

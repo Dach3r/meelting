@@ -1,17 +1,16 @@
 module Molecules
   module PathBreadcrumb
     class Component < ViewComponent::Base
-      def initialize(repository:, ref:, path:, trailing_slash: false, **html_options)
+      def initialize(repository:, ref:, path:, **html_options)
         @repository = repository
         @ref = ref
         @path = path.to_s
-        @trailing_slash = trailing_slash
         @html_options = html_options
       end
 
       private
 
-      attr_reader :repository, :ref, :trailing_slash, :html_options
+      attr_reader :repository, :ref, :html_options
 
       def segments
         @segments ||= @path.split("/")
