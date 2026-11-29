@@ -23,11 +23,11 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       get diff_path
       assert_response :success
       assert_select "a[href=?]", snapshot_path
-      assert_select "nav li[data-diff-files-target=folder] details" do
+      assert_select "nav li[data-diff-files-target=folder] details[open]" do
         assert_select "summary", "app"
         assert_select "a[href='#diff-file-0'][title='app/a.rb']", "a.rb"
       end
-      assert_select "details#diff-file-0 summary", /app\/a.rb.*\+1.*−1/m
+      assert_select "details#diff-file-0[open] summary", /app\/a.rb.*\+1.*−1/m
       assert_select "[data-diff-line=deletion] [data-line-before]", "1"
       assert_select "[data-diff-line=addition] [data-line-after]", "1"
       assert_select "pre code", /-old/

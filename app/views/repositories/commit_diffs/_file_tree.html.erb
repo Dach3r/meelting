@@ -1,9 +1,9 @@
 <ul class="min-w-0">
   <% node[:folders].sort_by(&:first).each do |name, folder| %>
     <li data-diff-files-target="folder">
-      <details>
-        <summary class="group/folder flex h-8 min-w-0 cursor-pointer list-none items-center gap-2 rounded-[10px] pr-2 hover:text-lime-deep dark:hover:text-lime [&::-webkit-details-marker]:hidden" title="<%= name %>">
-          <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-5 flex-none p-[3px] text-forest-muted transition-transform group-open/folder:rotate-90", "stroke-width": 2) %>
+      <details open class="diff-folder">
+        <summary class="flex h-8 min-w-0 cursor-pointer list-none items-center gap-2 rounded-[10px] pr-2 hover:text-lime-deep dark:hover:text-lime [&::-webkit-details-marker]:hidden" title="<%= name %>">
+          <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-5 flex-none p-[3px] text-forest-muted transition-transform [details.diff-folder[open]>summary>&]:rotate-90", "stroke-width": 2) %>
           <%= render Atoms::Icon::Component.new(name: :folder, class: "size-4 flex-none fill-current text-forest-muted", "stroke-width": 0) %>
           <span class="truncate"><%= name %></span>
         </summary>
