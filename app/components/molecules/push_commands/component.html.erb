@@ -1,7 +1,11 @@
 <div id="push_commands" class="flex w-full flex-col items-start gap-6" data-controller="push-guide">
   <div class="flex items-center gap-3">
-    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-lime text-base font-bold text-on-lime" aria-hidden="true"><%= repository.user.initials %></span>
-    <span class="min-w-0 truncate text-lg font-semibold text-ink"><%= username %>/<%= repository.slug %></span>
+    <%= link_to user_path(username), class: "flex size-10 shrink-0 items-center justify-center rounded-full bg-lime text-base leading-none font-bold text-on-lime", "aria-label": username do %><%= repository.user.initials %><% end %>
+    <p class="flex min-w-0 items-center gap-1.5 text-xl leading-none font-semibold text-ink">
+      <%= link_to username, user_path(username), class: "truncate hover:text-lime-deep dark:hover:text-lime" %>
+      <span class="text-muted" aria-hidden="true">/</span>
+      <%= link_to repository.slug, repository_path(username, repository.slug), class: "truncate hover:text-lime-deep dark:hover:text-lime" %>
+    </p>
   </div>
   <div role="group" aria-label="<%= t("repositories.push.mode_label") %>" class="inline-flex gap-1 rounded-full border border-line bg-raised p-1.5">
     <% MODES.each do |mode| %>
