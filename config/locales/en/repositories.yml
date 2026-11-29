@@ -107,6 +107,12 @@ en:
       formats:
         zip: "ZIP"
         tar_gz: "tar.gz"
+    commit_diffs:
+      show:
+        title: "Changes"
+        browse: "Browse code"
+        empty: "This commit has no file changes."
+        truncated: "The diff is limited to the first 512 KiB."
     branch_menu:
       snapshot: "Commit %{sha}"
       back_to_default: "Back to %{branch}"

@@ -1,0 +1,54 @@
+require "test_helper"
+
+class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as users(:one) }
+
+  test "links to the diff and shows the changes made by the selected commit" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "app/a.rb" => "old\n" })
+      first = repository.head_sha
+      push_commit(repository, files: { "app/a.rb" => "<script>new</script>\n" }, message: "Update file")
+      sha = repository.head_sha
+      snapshot_path = repository_commit_snapshot_path("ada", "meelting", sha)
+      diff_path = repository_commit_diff_path("ada", "meelting", sha)
+
+      get snapshot_path
+      assert_select "a[href=?]", diff_path
+      get diff_path
+      assert_response :success
+      assert_select "a[href=?]", snapshot_path
+      assert_select "pre code", /-old/
+      assert_select "pre code", /\+<script>new<\/script>/
+      assert_select "pre script", count: 0
+
+      get repository_commit_diff_path("ada", "meelting", first)
+      assert_response :success
+      assert_select "pre code", /\+old/
+    end
+  end
+
+  test "handles an empty commit and rejects an unknown commit" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository)
+
+      get repository_commit_diff_path("ada", "meelting", repository.head_sha)
+      assert_response :success
+      assert_select "pre", count: 0
+
+      get repository_commit_diff_path("ada", "meelting", "0" * 40)
+      assert_response :not_found
+    end
+  end
+
+  test "respects repository visibility" do
+    with_git_root do
+      repository = repositories(:secret_notes)
+      create_bare_repository(repository, files: { "secret.txt" => "private content" })
+
+      get repository_commit_diff_path(repository.user.username, repository.slug, repository.head_sha)
+      assert_response :not_found
+    end
+  end
+end

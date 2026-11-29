@@ -108,6 +108,12 @@ es:
       formats:
         zip: "ZIP"
         tar_gz: "tar.gz"
+    commit_diffs:
+      show:
+        title: "Cambios"
+        browse: "Explorar código"
+        empty: "Este commit no tiene cambios en archivos."
+        truncated: "Se muestran los primeros 512 KiB del diff."
     branch_menu:
       snapshot: "Commit %{sha}"
       back_to_default: "Volver a %{branch}"

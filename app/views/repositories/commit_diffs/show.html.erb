@@ -1,0 +1,26 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, t(".title") %>
+
+<section class="flex min-w-0 flex-col gap-4">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex min-w-0 flex-col gap-1">
+      <h1 class="text-xl font-bold"><%= t(".title") %> <span class="font-mono text-sm text-muted"><%= @commit.short_sha %></span></h1>
+      <%= render Molecules::CommitSubject::Component.new(commit: @commit, class: "break-words text-muted") %>
+    </div>
+    <%= link_to t(".browse"), repository_code_path(@repository, ref: @ref), class: "rounded-full border border-line bg-field px-4 py-2 text-sm font-semibold hover:bg-chip" %>
+  </header>
+
+  <% if @diff.text.empty? %>
+    <p class="text-sm text-muted"><%= t(".empty") %></p>
+  <% else %>
+    <pre class="overflow-x-auto rounded-[14px] border border-line bg-surface py-3 font-mono text-xs leading-6"><code><% @diff.text.each_line do |line| %><% tone = case line
+      when /\A(?:diff --git|--- |\+\+\+ )/ then "bg-raised font-semibold"
+      when /\A@@/ then "bg-field text-muted"
+      when /\A\+/ then "bg-green-500/10"
+      when /\A-/ then "bg-red-500/10"
+      end %><span class="<%= class_names("block w-max min-w-full px-4", tone) %>"><%= line.chomp %></span><% end %></code></pre>
+  <% end %>
+  <% if @diff.truncated %>
+    <p class="text-sm text-muted"><%= t(".truncated") %></p>
+  <% end %>
+</section>

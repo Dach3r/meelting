@@ -15,3 +15,7 @@ The bare Git repository is the source of truth. Meelting accepts a full lowercas
 - [Bitbucket Cloud Source API](https://developer.atlassian.com/cloud/bitbucket/rest/api-group-source/) reads directories or files by commit and path.
 
 Meelting applies the same commit-addressed browsing model to its existing explorer and local Git repositories.
+
+## View changes
+
+Open **Changes** from a snapshot or visit `/:username/repositories/:repository_slug/commits/:commit_id/diff`. The unified patch compares the commit with its first parent, including for merge commits. A root commit is compared with an empty tree. Git reports binary changes and detects renames. The page shows up to 512 KiB of patch text and indicates when the output is truncated.
