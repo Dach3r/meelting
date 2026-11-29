@@ -11,7 +11,7 @@
       </div>
       <h1 class="text-[44px] font-extrabold leading-[1.05] tracking-[-0.025em]"><%= t("home.no_repositories.title_html", accent: tag.span(t("home.no_repositories.title_accent"), class: "box-decoration-clone rounded-[10px] bg-lime px-[0.15em] text-on-lime")) %></h1>
       <p class="max-w-[460px] text-lg leading-[1.55] text-forest-active dark:text-forest-soft"><%= t("home.no_repositories.body") %></p>
-      <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :primary, size: :xl, class: "mt-1.5") do %><%= t("home.no_repositories.action") %><% end %>
+      <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :primary, size: :xl, class: "mt-1.5 border-on-forest/60") do %><%= t("home.no_repositories.action") %><% end %>
     </section>
   <% else %>
     <h1 class="sr-only"><%= t(".title") %></h1>
