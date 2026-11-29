@@ -4,6 +4,8 @@
     <span class="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:ml-2 group-hover:max-w-40 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-40 group-focus-visible:opacity-100 motion-reduce:transition-none" aria-hidden="true"><%= t("repositories.code.go_to_file") %></span>
   </button>
 
+  <template data-file-finder-target="fileIcon"><%= render Atoms::Icon::Component.new(name: :file, class: "size-3.5", "stroke-width": 2) %></template>
+
   <dialog class="mx-auto mt-[10vh] mb-auto w-[min(980px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border border-line bg-surface p-0 text-ink shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] backdrop:bg-forest/70 dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" aria-label="<%= t("repositories.code.go_to_file") %>" data-file-finder-target="dialog" data-action="click->file-finder#backdrop close->file-finder#reset">
     <div class="flex flex-col">
       <label class="flex h-[52px] flex-none items-center gap-3 border-b border-line px-[18px] text-muted">

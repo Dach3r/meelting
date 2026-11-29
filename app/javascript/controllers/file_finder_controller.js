@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 const LIMIT = 20;
 
 export default class extends Controller {
-  static targets = ["trigger", "dialog", "input", "results", "preview", "previewPath", "previewCommit", "previewCode"];
+  static targets = ["trigger", "dialog", "input", "results", "preview", "previewPath", "previewCommit", "previewCode", "fileIcon"];
   static values = { url: String, template: String, previewTemplate: String, token: String, empty: String, noPreview: String, lastChange: String };
 
   connect() {
@@ -61,7 +61,9 @@ export default class extends Controller {
     link.className = "flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-mono text-[13px] text-muted hover:bg-field";
 
     const tile = document.createElement("span");
-    tile.textContent = this.extension(path);
+    const extension = this.extension(path);
+    if (extension) tile.textContent = extension;
+    else tile.append(this.fileIconTarget.content.cloneNode(true));
     tile.className = "grid size-7 flex-none place-items-center rounded-lg bg-field text-[10px] font-bold text-muted";
 
     const name = document.createElement("span");
@@ -80,7 +82,7 @@ export default class extends Controller {
   extension(path) {
     const name = path.slice(path.lastIndexOf("/") + 1);
     const dot = name.lastIndexOf(".");
-    return dot > 0 ? name.slice(dot + 1, dot + 4) : "·";
+    return dot > 0 ? name.slice(dot + 1, dot + 4) : "";
   }
 
   highlighted(path, terms) {
