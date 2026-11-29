@@ -11,6 +11,19 @@ class Repository
       @files = patch ? parse_files(statistics, patch) : []
     end
 
+    def file_tree
+      root = { folders: {}, files: [] }
+      files.each_with_index do |file, index|
+        segments = file.path.split("/")
+        name = segments.pop
+        directory = segments.reduce(root) do |node, folder|
+          node[:folders][folder] ||= { folders: {}, files: [] }
+        end
+        directory[:files] << [name, file, index]
+      end
+      root
+    end
+
     private
 
     def parse_files(statistics, patch)
