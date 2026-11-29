@@ -99,20 +99,14 @@ en:
         zip: "ZIP"
         tar_gz: "tar.gz"
     branch_menu:
-      trigger: "Switch branch or tag"
-      title: "Branches and tags"
-      tabs:
-        branch: "Branches"
-        tag: "Tags"
+      trigger: "Switch branch"
+      title: "Branches"
       kinds:
         branch: "Branch"
-        tag: "Tag"
       search:
         branch: "Find or create a branch"
-        tag: "Find a tag"
       empty:
         branch: "No branch matches."
-        tag: "No tag matches."
         invalid: "Invalid branch name."
       default: "default"
       viewing: "Viewing now"
@@ -149,7 +143,6 @@ en:
         yesterday: "yesterday"
       switch:
         branch: "Switch"
-        tag: "View this tag"
       copy: "Copy name"
       copied: "Copied"
       create:

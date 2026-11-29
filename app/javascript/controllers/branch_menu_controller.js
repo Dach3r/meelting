@@ -3,8 +3,8 @@ import { Controller } from "@hotwired/stimulus";
 const INVALID_BRANCH = /[\s~^:?*[\\\x00-\x1f\x7f]|\.\.|\/\/|@\{|^[-/.]|[/.]$|\.lock(\/|$)/;
 
 export default class extends Controller {
-  static targets = ["tab", "input", "option", "group", "panel", "empty", "form", "nameField", "createOption", "createName", "createPanel"];
-  static values = { tab: String, current: String };
+  static targets = ["input", "option", "group", "panel", "empty", "form", "nameField", "createOption", "createName", "createPanel"];
+  static values = { current: String };
 
   connect() {
     this.items = [];
@@ -19,24 +19,11 @@ export default class extends Controller {
     this.inputTarget.focus();
   }
 
-  showTab({ params: { kind } }) {
-    this.tabValue = kind;
-    this.filter();
-    this.inputTarget.focus();
-  }
-
-  tabValueChanged() {
-    this.tabTargets.forEach((tab) => tab.setAttribute("aria-selected", tab.dataset.kind === this.tabValue));
-    const placeholder = this.inputTarget.dataset[this.tabValue === "tag" ? "placeholderTag" : "placeholderBranch"];
-    this.inputTarget.placeholder = placeholder;
-    this.inputTarget.setAttribute("aria-label", placeholder);
-  }
-
   filter() {
     const query = this.inputTarget.value.trim();
     const needle = query.toLowerCase();
     const visible = this.optionTargets.filter((option) => {
-      const show = option.dataset.kind === this.tabValue && option.dataset.name.toLowerCase().includes(needle);
+      const show = option.dataset.name.toLowerCase().includes(needle);
       option.hidden = !show;
       return show;
     });
@@ -47,7 +34,7 @@ export default class extends Controller {
 
     const exists = this.optionTargets.some((option) => option.dataset.name === query);
     const valid = query !== "" && !INVALID_BRANCH.test(query);
-    const creatable = this.hasCreateOptionTarget && this.tabValue === "branch" && valid && !exists;
+    const creatable = this.hasCreateOptionTarget && valid && !exists;
     if (this.hasCreateOptionTarget) {
       this.createOptionTarget.hidden = !creatable;
       this.createNameTargets.forEach((name) => (name.textContent = query));
@@ -55,7 +42,7 @@ export default class extends Controller {
     }
 
     this.items = creatable ? [...visible, this.createOptionTarget] : visible;
-    this.showEmpty(query !== "" && !valid && this.tabValue === "branch" && !exists);
+    this.showEmpty(query !== "" && !valid && !exists);
 
     const current = visible.findIndex((option) => option.dataset.name === this.currentValue);
     this.activate(needle === "" && current >= 0 ? current : 0);
@@ -64,7 +51,7 @@ export default class extends Controller {
   showEmpty(invalid) {
     const empty = this.emptyTarget;
     empty.hidden = this.items.length > 0;
-    empty.textContent = invalid ? empty.dataset.invalid : empty.dataset[this.tabValue === "tag" ? "emptyTag" : "emptyBranch"];
+    empty.textContent = invalid ? empty.dataset.invalid : empty.dataset.emptyBranch;
   }
 
   preview(event) {
@@ -96,7 +83,7 @@ export default class extends Controller {
 
     const creating = this.hasCreateOptionTarget && item === this.createOptionTarget;
     this.panelTargets.forEach((panel) => {
-      panel.hidden = creating || !item || panel.dataset.name !== item.dataset.name || panel.dataset.kind !== item.dataset.kind;
+      panel.hidden = creating || !item || panel.dataset.name !== item.dataset.name;
     });
     if (this.hasCreatePanelTarget) this.createPanelTarget.hidden = !creating;
   }

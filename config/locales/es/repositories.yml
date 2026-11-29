@@ -100,20 +100,14 @@ es:
         zip: "ZIP"
         tar_gz: "tar.gz"
     branch_menu:
-      trigger: "Cambiar de rama o etiqueta"
-      title: "Ramas y etiquetas"
-      tabs:
-        branch: "Ramas"
-        tag: "Etiquetas"
+      trigger: "Cambiar de rama"
+      title: "Ramas"
       kinds:
         branch: "Rama"
-        tag: "Etiqueta"
       search:
         branch: "Buscar o crear una rama"
-        tag: "Buscar una etiqueta"
       empty:
         branch: "Ninguna rama coincide."
-        tag: "Ninguna etiqueta coincide."
         invalid: "Nombre de rama no válido."
       default: "por defecto"
       viewing: "Viendo ahora"
@@ -150,7 +144,6 @@ es:
         yesterday: "ayer"
       switch:
         branch: "Cambiar"
-        tag: "Ver esta etiqueta"
       copy: "Copiar nombre"
       copied: "Copiado"
       create:

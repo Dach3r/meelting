@@ -1,7 +1,6 @@
 module Molecules
   module BranchMenu
     class Component < ViewComponent::Base
-      KINDS = %i[branch tag].freeze
       DIVERGENCE_HALF = 32
       ACTIVITY_HEIGHT = 32
       AUTHORS_LIMIT = 5
@@ -14,7 +13,7 @@ module Molecules
       def initialize(repository:, current:, refs:, owner: false)
         @repository = repository
         @current = current
-        @refs = refs
+        @refs = refs.reject(&:tag?)
         @owner = owner
       end
 
@@ -23,19 +22,11 @@ module Molecules
       attr_reader :repository, :current, :refs, :owner
 
       def current_ref
-        @current_ref ||= refs.find { |ref_| ref_.name == current && !ref_.tag? } || refs.find { |ref_| ref_.name == current }
-      end
-
-      def current_kind
-        current_ref&.tag? ? :tag : :branch
+        @current_ref ||= refs.find { |ref_| ref_.name == current }
       end
 
       def selected?(ref)
         ref.equal?(current_ref)
-      end
-
-      def count(kind)
-        refs.count { |ref_| ref_.kind == kind }
       end
 
       def ref_path(ref)
@@ -46,14 +37,12 @@ module Molecules
         t("repositories.code.ago", time: helpers.time_ago_in_words(commit.authored_at))
       end
 
-      # Branch rows grouped by recency, each group led by its header, then the tags.
+      # Branch rows grouped by recency, each group led by its header.
       def options
-        branches = refs.reject(&:tag?)
-        grouped = Repositories::ListRefs::RECENCIES.flat_map do |recency_|
-          members = branches.select { |ref_| ref_.recency == recency_ }
+        Repositories::ListRefs::RECENCIES.flat_map do |recency_|
+          members = refs.select { |ref_| ref_.recency == recency_ }
           members.empty? ? [] : [recency_, *members]
         end
-        grouped + refs.select(&:tag?)
       end
 
       def divergence_width(count)
@@ -72,7 +61,7 @@ module Molecules
         [
           (selected?(ref) && [t("repositories.branch_menu.viewing"), CHIP_TONES[:ok]]),
           (ref.default && [t("repositories.branch_menu.default"), CHIP_TONES[:plain]]),
-          (!ref.tag? && ref.recency == :inactive && [t("repositories.branch_menu.inactive"), CHIP_TONES[:warn]]),
+          (ref.recency == :inactive && [t("repositories.branch_menu.inactive"), CHIP_TONES[:warn]]),
           (ref.compared? && ["↑ #{ref.ahead}", CHIP_TONES[:ok]]),
           (ref.compared? && [t("repositories.branch_menu.behind", count: ref.behind, base: repository.default_branch), CHIP_TONES[ref.behind > 10 ? :warn : :plain]])
         ].compact_blank
