@@ -22,6 +22,16 @@ class Users::RepositoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href=?]", new_repository_path, count: 0
   end
 
+  test "offers to create a first repository when the owner's list is empty" do
+    repositories(:meelting).update!(archived_at: Time.current)
+    sign_in_as users(:one)
+    get user_repositories_path("ada")
+
+    assert_response :success
+    assert_select "#no_repositories h2", "Crea tu primer repositorio"
+    assert_select "#no_repositories a[href=?]", new_repository_path, text: "Crear repositorio"
+  end
+
   test "is public" do
     get user_repositories_path("alan")
 

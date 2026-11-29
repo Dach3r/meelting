@@ -3,16 +3,7 @@
 
 <div class="<%= class_names("flex w-full flex-col gap-10", "flex-1" => workspace.no_repositories?) %>">
   <% if workspace.no_repositories? %>
-    <section id="no_repositories" class="flex flex-1 flex-col items-center justify-center gap-[22px] p-5 text-center">
-      <div class="mb-2 flex size-[260px] items-center justify-center rounded-full border-[1.5px] border-dashed border-cream-line" aria-hidden="true">
-        <div class="flex size-[180px] items-center justify-center rounded-full border-[1.5px] border-dashed border-forest-soft">
-          <span class="flex size-[104px] items-center justify-center rounded-[30px] bg-lime text-on-lime shadow-[0_0_80px_color-mix(in_srgb,var(--color-lime)_60%,transparent)]"><%= render Atoms::Icon::Component.new(name: :folder_plus, class: "size-11", "stroke-width": 1.6) %></span>
-        </div>
-      </div>
-      <h1 class="text-[44px] font-extrabold leading-[1.05] tracking-[-0.025em]"><%= t("home.no_repositories.title_html", accent: tag.span(t("home.no_repositories.title_accent"), class: "box-decoration-clone rounded-[10px] bg-lime px-[0.15em] text-on-lime")) %></h1>
-      <p class="max-w-[460px] text-lg leading-[1.55] text-forest-active dark:text-forest-soft"><%= t("home.no_repositories.body") %></p>
-      <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :primary, size: :xl, class: "mt-1.5 border-on-forest/60") do %><%= t("home.no_repositories.action") %><% end %>
-    </section>
+    <%= render "shared/first_repository", heading: :h1, body: t("home.no_repositories.body") %>
   <% else %>
     <h1 class="sr-only"><%= t(".title") %></h1>
 
