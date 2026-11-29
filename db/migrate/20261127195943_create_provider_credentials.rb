@@ -1,12 +1,12 @@
 class CreateProviderCredentials < ActiveRecord::Migration[8.1]
   def change
     create_table :provider_credentials do |t|
-      t.references :user, null: false, foreign_key: true, index: false
-      t.string :provider, null: false
-      t.text :api_key, null: false
       t.string :status, null: false, default: "unverified"
-      t.datetime :validated_at
+      t.string :provider, null: false
       t.string :last_error
+      t.text :api_key, null: false
+      t.datetime :validated_at
+      t.references :user, null: false, foreign_key: true, index: false
 
       t.timestamps
 

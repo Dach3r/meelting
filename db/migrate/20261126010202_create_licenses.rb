@@ -3,8 +3,8 @@ class CreateLicenses < ActiveRecord::Migration[8.1]
     create_table :licenses do |t|
       t.string :key, null: false
       t.string :name, null: false
-      t.text :description, null: false, default: ""
       t.string :status, null: false, default: "active"
+      t.text :description, null: false, default: ""
 
       t.timestamps
 

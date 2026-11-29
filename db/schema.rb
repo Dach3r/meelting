@@ -10,18 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_155353) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "access_tokens", force: :cascade do |t|
-    t.bigint "user_id", null: false
     t.string "name", null: false
     t.string "token_digest", null: false
     t.string "scopes", default: [], null: false, array: true
     t.datetime "last_used_at"
     t.datetime "expires_at"
     t.datetime "revoked_at"
+    t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_access_tokens_on_token_digest", unique: true
@@ -31,8 +31,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_155353) do
   create_table "licenses", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
-    t.text "description", default: "", null: false
     t.string "status", default: "active", null: false
+    t.text "description", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_licenses_on_key", unique: true
@@ -40,12 +40,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_155353) do
   end
 
   create_table "provider_credentials", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.string "provider", null: false
-    t.text "api_key", null: false
     t.string "status", default: "unverified", null: false
-    t.datetime "validated_at"
+    t.string "provider", null: false
     t.string "last_error"
+    t.text "api_key", null: false
+    t.datetime "validated_at"
+    t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "provider"], name: "index_provider_credentials_on_user_id_and_provider", unique: true
@@ -86,11 +86,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_155353) do
     t.string "username", null: false
     t.string "email_address", null: false
     t.string "password_digest", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.string "bio", limit: 160
     t.string "location", limit: 100
     t.string "theme", default: "system", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
     t.check_constraint "theme::text = ANY (ARRAY['system'::character varying, 'light'::character varying, 'dark'::character varying]::text[])", name: "users_theme_check"

@@ -6,11 +6,16 @@ class CreateUsers < ActiveRecord::Migration[8.1]
       t.string :username, null: false
       t.string :email_address, null: false
       t.string :password_digest, null: false
+      t.string :bio, limit: 160
+      t.string :location, limit: 100
+      t.string :theme, null: false, default: "system"
 
       t.timestamps
     end
 
     add_index :users, :username, unique: true
     add_index :users, :email_address, unique: true
+
+    add_check_constraint :users, "theme IN ('system', 'light', 'dark')", name: "users_theme_check"
   end
 end
