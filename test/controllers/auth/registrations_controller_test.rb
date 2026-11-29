@@ -20,11 +20,14 @@ module Auth
       assert_equal languages(:english), User.find_by!(email_address: "new@example.com").language
     end
 
-    test "create uses the language selected before registration" do
+    test "create uses the language displayed on the registration page" do
       patch locale_path, params: { locale: "es" }
+      get new_registration_path
+      assert_select "html[lang=es]"
+
       post registration_path, params: valid_params
 
-      assert_equal languages(:spanish), User.find_by!(email_address: "new@example.com").language
+      assert_equal languages(:spanish).id, User.find_by!(email_address: "new@example.com").language_id
     end
 
     test "create stores names" do

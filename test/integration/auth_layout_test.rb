@@ -7,6 +7,7 @@ class AuthLayoutTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "body > nav", count: 0
+      assert_select "form[action=?]", locale_path, count: 0
     end
   end
 
