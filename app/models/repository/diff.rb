@@ -3,7 +3,7 @@ class Repository
     Line = Data.define(:kind, :before, :after, :text)
     FileChange = Data.define(:path, :previous_path, :added, :removed, :lines) do
       def anchor_id
-        "diff-#{Digest::SHA256.hexdigest(path)}"
+        Digest::SHA256.hexdigest(path)
       end
 
       def markdown?
