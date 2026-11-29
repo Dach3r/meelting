@@ -81,14 +81,15 @@
           <% elsif lines.empty? %>
             <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t(".patch_unavailable") %></p>
           <% else %>
-            <div class="overflow-x-auto rounded-b-[13px] border-t border-line">
+            <div class="highlight overflow-x-auto rounded-b-[13px] border-t border-line">
               <div class="w-max min-w-full font-mono text-xs leading-6">
-                <% lines.each do |line| %>
+                <% highlighted_lines = highlight_diff_lines(file, lines) %>
+                <% lines.each_with_index do |line, line_index| %>
                   <% tone = { addition: "bg-[#e6f5e9] dark:bg-[#172d23]", deletion: "bg-[#fbe9e7] dark:bg-[#352126]", hunk: "bg-field text-muted", note: "text-muted" }[line.kind] %>
                   <div data-diff-line="<%= line.kind %>" class="<%= class_names("grid grid-cols-[3.5rem_3.5rem_minmax(0,1fr)]", tone) %>">
                     <span data-line-before class="select-none px-2 text-right tabular-nums text-muted"><%= line.before %></span>
                     <span data-line-after class="select-none border-r border-line px-2 text-right tabular-nums text-muted"><%= line.after %></span>
-                    <pre class="px-3"><code><%= line.text %></code></pre>
+                    <pre class="px-3"><code><%= highlighted_lines[line_index] %></code></pre>
                   </div>
                 <% end %>
               </div>

@@ -23,15 +23,7 @@ module Organisms
       def code_lines
         lexer = blob.lexer or return blob.lines
         html = Rails.cache.fetch(["blob_lines", blob.digest, lexer.tag]) do
-          formatter = Rouge::Formatters::HTML.new
-          lines = [+""]
-          lexer.lex(blob.text).each do |token_, value_|
-            value_.each_line do |chunk_|
-              lines.last << formatter.span(token_, chunk_.chomp) unless chunk_ == "\n"
-              lines << +"" if chunk_.end_with?("\n")
-            end
-          end
-          lines.last.empty? ? lines[0...-1] : lines
+          helpers.highlight_source_lines(blob.text, lexer)
         end
         html.map(&:html_safe) # rubocop:disable Rails/OutputSafety
       end

@@ -6,9 +6,9 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
   test "links to the diff and shows the changes made by the selected commit" do
     with_git_root do
       repository = repositories(:meelting)
-      create_bare_repository(repository, files: { "app/a.rb" => "old\n", "README.md" => "# Project\n" })
+      create_bare_repository(repository, files: { "app/a.rb" => "puts :old\n", "README.md" => "# Project\n" })
       first = repository.head_sha
-      push_commit(repository, files: { "app/a.rb" => "<script>new</script>\n" }, message: "Update file")
+      push_commit(repository, files: { "app/a.rb" => 'return "<script>new</script>"' + "\n" }, message: "Update file")
       sha = repository.head_sha
       snapshot_path = repository_commit_snapshot_path("ada", "meelting", sha)
       diff_path = repository_commit_diff_path("ada", "meelting", sha)
@@ -34,13 +34,14 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       assert_select "[id='#{anchor}'] a[href$='##{anchor}']"
       assert_select "[data-diff-line=deletion] [data-line-before]", "1"
       assert_select "[data-diff-line=addition] [data-line-after]", "1"
-      assert_select "pre code", /-old/
-      assert_select "pre code", /\+<script>new<\/script>/
+      assert_select "pre code", /-puts :old/
+      assert_select "pre code", /\+return "<script>new<\/script>"/
+      assert_select "[data-diff-line=addition] code span.k", "return"
       assert_select "pre script", count: 0
 
       get repository_commit_diff_path("ada", "meelting", first)
       assert_response :success
-      assert_select "pre code", /\+old/
+      assert_select "pre code", /\+puts :old/
     end
   end
 
