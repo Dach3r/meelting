@@ -1,16 +1,6 @@
 <% content_for :title, t(".title") %>
 
 <%= form_with model: @user, url: registration_path, class: "grid grid-cols-1 gap-5" do |form| %>
-  <% if @user.errors.any? %>
-    <%= render Molecules::Notice::Component.new(tone: :alert, id: "error_explanation") do %>
-      <ul>
-        <% @user.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    <% end %>
-  <% end %>
-
   <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
     <%= render Molecules::FormField::Component.new(form: form, attribute: :first_name, label: t("auth.fields.first_name"), icon: :user, autofocus: true, placeholder: t(".first_name_placeholder")) %>
     <%= render Molecules::FormField::Component.new(form: form, attribute: :last_name, label: t("auth.fields.last_name"), icon: :user, placeholder: t(".last_name_placeholder")) %>

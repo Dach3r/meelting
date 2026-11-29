@@ -32,6 +32,8 @@ module Auth
         post registration_path, params: valid_params(first_name: "")
       end
       assert_response :unprocessable_entity
+      assert_select "#flash_toasts [role=alert]", text: /First name/
+      assert_select "#error_explanation", count: 0
     end
 
     test "create without last name fails" do
