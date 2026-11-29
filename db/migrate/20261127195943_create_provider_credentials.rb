@@ -10,7 +10,7 @@ class CreateProviderCredentials < ActiveRecord::Migration[8.1]
 
       t.timestamps
 
-      t.check_constraint "provider IN ('deepseek')", name: "provider_credentials_provider_check"
+      t.check_constraint "provider IN ('deepseek', 'anthropic', 'openai', 'gemini', 'grok', 'kimi')", name: "provider_credentials_provider_check"
       t.check_constraint "status IN ('unverified', 'valid', 'invalid')", name: "provider_credentials_status_check"
     end
 

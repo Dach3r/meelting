@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_225850) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -105,15 +105,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_225850) do
     t.string "email_address", null: false
     t.string "password_digest", null: false
     t.string "bio", limit: 160
+    t.string "job_title"
     t.string "location", limit: 100
     t.string "time_zone"
     t.string "theme", default: "system", null: false
+    t.string "profile_visibility", default: "public", null: false
     t.uuid "language_id", null: false
     t.uuid "country_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "job_title"
-    t.string "profile_visibility", default: "public", null: false
     t.index ["country_id"], name: "index_users_on_country_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["language_id"], name: "index_users_on_language_id"
