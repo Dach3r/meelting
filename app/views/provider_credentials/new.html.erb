@@ -1,10 +1,11 @@
 <% name = t("provider_credentials.providers.#{@provider_credential.provider}") %>
-<% content_for :title, t(".title") %>
+<% title = t(".title", provider: name) %>
+<% content_for :title, title %>
 <% turbo_exempts_page_from_cache unless turbo_frame_request? %>
 
 <%= turbo_frame_tag "provider_credential_modal", target: (turbo_frame_request? ? nil : "_top") do %>
   <dialog aria-labelledby="provider_credential_modal_title" data-controller="dialog" data-turbo-temporary class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[28px] border border-line bg-surface p-6 text-ink backdrop:bg-black/60 sm:p-8">
-    <h2 id="provider_credential_modal_title" class="mb-6 text-xl font-bold tracking-tight"><%= t(".title") %></h2>
+    <h2 id="provider_credential_modal_title" class="mb-6 text-xl font-bold tracking-tight"><%= title %></h2>
 
     <%= form_with model: @provider_credential, url: provider_credentials_path, method: :post, class: "flex w-full flex-col gap-6" do |form| %>
       <%= form.hidden_field :provider %>
@@ -14,17 +15,15 @@
         <% end %>
       <% end %>
 
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :api_key, label: t(".api_key", provider: name), icon: :key_round, type: :password, value: nil, autofocus: true) do |field| %>
-        <% field.with_status do %><p class="text-sm text-muted"><%= t(".hint", provider: name) %></p><% end %>
-      <% end %>
+      <%= render Molecules::FormField::Component.new(form: form, attribute: :api_key, label: t(".api_key"), icon: :key_round, type: :password, value: nil, autofocus: true) %>
 
-      <div class="grid gap-2 sm:grid-cols-2">
+      <div class="grid gap-2 sm:grid-cols-2 [&>.nb-btn]:h-16">
         <% if turbo_frame_request? %>
-          <button type="button" class="nb-btn h-11 bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="dialog#close"><%= t(".cancel") %></button>
+          <button type="button" class="nb-btn bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="dialog#close"><%= t(".cancel") %></button>
         <% else %>
           <%= render Atoms::LinkButton::Component.new(href: provider_credentials_path, variant: :soft, data: { turbo_frame: "_top" }) do %><%= t(".cancel") %><% end %>
         <% end %>
-        <button type="submit" class="nb-btn h-11 bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t(".submit") %></button>
+        <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t(".submit") %></button>
       </div>
     <% end %>
   </dialog>
