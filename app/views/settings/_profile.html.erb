@@ -1,34 +1,47 @@
-<%= form_with model: @user, url: settings_path, method: :patch, class: "flex w-full flex-col gap-8" do |form| %>
-  <h2 id="profile" class="text-[28px] leading-[1.15] font-bold"><%= t(".title") %></h2>
+<section id="profile" aria-labelledby="profile-title" class="mx-auto w-full max-w-3xl">
+  <header class="mb-6">
+    <h2 id="profile-title" class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t(".title") %></h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted"><%= t(".description") %></p>
+  </header>
 
-  <% if @user.errors.any? %>
-    <div class="rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" id="error_explanation" role="alert">
-      <ul>
-        <% @user.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
+  <%= form_with model: @user, url: settings_path, method: :patch, class: "overflow-hidden rounded-2xl border border-line bg-raised" do |form| %>
+    <div class="grid gap-6 p-4 sm:p-7">
+      <% if @user.errors.any? %>
+        <div class="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger" id="error_explanation" role="alert">
+          <ul class="list-disc space-y-1 pl-4">
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid min-w-0 gap-2">
+          <%= form.label :first_name, t("auth.fields.first_name"), class: "text-sm font-semibold" %>
+          <%= form.text_field :first_name, required: true, autocomplete: "given-name", class: "profile-input" %>
+        </div>
+        <div class="grid min-w-0 gap-2">
+          <%= form.label :last_name, t("auth.fields.last_name"), class: "text-sm font-semibold" %>
+          <%= form.text_field :last_name, required: true, autocomplete: "family-name", class: "profile-input" %>
+        </div>
+      </div>
+
+      <div class="grid min-w-0 gap-2 sm:max-w-xs">
+        <%= form.label :country_id, User.human_attribute_name(:country), class: "text-sm font-semibold" %>
+        <%= form.collection_select :country_id, @countries, :id, :name, { include_blank: t(".no_country") }, { class: "profile-input" } %>
+      </div>
+
+      <div class="grid min-w-0 gap-2">
+        <%= form.label :bio, User.human_attribute_name(:bio), class: "text-sm font-semibold" %>
+        <%= form.text_area :bio, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder"), class: "profile-input resize-y", aria: { describedby: "profile-bio-hint" } %>
+        <p id="profile-bio-hint" class="text-xs text-muted"><%= t(".bio_limit", count: 160) %></p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2 border-t border-line bg-surface px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-7">
+      <%= link_to t(".cancel"), user_path(@user.username), class: "flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-muted hover:bg-field hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" %>
+      <%= form.submit t(".submit"), class: "min-h-11 cursor-pointer rounded-lg bg-lime px-5 py-2 text-sm font-semibold text-on-lime hover:bg-lime/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" %>
     </div>
   <% end %>
-
-  <div class="grid gap-6">
-    <div class="grid gap-6 sm:grid-cols-2">
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :first_name, label: t("auth.fields.first_name"), icon: :user, autocomplete: "given-name") %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :last_name, label: t("auth.fields.last_name"), icon: :user, autocomplete: "family-name") %>
-    </div>
-    <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: User.human_attribute_name(:bio), icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder")) %>
-    <%= render Molecules::FormField::Component.new(form: form, attribute: :country_id, label: User.human_attribute_name(:country), icon: :map_pin) do |field| %>
-      <% field.with_control do %>
-        <%= form.collection_select :country_id, @countries, :id, :name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input" } %>
-      <% end %>
-    <% end %>
-  </div>
-
-  <div class="flex flex-wrap items-center gap-3">
-    <button type="submit" class="flex h-14 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-lime px-8 text-[17px] font-semibold text-on-lime hover:bg-lime/85">
-      <%= t(".submit") %>
-      <%= render Atoms::Icon::Component.new(name: :check, class: "size-[18px]", "stroke-width": 2) %>
-    </button>
-    <%= link_to t(".cancel"), user_path(@user.username), class: "flex h-14 min-w-36 items-center justify-center rounded-full border border-line bg-field px-8 text-[17px] font-semibold text-muted hover:text-ink" %>
-  </div>
-<% end %>
+</section>
