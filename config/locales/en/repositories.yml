@@ -170,10 +170,6 @@ en:
       more: "More actions"
       download_zip: "Download ZIP"
       download_tar_gz: "Download tar.gz"
-      columns:
-        name: "Name"
-        message: "Last commit"
-        date: "Date"
       assign: "Assign issue to an agent"
       assign_soon: "Available when agents arrive (Phase 3)."
       commits:

@@ -171,10 +171,6 @@ es:
       more: "Más acciones"
       download_zip: "Descargar ZIP"
       download_tar_gz: "Descargar tar.gz"
-      columns:
-        name: "Nombre"
-        message: "Último commit"
-        date: "Fecha"
       assign: "Asignar issue a un agente"
       assign_soon: "Disponible cuando lleguen los agentes (Fase 3)."
       commits:

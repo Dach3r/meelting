@@ -4,11 +4,6 @@
       <%= render Molecules::CommitBar::Component.new(commit: commit, author: author(commit), count: tree.commit_count, history_path: helpers.repository_history_path(repository, ref: tree.ref, path: tree.path)) %>
     </div>
   <% end %>
-  <div class="col-span-full grid h-10 grid-cols-subgrid items-center border-t border-line px-5 text-xs font-semibold text-muted first:border-t-0">
-    <span><%= t("repositories.code.columns.name") %></span>
-    <span class="hidden sm:block"><%= t("repositories.code.columns.message") %></span>
-    <span class="text-right"><%= t("repositories.code.columns.date") %></span>
-  </div>
   <% unless tree.root? %>
     <%= link_to helpers.repository_code_path(repository, ref: tree.ref, path: parent_path), class: "col-span-full grid h-11 grid-cols-subgrid items-center border-t border-line-soft px-5 text-muted hover:bg-raised hover:text-lime-deep dark:hover:text-lime", "aria-label": t("repositories.code.parent") do %>
       <span class="flex items-center gap-2.5"><%= render Atoms::Icon::Component.new(name: :folder, class: "size-4 fill-current text-forest-muted", "stroke-width": 0) %>..</span>
