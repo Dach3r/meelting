@@ -1,7 +1,7 @@
-<nav class="max-w-full self-start overflow-x-auto rounded-full border border-line bg-surface p-1" aria-label="<%= t("repositories.tabs.label") %>">
-  <ul class="m-0 flex list-none items-center gap-0.5 p-0">
+<nav class="h-[54px] w-full shrink-0 overflow-x-auto rounded-full border border-line bg-surface p-1" aria-label="<%= t("repositories.tabs.label") %>">
+  <ul class="m-0 flex h-full min-w-max list-none items-center gap-0.5 p-0">
     <% [*TABS, SETTINGS].each do |tab| %>
-      <% if tab == SETTINGS %><li class="mx-1.5 h-5 w-px bg-line" role="presentation"></li><% end %>
+      <% if tab == SETTINGS %><li class="mr-1.5 ml-auto h-5 w-px bg-line" role="presentation"></li><% end %>
       <li>
         <%= link_to href(tab), class: link_classes(tab), "aria-current": ("page" if tab.key == current) do %>
           <%= render Atoms::Icon::Component.new(name: tab.icon, class: "size-[18px]", "stroke-width": 1.75) %>
