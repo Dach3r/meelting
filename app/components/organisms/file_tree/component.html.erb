@@ -1,4 +1,4 @@
-<aside id="file_tree" class="hidden w-[300px] flex-none flex-col gap-3 border-r border-line px-3.5 py-[22px] group-data-collapsed/browser:w-[60px] group-data-collapsed/browser:px-3.5 lg:flex">
+<aside id="file_tree" class="hidden w-[300px] flex-none flex-col gap-3 border-r border-line px-3.5 py-[22px] group-data-collapsed/browser:w-[60px] group-data-collapsed/browser:px-3.5 lg:sticky lg:top-0 lg:flex lg:h-[calc(100svh-122px)] lg:self-start lg:overflow-y-auto">
   <div class="flex items-center gap-2">
     <button type="button" class="grid size-8 flex-none cursor-pointer place-items-center rounded-lg text-muted hover:bg-field hover:text-ink" aria-controls="file_tree_body" aria-expanded="<%= !collapsed %>"
             aria-label="<%= t("repositories.file_tree.#{collapsed ? :show : :hide}") %>" data-file-tree-target="toggle"
