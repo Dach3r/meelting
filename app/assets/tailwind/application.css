@@ -1,38 +1,38 @@
 @import "tailwindcss";
 
-/* "Grafito Lima Dev": deep graphite neutrals, brand lime accent, blue links, light shell. Token names predate the palette. */
+/* Light: "Papel Lima", near-white olive-tinted neutrals, electric lime accent, blue links. Token names predate the palette. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-forest: #1d1f23;
-  --color-forest-active: #35383c;
-  --color-forest-muted: #565b63;
-  --color-forest-soft: #babec3;
-  --color-lime: #a0d157;
-  --color-lime-soft: #d7eebc;
-  --color-lime-deep: #466702;
-  --color-cream: #e0e3e8;
-  --color-cream-line: #d4d8dd;
-  --color-ink: #171b20;
-  --color-line: #d4d8dd;
-  --color-line-soft: #e9ebef;
-  --color-edge: #b3b8bf;
-  --color-raised: #f1f4f7;
-  --color-dashed: #a1a5ab;
+  --color-forest: #141612;
+  --color-forest-active: #2e312b;
+  --color-forest-muted: #5f645a;
+  --color-forest-soft: #bcc0b6;
+  --color-lime: #b8ea3c;
+  --color-lime-soft: #e8f8c4;
+  --color-lime-deep: #4d7300;
+  --color-cream: #eeefeb;
+  --color-cream-line: #e0e2db;
+  --color-ink: #141612;
+  --color-line: #e0e2db;
+  --color-line-soft: #ebece7;
+  --color-edge: #b5b9ae;
+  --color-raised: #f5f6f2;
+  --color-dashed: #a3a79c;
   --color-danger: #b3251f;
   --color-danger-soft: #fbe4e2;
   --color-danger-bright: #ff7a66;
   --color-info: #2171cc;
   --color-info-soft: #7cc4ff;
   --color-warn: #d98b09;
-  --color-link: #0465af;
+  --color-link: #2f6fcc;
 
   --color-shell: var(--color-cream);
-  --color-shell-active: #ccd1d8;
+  --color-shell-active: #e0e2db;
   --color-canvas: var(--color-cream);
-  --color-surface: #fdfdfe;
-  --color-field: #ebeff3;
-  --color-chip: #ebeff3;
+  --color-surface: #ffffff;
+  --color-field: #f2f3ef;
+  --color-chip: #f2f3ef;
   --color-muted: var(--color-forest-muted);
   --color-ring: var(--color-forest);
   --color-selected: var(--color-forest);
@@ -40,7 +40,7 @@
   --color-selected-icon: var(--color-lime);
   --color-selected-chip: var(--color-lime);
   --color-on-selected-chip: var(--color-on-lime);
-  --color-on-lime: #0f1a01;
+  --color-on-lime: #142000;
   --color-on-forest: var(--color-lime);
 }
 
