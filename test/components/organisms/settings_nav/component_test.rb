@@ -1,26 +1,19 @@
 require "test_helper"
 
 class Organisms::SettingsNav::ComponentTest < ViewComponent::TestCase
-  setup { @user = users(:one) }
-
   test "lists every section and marks the current one" do
-    nav = render_inline(Organisms::SettingsNav::Component.new(section: "preferences", provider_credential: nil))
+    nav = render_inline(Organisms::SettingsNav::Component.new(section: "preferences"))
 
     assert_equal %w[a a a a], nav.at_css("nav").element_children.map(&:name)
     assert_equal ["/settings/preferences"], nav.css("a[aria-current=page]").map { |link_| link_["href"] }
     assert_equal 1, nav.css("a[href='/access_tokens']").size
   end
 
-  test "flags model keys without a key" do
-    nav = render_inline(Organisms::SettingsNav::Component.new(section: "profile", provider_credential: nil))
+  test "links only show their leading icon and label" do
+    nav = render_inline(Organisms::SettingsNav::Component.new(section: "profile"))
 
-    assert_equal 1, nav.css("a[href='/settings/model_keys'] [role=img]").size
-  end
-
-  test "does not flag a verified model key" do
-    credential = @user.provider_credentials.build(provider: :deepseek, status: :valid)
-    nav = render_inline(Organisms::SettingsNav::Component.new(section: "profile", provider_credential: credential))
-
-    assert_empty nav.css("a[href='/settings/model_keys'] [role=img]")
+    nav.css("nav a").each do |link|
+      assert_equal %w[svg span], link.element_children.map(&:name)
+    end
   end
 end

@@ -48,7 +48,6 @@ class AccessTokensController < ApplicationController
 
   def load_settings_navigation
     @section = "access_tokens"
-    @provider_credential = Current.user.provider_credentials.first
   end
 
   def access_token_params
