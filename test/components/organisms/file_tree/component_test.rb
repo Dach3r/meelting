@@ -16,7 +16,7 @@ class Organisms::FileTree::ComponentTest < ViewComponent::TestCase
     assert_equal "padding-left: 24px", node.css("[data-node='app/user.rb']").attr("style").value
     assert_equal "app/user.rb", node.css("[aria-current=page]").first.ancestors("[data-node]").attr("data-node").value
     assert_equal "Files", node.css("strong").text
-    assert_equal "Filter files", node.css("header input[type=search]").attr("placeholder").value
+    assert_equal "Filter files", node.css("header details:not([open]) > input[type=search]").attr("placeholder").value
     assert_equal "/ada/repositories/meelting/paths?ref=dev", node.at_css("#file_tree")["data-repository-file-filter-url-value"]
     assert_equal "/ada/repositories/meelting/blob/__path__?ref=dev", node.at_css("#file_tree")["data-repository-file-filter-file-url-value"]
     assert_empty node.css("dialog")
