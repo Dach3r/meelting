@@ -38,7 +38,9 @@ es:
         search_label: "Buscar un repositorio"
         search_placeholder: "Buscar un repositorio…"
         new: "Nuevo"
-        first_repository_body: "Guarda el código de tu proyecto y lleva un historial de sus cambios."
+        first_repository_title: "Aún no tienes repositorios"
+        first_repository_body: "Aquí verás tus repositorios. Quienes visiten tu perfil solo verán los públicos."
+        first_repository_action: "Crear repositorio"
         no_match: "Ningún repositorio coincide con «%{query}»."
     stars:
       index:

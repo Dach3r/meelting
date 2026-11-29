@@ -38,7 +38,9 @@ en:
         search_label: "Find a repository"
         search_placeholder: "Find a repository…"
         new: "New"
-        first_repository_body: "Store your project code and track its changes over time."
+        first_repository_title: "You have no repositories yet"
+        first_repository_body: "Your repositories will appear here. Profile visitors will only see your public repositories."
+        first_repository_action: "Create repository"
         no_match: "No repository matches “%{query}”."
     stars:
       index:

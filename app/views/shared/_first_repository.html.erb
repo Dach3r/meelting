@@ -1,11 +1,11 @@
-<%# locals: (heading:, body:, compact: false) %>
-<section id="no_repositories" class="<%= class_names("flex flex-1 flex-col items-center justify-center px-5 text-center", compact ? "gap-4 py-8" : "gap-[22px] py-10") %>">
-  <div class="<%= class_names("mb-2 flex aspect-square w-full items-center justify-center rounded-full border-[1.5px] border-dashed border-cream-line", compact ? "max-w-[176px]" : "max-w-[260px]") %>" aria-hidden="true">
+<%# locals: (heading:, body:) %>
+<section id="no_repositories" class="flex flex-1 flex-col items-center justify-center gap-[22px] px-5 py-10 text-center">
+  <div class="mb-2 flex aspect-square w-full max-w-[260px] items-center justify-center rounded-full border-[1.5px] border-dashed border-cream-line" aria-hidden="true">
     <div class="flex aspect-square w-[70%] items-center justify-center rounded-full border-[1.5px] border-dashed border-forest-soft">
       <span class="flex aspect-square w-[58%] items-center justify-center rounded-[29%] bg-lime text-on-lime shadow-[0_0_80px_color-mix(in_srgb,var(--color-lime)_60%,transparent)]"><%= render Atoms::Icon::Component.new(name: :folder_plus, class: "size-[42%]", "stroke-width": 1.6) %></span>
     </div>
   </div>
-  <%= tag.public_send(heading, class: class_names("font-extrabold leading-[1.1] tracking-[-0.025em]", compact ? "text-2xl sm:text-[32px]" : "text-[clamp(1.875rem,5vw,2.75rem)]")) do %><%= t("home.no_repositories.title_html", accent: tag.span(t("home.no_repositories.title_accent"), class: "box-decoration-clone rounded-[10px] bg-lime px-[0.15em] text-on-lime")) %><% end %>
-  <p class="<%= class_names("leading-relaxed text-forest-active dark:text-forest-soft", compact ? "max-w-sm text-base" : "max-w-[460px] text-lg") %>"><%= body %></p>
-  <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: compact ? :accent : :primary, size: compact ? :md : :xl, class: compact ? "mt-1" : "mt-1.5 border-on-forest/60") do %><%= t("home.no_repositories.action") %><% end %>
+  <%= tag.public_send(heading, class: "text-[clamp(1.875rem,5vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.025em]") do %><%= t("home.no_repositories.title_html", accent: tag.span(t("home.no_repositories.title_accent"), class: "box-decoration-clone rounded-[10px] bg-lime px-[0.15em] text-on-lime")) %><% end %>
+  <p class="max-w-[460px] text-lg leading-relaxed text-forest-active dark:text-forest-soft"><%= body %></p>
+  <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :primary, size: :xl, class: "mt-1.5 border-on-forest/60") do %><%= t("home.no_repositories.action") %><% end %>
 </section>
