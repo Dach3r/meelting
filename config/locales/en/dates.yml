@@ -3,3 +3,4 @@ en:
     formats:
       month_year: "%B %Y"
       month_abbr: "%b"
+      day: "%B %-d, %Y"

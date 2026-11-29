@@ -14,7 +14,7 @@
     </section>
   </div>
 <% elsif @section == "code" %>
-  <%= render "repositories/code", repository: @repository, tree: @tree, refs: @refs, git_token: @git_token %>
+  <%= render "repositories/code", repository: @repository, tree: @tree, refs: @refs, file_tree: @file_tree, git_token: @git_token %>
 <% else %>
   <div class="flex w-full max-w-3xl flex-col gap-6">
     <%= render Molecules::PhaseNotice::Component.new(title: t("sidebar.sections.#{@section}"), body: t("placeholders.repository", name: @repository.name), phase: @phase) %>

@@ -49,7 +49,25 @@ es:
       permissions_note_html: "Sirve para todos tus repositorios y no expira. Puedes revocarlo en %{tokens}."
       tokens_link: "tokens de acceso"
       scopes_blank: "Elige al menos un permiso."
+    file_tree:
+      title: "Archivos"
+      label: "Árbol de archivos"
+      hide: "Ocultar árbol"
+      show: "Mostrar árbol"
+    commits:
+      index:
+        title: "Historial de %{path}"
+        heading: "Historial"
+        day: "Commits del %{date}"
+        copy_sha: "Copiar SHA"
+        copied: "Copiado"
+        pagination: "Páginas del historial"
+        newer: "Más recientes"
+        older: "Más antiguos"
     blob:
+      sloc:
+        one: "1 de código"
+        other: "%{count} de código"
       lines:
         one: "1 línea"
         other: "%{count} líneas"
@@ -148,6 +166,16 @@ es:
         taken: "Ya existe una rama llamada «%{name}»."
         missing_source: "La revisión de origen ya no existe."
     code:
+      history: "Historial"
+      copy_path: "Copiar ruta"
+      path_copied: "Ruta copiada"
+      more: "Más acciones"
+      download_zip: "Descargar ZIP"
+      download_tar_gz: "Descargar tar.gz"
+      columns:
+        name: "Nombre"
+        message: "Último commit"
+        date: "Fecha"
       assign: "Asignar issue a un agente"
       assign_soon: "Disponible cuando lleguen los agentes (Fase 3)."
       commits:

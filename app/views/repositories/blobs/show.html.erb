@@ -1,9 +1,16 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, @blob.path %>
-<div class="flex w-full max-w-5xl flex-col gap-6">
-  <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @blob.path, size: :page, id: "blob_breadcrumb") %>
+<%= render layout: "repositories/browser", locals: { repository: @repository, ref: @ref, refs: @refs, nodes: @file_tree, section_class: "gap-[18px] sm:px-7 sm:py-6" } do %>
+  <div class="flex flex-wrap items-center gap-2.5">
+    <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @blob.path, size: :file, id: "blob_breadcrumb") %>
+    <%= render Atoms::CopyButton::Component.new(text: @blob.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), id: "copy_path") %>
+  </div>
+  <% if (commit = @history&.last_commit) %>
+    <%= render Molecules::CommitBar::Component.new(commit: commit, author: @history.authors.fetch(commit.author_email, commit.author_name), count: @history.count,
+                                                   history_path: repository_history_path(@repository, ref: @ref, path: @blob.path), variant: :card) %>
+  <% end %>
   <% if @license %>
     <%= render Molecules::LicenseSummary::Component.new(license: @license) %>
   <% end %>
   <%= render Organisms::BlobViewer::Component.new(repository: @repository, blob: @blob, ref: @ref) %>
-</div>
+<% end %>

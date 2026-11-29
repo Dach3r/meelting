@@ -13,4 +13,10 @@ class Molecules::PathBreadcrumb::ComponentTest < ViewComponent::TestCase
 
     assert_equal ["/ada/repositories/meelting"], node.css("nav a").map { it["href"] }
   end
+
+  test "adds a trailing slash for folders" do
+    node = render_inline(Molecules::PathBreadcrumb::Component.new(repository: repositories(:meelting), ref: "main", path: "app", trailing_slash: true))
+
+    assert_equal "meelting/app/", node.text.gsub(/\s+/, "")
+  end
 end

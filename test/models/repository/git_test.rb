@@ -126,4 +126,32 @@ class Repository::GitTest < ActiveSupport::TestCase
       assert_raises(Repository::Git::Error) { git.archive("0" * 40, format: "zip", prefix: "x/") { } }
     end
   end
+
+  test "counts and pages the commits of a path and tells trees from blobs" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "app/a.rb" => "a\n", "README.md" => "hi\n" })
+      push_commit(repository, files: { "app/a.rb" => "b\n" }, message: "Change a")
+      push_commit(repository, files: { "README.md" => "bye\n" }, message: "Change readme")
+      git = repository.git
+      head = repository.head_sha
+
+      assert_equal 3, git.commit_count(head)
+      assert_equal 2, git.commit_count(head, "app")
+      assert_equal ["Change a"], git.log(head, limit: 1, skip: 0, file_path: "app/a.rb").map(&:subject)
+      assert_equal ["Initial commit"], git.log(head, limit: 5, skip: 1, file_path: "app").map(&:subject)
+      assert_equal "tree", git.object_type(head, "app")
+      assert_equal "blob", git.object_type(head, "app/a.rb")
+      assert_nil git.object_type(head, "nope")
+    end
+  end
+
+  test "splits a conventional commit subject and drops a leading gitmoji" do
+    commit = ->(subject_) { Repository::Git::Commit.new("a" * 40, "Ada", "ada@example.com", Time.current, subject_) }
+
+    assert_equal ["feat(repositories):", "show a breadcrumb"], commit.("✨ feat(repositories): show a breadcrumb").subject_parts
+    assert_equal ["style(theme):", "switch palette"], commit.("💄 style(theme): switch palette").subject_parts
+    assert_equal ["fix!:", "break things"], commit.(":bug: fix!: break things").subject_parts
+    assert_equal [nil, "Initial commit"], commit.("Initial commit").subject_parts
+  end
 end

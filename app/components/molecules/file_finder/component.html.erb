@@ -1,8 +1,8 @@
-<div id="file_finder" class="relative w-[300px] max-w-full" data-controller="file-finder" data-file-finder-url-value="<%= paths_url %>" data-file-finder-template-value="<%= blob_template %>" data-file-finder-token-value="<%= PATH_TOKEN %>" data-file-finder-empty-value="<%= t("repositories.code.finder_empty") %>" data-action="keydown@document->file-finder#shortcut click@window->file-finder#dismiss">
-  <label class="flex h-9 items-center gap-2 rounded-[10px] border border-edge px-3 text-muted focus-within:border-lime">
+<div id="file_finder" class="relative w-full" data-controller="file-finder" data-file-finder-url-value="<%= paths_url %>" data-file-finder-template-value="<%= blob_template %>" data-file-finder-token-value="<%= PATH_TOKEN %>" data-file-finder-empty-value="<%= t("repositories.code.finder_empty") %>" data-action="keydown@document->file-finder#shortcut click@window->file-finder#dismiss">
+  <label class="flex h-9 items-center gap-2 rounded-[10px] border border-edge pr-2 pl-3 text-muted focus-within:border-lime">
     <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
     <input type="text" placeholder="<%= t("repositories.code.go_to_file") %>" aria-label="<%= t("repositories.code.go_to_file") %>" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="file_finder_results" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" data-file-finder-target="input" data-action="focus->file-finder#load input->file-finder#filter keydown->file-finder#navigate">
-    <kbd class="rounded-md border border-edge px-1.5 py-px font-mono text-[11px]">t</kbd>
+    <kbd class="rounded-md border border-edge px-1.5 py-px font-mono text-[11px]">T</kbd>
   </label>
-  <ul id="file_finder_results" role="listbox" hidden class="absolute top-full right-0 z-20 mt-2 flex max-h-96 w-[min(480px,calc(100vw-2rem))] flex-col overflow-y-auto rounded-[14px] border border-line bg-surface p-1.5 shadow-xl" data-file-finder-target="results"></ul>
+  <ul id="file_finder_results" role="listbox" hidden class="absolute top-full left-0 z-20 mt-2 flex max-h-96 w-[min(480px,calc(100vw-2rem))] flex-col overflow-y-auto rounded-[14px] border border-line bg-surface p-1.5 shadow-xl" data-file-finder-target="results"></ul>
 </div>

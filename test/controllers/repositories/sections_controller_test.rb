@@ -21,7 +21,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
 
         assert_response :success
         assert_select "p", "Se construye en la Fase #{phase}."
-        assert_select "#repository_header", 0
+        assert_select "#code_header", 0
       end
     end
   end
@@ -34,15 +34,18 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       get repository_path("ada", "meelting")
 
       assert_response :success
-      assert_select "#repository_header h1", "Meelting"
-      assert_select "#repository_header p", "Open source forge for working with AI agents"
-      assert_select "#repository_header button[disabled]", "Asignar issue a un agente"
-      assert_select "#repository_header ul", 0
+      assert_select "#code_header h1", "Meelting"
+      assert_select "#tree_breadcrumb a[href=?]", repository_path("ada", "meelting"), "meelting"
+      assert_select "#code_header p", "Open source forge for working with AI agents"
+      assert_select "#code_header button[disabled]", "Asignar issue a un agente"
+      assert_select "#copy_path", 0
+      assert_select "#history_link[href=?]", repository_commits_path("ada", "meelting")
+      assert_select "#path_actions a[data-archive=zip][href=?]", repository_archive_path("ada", "meelting", "main.zip")
+      assert_equal %w[.project app README.md], css_select("#file_tree [data-node]").map { |node_| node_["data-node"] }
       assert_select "#clone_menu code", "http://www.example.com/ada/meelting.git"
       assert_select "#clone_token_notice", 0
       assert_select "#clone_actions a[href=?]", repository_archive_path("ada", "meelting", "main.zip")
       assert_select "#branch_menu summary", /main/
-      assert_select "#code_toolbar > span", 0
       assert_select "#branch_menu [role=tab][data-kind=branch] span", "1"
       assert_select "#branch_menu [role=tab][data-kind=tag] span", "0"
       assert_select "#last_commit", /Initial commit/
@@ -115,8 +118,8 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
         get repository_path("alan", "notes")
 
         assert_response :success
-        assert_select "#repository_header h1", "Notes"
-        assert_select "#repository_header button[disabled]", 0
+        assert_select "#code_header h1", "Notes"
+        assert_select "#code_header button[disabled]", 0
         assert_select "#clone_menu code", "http://www.example.com/alan/notes.git"
         assert_select "#clone_token_notice", 0
         assert_select "#readme .markdown-body h1", "Notes"

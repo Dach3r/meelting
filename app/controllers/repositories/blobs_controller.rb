@@ -9,6 +9,8 @@ module Repositories
       @blob = find_blob(@repository)
       @ref = requested_ref(@repository)
       @license = license_for(@blob.path)
+      @history = Repositories::ListCommits.call(@repository, ref: @ref, path: @blob.path)
+      load_browser(path: @blob.path)
     end
 
     private

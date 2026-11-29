@@ -1,0 +1,33 @@
+<aside id="file_tree" class="hidden w-[300px] flex-none flex-col gap-3 border-r border-line px-3.5 py-[22px] group-data-collapsed/browser:w-[60px] group-data-collapsed/browser:px-3.5 lg:flex">
+  <div class="flex items-center gap-2">
+    <button type="button" class="grid size-8 flex-none cursor-pointer place-items-center rounded-lg text-muted hover:bg-field hover:text-ink" aria-controls="file_tree_body" aria-expanded="<%= !collapsed %>"
+            aria-label="<%= t("repositories.file_tree.#{collapsed ? :show : :hide}") %>" data-file-tree-target="toggle"
+            data-label-show="<%= t("repositories.file_tree.show") %>" data-label-hide="<%= t("repositories.file_tree.hide") %>" data-action="file-tree#toggle">
+      <%= render Atoms::Icon::Component.new(name: :panel_left, class: "size-4", "stroke-width": 2) %>
+    </button>
+    <strong class="text-base font-bold group-data-collapsed/browser:hidden"><%= t("repositories.file_tree.title") %></strong>
+  </div>
+
+  <div id="file_tree_body" class="flex min-w-0 flex-col gap-3 group-data-collapsed/browser:hidden">
+    <%= render Molecules::BranchMenu::Component.new(repository: repository, current: ref, refs: refs, owner: owner) %>
+    <%= render Molecules::FileFinder::Component.new(repository: repository, ref: ref) %>
+
+    <nav class="mt-1 flex flex-col gap-px" aria-label="<%= t("repositories.file_tree.label") %>">
+      <% nodes.each do |node| %>
+        <%= link_to node_href(node), class: class_names("flex h-8 min-w-0 items-center gap-2 rounded-[10px] pr-2 hover:text-lime-deep dark:hover:text-lime", "bg-field font-semibold" => node.current),
+                    style: indent(node), "aria-current": ("page" if node.current), data: { node: node.path } do %>
+          <span class="grid w-3.5 flex-none place-items-center text-forest-muted">
+            <% if node.tree? %><%= render Atoms::Icon::Component.new(name: node.open ? :chevron_down : :chevron_right, class: "size-3.5", "stroke-width": 2) %><% end %>
+          </span>
+          <% icon_color = node.current ? "text-lime-deep dark:text-lime" : "text-forest-muted" %>
+          <% if node.tree? %>
+            <%= render Atoms::Icon::Component.new(name: :folder, class: "size-4 flex-none fill-current #{icon_color}", "stroke-width": 0) %>
+          <% else %>
+            <%= render Atoms::Icon::Component.new(name: :file, class: "size-4 flex-none #{icon_color}", "stroke-width": 2) %>
+          <% end %>
+          <span class="min-w-0 truncate"><%= node.name %></span>
+        <% end %>
+      <% end %>
+    </nav>
+  </div>
+</aside>

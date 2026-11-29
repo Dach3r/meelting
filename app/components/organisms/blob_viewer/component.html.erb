@@ -39,12 +39,12 @@
   <% end %>
   <% if blob.kind.in?(%i[text markdown]) %>
     <% code_toggle = "hidden group-has-[#blob_mode_code:checked]:block" if blob.kind == :markdown %>
-    <div class="<%= class_names("highlight overflow-x-auto", code_toggle) %>">
-      <table class="w-full border-collapse font-mono text-[13px] leading-5">
+    <div class="<%= class_names("highlight overflow-x-auto py-2.5", code_toggle) %>">
+      <table class="w-full border-collapse font-mono text-[13px] leading-[21px]">
         <tbody>
           <% code_lines.each.with_index(1) do |line, number| %>
             <tr id="L<%= number %>">
-              <td class="w-px px-3 text-right align-top text-dashed select-none"><a href="#L<%= number %>" class="hover:text-link"><%= number %></a></td>
+              <td class="w-px pr-3.5 pl-[18px] text-right align-top text-forest-muted select-none"><a href="#L<%= number %>" class="hover:text-link"><%= number %></a></td>
               <td class="pr-4 whitespace-pre"><%= line %></td>
             </tr>
           <% end %>

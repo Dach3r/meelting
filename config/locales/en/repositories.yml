@@ -48,7 +48,25 @@ en:
       permissions_note_html: "Works for all your repositories and never expires. You can revoke it in %{tokens}."
       tokens_link: "access tokens"
       scopes_blank: "Choose at least one permission."
+    file_tree:
+      title: "Files"
+      label: "File tree"
+      hide: "Hide file tree"
+      show: "Show file tree"
+    commits:
+      index:
+        title: "History of %{path}"
+        heading: "History"
+        day: "Commits on %{date}"
+        copy_sha: "Copy SHA"
+        copied: "Copied"
+        pagination: "History pages"
+        newer: "Newer"
+        older: "Older"
     blob:
+      sloc:
+        one: "1 of code"
+        other: "%{count} of code"
       lines:
         one: "1 line"
         other: "%{count} lines"
@@ -147,6 +165,16 @@ en:
         taken: "A branch named “%{name}” already exists."
         missing_source: "The source revision no longer exists."
     code:
+      history: "History"
+      copy_path: "Copy path"
+      path_copied: "Path copied"
+      more: "More actions"
+      download_zip: "Download ZIP"
+      download_tar_gz: "Download tar.gz"
+      columns:
+        name: "Name"
+        message: "Last commit"
+        date: "Date"
       assign: "Assign issue to an agent"
       assign_soon: "Available when agents arrive (Phase 3)."
       commits:

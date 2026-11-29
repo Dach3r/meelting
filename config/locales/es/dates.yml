@@ -5,6 +5,7 @@ es:
     formats:
       month_year: "%B de %Y"
       month_abbr: "%b"
+      day: "%-d de %B de %Y"
   datetime:
     distance_in_words:
       less_than_x_seconds:

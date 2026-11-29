@@ -1,7 +1,7 @@
 module Repositories
   # One directory of a branch for the Code view: its entries (folders first) with the last
-  # commit that touched each, the branch's last commit and its README. Per-entry commits are
-  # cached by commit SHA, so a push invalidates them by changing the SHA.
+  # commit that touched each, the directory's last commit and commit count, and its README.
+  # Per-entry commits are cached by commit SHA, so a push invalidates them by changing the SHA.
   class ListTree
     README_PATTERN = /\Areadme(\.(md|markdown|txt))?\z/i
     README_MAX_BYTES = 512.kilobytes
@@ -36,7 +36,7 @@ module Repositories
       last_commit = git.last_commit(sha, path)
       commits = [last_commit, *entries.map(&:commit)].compact
 
-      Result.new(ref, sha, path, entries, last_commit, cached(sha, :count) { git.commit_count(sha) }, readme(entries, raw), authors(commits))
+      Result.new(ref, sha, path, entries, last_commit, cached(sha, :count, path) { git.commit_count(sha, path) }, readme(entries, raw), ResolveAuthors.call(commits))
     end
 
     private
@@ -65,13 +65,8 @@ module Repositories
       Readme.new(entry.name, blob.text, html)
     end
 
-    def authors(commits)
-      users = User.where(email_address: commits.map(&:author_email).uniq).index_by(&:email_address)
-      commits.to_h { |commit_| [commit_.author_email, users[commit_.author_email]&.username || commit_.author_name] }
-    end
-
-    def cached(sha, key, &)
-      Rails.cache.fetch(["repository_tree", repository.id, sha, key], &)
+    def cached(sha, *key, &)
+      Rails.cache.fetch(["repository_tree", repository.id, sha, *key], &)
     end
   end
 end

@@ -1,19 +1,20 @@
 module Molecules
   module PathBreadcrumb
     class Component < ViewComponent::Base
-      SIZES = { toolbar: "px-2 text-[13px]", page: "text-[15px]" }.freeze
+      SIZES = { folder: "gap-2 text-xl", file: "gap-[7px] text-[17px]" }.freeze
 
-      def initialize(repository:, ref:, path:, size: :toolbar, **html_options)
+      def initialize(repository:, ref:, path:, size: :folder, trailing_slash: false, **html_options)
         @repository = repository
         @ref = ref
-        @path = path
+        @path = path.to_s
         @size = size
+        @trailing_slash = trailing_slash
         @html_options = html_options
       end
 
       private
 
-      attr_reader :repository, :ref, :size, :html_options
+      attr_reader :repository, :ref, :size, :trailing_slash, :html_options
 
       def segments
         @segments ||= @path.split("/")

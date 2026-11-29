@@ -1,0 +1,46 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, t("repositories.commits.index.title", path: @history.path.presence || @repository.name) %>
+<%= render layout: "repositories/browser", locals: { repository: @repository, ref: @ref, refs: @refs, nodes: @file_tree } do %>
+  <div id="commits_header" class="flex flex-col gap-2">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-xl font-bold"><%= t("repositories.commits.index.heading") %></h1>
+      <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 text-xs") do %><%= t("repositories.code.commits", count: @history.count) %><% end %>
+    </div>
+    <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @history.path, size: :file, trailing_slash: @history.tree?, id: "commits_breadcrumb") %>
+  </div>
+
+  <% @history.commits.group_by { |commit_| commit_.authored_at.to_date }.each do |day, commits| %>
+    <section class="flex flex-col gap-2.5" data-day="<%= day.iso8601 %>">
+      <h2 class="flex items-center gap-2 text-xs font-semibold text-muted">
+        <%= render Atoms::Icon::Component.new(name: :git_commit_horizontal, class: "size-[15px]", "stroke-width": 2) %><%= t("repositories.commits.index.day", date: l(day, format: :day)) %>
+      </h2>
+      <ol class="overflow-hidden rounded-[14px] border border-line">
+        <% commits.each do |commit| %>
+          <% author = @history.authors.fetch(commit.author_email, commit.author_name) %>
+          <li class="flex items-center gap-3 border-t border-line-soft px-5 py-3 first:border-t-0 hover:bg-raised" data-commit="<%= commit.sha %>">
+            <span class="grid size-6 flex-none place-items-center rounded-full bg-lime text-[11px] font-bold text-on-lime" aria-hidden="true"><%= author.first.upcase %></span>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "truncate") %>
+              <span class="text-[12.5px] text-muted"><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= t("repositories.code.ago", time: time_ago_in_words(commit.authored_at)) %></time></span>
+            </div>
+            <span class="font-mono text-xs text-forest-muted"><%= commit.short_sha %></span>
+            <%= render Atoms::CopyButton::Component.new(text: commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied")) %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <% if @history.page > 1 || @history.next_page %>
+    <nav id="commits_pagination" class="flex items-center justify-between gap-3" aria-label="<%= t("repositories.commits.index.pagination") %>">
+      <% if @history.page > 1 %>
+        <%= link_to t("repositories.commits.index.newer"), repository_commits_path(@repository.user.username, @repository.slug, @history.path.presence, request.query_parameters.merge(page: @history.page - 1)), class: "flex h-[38px] items-center rounded-full border border-line bg-field px-4 font-semibold hover:bg-chip" %>
+      <% else %>
+        <span></span>
+      <% end %>
+      <% if @history.next_page %>
+        <%= link_to t("repositories.commits.index.older"), repository_commits_path(@repository.user.username, @repository.slug, @history.path.presence, request.query_parameters.merge(page: @history.next_page)), class: "flex h-[38px] items-center rounded-full border border-line bg-field px-4 font-semibold hover:bg-chip" %>
+      <% end %>
+    </nav>
+  <% end %>
+<% end %>

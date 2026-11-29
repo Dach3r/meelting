@@ -11,7 +11,17 @@ class Repository
       def short_sha
         sha.first(7)
       end
+
+      # [type, description] of a Conventional Commits subject, without a leading gitmoji;
+      # type is nil when the subject has none.
+      def subject_parts
+        text = subject.sub(LEADING_EMOJI, "")
+        match = text.match(CONVENTIONAL_SUBJECT)
+        match ? [match[:type], match[:description]] : [nil, text]
+      end
     end
+    LEADING_EMOJI = /\A(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+|:[a-z0-9_+-]+:)\s+/
+    CONVENTIONAL_SUBJECT = /\A(?<type>[a-z]+(?:\([^)]*\))?!?:)\s+(?<description>.+)\z/
 
     Ref = Data.define(:name, :kind, :commit) do
       def tag?
@@ -93,6 +103,12 @@ class Repository
       ls_tree(treeish) if status.success? && out.strip == "tree"
     end
 
+    # "tree" or "blob" for a path at a commit, nil when the path does not exist.
+    def object_type(commit, file_path)
+      out, status = capture("cat-file", "-t", "#{commit}:#{file_path}")
+      out.strip if status.success?
+    end
+
     def paths(commit)
       git("ls-tree", "-r", "-z", "--name-only", commit).split("\0")
     end
@@ -115,16 +131,16 @@ class Repository
       [ahead, behind]
     end
 
-    def commit_count(commit)
-      git("rev-list", "--count", commit).to_i
+    def commit_count(commit, file_path = nil)
+      git("rev-list", "--count", commit, "--", *file_path.presence).to_i
     end
 
     def last_commit(commit, file_path = nil)
       log(commit, limit: 1, file_path: file_path).first
     end
 
-    def log(range, limit:, file_path: nil)
-      out = git("log", "-n", limit.to_s, "--format=#{COMMIT_FORMAT}", range, "--", *file_path.presence)
+    def log(range, limit:, file_path: nil, skip: 0)
+      out = git("log", "-n", limit.to_s, "--skip=#{skip}", "--format=#{COMMIT_FORMAT}", range, "--", *file_path.presence)
       out.force_encoding(Encoding::UTF_8).scrub.split("\n").map do |line_|
         sha, name, email, time, subject = line_.split("\0", 5)
         Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s)

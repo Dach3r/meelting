@@ -22,4 +22,18 @@ module GitTestHelper
       system("git", "clone", "-q", "--bare", work_, repository.git_path.to_s, exception: true, out: File::NULL, err: File::NULL)
     end
   end
+
+  def push_commit(repository, files:, message:, branch: repository.default_branch)
+    Dir.mktmpdir do |work_|
+      git = ->(*args_) { system("git", "-C", work_, *args_, exception: true, out: File::NULL, err: File::NULL) }
+      system("git", "clone", "-q", "-b", branch, repository.git_path.to_s, work_, exception: true, out: File::NULL, err: File::NULL)
+      files.each do |path_, content_|
+        FileUtils.mkdir_p(File.dirname(File.join(work_, path_)))
+        File.binwrite(File.join(work_, path_), content_)
+      end
+      git.call("add", "-A")
+      git.call("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "-m", message)
+      git.call("push", "-q", "origin", branch)
+    end
+  end
 end

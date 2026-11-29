@@ -15,6 +15,12 @@ class Repositories::TreesControllerTest < ActionDispatch::IntegrationTest
       assert_select "#file_table a[aria-label=?][href=?]", "Carpeta superior", repository_path("ada", "meelting")
       assert_equal %w[app/models app/README.md], css_select("#file_table [data-entry]").map { |row_| row_["data-entry"] }
       assert_select "#readme", /App notes/
+      assert_select "#copy_path [data-clipboard-target=source]", "app"
+      assert_select "#history_link[href=?]", repository_commits_path("ada", "meelting", "app")
+      assert_select "#file_table", /Nombre/
+      assert_select "#last_commit a[href=?]", repository_commits_path("ada", "meelting", "app"), /1 commit/
+      assert_select "#file_tree a[aria-current=page][data-node=app]"
+      assert_equal %w[app app/models app/README.md], css_select("#file_tree [data-node]").map { |node_| node_["data-node"] }
     end
   end
 

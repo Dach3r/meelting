@@ -1,11 +1,12 @@
-<%= tag.nav **html_options, "aria-label": t("repositories.code.breadcrumb"), class: class_names("flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-muted", SIZES.fetch(size), html_options[:class]) do %>
-  <%= link_to repository.slug, helpers.repository_code_path(repository, ref: ref), class: "hover:text-lime-deep dark:hover:text-lime" %>
+<%= tag.nav **html_options, "aria-label": t("repositories.code.breadcrumb"), class: class_names("flex min-w-0 flex-wrap items-center font-mono", SIZES.fetch(size), html_options[:class]) do %>
+  <%= link_to repository.slug, helpers.repository_code_path(repository, ref: ref), class: "text-link hover:text-lime-deep dark:hover:text-lime" %>
   <% segments.each_with_index do |segment, index| %>
     <span class="text-dashed">/</span>
     <% if index == segments.size - 1 %>
-      <span class="font-medium text-ink" aria-current="page"><%= segment %></span>
+      <span class="font-semibold text-ink" aria-current="page"><%= segment %></span>
     <% else %>
-      <%= link_to segment, segment_path(index), class: "hover:text-lime-deep dark:hover:text-lime" %>
+      <%= link_to segment, segment_path(index), class: "text-muted hover:text-lime-deep dark:hover:text-lime" %>
     <% end %>
   <% end %>
+  <% if trailing_slash %><span class="text-dashed">/</span><% end %>
 <% end %>

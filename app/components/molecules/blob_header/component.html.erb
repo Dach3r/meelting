@@ -1,12 +1,15 @@
-<div id="blob_header" class="flex h-[46px] items-center gap-3 border-b border-line bg-raised px-4 text-[13px]">
+<div id="blob_header" class="flex h-[46px] items-center gap-2.5 border-b border-line bg-raised pr-2.5 pl-4 text-[13px]">
   <% if blob.kind == :markdown %>
-    <div id="blob_modes" class="flex rounded-lg bg-field p-0.5">
+    <div id="blob_modes" class="flex rounded-lg border border-line bg-field p-0.5">
       <% %w[preview code].each do |mode| %>
-        <label class="cursor-pointer rounded-md px-2.5 py-1 font-semibold text-muted has-checked:bg-surface has-checked:text-ink has-focus-visible:ring-2 has-focus-visible:ring-ring">
+        <label class="cursor-pointer rounded-md border border-transparent px-2.5 py-1 font-semibold text-muted has-checked:border-line has-checked:bg-surface has-checked:text-ink has-focus-visible:ring-2 has-focus-visible:ring-ring">
           <input type="radio" name="blob_mode" id="blob_mode_<%= mode %>" value="<%= mode %>" class="sr-only" <%= "checked" if mode == "preview" %>><%= t("repositories.blob.#{mode}") %>
         </label>
       <% end %>
     </div>
+  <% end %>
+  <% if language %>
+    <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 text-xs") do %><%= language %><% end %>
   <% end %>
   <span class="flex min-w-0 flex-1 items-center gap-2 text-muted tabular-nums">
     <% stats.each_with_index do |stat, index| %>

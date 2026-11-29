@@ -10,6 +10,10 @@ module RepositoriesHelper
     repository_blob_path(repository.user.username, repository.slug, path, ref_options(repository, ref))
   end
 
+  def repository_history_path(repository, ref:, path: nil)
+    repository_commits_path(repository.user.username, repository.slug, path.presence, ref_options(repository, ref))
+  end
+
   def repository_raw_file_path(repository, path, ref:, download: false)
     repository_raw_path(repository.user.username, repository.slug, path, **ref_options(repository, ref), **(download ? { download: 1 } : {}))
   end
