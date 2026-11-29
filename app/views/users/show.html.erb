@@ -16,4 +16,13 @@
   <% end %>
 </section>
 
-<%= render Molecules::ContributionGraph::Component.new %>
+<% if private_profile_for_visitor? %>
+  <section class="flex items-center gap-4 rounded-[20px] border border-line bg-field p-5 sm:p-7" aria-labelledby="private_profile_title">
+    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-cream-line text-muted" aria-hidden="true">
+      <%= render Atoms::Icon::Component.new(name: :lock, class: "size-6", "stroke-width": 1.75) %>
+    </span>
+    <h2 class="text-base font-semibold text-balance" id="private_profile_title"><%= t(".private_activity") %></h2>
+  </section>
+<% else %>
+  <%= render Molecules::ContributionGraph::Component.new %>
+<% end %>

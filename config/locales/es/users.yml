@@ -9,8 +9,6 @@ es:
   users:
     layout:
       title: "%{name} (%{username})"
-    private_profile:
-      title: "Este usuario tiene un perfil privado"
     tabs:
       label: "Secciones del perfil"
       overview: "Resumen"
@@ -35,6 +33,7 @@ es:
         wed: "Mié"
         fri: "Vie"
     show:
+      private_activity: "La actividad de este perfil es privada"
       popular: "Repositorios populares"
       all: "Ver todos"
     repositories:

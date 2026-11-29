@@ -13,9 +13,10 @@ es:
     profile:
       bio_placeholder: "Cuéntanos un poco sobre ti"
       no_country: "Sin país seleccionado"
+      visibility_help: "Un perfil privado oculta tus datos personales y la actividad de tu perfil. Tus repositorios públicos y las contribuciones que hagas en ellos siguen siendo visibles."
       visibility:
         public: "Público"
-        private: "Privado"
+        private: "Perfil privado"
       cancel: "Cancelar"
       submit: "Guardar perfil"
     update:

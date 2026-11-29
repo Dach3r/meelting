@@ -125,36 +125,50 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#error_explanation li", 2
   end
 
-  test "private profiles show visitors only the profile identity and privacy notice" do
-    sign_in_as @user
-    patch settings_path, params: { user: { profile_visibility: "private", bio: "Private bio" } }
+  test "private profiles keep public repositories visible and hide personal details and activity" do
+    profile = users(:two)
+    overview_path = user_path(profile.username)
+    repositories_path = user_repositories_path(profile.username)
+    stars_path = user_stars_path(profile.username)
+
+    sign_in_as profile
+    patch settings_path, params: { user: { profile_visibility: "private", bio: "Private bio", country_id: countries(:colombia).id } }
 
     assert_redirected_to settings_path(anchor: "profile")
-    assert_predicate @user.reload, :profile_visibility_private?
+    assert_predicate profile.reload, :profile_visibility_private?
 
-    paths = [user_path(@user.username), user_repositories_path(@user.username), user_stars_path(@user.username)]
-    paths.each do |path|
-      get path
-      assert_response :success
-      assert_select "#private_profile_title", count: 0
-    end
+    get overview_path
+    assert_response :success
+    assert_select "h1", profile.full_name
+    assert_select "#profile_bio", "Private bio"
+    assert_select "#contributions"
+    assert_select "##{dom_id(repositories(:secret_notes))}"
 
-    sign_in_as users(:two)
-    paths.each do |path|
-      get path
-      assert_response :success
-      assert_select "h1", @user.full_name
-      assert_select "#private_profile_title", I18n.t("users.private_profile.title", locale: request.env.fetch("meelting.locale"))
-      assert_select "#profile_bio, #contributions, nav[aria-label='Profile sections']", count: 0
-    end
+    get stars_path
+    assert_response :success
 
-    delete session_path
-    paths.each do |path|
-      get path
-      assert_response :success
-      assert_select "h1", @user.full_name
-      assert_select "#private_profile_title", I18n.t("users.private_profile.title", locale: request.env.fetch("meelting.locale"))
-      assert_select "#profile_bio, #contributions, nav[aria-label='Profile sections']", count: 0
+    sign_in_as users(:one)
+    [true, false].each do |signed_in|
+      delete session_path unless signed_in
+
+      [overview_path, repositories_path].each do |path|
+        get path
+        assert_response :success
+        assert_select "title", "@alan"
+        assert_select "h1", "@alan"
+        assert_select "body", text: /Alan Turing/, count: 0
+        assert_select "#profile_bio, #profile_country, #contributions", count: 0
+        assert_select "nav a[href=?]", repositories_path do
+          assert_select "span", text: "1"
+        end
+        assert_select "nav a[href=?]", stars_path, count: 0
+        assert_select "##{dom_id(repositories(:public_notes))}"
+        assert_select "##{dom_id(repositories(:secret_notes))}", count: 0
+        assert_select "#private_profile_title", count: path == overview_path ? 1 : 0
+      end
+
+      get stars_path
+      assert_redirected_to overview_path
     end
   end
 
