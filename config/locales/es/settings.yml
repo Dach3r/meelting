@@ -2,7 +2,6 @@ es:
   settings:
     nav:
       label: "Navegación de configuración"
-      account: "Cuenta"
       preferences: "Preferencias"
       profile: "Perfil"
     profile:

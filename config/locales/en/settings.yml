@@ -2,7 +2,6 @@ en:
   settings:
     nav:
       label: "Settings navigation"
-      account: "Account"
       preferences: "Preferences"
       profile: "Profile"
     profile:

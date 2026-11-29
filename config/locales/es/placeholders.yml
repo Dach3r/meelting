@@ -7,7 +7,6 @@ es:
     repository: "Repositorio %{name}"
     settings:
       title: "Configuración"
-      subtitle: "%{name} · %{username}"
       access_tokens: "Tokens de acceso"
       model_keys: "Model keys"
       theme: "Tema"

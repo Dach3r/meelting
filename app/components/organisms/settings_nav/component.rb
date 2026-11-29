@@ -1,15 +1,14 @@
 module Organisms
   module SettingsNav
     class Component < ViewComponent::Base
-      def initialize(user:, section:, provider_credential:)
-        @user = user
+      def initialize(section:, provider_credential:)
         @section = section.to_s
         @provider_credential = provider_credential
       end
 
       private
 
-      attr_reader :user, :section, :provider_credential
+      attr_reader :section, :provider_credential
 
       def items
         [
