@@ -120,11 +120,24 @@ class Repository
     end
 
     def last_commit(commit, file_path = nil)
-      out = git("log", "-1", "--format=#{COMMIT_FORMAT}", commit, "--", *file_path.presence)
-      return if out.blank?
+      log(commit, limit: 1, file_path: file_path).first
+    end
 
-      sha, name, email, time, subject = out.chomp.force_encoding(Encoding::UTF_8).scrub.split("\0", 5)
-      Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s)
+    def log(range, limit:, file_path: nil)
+      out = git("log", "-n", limit.to_s, "--format=#{COMMIT_FORMAT}", range, "--", *file_path.presence)
+      out.force_encoding(Encoding::UTF_8).scrub.split("\n").map do |line_|
+        sha, name, email, time, subject = line_.split("\0", 5)
+        Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s)
+      end
+    end
+
+    # [authored_at, author_name] for every commit reachable from commit since the given time.
+    def authored_since(commit, time)
+      out = git("log", "--since=#{time.iso8601}", "--format=%at%x00%an", commit)
+      out.force_encoding(Encoding::UTF_8).scrub.split("\n").map do |line_|
+        time_, name = line_.split("\0", 2)
+        [Time.zone.at(time_.to_i), name.to_s]
+      end
     end
 
     def cat_blob(sha)

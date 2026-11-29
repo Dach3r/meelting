@@ -101,10 +101,38 @@ es:
       default: "por defecto"
       viewing: "Viendo ahora"
       divergence: "%{ahead} commits por delante y %{behind} por detrás de %{base}"
-      ahead: "por delante de %{base}"
-      behind: "por detrás de %{base}"
+      groups:
+        week: "Esta semana"
+        month: "Este mes"
+        inactive: "Inactivas · más de 30 días"
+      inactive: "Inactiva"
+      behind: "↓ %{count} de %{base}"
+      activity: "Commits, últimos 30 días"
+      authors:
+        one: "1 autor este mes"
+        other: "%{count} autores este mes"
+      exclusive: "Solo en esta rama"
+      more: "y %{count} más"
+      merged: "Todo su trabajo ya está en %{base}."
+      short_ago:
+        minutes:
+          one: "%{count} min"
+          other: "%{count} min"
+        hours:
+          one: "%{count} h"
+          other: "%{count} h"
+        days:
+          one: "1 día"
+          other: "%{count} días"
+        months:
+          one: "1 mes"
+          other: "%{count} meses"
+        years:
+          one: "1 año"
+          other: "%{count} años"
+        yesterday: "ayer"
       switch:
-        branch: "Cambiar a esta rama"
+        branch: "Cambiar"
         tag: "Ver esta etiqueta"
       copy: "Copiar nombre"
       copied: "Copiado"

@@ -100,10 +100,38 @@ en:
       default: "default"
       viewing: "Viewing now"
       divergence: "%{ahead} commits ahead of and %{behind} behind %{base}"
-      ahead: "ahead of %{base}"
-      behind: "behind %{base}"
+      groups:
+        week: "This week"
+        month: "This month"
+        inactive: "Inactive · over 30 days"
+      inactive: "Inactive"
+      behind: "↓ %{count} vs %{base}"
+      activity: "Commits, last 30 days"
+      authors:
+        one: "1 author this month"
+        other: "%{count} authors this month"
+      exclusive: "Only on this branch"
+      more: "and %{count} more"
+      merged: "All its work is already in %{base}."
+      short_ago:
+        minutes:
+          one: "%{count} min"
+          other: "%{count} min"
+        hours:
+          one: "%{count} h"
+          other: "%{count} h"
+        days:
+          one: "1 day"
+          other: "%{count} days"
+        months:
+          one: "1 mo"
+          other: "%{count} mo"
+        years:
+          one: "1 yr"
+          other: "%{count} yr"
+        yesterday: "yesterday"
       switch:
-        branch: "Switch to this branch"
+        branch: "Switch"
         tag: "View this tag"
       copy: "Copy name"
       copied: "Copied"

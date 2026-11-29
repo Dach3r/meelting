@@ -26,21 +26,31 @@
       </label>
 
       <div id="branch_menu_options" class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" role="listbox" aria-label="<%= t("repositories.branch_menu.title") %>">
-        <% refs.each do |ref| %>
+        <% options.each do |item| %>
+          <% if item.is_a?(Symbol) %>
+            <p class="flex-none px-2.5 pt-2 pb-0.5 text-[11px] font-semibold text-muted" role="presentation" <%= "hidden" if current_kind != :branch %> data-branch-menu-target="group" data-group="<%= item %>"><%= t("repositories.branch_menu.groups.#{item}") %></p>
+            <% next %>
+          <% end %>
+          <% ref = item %>
           <%= link_to ref_path(ref), class: row_classes(ref), role: "option", "aria-current": (selected?(ref) ? "true" : nil), hidden: ref.kind != current_kind,
-                data: { branch_menu_target: "option", kind: ref.kind, name: ref.name, action: "mouseenter->branch-menu#preview focus->branch-menu#preview" } do %>
-            <span class="<%= icon_classes(ref) %>">
-              <% if selected?(ref) %>
-                <%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5", "stroke-width": 2.6) %>
-              <% else %>
-                <%= render Atoms::Icon::Component.new(name: ref.tag? ? :tag : :git_branch, class: "size-3.5", "stroke-width": 2) %>
-              <% end %>
-            </span>
+                data: { branch_menu_target: "option", kind: ref.kind, name: ref.name, group: (ref.recency unless ref.tag?), action: "mouseenter->branch-menu#preview focus->branch-menu#preview" } do %>
+            <% if selected?(ref) %>
+              <span class="<%= icon_classes(ref) %>"><%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5", "stroke-width": 2.6) %></span>
+            <% elsif ref.tag? %>
+              <span class="<%= icon_classes(ref) %>"><%= render Atoms::Icon::Component.new(name: :tag, class: "size-3.5", "stroke-width": 2) %></span>
+            <% else %>
+              <span class="grid size-6 flex-none place-items-center"><%= render Atoms::Avatar::Component.new(name: ref.commit.author_name) %></span>
+            <% end %>
             <span class="min-w-0 flex-1 truncate font-mono"><%= ref.name %></span>
             <% if ref.default %>
               <span class="flex-none text-[11px] font-medium <%= selected?(ref) ? "text-on-lime" : "text-muted" %>"><%= t("repositories.branch_menu.default") %></span>
             <% elsif ref.compared? %>
-              <span class="flex-none text-[11px] tabular-nums <%= selected?(ref) ? "text-on-lime" : "text-muted" %>" aria-label="<%= t("repositories.branch_menu.divergence", ahead: ref.ahead, behind: ref.behind, base: repository.default_branch) %>">↑<%= ref.ahead %> ↓<%= ref.behind %></span>
+              <% behind, ahead = divergence_width(ref.behind), divergence_width(ref.ahead) %>
+              <svg class="h-1.5 w-16 flex-none" viewBox="0 0 64 6" role="img" aria-label="<%= t("repositories.branch_menu.divergence", ahead: ref.ahead, behind: ref.behind, base: repository.default_branch) %>">
+                <% if behind.positive? %><rect class="fill-warn" x="<%= 32 - behind %>" width="<%= behind %>" height="6" rx="3"/><rect class="fill-warn" x="<%= 32 - [behind, 3].min %>" width="<%= [behind, 3].min %>" height="6"/><% end %>
+                <% if ahead.positive? %><rect class="<%= selected?(ref) ? "fill-on-lime" : "fill-lime" %>" x="32" width="<%= ahead %>" height="6" rx="3"/><rect class="<%= selected?(ref) ? "fill-on-lime" : "fill-lime" %>" x="32" width="<%= [ahead, 3].min %>" height="6"/><% end %>
+                <rect class="fill-edge" x="31.5" width="1" height="6"/>
+              </svg>
             <% end %>
           <% end %>
         <% end %>
@@ -67,32 +77,64 @@
     <div class="hidden min-w-0 flex-1 flex-col border-l border-line bg-raised p-4 sm:flex">
       <% refs.each do |ref| %>
         <section hidden class="flex h-full flex-col gap-3" data-branch-menu-target="panel" data-name="<%= ref.name %>" data-kind="<%= ref.kind %>" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.branch_menu.copied") %>">
-          <div class="flex flex-col gap-1">
-            <p class="text-[11px] font-semibold tracking-wide text-muted uppercase"><%= t("repositories.branch_menu.kinds.#{ref.kind}") %></p>
+          <div class="flex flex-col gap-0.5">
+            <p class="text-[11px] font-semibold text-muted"><%= t("repositories.branch_menu.kinds.#{ref.kind}") %></p>
             <h3 class="font-mono text-[15px] font-semibold break-all" data-clipboard-target="source"><%= ref.name %></h3>
           </div>
-          <% if selected?(ref) || ref.default %>
+          <% if (ref_chips = chips(ref)).any? %>
             <div class="flex flex-wrap gap-1.5">
-              <% if selected?(ref) %><span class="flex h-5 items-center rounded-md bg-lime-soft px-1.5 text-[11px] font-semibold text-on-lime dark:bg-forest dark:text-lime"><%= t("repositories.branch_menu.viewing") %></span><% end %>
-              <% if ref.default %><span class="flex h-5 items-center rounded-md border border-line px-1.5 text-[11px] font-semibold text-muted"><%= t("repositories.branch_menu.default") %></span><% end %>
+              <% ref_chips.each do |label, tone| %><span class="flex h-5 items-center rounded-md px-1.5 text-[11px] font-semibold <%= tone %>"><%= label %></span><% end %>
             </div>
           <% end %>
-          <div class="flex flex-col gap-1 rounded-[10px] border border-line bg-surface px-3 py-2.5">
-            <p class="overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-[13px]"><%= ref.commit.subject %></p>
-            <p class="overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs text-muted"><span class="font-mono"><%= ref.commit.short_sha %></span> · <%= ago(ref.commit) %></p>
-          </div>
-          <% if ref.compared? %>
-            <dl class="grid grid-cols-2 gap-2">
-              <div class="flex flex-col-reverse gap-0.5 rounded-[10px] border border-line bg-surface px-2.5 py-2">
-                <dt class="truncate text-[11px] text-muted"><%= t("repositories.branch_menu.ahead", base: repository.default_branch) %></dt>
-                <dd class="flex items-center gap-1 text-sm font-semibold tabular-nums"><%= render Atoms::Icon::Component.new(name: :arrow_up, class: "size-3.5 text-lime-deep dark:text-lime", "stroke-width": 2.4) %><%= ref.ahead %></dd>
+
+          <% if ref.tag? %>
+            <div class="flex flex-col gap-1 rounded-[10px] border border-line bg-surface px-3 py-2.5">
+              <p class="overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-[13px]"><%= ref.commit.subject %></p>
+              <p class="overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs text-muted"><span class="font-mono"><%= ref.commit.short_sha %></span> · <%= ago(ref.commit) %></p>
+            </div>
+          <% else %>
+            <div>
+              <p class="mb-1.5 flex justify-between gap-2 text-xs text-muted"><span><%= t("repositories.branch_menu.activity") %></span><b class="font-semibold text-ink tabular-nums"><%= ref.activity.total %></b></p>
+              <svg class="block h-8 w-full" viewBox="0 0 150 32" preserveAspectRatio="none" aria-hidden="true">
+                <% ref.activity.days.each_with_index do |count_, index_| %>
+                  <% height = activity_height(count_, ref.activity.days) %>
+                  <rect class="<%= count_.zero? ? "fill-line" : "fill-lime" %>" x="<%= index_ * 5 %>" y="<%= 32 - height %>" width="4" height="<%= height %>"/>
+                <% end %>
+              </svg>
+            </div>
+
+            <% if ref.default %>
+              <% if ref.activity.authors.any? %>
+                <div class="flex items-center gap-2">
+                  <span class="flex">
+                    <% ref.activity.authors.first(AUTHORS_LIMIT).each do |author_| %><%= render Atoms::Avatar::Component.new(name: author_, class: "-ml-[5px] ring-2 ring-raised first:ml-0") %><% end %>
+                  </span>
+                  <span class="text-xs text-muted"><%= t("repositories.branch_menu.authors", count: ref.activity.authors.size) %></span>
+                </div>
+              <% end %>
+              <div class="flex flex-col gap-1 rounded-[10px] border border-line bg-surface px-3 py-2.5">
+                <p class="overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-[13px]"><%= ref.commit.subject %></p>
+                <p class="overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs text-muted"><span class="font-mono"><%= ref.commit.short_sha %></span> · <%= ago(ref.commit) %></p>
               </div>
-              <div class="flex flex-col-reverse gap-0.5 rounded-[10px] border border-line bg-surface px-2.5 py-2">
-                <dt class="truncate text-[11px] text-muted"><%= t("repositories.branch_menu.behind", base: repository.default_branch) %></dt>
-                <dd class="flex items-center gap-1 text-sm font-semibold tabular-nums"><%= render Atoms::Icon::Component.new(name: :arrow_down, class: "size-3.5 text-warn", "stroke-width": 2.4) %><%= ref.behind %></dd>
+            <% elsif ref.exclusive.any? %>
+              <div>
+                <p class="mb-1.5 text-xs text-muted"><%= t("repositories.branch_menu.exclusive") %></p>
+                <ul class="flex flex-col gap-1.5">
+                  <% ref.exclusive.each do |commit_| %>
+                    <li class="flex items-center gap-2 text-[13px]">
+                      <%= render Atoms::Avatar::Component.new(name: commit_.author_name) %>
+                      <span class="min-w-0 flex-1 truncate"><%= commit_.subject %></span>
+                      <span class="flex-none text-xs text-muted"><%= short_ago(commit_.authored_at) %></span>
+                    </li>
+                  <% end %>
+                  <% if ref.ahead > ref.exclusive.size %><li class="text-xs text-muted"><%= t("repositories.branch_menu.more", count: ref.ahead - ref.exclusive.size) %></li><% end %>
+                </ul>
               </div>
-            </dl>
+            <% else %>
+              <p class="rounded-[10px] border border-line bg-surface px-3 py-2.5 text-xs text-muted"><%= t("repositories.branch_menu.merged", base: repository.default_branch) %></p>
+            <% end %>
           <% end %>
+
           <div class="mt-auto flex flex-wrap gap-2">
             <% unless selected?(ref) %>
               <%= link_to t("repositories.branch_menu.switch.#{ref.kind}"), ref_path(ref), class: "flex h-8 items-center rounded-full bg-lime px-3.5 text-[13px] font-semibold text-on-lime" %>
@@ -109,7 +151,7 @@
       <% if owner %>
         <section hidden class="flex h-full flex-col gap-3" data-branch-menu-target="createPanel">
           <div class="flex flex-col gap-1">
-            <p class="text-[11px] font-semibold tracking-wide text-muted uppercase"><%= t("repositories.branch_menu.create.kind") %></p>
+            <p class="text-[11px] font-semibold text-muted"><%= t("repositories.branch_menu.create.kind") %></p>
             <h3 class="font-mono text-[15px] font-semibold break-all" data-branch-menu-target="createName"></h3>
           </div>
           <div class="flex flex-col gap-1 rounded-[10px] border border-line bg-surface px-3 py-2.5">

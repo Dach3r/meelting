@@ -18,6 +18,22 @@ class Repository::GitTest < ActiveSupport::TestCase
     end
   end
 
+  test "logs a range and the authors since a time" do
+    Dir.mktmpdir do |dir_|
+      git = Repository::Git.new(Pathname(dir_).join("x.git"))
+      git.init_bare(default_branch: "main")
+      tree = git.mktree([])
+      ada = Repository::Git::Identity.new(name: "Ada", email: "ada@example.com")
+      grace = Repository::Git::Identity.new(name: "Grace", email: "grace@example.com")
+      first = git.commit_tree(tree, message: "one", author: ada, committer: ada)
+      second = git.commit_tree(tree, message: "two", author: grace, committer: grace, parents: [first])
+
+      assert_equal [%w[two Grace]], git.log("#{first}..#{second}", limit: 3).map { |commit_| [commit_.subject, commit_.author_name] }
+      assert_equal %w[Grace Ada], git.authored_since(second, 1.day.ago).map(&:last)
+      assert_empty git.authored_since(second, 1.day.from_now)
+    end
+  end
+
   test "resolve returns nil for a missing branch" do
     Dir.mktmpdir do |dir_|
       git = Repository::Git.new(Pathname(dir_).join("x.git"))

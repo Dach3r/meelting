@@ -2,13 +2,17 @@ require "test_helper"
 
 class Molecules::BranchMenu::ComponentTest < ViewComponent::TestCase
   Ref = Repositories::ListRefs::Ref
+  Activity = Repositories::ListRefs::Activity
 
   setup do
-    commit = Repository::Git::Commit.new("a" * 40, "Ada", "ada@example.com", 2.hours.ago, "Add the menu")
+    commit = Repository::Git::Commit.new("a" * 40, "Ada Lovelace", "ada@example.com", 2.hours.ago, "Add the menu")
+    old = Repository::Git::Commit.new("b" * 40, "Grace Hopper", "grace@example.com", 2.months.ago, "Try webhooks")
+    activity = Activity.new([0] * 28 + [1, 2], ["Ada Lovelace", "Grace Hopper"])
     @refs = [
-      Ref.new("main", :branch, commit, 0, 0, true),
-      Ref.new("feature", :branch, commit, 3, 1, false),
-      Ref.new("v1", :tag, commit, 0, 0, false)
+      Ref.new("main", :branch, commit, 0, 0, true, [], activity),
+      Ref.new("feature", :branch, commit, 5, 1, false, [commit, commit, commit], activity),
+      Ref.new("spike", :branch, old, 0, 12, false, [], Activity.new([0] * 30, [])),
+      Ref.new("v1", :tag, commit, 0, 0, false, [], nil)
     ]
   end
 
@@ -17,18 +21,31 @@ class Molecules::BranchMenu::ComponentTest < ViewComponent::TestCase
 
     assert_includes node.css("summary").text, "feature"
     options = node.css("[data-branch-menu-target='option']")
-    assert_equal ["/ada/repositories/meelting", "/ada/repositories/meelting?ref=feature", "/ada/repositories/meelting?ref=v1"], options.map { |option_| option_["href"] }
+    assert_equal %w[main feature spike v1].map { |name_| "/ada/repositories/meelting#{"?ref=#{name_}" unless name_ == "main"}" }, options.map { |option_| option_["href"] }
     assert_equal "true", options[1]["aria-current"]
-    assert options[2].key?("hidden")
+    assert options[3].key?("hidden")
     assert_includes options[0].text, "por defecto"
-    assert_includes options[1].text, "↑3 ↓1"
-    assert_equal %w[Ramas2 Etiquetas1], node.css("[role='tab']").map { |tab_| tab_.text.squish.delete(" ") }
+    assert_equal "5 commits por delante y 1 por detrás de main", options[1].at_css("svg[role=img]")["aria-label"]
+    assert_equal "GH", options[2].at_css("[role=img]").text
+    assert_equal ["Esta semana", "Inactivas · más de 30 días"], node.css("[data-branch-menu-target='group']").map(&:text)
+    assert_equal %w[Ramas3 Etiquetas1], node.css("[role='tab']").map { |tab_| tab_.text.squish.delete(" ") }
+
+    main = node.at_css("[data-branch-menu-target='panel'][data-name='main']")
+    assert_includes main.text, "2 autores este mes"
+    assert_includes main.text, "Add the menu"
 
     feature = node.at_css("[data-branch-menu-target='panel'][data-name='feature']")
-    assert_includes feature.text, "Viendo ahora"
-    assert_includes feature.text, "Add the menu"
-    assert_includes feature.text, "por delante de main"
+    assert_equal ["Viendo ahora", "↑ 5", "↓ 1 de main"], feature.css("span.rounded-md").map(&:text)
+    assert_includes feature.text, "Commits, últimos 30 días"
+    assert_includes feature.text, "Solo en esta rama"
+    assert_equal 3, feature.css("li [role=img]").size
+    assert_includes feature.text, "y 2 más"
     assert_empty feature.css("a")
+
+    spike = node.at_css("[data-branch-menu-target='panel'][data-name='spike']")
+    assert_equal ["Inactiva", "↑ 0", "↓ 12 de main"], spike.css("span.rounded-md").map(&:text)
+    assert_includes spike.text, "Todo su trabajo ya está en main."
+    assert_equal "Cambiar", spike.at_css("a").text
     assert_equal "/ada/repositories/meelting?ref=v1", node.at_css("[data-name='v1'][data-branch-menu-target='panel'] a")["href"]
     assert_empty node.css("form")
   end

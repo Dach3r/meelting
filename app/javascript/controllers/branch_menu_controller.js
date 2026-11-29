@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 const INVALID_BRANCH = /[\s~^:?*[\\\x00-\x1f\x7f]|\.\.|\/\/|@\{|^[-/.]|[/.]$|\.lock(\/|$)/;
 
 export default class extends Controller {
-  static targets = ["tab", "input", "option", "panel", "empty", "form", "nameField", "createOption", "createName", "createPanel"];
+  static targets = ["tab", "input", "option", "group", "panel", "empty", "form", "nameField", "createOption", "createName", "createPanel"];
   static values = { tab: String, current: String };
 
   connect() {
@@ -39,6 +39,10 @@ export default class extends Controller {
       const show = option.dataset.kind === this.tabValue && option.dataset.name.toLowerCase().includes(needle);
       option.hidden = !show;
       return show;
+    });
+
+    this.groupTargets.forEach((group) => {
+      group.hidden = !visible.some((option) => option.dataset.group === group.dataset.group);
     });
 
     const exists = this.optionTargets.some((option) => option.dataset.name === query);
