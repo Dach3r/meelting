@@ -8,10 +8,10 @@
   </div>
 
   <% if owner %>
-    <%= render Atoms::LinkButton::Component.new(href: helpers.edit_profile_path, variant: :soft, size: :sm, class: "w-full") do %><%= render Atoms::Icon::Component.new(name: :pencil, class: "size-4", "stroke-width": 2) %><%= t("users.profile_card.edit") %><% end %>
+    <%= render Atoms::LinkButton::Component.new(href: helpers.edit_profile_path, variant: :soft, size: :sm, class: "w-full border border-line") do %><%= render Atoms::Icon::Component.new(name: :pencil, class: "size-4", "stroke-width": 2) %><%= t("users.profile_card.edit") %><% end %>
   <% end %>
 
-  <ul class="m-0 flex list-none flex-col gap-3 rounded-[18px] bg-field p-4 text-sm">
+  <ul class="m-0 flex list-none flex-col gap-3 rounded-[18px] border border-line bg-field p-4 text-sm">
     <li class="flex items-start gap-3">
       <%= render Atoms::Icon::Component.new(name: :calendar, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
       <span><%= t("users.profile_card.member_since", date: l(user.created_at.to_date, format: :month_year)) %></span>

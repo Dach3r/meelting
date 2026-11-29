@@ -24,7 +24,7 @@ module Molecules
       def tab_classes(tab)
         class_names(
           "flex h-10 items-center gap-2 rounded-full px-4 text-[15px] whitespace-nowrap transition-colors",
-          tab.key == current ? "bg-field font-semibold text-ink" : "font-medium text-muted hover:bg-field hover:text-ink"
+          tab.key == current ? "border border-line bg-field font-semibold text-ink" : "border border-transparent font-medium text-muted hover:bg-field hover:text-ink"
         )
       end
     end
