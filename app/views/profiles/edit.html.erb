@@ -32,8 +32,8 @@
   </div>
 
   <div class="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-7">
-    <%= link_to t(".cancel"), user_path(@user.username), class: "flex h-16 min-w-48 items-center justify-center rounded-full bg-field px-8 text-[17px] font-semibold text-muted hover:text-ink" %>
-    <button type="submit" class="flex h-16 min-w-48 cursor-pointer items-center justify-center gap-2 rounded-full bg-lime px-8 text-[17px] font-semibold text-on-lime hover:bg-lime/85">
+    <%= link_to t(".cancel"), user_path(@user.username), class: "flex h-16 min-w-48 items-center justify-center rounded-full border border-line bg-field px-8 text-[17px] font-semibold text-muted hover:text-ink" %>
+    <button type="submit" class="flex h-16 min-w-48 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-lime px-8 text-[17px] font-semibold text-on-lime hover:bg-lime/85">
       <%= t(".submit") %>
       <%= render Atoms::Icon::Component.new(name: :check, class: "size-[18px]", "stroke-width": 2) %>
     </button>
