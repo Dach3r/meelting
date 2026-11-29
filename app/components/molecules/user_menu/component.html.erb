@@ -1,14 +1,43 @@
-<details class="relative" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
+<details class="<%= details_classes %>" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
   <summary class="<%= summary_classes %>" aria-label="<%= t("navbar.user_menu") %>">
     <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-on-lime" aria-hidden="true"><%= initial %></span>
     <% unless compact %>
-      <span class="min-w-0 flex-1 truncate text-base font-semibold"><%= user.full_name %></span>
-      <%= render Atoms::Icon::Component.new(name: :chevrons_up_down, class: "size-4 shrink-0 text-forest-muted", "stroke-width": 2) %>
+      <span class="grid min-w-0 flex-1">
+        <span class="truncate text-base font-semibold"><%= user.full_name %></span>
+        <span class="hidden truncate font-mono text-xs text-forest-muted group-open/user-menu:block">@<%= user.username %></span>
+      </span>
+      <%= render Atoms::Icon::Component.new(name: :chevrons_up_down, class: "size-4 shrink-0 text-forest-muted group-open/user-menu:hidden", "stroke-width": 2) %>
+      <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "hidden size-4 shrink-0 text-forest-muted group-open/user-menu:block", "stroke-width": 2) %>
     <% end %>
   </summary>
   <div class="<%= panel_classes %>">
-    <%= render Atoms::Link::Component.new(href: user_path(user.username), tone: :menu) do %><%= t("navbar.profile") %><% end %>
-    <%= render Atoms::Link::Component.new(href: settings_path, tone: :menu) do %><%= t("navbar.settings") %><% end %>
-    <%= render Atoms::Button::Component.new(href: session_path, method: :delete, tone: :menu) do %><%= t("navbar.sign_out") %><% end %>
+    <% if compact %>
+      <div class="grid border-b border-cream-line px-3 pt-1 pb-3 mb-1.5">
+        <span class="truncate text-sm font-semibold text-ink"><%= user.full_name %></span>
+        <span class="truncate font-mono text-xs text-forest-muted">@<%= user.username %></span>
+      </div>
+    <% end %>
+    <%= link_to user_path(user.username), class: ITEM_CLASSES do %>
+      <%= render Atoms::Icon::Component.new(name: :user, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
+      <span class="flex-1"><%= t("navbar.profile") %></span>
+      <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 shrink-0 text-forest-muted", "stroke-width": 2) %>
+    <% end %>
+    <%= link_to settings_path, class: ITEM_CLASSES do %>
+      <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
+      <span class="flex-1"><%= t("navbar.settings") %></span>
+      <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 shrink-0 text-forest-muted", "stroke-width": 2) %>
+    <% end %>
+    <%= form_with url: theme_path, method: :patch, data: { controller: "theme" } do %>
+      <%= button_tag name: :theme, value: next_theme, class: ITEM_CLASSES, aria: { label: t("navbar.theme_switch", current: theme_name(theme), next: theme_name(next_theme)) }, data: { action: "theme#apply" } do %>
+        <%= render Atoms::Icon::Component.new(name: theme_icon, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
+        <span class="flex-1"><%= t("navbar.theme") %></span>
+        <span class="text-[13px] text-forest-muted"><%= theme_name(theme) %></span>
+      <% end %>
+    <% end %>
+    <div class="mx-3 my-1.5 h-px bg-cream-line"></div>
+    <%= button_to session_path, method: :delete, class: SIGN_OUT_CLASSES do %>
+      <%= render Atoms::Icon::Component.new(name: :log_out, class: "size-[18px] shrink-0", "stroke-width": 1.9) %>
+      <span class="flex-1"><%= t("navbar.sign_out") %></span>
+    <% end %>
   </div>
 </details>

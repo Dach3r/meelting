@@ -14,6 +14,15 @@ class ThemesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#theme button[value=dark][aria-pressed=true]"
   end
 
+  test "returns to the page the theme was changed from" do
+    sign_in_as users(:one)
+
+    patch theme_path, params: { theme: "light" }, headers: { "HTTP_REFERER" => runs_url }
+
+    assert_redirected_to runs_url
+    assert users(:one).reload.theme_light?
+  end
+
   test "theme buttons switch the page theme without a reload" do
     sign_in_as users(:one)
     get settings_path
