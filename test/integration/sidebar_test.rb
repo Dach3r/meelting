@@ -3,12 +3,12 @@ require "test_helper"
 class SidebarTest < ActionDispatch::IntegrationTest
   test "authenticated pages render the sidebar in order" do
     sign_in_as users(:one)
-    get user_repositories_path("ada")
+    get root_path
 
     assert_select "nav[aria-label='Navegación del espacio de trabajo']" do
       assert_select "a[href=?]", root_path
       assert_select "a[href=?]", runs_path
-      assert_select "a[href=?]", user_repositories_path("ada"), text: "Mis repositorios"
+      assert_select "a[href=?]", user_path("ada")
     end
   end
 
