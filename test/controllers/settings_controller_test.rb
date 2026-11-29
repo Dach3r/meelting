@@ -15,7 +15,12 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#user_first_name[value=?]", "Ada"
     assert_select "#user_job_title[autocomplete='organization-title']"
-    assert_select "select#user_profile_visibility option[selected][value='public']"
+    public_help = I18n.t("settings.profile.visibility_help.public", locale: :es)
+    private_help = I18n.t("settings.profile.visibility_help.private", locale: :es)
+    assert_select "select#user_profile_visibility option[selected][value='public'][data-description=?]", public_help
+    assert_select "select#user_profile_visibility option[value='private'][data-description=?]", private_help
+    assert_select "#profile_visibility_help span", public_help
+    assert_select "#profile_visibility_help svg[aria-hidden=true]"
     assert_select "textarea#user_bio[maxlength='160']"
     assert_select "select#user_country_id option[value=?]", countries(:colombia).id, text: "Colombia"
   end
@@ -136,6 +141,10 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to settings_path(anchor: "profile")
     assert_predicate profile.reload, :profile_visibility_private?
+
+    follow_redirect!
+    assert_select "select#user_profile_visibility option[selected][value='private']"
+    assert_select "#profile_visibility_help span", I18n.t("settings.profile.visibility_help.private", locale: :es)
 
     get overview_path
     assert_response :success

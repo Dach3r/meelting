@@ -13,7 +13,9 @@ es:
     profile:
       bio_placeholder: "Cuéntanos un poco sobre ti"
       no_country: "Sin país seleccionado"
-      visibility_help: "Un perfil privado oculta tus datos personales y la actividad de tu perfil. Tu nombre, tu nombre de usuario y tus repositorios públicos siguen siendo visibles, al igual que las contribuciones que hagas en esos repositorios."
+      visibility_help:
+        public: "Cualquier persona puede ver los datos y la actividad de tu perfil, así como tus repositorios públicos."
+        private: "Un perfil privado oculta tus datos personales y la actividad de tu perfil. Tu nombre, tu nombre de usuario y tus repositorios públicos siguen siendo visibles, al igual que las contribuciones que hagas en esos repositorios."
       visibility:
         public: "Público"
         private: "Perfil privado"

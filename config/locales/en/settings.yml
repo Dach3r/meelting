@@ -13,7 +13,9 @@ en:
     profile:
       bio_placeholder: "Tell others who you are"
       no_country: "No country selected"
-      visibility_help: "A private profile hides your personal details and profile activity. Your name, username, public repositories and contributions to them remain visible."
+      visibility_help:
+        public: "Anyone can see your profile details, profile activity, and public repositories."
+        private: "A private profile hides your personal details and profile activity. Your name, username, public repositories and contributions to them remain visible."
       visibility:
         public: "Public"
         private: "Private profile"

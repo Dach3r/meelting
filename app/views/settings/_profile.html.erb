@@ -1,4 +1,4 @@
-<section id="profile" aria-labelledby="settings-title" class="w-full">
+<section id="profile" aria-labelledby="settings-title" class="w-full" data-controller="profile-visibility">
   <%= form_with model: @user, url: settings_path, method: :patch, class: "grid gap-6" do |form| %>
     <% if @user.errors.any? %>
       <div class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" id="error_explanation" role="alert">
@@ -23,16 +23,26 @@
       <% end %>
     <% end %>
 
-    <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: User.human_attribute_name(:bio), icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder")) %>
-
     <%= render Molecules::FormField::Component.new(form: form, attribute: :profile_visibility, label: User.human_attribute_name(:profile_visibility), icon: :lock) do |field| %>
       <% field.with_control do %>
-        <%= form.select :profile_visibility, User.profile_visibilities.keys.map { |visibility| [t(".visibility.#{visibility}"), visibility] }, {}, { class: "nb-field-shell-input appearance-auto", aria: { describedby: "profile_visibility_help" } } %>
+        <% visibility_options = User.profile_visibilities.keys.map do |visibility|
+          [t(".visibility.#{visibility}"), visibility, { data: { description: t(".visibility_help.#{visibility}") } }]
+        end %>
+        <%= form.select :profile_visibility, visibility_options, {}, {
+          class: "nb-field-shell-input appearance-auto",
+          aria: { describedby: "profile_visibility_help" },
+          data: { profile_visibility_target: "select", action: "change->profile-visibility#update" }
+        } %>
       <% end %>
       <% field.with_status do %>
-        <p class="pl-1 text-sm text-muted" id="profile_visibility_help"><%= t(".visibility_help") %></p>
+        <p class="m-0 flex items-start gap-2 pl-1 text-sm text-muted" id="profile_visibility_help">
+          <%= render Atoms::Icon::Component.new(name: :info, class: "mt-0.5 size-4 shrink-0") %>
+          <span data-profile-visibility-target="description" aria-live="polite"><%= t(".visibility_help.#{@user.profile_visibility || 'public'}") %></span>
+        </p>
       <% end %>
     <% end %>
+
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: User.human_attribute_name(:bio), icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder")) %>
 
     <div class="grid gap-3 sm:grid-flow-col sm:justify-start">
       <%= render Atoms::SubmitButton::Component.new do %><%= t(".submit") %><% end %>
