@@ -35,6 +35,7 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
 
       get repository_commits_path("ada", "meelting")
       assert_response :success
+      assert_select "#commits_breadcrumb", 0
       assert_select "[data-commit]", 1
 
       get repository_commits_path("ada", "meelting", "nope")

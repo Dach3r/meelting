@@ -6,7 +6,9 @@
     <%= render Molecules::BranchMenu::Component.new(repository: @repository, current: @ref, refs: @refs, destinations: @branch_history_paths) %>
     <h1 class="text-xl font-bold"><%= t("repositories.commits.index.heading") %></h1>
     <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 text-xs") do %><%= t("repositories.code.commits", count: @history.count) %><% end %>
-    <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @history.path, id: "commits_breadcrumb") %>
+    <% if @history.path.present? %>
+      <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @history.path, id: "commits_breadcrumb") %>
+    <% end %>
   <% end %>
   <% actions = capture do %>
     <%= link_to repository_browse_path(@repository, ref: @ref, path: @history.path, kind: @history.kind), class: repository_header_action_class do %>
