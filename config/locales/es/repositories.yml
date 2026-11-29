@@ -63,6 +63,7 @@ es:
       title: "Archivos"
       label: "Árbol de archivos"
       toggle: "Abrir o cerrar %{name}"
+      resize: "Cambiar el ancho del panel"
     commits:
       index:
         title: "Historial de %{path}"

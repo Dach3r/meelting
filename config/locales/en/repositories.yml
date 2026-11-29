@@ -62,6 +62,7 @@ en:
       title: "Files"
       label: "File tree"
       toggle: "Open or close %{name}"
+      resize: "Resize panel"
     commits:
       index:
         title: "History of %{path}"
