@@ -51,7 +51,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
       assert_select "main h1", text: active_link.text.strip, count: 1
       assert_select "main h1", count: 1
       assert_select "main > header p", count: 0
-      assert_equal active_link.at_css("svg").inner_html, css_select("main > header svg").sole.inner_html
+      assert_equal active_link.at_css("svg").inner_html, css_select("main > header span[aria-hidden] > svg").sole.inner_html
     end
   end
 
