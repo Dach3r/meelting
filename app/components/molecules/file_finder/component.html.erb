@@ -9,11 +9,11 @@
       <label class="flex h-[52px] flex-none items-center gap-3 border-b border-line px-[18px] text-muted">
         <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
         <input type="text" placeholder="<%= t("repositories.code.go_to_file") %>" aria-label="<%= t("repositories.code.go_to_file") %>" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="file_finder_results" class="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted" data-file-finder-target="input" data-action="input->file-finder#filter keydown->file-finder#navigate">
-        <span class="flex-none rounded-full bg-field px-2.5 py-[3px] font-mono text-xs text-forest"><%= ref %></span>
+        <span class="flex-none rounded-full bg-chip px-2.5 py-[3px] font-mono text-xs text-ink"><%= ref %></span>
       </label>
       <div class="grid h-[min(420px,60vh)] grid-cols-1 md:grid-cols-[5fr_6fr]">
         <ul id="file_finder_results" role="listbox" class="flex min-h-0 flex-col gap-0.5 overflow-y-auto p-2 md:border-r md:border-line" data-file-finder-target="results"></ul>
-        <div class="hidden min-h-0 min-w-0 flex-col bg-field/60 md:flex" data-file-finder-target="preview">
+        <div class="hidden min-h-0 min-w-0 flex-col bg-field md:flex" data-file-finder-target="preview">
           <div class="flex flex-none flex-col gap-1 border-b border-line px-[18px] py-3.5">
             <strong class="truncate font-mono text-sm font-medium" data-file-finder-target="previewPath"></strong>
             <span class="truncate text-xs text-muted" data-file-finder-target="previewCommit"></span>

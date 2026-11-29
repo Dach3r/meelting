@@ -176,7 +176,7 @@ export default class extends Controller {
       const { type, description } = data.commit;
       this.previewCommitTarget.append(`${this.lastChangeValue} `);
       const text = document.createElement("span");
-      text.className = "font-mono text-forest";
+      text.className = "font-mono text-ink";
       text.textContent = [type, description].filter(Boolean).join(" ");
       this.previewCommitTarget.append(text);
     }
