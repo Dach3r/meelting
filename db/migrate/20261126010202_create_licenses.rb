@@ -1,6 +1,6 @@
 class CreateLicenses < ActiveRecord::Migration[8.1]
   def change
-    create_table :licenses do |t|
+    create_table :licenses, id: :uuid do |t|
       t.string :key, null: false
       t.string :name, null: false
       t.string :status, null: false, default: "active"

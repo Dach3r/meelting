@@ -1,6 +1,6 @@
 class CreateRepositories < ActiveRecord::Migration[8.1]
   def change
-    create_table :repositories do |t|
+    create_table :repositories, id: :uuid do |t|
       t.string :name, null: false
       t.string :slug, null: false
       t.string :description, limit: 350
@@ -8,8 +8,8 @@ class CreateRepositories < ActiveRecord::Migration[8.1]
       t.string :default_branch, null: false, default: "main"
       t.datetime :archived_at
       t.datetime :pushed_at
-      t.references :license, foreign_key: true
-      t.references :user, null: false, foreign_key: true
+      t.references :license, type: :uuid, foreign_key: true
+      t.references :user, type: :uuid, null: false, foreign_key: true
 
       t.timestamps
 

@@ -1,6 +1,6 @@
 class CreateUsers < ActiveRecord::Migration[8.1]
   def change
-    create_table :users do |t|
+    create_table :users, id: :uuid do |t|
       t.string :first_name, null: false
       t.string :last_name, null: false
       t.string :username, null: false
@@ -9,6 +9,9 @@ class CreateUsers < ActiveRecord::Migration[8.1]
       t.string :bio, limit: 160
       t.string :location, limit: 100
       t.string :theme, null: false, default: "system"
+
+      t.references :language, type: :uuid, null: false, foreign_key: true
+      t.references :country, type: :uuid, foreign_key: true
 
       t.timestamps
     end
