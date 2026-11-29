@@ -12,16 +12,16 @@ class Molecules::Brand::ComponentTest < ViewComponent::TestCase
     brand = render_inline(Molecules::Brand::Component.new(tone: :dark))
 
     assert_includes brand.css("a").attr("class").value, "text-ink"
-    assert_equal 2, brand.css("span.text-lime-deep").size
-    assert_equal 1, brand.css("span.rounded-full.bg-lime-deep").size
+    assert_equal 2, brand.css("span.text-brand").size
+    assert_equal 1, brand.css("span.rounded-full.bg-brand").size
   end
 
   test "light tone uses ink text with deep accent braces and i dot for the stone shell" do
     brand = render_inline(Molecules::Brand::Component.new(tone: :light))
 
     assert_includes brand.css("a").attr("class").value, "text-ink"
-    assert_equal 2, brand.css("span.text-lime-deep").size
-    assert_equal 1, brand.css("span.rounded-full.bg-lime-deep").size
+    assert_equal 2, brand.css("span.text-brand").size
+    assert_equal 1, brand.css("span.rounded-full.bg-brand").size
   end
 
   test "compact renders braces around an ink dot without the name" do
