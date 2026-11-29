@@ -13,10 +13,15 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
       create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
       sign_in_as users(:one)
 
-      post repository_branches_path("ada", "meelting"), params: { branch: { name: "feat/menu", from: "main" } }
+      post repository_branches_path("ada", "meelting"), params: { branch: { name: "feat/menu.v2", from: "main" } }
 
-      assert_redirected_to repository_path("ada", "meelting", ref: "feat/menu")
-      assert_equal repository.head_sha, repository.git.resolve("feat/menu")
+      assert_redirected_to "/ada/repositories/meelting/branches/feat%2Fmenu.v2"
+      assert_equal repository.head_sha, repository.git.resolve("feat/menu.v2")
+
+      follow_redirect!
+
+      assert_response :success
+      assert_select "#branch_menu summary", %r{feat/menu\.v2}
     end
   end
 

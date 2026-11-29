@@ -10,7 +10,7 @@ module Repositories
       @phase = PHASES.fetch(@section)
       return unless @section == "code"
 
-      @empty = request.path_parameters[:commit_id].blank? && params[:ref].blank? && !@repository.initialized?
+      @empty = request.path_parameters.values_at(:commit_id, :branch_name).all?(&:blank?) && params[:ref].blank? && !@repository.initialized?
       load_code_view unless @empty
     end
   end

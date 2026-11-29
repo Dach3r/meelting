@@ -5,7 +5,7 @@ module Repositories
       result = Repositories::CreateBranch.call(@repository, name: branch_params[:name], from: branch_params[:from])
 
       if result.success?
-        redirect_to helpers.repository_code_path(@repository, ref: result.name), status: :see_other
+        redirect_to repository_branch_path(@repository.user.username, @repository.slug, result.name), status: :see_other
       else
         message = t(".#{result.error}", name: result.name)
         respond_to do |format|

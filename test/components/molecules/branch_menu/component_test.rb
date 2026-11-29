@@ -23,7 +23,7 @@ class Molecules::BranchMenu::ComponentTest < ViewComponent::TestCase
     assert_includes node.css("summary").text, "spike"
     options = node.css("[data-branch-menu-target='option']")
     assert_equal %w[spike feature main], options.map { |option_| option_["data-name"] }
-    assert_equal ["/ada/repositories/meelting?ref=spike", "/ada/repositories/meelting?ref=feature", "/ada/repositories/meelting"], options.map { |option_| option_["href"] }
+    assert_equal %w[/ada/repositories/meelting/branches/spike /ada/repositories/meelting/branches/feature /ada/repositories/meelting/branches/main], options.map { |option_| option_["href"] }
     assert_equal "true", options[0]["aria-current"]
     assert_includes options[1].text, "1 h ago"
     assert_includes options[0].text, "2 mo ago"

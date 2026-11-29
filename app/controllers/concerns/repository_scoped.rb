@@ -21,7 +21,7 @@ module RepositoryScoped
   def requested_ref(repository)
     return "#{Repository::Git::SNAPSHOT_PREFIX}#{request.path_parameters[:commit_id]}" if request.path_parameters[:commit_id]
 
-    params[:ref].presence || repository.default_branch
+    request.path_parameters[:branch_name] || params[:ref].presence || repository.default_branch
   end
 
   def find_blob(repository)

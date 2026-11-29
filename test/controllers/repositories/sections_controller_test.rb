@@ -69,7 +69,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#branch_menu summary", /feature/
-      assert_select "#branch_menu a[href=?]", repository_path("ada", "meelting"), /main/
+      assert_select "#branch_menu a[href=?]", repository_branch_path("ada", "meelting", "main"), /main/
       assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md", ref: "feature")
     end
   end
