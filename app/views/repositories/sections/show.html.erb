@@ -1,12 +1,10 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, t("sidebar.sections.#{@section}") %>
 <% if @section == "code" && @empty %>
-  <div class="flex w-full max-w-3xl flex-col gap-10">
+  <div class="flex w-full max-w-[1000px] flex-col gap-10">
     <%= render Molecules::PageHeader::Component.new(title: t("sidebar.sections.code")) %>
-    <section id="empty_repository" class="flex flex-col gap-1.5 border-t border-line pt-6">
+    <section id="empty_repository" class="flex flex-col gap-1.5 border-t border-line pt-8">
       <% if repository_owner? %>
-        <h2 class="text-[22px] font-bold tracking-[-0.01em]"><%= t("repositories.empty.title") %></h2>
-        <p class="text-[15px] text-muted"><%= t("repositories.empty.detail") %></p>
         <%= render Molecules::PushCommands::Component.new(repository: @repository) %>
       <% else %>
         <p class="text-[15px] text-muted"><%= t("repositories.empty.visitor") %></p>

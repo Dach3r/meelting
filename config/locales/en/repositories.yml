@@ -35,6 +35,15 @@ en:
       create:
         name: "Push to %{repository}"
     push:
+      mode_label: "How are you starting?"
+      modes:
+        new: "New project"
+        existing: "I already have a project"
+      lede:
+        new: "Copy each command separately and run them in order."
+        existing: "Your project already has commits: it is just three commands."
+      first_commit: "first commit"
+      credentials_hint: "Git will ask for your username and this token as the password."
       generate: "Generate token"
       shown_once: "Copy it now: the token will not be shown again."
       credentials: "When git asks for credentials, use your username as the username and this token as the password. Git's credential helper stores it."
@@ -79,8 +88,6 @@ en:
       binary: "This is a binary file and can't be displayed."
       too_large: "This file is too large to display."
     empty:
-      title: "Push your code"
-      detail: "This repository is empty. Add the remote and push. Generate a token to authenticate over HTTPS."
       visitor: "This repository has no code yet."
     clone_menu:
       trigger: "Clone"

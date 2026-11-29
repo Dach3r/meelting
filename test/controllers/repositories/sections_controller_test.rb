@@ -1,12 +1,14 @@
 require "test_helper"
 
 class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
-  test "shows the push commands and an inline token button on an empty repository" do
+  test "shows the push guide with both flows and an inline token button on an empty repository" do
     sign_in_as users(:one)
     get repository_path("ada", "meelting")
 
     assert_response :success
-    assert_select "section#empty_repository h2", "Sube tu código"
+    assert_select "section#empty_repository #push_commands button[data-mode=new][aria-pressed=true]", "Proyecto nuevo"
+    assert_select "#push_commands button[data-mode=existing][aria-pressed=false]", "Ya tengo un proyecto"
+    assert_select "#push_commands [data-mode=existing][hidden] li", 3
     assert_select "#push_commands code", /git remote add origin http:\/\/www.example.com\/ada\/meelting.git/
     assert_select "#push_commands form[action=?] button", repository_push_token_path("ada", "meelting"), "Generar token"
   end
