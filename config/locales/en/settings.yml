@@ -10,7 +10,6 @@ en:
       title: "Edit profile"
       description: "Update the information shown on your profile."
       bio_placeholder: "Tell others who you are"
-      bio_limit: "Up to %{count} characters."
       no_country: "No country selected"
       cancel: "Cancel"
       submit: "Save profile"

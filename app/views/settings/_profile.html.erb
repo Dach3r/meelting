@@ -26,11 +26,7 @@
       <% end %>
     <% end %>
 
-    <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: User.human_attribute_name(:bio), icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder"), aria: { describedby: "profile-bio-hint" }) do |field| %>
-      <% field.with_status do %>
-        <p id="profile-bio-hint" class="pl-1 text-xs text-muted"><%= t(".bio_limit", count: 160) %></p>
-      <% end %>
-    <% end %>
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: User.human_attribute_name(:bio), icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder")) %>
 
     <div class="grid gap-3 sm:grid-flow-col sm:justify-start">
       <%= render Atoms::SubmitButton::Component.new do %><%= t(".submit") %><% end %>

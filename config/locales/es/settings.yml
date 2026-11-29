@@ -10,7 +10,6 @@ es:
       title: "Editar perfil"
       description: "Actualiza la información que aparece en tu perfil."
       bio_placeholder: "Cuéntale a otros quién eres"
-      bio_limit: "Máximo %{count} caracteres."
       no_country: "Sin país seleccionado"
       cancel: "Cancelar"
       submit: "Guardar perfil"
