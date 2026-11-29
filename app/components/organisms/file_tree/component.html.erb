@@ -1,6 +1,6 @@
 <aside id="file_tree" class="hidden w-[300px] flex-none flex-col border-r border-line pb-[22px] lg:sticky lg:-top-9 lg:flex lg:h-[calc(100svh-124px)] lg:self-start lg:overflow-y-auto">
   <header class="sticky top-0 z-10 flex flex-none items-center justify-between bg-surface px-3.5 pt-[22px] pb-3">
-    <strong class="text-base leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
+    <strong class="text-xl leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
     <%= render Molecules::FileFinder::Component.new(repository: repository, ref: ref) %>
   </header>
 
