@@ -14,7 +14,7 @@ module Repositories
       sha = format && @repository.commit_for(ref)
       raise ActiveRecord::RecordNotFound unless sha
 
-      name = "#{@repository.slug}-#{ref.tr("/", "-")}"
+      name = "#{@repository.slug}-#{ref.delete_prefix(Repository::Git::SNAPSHOT_PREFIX).tr("/", "-")}"
       response.headers["Content-Type"] = CONTENT_TYPES.fetch(format)
       response.headers["Content-Disposition"] = ActionDispatch::Http::ContentDisposition.format(disposition: "attachment", filename: "#{name}.#{format}")
       response.headers["ETag"] = %("#{sha}.#{format}")

@@ -3,7 +3,7 @@
     <span class="grid size-6 flex-none place-items-center rounded-full bg-chip text-lime-deep group-open:bg-lime group-open:text-on-lime dark:text-lime">
       <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-3.5", "stroke-width": 2.2) %>
     </span>
-    <span class="max-w-48 truncate"><%= current %></span>
+    <span class="max-w-48 truncate"><%= current_label %></span>
     <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5 text-muted", "stroke-width": 2) %>
   </summary>
 

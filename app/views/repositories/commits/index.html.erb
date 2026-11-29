@@ -18,13 +18,16 @@
       <ol class="overflow-hidden rounded-[14px] border border-line">
         <% commits.each do |commit| %>
           <% author = @history.authors.fetch(commit.author_email, commit.author_name) %>
+          <% snapshot_path = repository_snapshot_path(@repository, commit, path: @history.path, kind: @snapshot_kinds[commit.sha]) %>
           <li class="flex items-center gap-3 border-t border-line-soft px-5 py-3 first:border-t-0 hover:bg-raised" data-commit="<%= commit.sha %>">
             <span class="grid size-6 flex-none place-items-center rounded-full bg-lime text-[11px] font-bold text-on-lime" aria-hidden="true"><%= author.first.upcase %></span>
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "truncate") %>
+              <%= link_to snapshot_path, class: "min-w-0 hover:underline" do %>
+                <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "truncate") %>
+              <% end %>
               <span class="text-[12.5px] text-muted"><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= t("repositories.code.ago", time: time_ago_in_words(commit.authored_at)) %></time></span>
             </div>
-            <span class="font-mono text-xs text-forest-muted"><%= commit.short_sha %></span>
+            <%= link_to commit.short_sha, snapshot_path, class: "font-mono text-xs text-forest-muted hover:underline" %>
             <%= render Atoms::CopyButton::Component.new(text: commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied")) %>
           </li>
         <% end %>

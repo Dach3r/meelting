@@ -14,12 +14,22 @@ module Molecules
         @repository = repository
         @current = current
         @refs = refs.reject(&:tag?)
-        @owner = owner
+        @owner = owner && !snapshot?
       end
 
       private
 
       attr_reader :repository, :current, :refs, :owner
+
+      def snapshot?
+        Repository::Git::SNAPSHOT_REF.match?(current.to_s)
+      end
+
+      def current_label
+        return current unless snapshot?
+
+        t("repositories.branch_menu.snapshot", sha: current.delete_prefix(Repository::Git::SNAPSHOT_PREFIX).first(7))
+      end
 
       def current_ref
         @current_ref ||= refs.find { |ref_| ref_.name == current }

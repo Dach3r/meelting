@@ -22,6 +22,8 @@ module Repositories
       return failure(:invalid) unless git.valid_branch_name?(name)
       return failure(:taken) if git.branch?(name)
 
+      return failure(:missing_source) if from.start_with?(Repository::Git::SNAPSHOT_PREFIX)
+
       sha = repository.commit_for(from) or return failure(:missing_source)
       git.create_ref("refs/heads/#{name}", sha)
       Result.new(name, nil)

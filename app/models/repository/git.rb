@@ -27,6 +27,8 @@ class Repository
     end
 
     COMMIT_FORMAT = %w[%H %an %ae %at %s].join("%x00")
+    SNAPSHOT_PREFIX = "commit:".freeze
+    SNAPSHOT_REF = /\Acommit:([0-9a-f]{40}|[0-9a-f]{64})\z/
     REF_PREFIXES = { branch: "refs/heads/", tag: "refs/tags/" }.freeze
     REF_FIELDS = %w[objectname authorname authoremail authordate:unix subject].freeze
     ARCHIVE_FORMATS = %w[zip tar.gz].freeze
@@ -70,6 +72,15 @@ class Repository
     end
 
     def resolve(ref)
+      if ref.to_s.start_with?(SNAPSHOT_PREFIX)
+        snapshot = SNAPSHOT_REF.match(ref) or return
+        sha = snapshot[1]
+        resolved, status = capture("rev-parse", "--verify", "--quiet", "#{sha}^{commit}")
+        return sha if status.success? && resolved.strip == sha
+
+        return
+      end
+
       REF_PREFIXES.each_value do |prefix_|
         out, status = capture("rev-parse", "--verify", "--quiet", "#{prefix_}#{ref}^{commit}")
         return out.strip if status.success?

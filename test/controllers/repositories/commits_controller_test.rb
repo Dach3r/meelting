@@ -17,7 +17,7 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#commits_breadcrumb [aria-current=page]", "app"
       assert_select "[data-commit]", 2
       assert_select "[data-commit]:first-child", /feat\(app\):\s+change a/
-      assert_select "[data-commit]", { text: /✨/, count: 0 }
+      assert_select "[data-commit]", { text: /✨/, count: 1 }
       assert_select "#file_tree [data-node=app] a[aria-current=page]"
       assert_select "#commits_pagination", 0
     end
@@ -33,6 +33,52 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
 
       get repository_commits_path("ada", "meelting", "nope")
       assert_response :not_found
+    end
+  end
+
+  test "opens an immutable snapshot from repository and file history" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "app/a.rb" => "old\n" })
+      sha = repository.head_sha
+      ref = "commit:#{sha}"
+      push_commit(repository, files: { "app/a.rb" => "new\n" }, message: "Update file")
+
+      root = repository_path("ada", "meelting", ref: ref)
+      tree = repository_tree_path("ada", "meelting", "app", ref: ref)
+      blob = repository_blob_path("ada", "meelting", "app/a.rb", ref: ref)
+      get repository_commits_path("ada", "meelting")
+      assert_equal [root, root], css_select("[data-commit='#{sha}'] a").map { |link_| link_["href"] }
+
+      get root
+      assert_response :success
+      assert_select "#branch_menu summary", /Commit #{sha.first(7)}/
+      assert_select "a[href=?]", tree
+
+      get tree
+      assert_response :success
+      assert_select "a[href=?]", blob
+
+      get blob
+      assert_response :success
+      get repository_raw_path("ada", "meelting", "app/a.rb", ref: ref)
+      assert_response :success
+      assert_equal "old\n", response.body
+
+      get repository_commits_path("ada", "meelting", "app/a.rb")
+      assert_equal [blob, blob], css_select("[data-commit='#{sha}'] a").map { |link_| link_["href"] }
+
+      get repository_paths_path("ada", "meelting", ref: ref)
+      assert_equal ["app/a.rb"], response.parsed_body
+
+      get repository_archive_path("ada", "meelting", "#{ref}.zip")
+      assert_response :success
+      assert_equal %("#{sha}.zip"), response.headers["ETag"]
+
+      [sha.first(7), repository.git.hash_object("blob"), "0" * 40].each do |invalid|
+        get repository_path("ada", "meelting", ref: "commit:#{invalid}")
+        assert_response :not_found
+      end
     end
   end
 

@@ -108,6 +108,8 @@ en:
         zip: "ZIP"
         tar_gz: "tar.gz"
     branch_menu:
+      snapshot: "Commit %{sha}"
+      back_to_default: "Back to %{branch}"
       trigger: "Switch branch"
       title: "Branches"
       kinds:

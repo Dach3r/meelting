@@ -31,16 +31,16 @@ module Repositories
       end
     end
 
-    def self.call(repository)
-      new(repository).call
+    def self.call(repository, sha: repository.head_sha)
+      new(repository, sha).call
     end
 
-    def initialize(repository)
+    def initialize(repository, sha)
       @repository = repository
+      @sha = sha
     end
 
     def call
-      sha = repository.head_sha
       return unless sha
 
       attributes = Rails.cache.fetch(["repository_license", repository.id, sha]) { detect(sha) }
@@ -49,7 +49,7 @@ module Repositories
 
     private
 
-    attr_reader :repository
+    attr_reader :repository, :sha
 
     def detect(sha)
       file = best_candidate(sha)

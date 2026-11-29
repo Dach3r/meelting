@@ -6,6 +6,13 @@ module RepositoriesHelper
     repository_tree_path(repository.user.username, repository.slug, path, options)
   end
 
+  def repository_snapshot_path(repository, commit, path:, kind:)
+    ref = "#{Repository::Git::SNAPSHOT_PREFIX}#{commit.sha}"
+    return repository_file_path(repository, path, ref: ref) if kind == "blob"
+
+    repository_code_path(repository, ref: ref, path: (path if kind == "tree"))
+  end
+
   def repository_file_path(repository, path, ref:)
     repository_blob_path(repository.user.username, repository.slug, path, ref_options(repository, ref))
   end

@@ -10,7 +10,7 @@ module Repositories
       @phase = PHASES.fetch(@section)
       return unless @section == "code"
 
-      @empty = !@repository.initialized?
+      @empty = params[:ref].blank? && !@repository.initialized?
       load_code_view unless @empty
     end
   end
