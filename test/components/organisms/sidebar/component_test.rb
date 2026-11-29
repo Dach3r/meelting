@@ -20,12 +20,12 @@ class Organisms::Sidebar::ComponentTest < ViewComponent::TestCase
     assert_equal 1, node.css("nav#sidebar-menu").size
   end
 
-  test "holds the brand and stays fixed to the left on large screens" do
+  test "holds the brand and floats as a card on the left on large screens" do
     node = render_inline(Organisms::Sidebar::Component.new(workspace: workspace, user: users(:one)))
     root = node.css("[data-controller=sidebar]").first
 
     assert_equal ApplicationHelper::APP_NAME, root.css("#sidebar-menu a[href='/']").first["aria-label"]
-    %w[lg:fixed lg:inset-y-0 lg:left-0 lg:w-21.5 lg:group-data-sidebar-expanded/shell:w-66].each { |css_class_| assert_includes root["class"], css_class_ }
+    %w[lg:fixed lg:inset-y-[22px] lg:left-[22px] lg:rounded-[28px] lg:bg-surface lg:w-21.5 lg:group-data-sidebar-expanded/shell:w-66].each { |css_class_| assert_includes root["class"], css_class_ }
   end
 
   test "renders an icon rail that expands and an expanded menu that collapses" do
