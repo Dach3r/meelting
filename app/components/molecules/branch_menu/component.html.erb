@@ -1,39 +1,37 @@
 <details id="branch_menu" class="group relative" data-controller="dropdown branch-menu" data-branch-menu-tab-value="<%= current_kind %>" data-branch-menu-current-value="<%= current %>" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close toggle->branch-menu#opened">
-  <summary class="flex h-[38px] cursor-pointer list-none items-center gap-2 rounded-full bg-field pr-3.5 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>">
-    <span class="grid size-7 flex-none place-items-center rounded-full bg-chip text-lime-deep group-open:bg-lime group-open:text-on-lime dark:text-lime">
-      <%= render Atoms::Icon::Component.new(name: current_kind == :tag ? :tag : :git_branch, class: "size-[15px]", "stroke-width": 2.2) %>
+  <summary class="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full bg-field pr-3 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>">
+    <span class="grid size-6 flex-none place-items-center rounded-full bg-chip text-lime-deep group-open:bg-lime group-open:text-on-lime dark:text-lime">
+      <%= render Atoms::Icon::Component.new(name: current_kind == :tag ? :tag : :git_branch, class: "size-3.5", "stroke-width": 2.2) %>
     </span>
     <span class="max-w-48 truncate"><%= current %></span>
     <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5 text-muted", "stroke-width": 2) %>
   </summary>
 
-  <div class="absolute top-full left-0 z-20 mt-2 flex h-[min(420px,70vh)] w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="dialog" aria-label="<%= t("repositories.branch_menu.title") %>">
-    <div class="flex w-full min-w-0 flex-col gap-2.5 p-2.5 sm:w-[300px] sm:flex-none">
-      <div class="grid grid-cols-2 gap-1 rounded-full bg-raised p-1" role="tablist">
+  <div class="absolute top-full left-0 z-20 mt-2 flex h-[min(360px,70vh)] w-[min(580px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border border-line bg-surface shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="dialog" aria-label="<%= t("repositories.branch_menu.title") %>">
+    <div class="flex w-full min-w-0 flex-col gap-2 p-2 sm:w-[256px] sm:flex-none">
+      <div class="grid grid-cols-2 gap-0.5 rounded-[10px] bg-raised p-0.5" role="tablist">
         <% KINDS.each do |kind| %>
-          <button type="button" role="tab" class="flex h-[30px] cursor-pointer items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold text-muted aria-selected:bg-chip aria-selected:text-ink" aria-selected="<%= kind == current_kind %>" data-branch-menu-target="tab" data-kind="<%= kind %>" data-action="branch-menu#showTab" data-branch-menu-kind-param="<%= kind %>">
-            <%= t("repositories.branch_menu.tabs.#{kind}") %><span class="text-[11px] text-muted"><%= count(kind) %></span>
+          <button type="button" role="tab" class="flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-muted hover:text-ink aria-selected:bg-chip aria-selected:text-ink" aria-selected="<%= kind == current_kind %>" data-branch-menu-target="tab" data-kind="<%= kind %>" data-action="branch-menu#showTab" data-branch-menu-kind-param="<%= kind %>">
+            <%= t("repositories.branch_menu.tabs.#{kind}") %><span class="text-[11px] font-medium text-muted"><%= count(kind) %></span>
           </button>
         <% end %>
       </div>
 
-      <label class="flex h-[42px] flex-none items-center gap-2.5 rounded-full border border-edge bg-field pr-3.5 pl-1.5 focus-within:border-ring">
-        <span class="grid size-[30px] flex-none place-items-center rounded-full bg-chip text-lime-deep dark:text-lime">
-          <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px]", "stroke-width": 2.2) %>
-        </span>
-        <input type="text" class="min-w-0 flex-1 bg-transparent text-[13.5px] font-medium outline-none placeholder:font-normal placeholder:text-muted" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="branch_menu_options"
-               aria-label="<%= t("repositories.branch_menu.search.branch") %>" placeholder="<%= t("repositories.branch_menu.search.#{current_kind}") %>"
+      <label class="flex h-9 flex-none items-center gap-2 rounded-[10px] border border-edge px-3 text-muted focus-within:border-lime">
+        <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
+        <input type="text" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="branch_menu_options"
+               aria-label="<%= t("repositories.branch_menu.search.#{current_kind}") %>" placeholder="<%= t("repositories.branch_menu.search.#{current_kind}") %>"
                data-branch-menu-target="input" data-placeholder-branch="<%= t("repositories.branch_menu.search.branch") %>" data-placeholder-tag="<%= t("repositories.branch_menu.search.tag") %>"
                data-action="input->branch-menu#filter keydown->branch-menu#navigate">
       </label>
 
-      <div id="branch_menu_options" class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" role="listbox" aria-label="<%= t("repositories.branch_menu.title") %>">
+      <div id="branch_menu_options" class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" role="listbox" aria-label="<%= t("repositories.branch_menu.title") %>">
         <% refs.each do |ref| %>
           <%= link_to ref_path(ref), class: row_classes(ref), role: "option", "aria-current": (selected?(ref) ? "true" : nil), hidden: ref.kind != current_kind,
                 data: { branch_menu_target: "option", kind: ref.kind, name: ref.name, action: "mouseenter->branch-menu#preview focus->branch-menu#preview" } do %>
             <span class="<%= icon_classes(ref) %>">
               <% if selected?(ref) %>
-                <%= render Atoms::Icon::Component.new(name: :check, class: "size-[15px]", "stroke-width": 2.6) %>
+                <%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5", "stroke-width": 2.6) %>
               <% else %>
                 <%= render Atoms::Icon::Component.new(name: ref.tag? ? :tag : :git_branch, class: "size-3.5", "stroke-width": 2) %>
               <% end %>
@@ -51,55 +49,57 @@
           <%= form_with url: helpers.repository_branches_path(repository.user.username, repository.slug), scope: :branch, id: "branch_create_form", class: "contents", data: { branch_menu_target: "form" } do |form_| %>
             <%= form_.hidden_field :from, value: current %>
             <%= form_.hidden_field :name, value: "", data: { branch_menu_target: "nameField" } %>
-            <button type="submit" hidden class="flex h-10 flex-none cursor-pointer items-center gap-2.5 rounded-full pr-3 pl-[5px] text-left text-[13px] data-active:bg-field" data-branch-menu-target="createOption" data-action="mouseenter->branch-menu#preview focus->branch-menu#preview">
-              <span class="grid size-[30px] flex-none place-items-center rounded-full text-lime-deep ring-[1.5px] ring-lime ring-inset dark:text-lime">
-                <%= render Atoms::Icon::Component.new(name: :plus, class: "size-[15px]", "stroke-width": 2.4) %>
+            <button type="submit" hidden class="flex h-9 flex-none cursor-pointer items-center gap-2.5 rounded-[10px] px-1.5 text-left text-[13px] data-active:bg-field" data-branch-menu-target="createOption" data-action="mouseenter->branch-menu#preview focus->branch-menu#preview">
+              <span class="grid size-6 flex-none place-items-center rounded-md text-lime-deep ring-[1.5px] ring-lime ring-inset dark:text-lime">
+                <%= render Atoms::Icon::Component.new(name: :plus, class: "size-3.5", "stroke-width": 2.4) %>
               </span>
               <span class="min-w-0 flex-1 truncate"><%= t("repositories.branch_menu.create.option_html", name: tag.b("", class: "font-mono font-semibold", data: { branch_menu_target: "createName" })) %></span>
             </button>
           <% end %>
         <% end %>
 
-        <p hidden class="px-3 py-3 text-[13px] text-muted" data-branch-menu-target="empty"
+        <p hidden class="px-2 py-2.5 text-[13px] text-muted" data-branch-menu-target="empty"
            data-empty-branch="<%= t("repositories.branch_menu.empty.branch") %>" data-empty-tag="<%= t("repositories.branch_menu.empty.tag") %>" data-invalid="<%= t("repositories.branch_menu.empty.invalid") %>"></p>
-        <p id="branch_menu_error" class="px-3 text-[13px] text-danger empty:hidden" role="alert"></p>
+        <p id="branch_menu_error" class="px-2 text-[13px] text-danger empty:hidden" role="alert"></p>
       </div>
     </div>
 
-    <div class="hidden min-w-0 flex-1 flex-col border-l border-line bg-raised p-[22px] sm:flex">
+    <div class="hidden min-w-0 flex-1 flex-col border-l border-line bg-raised p-4 sm:flex">
       <% refs.each do |ref| %>
-        <section hidden class="flex h-full flex-col gap-3.5" data-branch-menu-target="panel" data-name="<%= ref.name %>" data-kind="<%= ref.kind %>" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.branch_menu.copied") %>">
-          <p class="text-[11px] font-semibold tracking-wide text-muted uppercase"><%= t("repositories.branch_menu.kinds.#{ref.kind}") %></p>
-          <h3 class="font-mono text-lg font-semibold break-all" data-clipboard-target="source"><%= ref.name %></h3>
+        <section hidden class="flex h-full flex-col gap-3" data-branch-menu-target="panel" data-name="<%= ref.name %>" data-kind="<%= ref.kind %>" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.branch_menu.copied") %>">
+          <div class="flex flex-col gap-1">
+            <p class="text-[11px] font-semibold tracking-wide text-muted uppercase"><%= t("repositories.branch_menu.kinds.#{ref.kind}") %></p>
+            <h3 class="font-mono text-[15px] font-semibold break-all" data-clipboard-target="source"><%= ref.name %></h3>
+          </div>
           <% if selected?(ref) || ref.default %>
             <div class="flex flex-wrap gap-1.5">
-              <% if selected?(ref) %><span class="flex h-[22px] items-center rounded-full bg-lime-soft px-2.5 text-[11px] font-semibold text-on-lime dark:bg-forest dark:text-lime"><%= t("repositories.branch_menu.viewing") %></span><% end %>
-              <% if ref.default %><span class="flex h-[22px] items-center rounded-full border border-line px-2.5 text-[11px] font-semibold text-muted"><%= t("repositories.branch_menu.default") %></span><% end %>
+              <% if selected?(ref) %><span class="flex h-5 items-center rounded-md bg-lime-soft px-1.5 text-[11px] font-semibold text-on-lime dark:bg-forest dark:text-lime"><%= t("repositories.branch_menu.viewing") %></span><% end %>
+              <% if ref.default %><span class="flex h-5 items-center rounded-md border border-line px-1.5 text-[11px] font-semibold text-muted"><%= t("repositories.branch_menu.default") %></span><% end %>
             </div>
           <% end %>
-          <div class="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface p-3.5">
+          <div class="flex flex-col gap-1 rounded-[10px] border border-line bg-surface px-3 py-2.5">
             <p class="text-[13px] leading-snug break-words"><%= ref.commit.subject %></p>
             <p class="text-xs text-muted"><span class="font-mono"><%= ref.commit.short_sha %></span> · <%= ago(ref.commit) %></p>
           </div>
           <% if ref.compared? %>
             <dl class="grid grid-cols-2 gap-2">
-              <div class="flex flex-col-reverse gap-0.5 rounded-2xl border border-line bg-surface px-3.5 py-2.5">
-                <dt class="text-[11px] text-muted"><%= t("repositories.branch_menu.ahead", base: repository.default_branch) %></dt>
-                <dd class="flex items-center gap-1 text-lg font-semibold tabular-nums"><%= render Atoms::Icon::Component.new(name: :arrow_up, class: "size-4 text-lime-deep dark:text-lime", "stroke-width": 2.4) %><%= ref.ahead %></dd>
+              <div class="flex flex-col-reverse gap-0.5 rounded-[10px] border border-line bg-surface px-2.5 py-2">
+                <dt class="truncate text-[11px] text-muted"><%= t("repositories.branch_menu.ahead", base: repository.default_branch) %></dt>
+                <dd class="flex items-center gap-1 text-sm font-semibold tabular-nums"><%= render Atoms::Icon::Component.new(name: :arrow_up, class: "size-3.5 text-lime-deep dark:text-lime", "stroke-width": 2.4) %><%= ref.ahead %></dd>
               </div>
-              <div class="flex flex-col-reverse gap-0.5 rounded-2xl border border-line bg-surface px-3.5 py-2.5">
-                <dt class="text-[11px] text-muted"><%= t("repositories.branch_menu.behind", base: repository.default_branch) %></dt>
-                <dd class="flex items-center gap-1 text-lg font-semibold tabular-nums"><%= render Atoms::Icon::Component.new(name: :arrow_down, class: "size-4 text-warn", "stroke-width": 2.4) %><%= ref.behind %></dd>
+              <div class="flex flex-col-reverse gap-0.5 rounded-[10px] border border-line bg-surface px-2.5 py-2">
+                <dt class="truncate text-[11px] text-muted"><%= t("repositories.branch_menu.behind", base: repository.default_branch) %></dt>
+                <dd class="flex items-center gap-1 text-sm font-semibold tabular-nums"><%= render Atoms::Icon::Component.new(name: :arrow_down, class: "size-3.5 text-warn", "stroke-width": 2.4) %><%= ref.behind %></dd>
               </div>
             </dl>
           <% end %>
           <div class="mt-auto flex flex-wrap gap-2">
             <% unless selected?(ref) %>
-              <%= link_to t("repositories.branch_menu.switch.#{ref.kind}"), ref_path(ref), class: "flex h-10 items-center rounded-full bg-lime px-[18px] text-[13px] font-bold text-on-lime" %>
+              <%= link_to t("repositories.branch_menu.switch.#{ref.kind}"), ref_path(ref), class: "flex h-8 items-center rounded-full bg-lime px-3.5 text-[13px] font-semibold text-on-lime" %>
             <% end %>
-            <button type="button" class="flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-field" data-action="clipboard#copy">
-              <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-[15px]", "stroke-width": 2) %></span>
-              <span class="hidden text-lime-deep dark:text-lime" data-clipboard-target="doneIcon"><%= render Atoms::Icon::Component.new(name: :check, class: "size-[15px]", "stroke-width": 2.4) %></span>
+            <button type="button" class="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-edge px-3 text-[13px] font-medium text-ink hover:border-lime" data-action="clipboard#copy">
+              <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-3.5", "stroke-width": 2) %></span>
+              <span class="hidden text-lime-deep dark:text-lime" data-clipboard-target="doneIcon"><%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5", "stroke-width": 2.4) %></span>
               <span data-clipboard-target="label"><%= t("repositories.branch_menu.copy") %></span>
             </button>
           </div>
@@ -107,16 +107,18 @@
       <% end %>
 
       <% if owner %>
-        <section hidden class="flex h-full flex-col gap-3.5" data-branch-menu-target="createPanel">
-          <p class="text-[11px] font-semibold tracking-wide text-muted uppercase"><%= t("repositories.branch_menu.create.kind") %></p>
-          <h3 class="font-mono text-lg font-semibold break-all" data-branch-menu-target="createName"></h3>
-          <div class="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface p-3.5">
+        <section hidden class="flex h-full flex-col gap-3" data-branch-menu-target="createPanel">
+          <div class="flex flex-col gap-1">
+            <p class="text-[11px] font-semibold tracking-wide text-muted uppercase"><%= t("repositories.branch_menu.create.kind") %></p>
+            <h3 class="font-mono text-[15px] font-semibold break-all" data-branch-menu-target="createName"></h3>
+          </div>
+          <div class="flex flex-col gap-1 rounded-[10px] border border-line bg-surface px-3 py-2.5">
             <p class="text-[13px]"><%= t("repositories.branch_menu.create.from_html", ref: tag.b(current, class: "font-mono font-semibold")) %></p>
-            <% if current_ref %><p class="text-xs text-muted"><span class="font-mono"><%= current_ref.commit.short_sha %></span> · <%= current_ref.commit.subject %></p><% end %>
+            <% if current_ref %><p class="truncate text-xs text-muted"><span class="font-mono"><%= current_ref.commit.short_sha %></span> · <%= current_ref.commit.subject %></p><% end %>
           </div>
           <p class="text-xs leading-relaxed text-muted"><%= t("repositories.branch_menu.create.note") %></p>
           <div class="mt-auto">
-            <button type="submit" form="branch_create_form" class="flex h-10 cursor-pointer items-center rounded-full bg-lime px-[18px] text-[13px] font-bold text-on-lime"><%= t("repositories.branch_menu.create.submit") %></button>
+            <button type="submit" form="branch_create_form" class="flex h-8 cursor-pointer items-center rounded-full bg-lime px-3.5 text-[13px] font-semibold text-on-lime"><%= t("repositories.branch_menu.create.submit") %></button>
           </div>
         </section>
       <% end %>
