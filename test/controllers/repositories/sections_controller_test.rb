@@ -35,7 +35,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#code_header h1", "Meelting"
-      assert_select "#tree_breadcrumb a[href=?]", repository_path("ada", "meelting"), "meelting"
+      assert_select "#tree_breadcrumb", 0
       assert_select "#code_header p", "Open source forge for working with AI agents"
       assert_select "#code_header button[disabled]", "Asignar issue a un agente"
       assert_select "#copy_path", 0

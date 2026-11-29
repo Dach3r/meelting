@@ -2,8 +2,8 @@
   <div id="code_header" class="flex flex-col gap-1.5">
     <h1 class="sr-only"><%= tree.root? ? repository.name : tree.path %></h1>
     <div class="flex flex-wrap items-center gap-3">
-      <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, trailing_slash: true, id: "tree_breadcrumb") %>
       <% unless tree.root? %>
+        <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, trailing_slash: true, id: "tree_breadcrumb") %>
         <%= render Atoms::CopyButton::Component.new(text: tree.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), id: "copy_path") %>
       <% end %>
       <%= render Atoms::Chip::Component.new(class: "h-[38px] gap-1.5 px-4 text-sm") do %><%= render Atoms::Icon::Component.new(name: repository.visibility_public? ? :globe : :lock, class: "size-4", "stroke-width": 2) %><%= t("repositories.visibilities.#{repository.visibility}") %><% end %>
