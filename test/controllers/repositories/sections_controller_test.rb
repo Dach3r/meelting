@@ -14,12 +14,25 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#push_commands form[action=?] button", repository_push_token_path("ada", "meelting"), "Generar token"
   end
 
-  test "hides repository tabs when opening a section before the first commit" do
+  test "redirects repository sections and code references to the push guide before the first commit" do
     sign_in_as users(:one)
-    get repository_section_path("ada", "meelting", "issues")
+    home_path = repository_path("ada", "meelting")
+    paths = %w[issues pull_requests agents actions settings runs memory].map do |section|
+      repository_section_path("ada", "meelting", section)
+    end
+    paths += [
+      repository_branch_path("ada", "meelting", "main"),
+      repository_commit_snapshot_path("ada", "meelting", "a" * 40),
+      repository_path("ada", "meelting", ref: "main")
+    ]
 
-    assert_response :success
-    assert_select "nav[aria-label=?]", "Secciones del repositorio", count: 0
+    paths.each do |path|
+      get path
+      assert_redirected_to home_path
+    end
+
+    follow_redirect!
+    assert_select "#push_commands"
   end
 
   test "shows the phase that builds each section other than code" do

@@ -8,10 +8,19 @@ module Repositories
       @repository = find_repository
       @section = params[:section]
       @phase = PHASES.fetch(@section)
-      return unless @section == "code"
+      @empty = !@repository.initialized?
 
-      @empty = request.path_parameters.values_at(:commit_id, :branch_name).all?(&:blank?) && params[:ref].blank? && !@repository.initialized?
-      load_code_view unless @empty
+      if @empty && !repository_home?
+        redirect_to repository_path(@repository.user.username, @repository.slug)
+      elsif @section == "code" && !@empty
+        load_code_view
+      end
+    end
+
+    private
+
+    def repository_home?
+      @section == "code" && request.path_parameters.values_at(:commit_id, :branch_name).all?(&:blank?) && params[:ref].blank?
     end
   end
 end
