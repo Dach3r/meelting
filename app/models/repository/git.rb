@@ -169,19 +169,27 @@ class Repository
       git("cat-file", "blob", sha)
     end
 
-    def blob_at(commit, file_path)
+    def blob_at(commit, file_path, max_bytes: nil)
       out, status = capture("rev-parse", "--verify", "--quiet", "#{commit}:#{file_path}")
       return unless status.success?
 
       sha = out.strip
-      cat_blob(sha) if git("cat-file", "-t", sha).strip == "blob"
+      return unless git("cat-file", "-t", sha).strip == "blob"
+      return if max_bytes && git("cat-file", "-s", sha).to_i > max_bytes
+
+      cat_blob(sha)
     end
 
-    def commit_diff(sha)
-      _, first_parent = git("rev-list", "--parents", "-n", "1", sha).split
+    def commit_parent(sha)
+      git("rev-list", "--parents", "-n", "1", sha).split[1]
+    end
+
+    def commit_diff(sha, paths: [], context: 3)
+      first_parent = commit_parent(sha)
       revisions = first_parent ? [first_parent, sha] : ["--root", sha]
       stream("diff-tree", "--no-commit-id", "-r", "-p", "--no-color", "--no-ext-diff", "--no-textconv",
-        "--find-renames", "-l1000", "--numstat", "-z", *revisions, "--") do |stdin_, stdout_, process_|
+        "--find-renames", "-l1000", "--numstat", "-z", "--unified=#{context}", *revisions, "--",
+        *paths.map { |path_| ":(literal)#{path_}" }) do |stdin_, stdout_, process_|
         stdin_.close
         stdout_.binmode
         patch = stdout_.read(DIFF_MAX_BYTES + 1).to_s

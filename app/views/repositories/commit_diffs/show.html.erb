@@ -38,33 +38,59 @@
       <p class="text-sm text-muted"><%= t(".empty") %></p>
     <% end %>
     <% @diff.files.each_with_index do |file, index| %>
-      <details id="diff-file-<%= index %>" open class="group min-w-0 scroll-mt-4 overflow-hidden rounded-[14px] border border-line bg-surface">
-        <summary class="flex cursor-pointer list-none items-center gap-3 bg-raised px-4 py-3 [&::-webkit-details-marker]:hidden">
-          <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-4 flex-none -rotate-90 text-muted group-open:rotate-0") %>
-          <span class="min-w-0 flex-1 break-all font-mono text-sm font-semibold"><%= file.previous_path ? "#{file.previous_path} → " : "" %><%= file.path %></span>
-          <% if file.added %>
-            <span class="shrink-0 font-mono text-xs tabular-nums"><span class="text-green-700 dark:text-green-300">+<%= file.added %></span> <span class="text-red-700 dark:text-red-300">−<%= file.removed %></span></span>
-          <% else %>
-            <span class="text-xs text-muted"><%= t(".binary") %></span>
-          <% end %>
-        </summary>
-        <% if file.lines.empty? %>
-          <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t(".patch_unavailable") %></p>
-        <% else %>
-          <div class="overflow-x-auto border-t border-line">
-            <div class="w-max min-w-full font-mono text-xs leading-6">
-              <% file.lines.each do |line| %>
-                <% tone = { addition: "bg-[#e6f5e9] dark:bg-[#172d23]", deletion: "bg-[#fbe9e7] dark:bg-[#352126]", hunk: "bg-field text-muted", note: "text-muted" }[line.kind] %>
-                <div data-diff-line="<%= line.kind %>" class="<%= class_names("grid grid-cols-[3.5rem_3.5rem_minmax(0,1fr)]", tone) %>">
-                  <span data-line-before class="select-none px-2 text-right tabular-nums text-muted"><%= line.before %></span>
-                  <span data-line-after class="select-none border-r border-line px-2 text-right tabular-nums text-muted"><%= line.after %></span>
-                  <pre class="px-3"><code><%= line.text %></code></pre>
-                </div>
-              <% end %>
+      <% mode = (index == @selected_index ? @mode : nil) %>
+      <% lines = (mode == "context" ? @expanded.files.find { |change| change.path == file.path }&.lines : file.lines) || [] %>
+      <article id="diff-file-<%= index %>" class="relative min-w-0 scroll-mt-4 rounded-[14px] border border-line bg-surface has-[details[data-controller=dropdown][open]]:z-20">
+        <div class="flex justify-end rounded-t-[13px] bg-raised px-2 py-1 sm:absolute sm:right-1 sm:top-1 sm:bg-transparent sm:p-0">
+          <%= render "file_actions", file: file, index: index, mode: mode %>
+        </div>
+        <details open class="group min-w-0">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-t-[13px] bg-raised px-4 py-3 sm:pr-60 [&::-webkit-details-marker]:hidden">
+            <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-4 flex-none -rotate-90 text-muted group-open:rotate-0") %>
+            <span class="min-w-0 flex-1 break-all font-mono text-sm font-semibold"><%= file.previous_path ? "#{file.previous_path} → " : "" %><%= file.path %></span>
+            <% if file.added %>
+              <span class="shrink-0 font-mono text-xs tabular-nums"><span class="text-green-700 dark:text-green-300">+<%= file.added %></span> <span class="text-red-700 dark:text-red-300">−<%= file.removed %></span></span>
+            <% else %>
+              <span class="text-xs text-muted"><%= t(".binary") %></span>
+            <% end %>
+          </summary>
+          <% if mode == "ask" %>
+            <div class="border-t border-line px-4 py-3">
+              <p class="mb-2 text-sm text-muted"><%= t(".ask_description") %></p>
+              <% prompt = t(".prompt", sha: @commit.sha, path: file.path) + "\n\n" + @question_patch %>
+              <div class="flex gap-2" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.blob.copied") %>">
+                <textarea readonly aria-label="<%= t(".ask") %>" class="min-h-28 min-w-0 flex-1 rounded-lg border border-line bg-field p-2 font-mono text-xs" data-clipboard-target="source"><%= prompt %></textarea>
+                <button type="button" class="self-start rounded-full border border-line bg-field px-3 py-2 text-sm" data-action="clipboard#copy" data-clipboard-target="label" aria-live="polite"><%= t(".copy_prompt") %></button>
+              </div>
             </div>
-          </div>
-        <% end %>
-      </details>
+          <% end %>
+          <% if mode == "preview" %>
+            <% if @preview %>
+              <div class="markdown-body overflow-x-auto border-t border-line px-5 py-4"><%= @preview %></div>
+            <% else %>
+              <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t(".preview_unavailable") %></p>
+            <% end %>
+          <% elsif lines.empty? %>
+            <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t(".patch_unavailable") %></p>
+          <% else %>
+            <div class="overflow-x-auto rounded-b-[13px] border-t border-line">
+              <div class="w-max min-w-full font-mono text-xs leading-6">
+                <% lines.each do |line| %>
+                  <% tone = { addition: "bg-[#e6f5e9] dark:bg-[#172d23]", deletion: "bg-[#fbe9e7] dark:bg-[#352126]", hunk: "bg-field text-muted", note: "text-muted" }[line.kind] %>
+                  <div data-diff-line="<%= line.kind %>" class="<%= class_names("grid grid-cols-[3.5rem_3.5rem_minmax(0,1fr)]", tone) %>">
+                    <span data-line-before class="select-none px-2 text-right tabular-nums text-muted"><%= line.before %></span>
+                    <span data-line-after class="select-none border-r border-line px-2 text-right tabular-nums text-muted"><%= line.after %></span>
+                    <pre class="px-3"><code><%= line.text %></code></pre>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          <% if mode == "context" && @expanded.truncated %>
+            <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t(".truncated") %></p>
+          <% end %>
+        </details>
+      </article>
     <% end %>
   </section>
 </div>

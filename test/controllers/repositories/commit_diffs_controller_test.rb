@@ -27,7 +27,7 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
         assert_select "summary", "app"
         assert_select "a[href='#diff-file-0'][title='app/a.rb']", "a.rb"
       end
-      assert_select "details#diff-file-0[open] summary", /app\/a.rb.*\+1.*−1/m
+      assert_select "#diff-file-0 > details[open] > summary", /app\/a.rb.*\+1.*−1/m
       assert_select "[data-diff-line=deletion] [data-line-before]", "1"
       assert_select "[data-diff-line=addition] [data-line-after]", "1"
       assert_select "pre code", /-old/
@@ -37,6 +37,42 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       get repository_commit_diff_path("ada", "meelting", first)
       assert_response :success
       assert_select "pre code", /\+old/
+    end
+  end
+
+  test "loads the selected file, more context, a Markdown preview and a copyable question" do
+    with_git_root do
+      repository = repositories(:meelting)
+      original = (1..30).map { |number| "Original line #{number}" }
+      create_bare_repository(repository, files: { "README.md" => original.join("\n") + "\n" })
+      updated = original.dup
+      updated[14] = "# Updated heading"
+      push_commit(repository, files: { "README.md" => updated.join("\n") + "\n" }, message: "Update documentation")
+      sha = repository.head_sha
+      diff_path = repository_commit_diff_path("ada", "meelting", sha)
+
+      get diff_path
+      assert_response :success
+      assert_select "pre code", { text: /Original line 1\z/, count: 0 }
+
+      get diff_path, params: { file: 0, mode: "context" }
+      assert_response :success
+      assert_select "pre code", /Original line 1\z/
+
+      get diff_path, params: { file: 0, mode: "preview" }
+      assert_response :success
+      assert_select ".markdown-body h1", "Updated heading"
+      assert_select "[data-diff-line]", count: 0
+
+      get diff_path, params: { file: 0, mode: "view" }
+      assert_redirected_to repository_commit_blob_path("ada", "meelting", sha, "README.md")
+
+      get diff_path, params: { file: 0, mode: "ask" }
+      assert_response :success
+      assert_select "textarea[readonly]", /README.md.*\+\# Updated heading/m
+
+      get diff_path, params: { file: 99, mode: "view" }
+      assert_response :not_found
     end
   end
 

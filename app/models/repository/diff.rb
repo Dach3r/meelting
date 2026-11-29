@@ -1,7 +1,19 @@
 class Repository
   class Diff
     Line = Data.define(:kind, :before, :after, :text)
-    FileChange = Data.define(:path, :previous_path, :added, :removed, :lines)
+    FileChange = Data.define(:path, :previous_path, :added, :removed, :lines) do
+      def markdown?
+        Repository::Blob::MARKDOWN_EXTENSIONS.include?(File.extname(path).downcase)
+      end
+
+      def deleted?
+        lines.any? { |line| line.kind == :note && line.text.start_with?("deleted file mode ") }
+      end
+
+      def text_patch?
+        lines.any? { |line| line.kind == :hunk }
+      end
+    end
 
     attr_reader :files, :truncated
 
