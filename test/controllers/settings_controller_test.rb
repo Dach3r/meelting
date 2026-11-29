@@ -154,9 +154,9 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
       [overview_path, repositories_path].each do |path|
         get path
         assert_response :success
-        assert_select "title", "@alan"
-        assert_select "h1", "@alan"
-        assert_select "body", text: /Alan Turing/, count: 0
+        assert_select "title", "#{profile.full_name} (#{profile.username})"
+        assert_select "h1", profile.full_name
+        assert_select "aside p", "@#{profile.username}"
         assert_select "#profile_bio, #profile_country, #contributions", count: 0
         assert_select "nav a[href=?]", repositories_path do
           assert_select "span", text: "1"

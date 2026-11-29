@@ -1,5 +1,5 @@
 <% private_view = private_profile_for_visitor? %>
-<% content_for :title, private_view ? "@#{@profile.username}" : t("users.layout.title", name: @profile.full_name, username: @profile.username) unless content_for?(:title) %>
+<% content_for :title, t("users.layout.title", name: @profile.full_name, username: @profile.username) unless content_for?(:title) %>
 <% content_for :app_shell, "1" %>
 <% content_for :content do %>
   <div class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
