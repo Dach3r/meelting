@@ -3,8 +3,26 @@ import { Controller } from "@hotwired/stimulus";
 const LIMIT = 20;
 
 export default class extends Controller {
-  static targets = ["trigger", "dialog", "input", "results", "preview", "previewPath", "previewCommit", "previewCode", "fileIcon"];
-  static values = { url: String, template: String, previewTemplate: String, token: String, empty: String, noPreview: String, lastChange: String };
+  static targets = [
+    "trigger",
+    "dialog",
+    "input",
+    "results",
+    "preview",
+    "previewPath",
+    "previewCommit",
+    "previewCode",
+    "fileIcon",
+  ];
+  static values = {
+    url: String,
+    template: String,
+    previewTemplate: String,
+    token: String,
+    empty: String,
+    noPreview: String,
+    lastChange: String,
+  };
 
   connect() {
     this.paths = null;
@@ -22,7 +40,9 @@ export default class extends Controller {
   async load() {
     if (this.paths) return;
     try {
-      const response = await fetch(this.urlValue, { headers: { Accept: "application/json" } });
+      const response = await fetch(this.urlValue, {
+        headers: { Accept: "application/json" },
+      });
       this.paths = response.ok ? await response.json() : [];
     } catch {
       this.paths = [];
@@ -31,12 +51,20 @@ export default class extends Controller {
 
   filter() {
     if (!this.paths) return;
-    const terms = this.inputTarget.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = this.inputTarget.value
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     this.terms = terms;
 
     const matches = this.paths
-      .filter((path) => terms.every((term) => path.toLowerCase().includes(term)))
-      .sort((a, b) => this.score(a, terms) - this.score(b, terms) || a.length - b.length)
+      .filter((path) =>
+        terms.every((term) => path.toLowerCase().includes(term)),
+      )
+      .sort(
+        (a, b) =>
+          this.score(a, terms) - this.score(b, terms) || a.length - b.length,
+      )
       .slice(0, LIMIT);
     this.render(matches);
   }
@@ -47,7 +75,11 @@ export default class extends Controller {
   }
 
   render(matches) {
-    this.resultsTarget.replaceChildren(...(matches.length ? matches.map((path) => this.item(path, this.terms)) : [this.emptyItem()]));
+    this.resultsTarget.replaceChildren(
+      ...(matches.length
+        ? matches.map((path) => this.item(path, this.terms))
+        : [this.emptyItem()]),
+    );
     this.active = matches.length ? 0 : -1;
     this.highlight();
   }
@@ -58,13 +90,15 @@ export default class extends Controller {
     link.href = this.pathUrl(this.templateValue, path);
     link.dataset.path = path;
     link.setAttribute("role", "option");
-    link.className = "flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-mono text-[13px] text-muted hover:bg-field";
+    link.className =
+      "flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-mono text-[13px] text-muted hover:bg-field";
 
     const tile = document.createElement("span");
     const extension = this.extension(path);
     if (extension) tile.textContent = extension;
     else tile.append(this.fileIconTarget.content.cloneNode(true));
-    tile.className = "grid size-7 flex-none place-items-center rounded-lg bg-field text-[10px] font-bold text-muted";
+    tile.className =
+      "grid size-7 flex-none place-items-center rounded-lg bg-field text-[10px] font-bold text-muted";
 
     const name = document.createElement("span");
     name.className = "min-w-0 truncate text-ink";
@@ -76,7 +110,10 @@ export default class extends Controller {
   }
 
   pathUrl(template, path) {
-    return template.replace(this.tokenValue, path.split("/").map(encodeURIComponent).join("/"));
+    return template.replace(
+      this.tokenValue,
+      path.split("/").map(encodeURIComponent).join("/"),
+    );
   }
 
   extension(path) {
@@ -159,13 +196,17 @@ export default class extends Controller {
 
     if (!this.previews.has(path)) {
       try {
-        const response = await fetch(this.pathUrl(this.previewTemplateValue, path), { headers: { Accept: "application/json" } });
+        const response = await fetch(
+          this.pathUrl(this.previewTemplateValue, path),
+          { headers: { Accept: "application/json" } },
+        );
         this.previews.set(path, response.ok ? await response.json() : null);
       } catch {
         this.previews.set(path, null);
       }
     }
-    if (this.previewPath === path) this.paintPreview(path, this.previews.get(path));
+    if (this.previewPath === path)
+      this.paintPreview(path, this.previews.get(path));
   }
 
   paintPreview(path, data) {
@@ -195,7 +236,8 @@ export default class extends Controller {
       const row = document.createElement("div");
       row.className = "flex gap-3.5 px-[18px] whitespace-pre";
       const number = document.createElement("span");
-      number.className = "w-[18px] flex-none text-right text-muted/70 select-none";
+      number.className =
+        "w-[18px] flex-none text-right text-muted/70 select-none";
       number.textContent = i + 1;
       const code = document.createElement("span");
       code.textContent = line;
@@ -209,9 +251,14 @@ export default class extends Controller {
   }
 
   shortcut(event) {
-    if (event.key !== "t" || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key !== "t" || event.metaKey || event.ctrlKey || event.altKey)
+      return;
     const target = event.target;
-    if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+    if (
+      target.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+    )
+      return;
 
     event.preventDefault();
     this.open();

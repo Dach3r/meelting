@@ -1,9 +1,21 @@
 import { Controller } from "@hotwired/stimulus";
 
-const INVALID_BRANCH = /[\s~^:?*[\\\x00-\x1f\x7f]|\.\.|\/\/|@\{|^[-/.]|[/.]$|\.lock(\/|$)/;
+const INVALID_BRANCH =
+  /[\s~^:?*[\\\x00-\x1f\x7f]|\.\.|\/\/|@\{|^[-/.]|[/.]$|\.lock(\/|$)/;
 
 export default class extends Controller {
-  static targets = ["input", "option", "group", "panel", "empty", "form", "nameField", "createOption", "createName", "createPanel"];
+  static targets = [
+    "input",
+    "option",
+    "group",
+    "panel",
+    "empty",
+    "form",
+    "nameField",
+    "createOption",
+    "createName",
+    "createPanel",
+  ];
   static values = { current: String };
 
   connect() {
@@ -29,10 +41,14 @@ export default class extends Controller {
     });
 
     this.groupTargets.forEach((group) => {
-      group.hidden = !visible.some((option) => option.dataset.group === group.dataset.group);
+      group.hidden = !visible.some(
+        (option) => option.dataset.group === group.dataset.group,
+      );
     });
 
-    const exists = this.optionTargets.some((option) => option.dataset.name === query);
+    const exists = this.optionTargets.some(
+      (option) => option.dataset.name === query,
+    );
     const valid = query !== "" && !INVALID_BRANCH.test(query);
     const creatable = this.hasCreateOptionTarget && valid && !exists;
     if (this.hasCreateOptionTarget) {
@@ -44,14 +60,18 @@ export default class extends Controller {
     this.items = creatable ? [...visible, this.createOptionTarget] : visible;
     this.showEmpty(query !== "" && !valid && !exists);
 
-    const current = visible.findIndex((option) => option.dataset.name === this.currentValue);
+    const current = visible.findIndex(
+      (option) => option.dataset.name === this.currentValue,
+    );
     this.activate(needle === "" && current >= 0 ? current : 0);
   }
 
   showEmpty(invalid) {
     const empty = this.emptyTarget;
     empty.hidden = this.items.length > 0;
-    empty.textContent = invalid ? empty.dataset.invalid : empty.dataset.emptyBranch;
+    empty.textContent = invalid
+      ? empty.dataset.invalid
+      : empty.dataset.emptyBranch;
   }
 
   preview(event) {
@@ -64,26 +84,37 @@ export default class extends Controller {
       event.preventDefault();
       if (!this.items.length) return;
       const step = event.key === "ArrowDown" ? 1 : -1;
-      this.activate((this.active + step + this.items.length) % this.items.length);
+      this.activate(
+        (this.active + step + this.items.length) % this.items.length,
+      );
     } else if (event.key === "Enter") {
       event.preventDefault();
       const item = this.items[this.active];
       if (!item) return;
-      this.hasCreateOptionTarget && item === this.createOptionTarget ? this.formTarget.requestSubmit() : item.click();
+      this.hasCreateOptionTarget && item === this.createOptionTarget
+        ? this.formTarget.requestSubmit()
+        : item.click();
     }
   }
 
   activate(index, { scroll = true } = {}) {
     this.active = this.items.length ? index : -1;
     const item = this.items[this.active];
-    this.items.forEach((option) => option.toggleAttribute("data-active", option === item));
-    this.optionTargets.forEach((option) => option.hidden && option.removeAttribute("data-active"));
-    if (this.hasCreateOptionTarget && item !== this.createOptionTarget) this.createOptionTarget.removeAttribute("data-active");
+    this.items.forEach((option) =>
+      option.toggleAttribute("data-active", option === item),
+    );
+    this.optionTargets.forEach(
+      (option) => option.hidden && option.removeAttribute("data-active"),
+    );
+    if (this.hasCreateOptionTarget && item !== this.createOptionTarget)
+      this.createOptionTarget.removeAttribute("data-active");
     if (item && scroll) item.scrollIntoView({ block: "nearest" });
 
-    const creating = this.hasCreateOptionTarget && item === this.createOptionTarget;
+    const creating =
+      this.hasCreateOptionTarget && item === this.createOptionTarget;
     this.panelTargets.forEach((panel) => {
-      panel.hidden = creating || !item || panel.dataset.name !== item.dataset.name;
+      panel.hidden =
+        creating || !item || panel.dataset.name !== item.dataset.name;
     });
     if (this.hasCreatePanelTarget) this.createPanelTarget.hidden = !creating;
   }

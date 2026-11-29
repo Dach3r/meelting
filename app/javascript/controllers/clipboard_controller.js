@@ -20,7 +20,9 @@ export default class extends Controller {
   }
 
   #showDone(done) {
-    if (this.hasIdleIconTarget) this.idleIconTarget.classList.toggle("hidden", done);
-    if (this.hasDoneIconTarget) this.doneIconTarget.classList.toggle("hidden", !done);
+    if (this.hasIdleIconTarget)
+      this.idleIconTarget.classList.toggle("hidden", done);
+    if (this.hasDoneIconTarget)
+      this.doneIconTarget.classList.toggle("hidden", !done);
   }
 }
