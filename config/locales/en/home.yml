@@ -31,10 +31,6 @@ en:
       title: "In progress"
       view_all: "View all runs →"
     banner:
-      mirror_failing:
-        title: "The GitHub mirror for %{repository} is failing."
-        detail: "Changes are not being backed up to GitHub."
-        action: "Fix mirror"
       docker_unreachable:
         title: "Docker is not responding."
         detail: "Runs cannot start their sandbox."

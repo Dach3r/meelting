@@ -10,7 +10,7 @@ module Molecules
       attr_reader :problem
 
       def text(key)
-        t("home.banner.#{problem.kind}.#{key}", repository: problem.repository)
+        t("home.banner.#{problem.kind}.#{key}")
       end
     end
   end

@@ -37,7 +37,7 @@ class SidebarTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Navegación del espacio de trabajo']", count: 0
   end
 
-  test "preview shows counters and mirror dots in development" do
+  test "preview shows inbox and run counters in development" do
     in_development do
       sign_in_as users(:one)
       get root_path(preview: "inbox")

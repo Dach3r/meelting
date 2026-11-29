@@ -6,7 +6,7 @@ module Workspace
     SCENARIOS = %i[inbox empty no_repositories].freeze
 
     ITEMS = [
-      InboxItem.new(kind: :approve, title: "#14 Configurable push mirror to GitHub", repository: "meelting", agent: "claude-code", waiting_seconds: 12.minutes.to_i, target: :run),
+      InboxItem.new(kind: :approve, title: "#14 Add issue comments", repository: "meelting", agent: "claude-code", waiting_seconds: 12.minutes.to_i, target: :run),
       InboxItem.new(kind: :merge, title: "!9 File browser with syntax highlighting", repository: "meelting", agent: "claude-code", waiting_seconds: 2.hours.to_i, flag: :modifies_project, target: :pull_request),
       InboxItem.new(kind: :failed, title: "#16 Scoped tokens for sandbox clone", repository: "meelting", agent: "claude-code", waiting_seconds: 5.hours.to_i, target: :run)
     ].freeze
@@ -16,8 +16,8 @@ module Workspace
     ].freeze
 
     REPOSITORIES = [
-      RepositoryEntry.new(name: "meelting", slug: "meelting", username: nil, mirror: :ok, real: false),
-      RepositoryEntry.new(name: "veta", slug: "veta", username: nil, mirror: :ok, real: false)
+      RepositoryEntry.new(name: "meelting", slug: "meelting", username: nil, real: false),
+      RepositoryEntry.new(name: "veta", slug: "veta", username: nil, real: false)
     ].freeze
 
     def self.items(scenario)

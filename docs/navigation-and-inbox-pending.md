@@ -1,6 +1,6 @@
 # Navigation sidebar and Inbox home: what is still pending
 
-> Last updated: 2026-11-27 · Context: Phase 1 task "Navigation sidebar and Inbox home with placeholder data" (see "Authenticated home and navigation" in `product.md`).
+> Last updated: 2026-11-29 · Context: Phase 1 task "Navigation sidebar and Inbox home with placeholder data" (see "Authenticated home and navigation" in `product.md`).
 
 The shell and the home are built. Everything below is deliberately left for the phase that brings the real data, or needs a decision first.
 
@@ -10,9 +10,8 @@ All placeholder data lives in `app/services/workspace/placeholder_data.rb` and i
 
 | When | What to do |
 | --- | --- |
-| Phase 2 | Inbox "Merge" items come from open agent pull requests, and the empty-state "Assign an issue" link points to the repository's real open issues. Remove the `:merge` entry from `PlaceholderData::ITEMS`. |
-| Phase 3 | Inbox "Approve" and "Failed" items, "In progress" runs and the sidebar counters (Inbox badge, Runs dot) come from runs, updated live with Turbo Streams. Remove `ITEMS`, `RUNS` and the `items` and `runs` methods. |
-| Phase 1 (mirror) | The mirror dot per repository and the "mirror failing" problem come from the real mirror status. Today every real repository reports `:none`. |
+| Phase 2 | Point the empty Inbox action to the repository's open Issues. |
+| Phase 3 | Inbox "Approve", "Merge" and "Failed" items, "In progress" runs and the sidebar counters (Inbox badge, Runs dot) come from runs, updated live with Turbo Streams. Remove `ITEMS`, `RUNS` and the `items` and `runs` methods. |
 | Phase 3 | The model key only shows up when it is needed: "Assign to agent" is disabled with a link to Settings while there is none. No banner and no Settings dot for the model key until then. |
 | Phase 3 | The "Docker is not responding" banner, once the sandbox can detect it. |
 | Last placeholder removed | Delete `PlaceholderData`, `Previewable#preview_scenario`, the `?preview` tests and the "Datos de ejemplo" labels. |
@@ -20,13 +19,12 @@ All placeholder data lives in `app/services/workspace/placeholder_data.rb` and i
 ## Links that still point to stand-ins
 
 - Inbox row actions go to `/runs` (Approve, Failed) or `/repositories` (Merge). They should open the run page and the pull request page when those exist.
-- Repository sections (Code, Issues, Pull requests, Runs, Memory), `/runs` and `/settings` are minimal pages that only say which phase builds them.
-- Repositories and sections of placeholder repositories (preview only) link to `/repositories`.
+- Code is implemented. The other repository sections and global Runs show phase notices. Settings manages access tokens, the DeepSeek key, theme and language.
 
 ## Configuration problems
 
 - The "Docker is not responding" banner has its copy and its place, but nothing detects the problem yet (Phase 3, with the sandbox).
-- The banner action always goes to `/settings`. Model keys are managed there; mirrors are not yet.
+- The banner action links to `/settings`.
 
 ## Tests
 
@@ -35,10 +33,7 @@ All placeholder data lives in `app/services/workspace/placeholder_data.rb` and i
 
 ## Decisions to confirm
 
-- Account name and sign out live in the navbar user menu, not in the sidebar as the spec lists.
-- The sidebar also appears on the other signed-in pages (repositories, access tokens).
 - Copy is in Spanish (default locale) with English in sync. Which locales ship is still an open decision.
-- Other signed-in pages (repositories, tokens) keep their old card style and are not aligned with the new look yet.
 
 ## Development gotcha
 

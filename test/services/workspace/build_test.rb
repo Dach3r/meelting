@@ -12,7 +12,6 @@ class Workspace::BuildTest < ActiveSupport::TestCase
     assert_empty state.runs
     assert_equal ["Meelting"], state.repositories.map(&:name)
     assert state.repositories.all?(&:real)
-    assert_equal :none, state.repositories.first.mirror
   end
 
   test "shows the home without repositories when the user has none" do
@@ -46,7 +45,6 @@ class Workspace::BuildTest < ActiveSupport::TestCase
     assert_equal 1, state.runs_count
     assert state.preview
     assert_nil state.banner_problem
-    assert_equal %i[ok], state.repositories.map(&:mirror).uniq
   end
 
   test "every inbox item has at most one flag and the right flags per kind" do
@@ -57,13 +55,12 @@ class Workspace::BuildTest < ActiveSupport::TestCase
     assert_includes [nil, :modifies_project, :has_conflicts], flags[:merge]
   end
 
-  test "empty scenario has no items or runs and a failing mirror problem" do
+  test "empty scenario has no items or runs" do
     state = Workspace::Build.call(user: @user, scenario: :empty)
 
     assert_empty state.items
     assert_empty state.runs
-    assert_equal :mirror_failing, state.banner_problem.kind
-    assert_equal :failing, state.repositories.last.mirror
+    assert_nil state.banner_problem
   end
 
   test "empty scenario falls back to placeholder repositories when the user has none" do

@@ -25,7 +25,7 @@
 
 1. **`Workspace` is heavy for what it does**: six `Data` classes plus `Build` and `PlaceholderData`, with per-scenario branches, for placeholders only visible in development. Acceptable as temporary scaffolding (see `navigation-and-inbox-pending.md`), but the hardest part to follow.
 2. **The session is looked up twice per request**: `AuthenticatedConstraint` in `config/routes.rb` queries the database to pick the root, then the `Authentication` concern looks it up again.
-3. **Wrappers that add nothing**: `Organisms::Sidebar::Component#current_page_in?` only calls `current_page?`. `SidebarRepository::MIRROR_TONES = { ok: :ok, failing: :bad, none: :none }` maps two of three values to themselves.
+3. **Wrappers that add nothing**: `Organisms::Sidebar::Component#current_page_in?` only calls `current_page?`.
 4. **`Organisms::Navbar` takes an `authenticated` boolean** and branches on it in its template: effectively two components in one.
 
 ## YAGNI

@@ -44,7 +44,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", count: 0
   end
 
-  test "previews the empty inbox with a banner and no in progress block in development" do
+  test "previews the empty inbox without an in progress block in development" do
     in_development do
       sign_in_as users(:one)
       get root_path(preview: "empty")
@@ -53,7 +53,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", "Nada te necesita"
     assert_select "a", "Asignar un issue"
     assert_select "section#in-progress", count: 0
-    assert_select "[role=alert]", /mirror de GitHub de .* está fallando/
+    assert_select "[role=alert]", count: 0
   end
 
   test "previews the home without repositories in development" do

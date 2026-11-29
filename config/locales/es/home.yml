@@ -31,10 +31,6 @@ es:
       title: "En curso"
       view_all: "Ver todos los runs →"
     banner:
-      mirror_failing:
-        title: "El mirror de GitHub de %{repository} está fallando."
-        detail: "Los cambios no se están respaldando en GitHub."
-        action: "Arreglar mirror"
       docker_unreachable:
         title: "Docker no responde."
         detail: "Los runs no pueden iniciar su sandbox."

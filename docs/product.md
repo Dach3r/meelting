@@ -1,7 +1,7 @@
 # Meelting — Product Vision
 
 > Source of truth for what Meelting is, why it exists, what has been decided, and what to build first.
-> Last updated: 2026-11-27 · Owner: David
+> Last updated: 2026-11-29 · Owner: David
 
 ## How to use this document (for Claude Code)
 
@@ -80,7 +80,6 @@ Suggested core entities for the first milestone. This is a starting point, not a
 | User | Account and authentication |
 | AccessToken | Personal token for Git over HTTPS and API access |
 | Repository | Metadata for a hosted Git repository |
-| Mirror | Push mirror configuration and its credential (GitHub) |
 | Issue | A task with title, description, state and comments |
 | PullRequest | A request to merge one branch into another in the same repository |
 | Comment | Discussion on an issue or pull request |
@@ -115,11 +114,10 @@ Suggested core entities for the first milestone. This is a starting point, not a
 | Evaluation date | Not set | Without a date the experiment is never evaluated (see risks) | Open |
 | Sandbox network policy | Not set | The agent CLI needs to reach the model provider (DeepSeek), so "no network" is not an option; decide before Phase 3 | Open |
 | BYOK key inside the sandbox | Not set | Environment variable vs a proxy that injects the key outside the container; see risks | Open |
-| App navigation | Persistent sidebar: Inbox, Runs, repositories (each expands in place to Code, Issues, Pull requests, Runs, Memory) and Settings | With one or two repositories in the first milestone, expanding in place keeps everything one click away without an extra tab level | Decided |
+| App navigation | Workspace sidebar for Inbox and Runs; repository section menu for Code and repository-specific work; Settings in the account menu | Keeps global navigation available while repository sections stay with their repository | Decided |
 | Authenticated home | The home is the Inbox: things that need a decision, plus runs in progress. Nothing else | Notifications are out of scope, so the home is the only place a run waiting at the gate is seen; anything that is not a decision makes it harder to see | Decided |
 | Rejected run | The run stays in history as rejected and leaves the Inbox; its issue goes back to pending, ready to reassign. No automatic retry | Keeps the gate simple and inside the milestone; retry with feedback can come later | Decided |
 | Home placeholder data | The navigation shell and home are built before Phases 2–3 using placeholder data from one clearly labelled source; no models or migrations for future-phase entities | Lets the layout be built and reviewed early without creating schema ahead of its phase | Proposed |
-| Repository placeholder signals | The Code view shows mirror, memory (decisions, `AGENTS.md`), agent pull request and run signals plus a disabled "Assign issue to an agent" button before those features exist, from `Workspace::PlaceholderData.repository_signals` and labelled as sample data; each one is removed in the phase that brings its feature | Lets the redesigned Code view (design 01b) ship whole and be reviewed in daily use, under the same one-labelled-source rule as the home | Decided |
 | Onboarding | No checklist; contextual empty states per feature, shipped with that feature's phase | A checklist couples the home to features that don't exist yet and is seen once in a single-user self-hosted product | Proposed |
 | Model keys | One `ProviderCredential` per user and provider; only DeepSeek for now (string enum with a `CHECK`). The key is encrypted with Active Record Encryption, its keys read from environment variables; status is `unverified`, `valid` or `invalid` (`invalid` is reserved for a future re-check of stored keys and is not reachable yet) | DeepSeek is the first provider; env keys fit Docker Compose self-hosting. Losing the encryption keys makes stored model keys unrecoverable | Decided |
 | Model key validation | Synchronous on save with a cheap provider call (listing DeepSeek models) and a short timeout, never while rendering a page. A rejected key is not saved; a timeout or network error saves it as `unverified`, and Settings offers to retry by saving it again | The user learns right away whether the key works, without a background job or a slow page | Decided |
@@ -198,16 +196,7 @@ The home answers one question: what needs me right now? Notifications are out of
 
 ### Sidebar
 
-Always visible for an authenticated user, top to bottom:
-
-| Item | Shows | Notes |
-| --- | --- | --- |
-| Inbox | Badge with the number of Inbox items | This is the home (`/`) |
-| Runs | Dot with the number of runs in progress | Global list of runs; the weekly summary lives in its header |
-| Repositories | One entry per repository, with a mirror status dot (ok, failing, none) | Clicking a repository expands it in place: Code, Issues, Pull requests, Runs, Memory. Only one repository is expanded at a time |
-| New repository | Link | |
-| Settings | Warning dot when a configuration problem exists | Access tokens, model keys, mirrors |
-| Account | User name, sign out | |
+The workspace sidebar links to Inbox and Runs. It can collapse to an icon rail on desktop and opens from a menu on mobile. The account menu provides access to Settings and sign-out. Repository navigation lives in the repository's own section menu, and the repository list provides the entry point for creating a repository.
 
 ### Home blocks
 
@@ -229,7 +218,7 @@ Details (diff size, cost, tests run, memory used) belong on the run and pull req
 
 - **Empty Inbox.** "Nothing needs you" with one action: "Assign an issue", which goes to the repository's open issues.
 - **First visit.** There is no setup checklist. Each missing piece shows up where it is needed: no repositories → the home shows "Create repository" instead of the Inbox; an empty repository → its page shows the push URL, commands and an inline "Generate token"; no model key → "Assign to agent" is disabled with a link to Settings. Each empty state ships in the phase of its feature.
-- **Configuration problem.** A missing model key, an unreachable Docker daemon or a failing mirror shows a dot on Settings (or on the repository) and, only when it blocks runs or puts the repository at risk, one banner above the Inbox with a link to fix it.
+- **Configuration problem.** Phase 3 adds a banner above the Inbox when Docker is unreachable. A missing model key is handled where a user assigns an issue to an agent.
 
 ### Not on the home
 
@@ -243,7 +232,7 @@ Details (diff size, cost, tests run, memory used) belong on the run and pull req
 
 The shell and home are built before issues, pull requests and runs exist. Until each entity lands:
 
-- Placeholder data comes from one source, separate from models, and is visibly labelled in the UI as preview data.
+- Placeholder data comes from `Workspace::PlaceholderData`, is available only through explicit development previews and is labelled in the UI as preview data.
 - No models, tables or migrations are created for Issue, PullRequest, AgentRun or RunEvent ahead of their phase.
 - Each block switches to real data in the phase that introduces it, and its placeholder is deleted then. Repositories, tokens and model keys use real data as soon as they exist.
 
@@ -269,7 +258,6 @@ Out of scope:
 - Merge strategies other than merge commit, and conflict resolution in the UI.
 - Cancelling a running run, retrying a rejected run with feedback, and a command palette.
 
-Safeguard: a push mirror to GitHub while the forge matures, so a bug cannot put the project's own repository at risk.
 
 ## First milestone roadmap
 
@@ -287,14 +275,16 @@ Done when: `docker compose up` starts the app from a clean checkout.
 
 ### Phase 1 — Minimal Git hosting
 
-Done when: Meelting's repository lives in Meelting, with a push mirror to GitHub.
+Done when: Meelting's own repository can be pushed, cloned and browsed on a self-hosted Meelting instance.
+
+The hosting features are implemented. The remaining acceptance check is to run that workflow with Meelting's own repository on the target instance. The next implementation task is minimal Issues in Phase 2.
 
 - [x] Navigation sidebar and Inbox home with placeholder data (see "Authenticated home and navigation")
 - [x] Create bare repositories on disk
 - [x] License on repository creation and license detection: "Add a license" selector on the new repository form (13 licenses from `licensee`), an "Initial commit" with `LICENSE` built with git plumbing, and the detected license shown in the Code view and above a recognized license file (see the "License templates and detection" decision)
 - [x] Push and clone over HTTPS with a token (`git http-backend`) at `/:username/:slug.git`. The Rails wrapper calls `Repository#touch_pushed` after a successful push, so the repository page stops showing its empty state
-- [ ] File browser with syntax highlighting, commit history and per-commit diff
-- [ ] Configurable push mirror to GitHub
+- [x] File browser with syntax highlighting, Markdown previews, file search, branch navigation, commit history, commit snapshots and per-commit diffs. See [repository commit navigation](repository-commit-navigation.md).
+- [x] DeepSeek model key settings with encrypted storage and validation on save
 
 ### Phase 2 — Issues and pull requests
 
@@ -303,7 +293,7 @@ Done when: a pull request is merged without leaving Meelting.
 - [ ] Issues with title, description, state and comments
 - [ ] Pull requests between branches of the same repository, with diff and general comments
 - [ ] Merge commit from the UI (`git merge-tree` + `git commit-tree`, per-repository lock)
-- [ ] Inbox "Merge" items and the empty-state "Assign an issue" link use real data
+- [ ] Point the empty Inbox action to the repository's open Issues
 
 ### Phase 3 — First agent: issue to pull request
 
@@ -315,7 +305,7 @@ Done when: a real Meelting issue ends in a pull request generated by the agent a
 - [ ] Live activity with Turbo Streams: what it reads, what it edits, which commands it runs
 - [ ] Human approval before the pull request is opened
 - [ ] Pull request with objective, summary of changes, decisions, tests run and risks
-- [ ] Inbox "Approve" and "Failed" items, "In progress" and sidebar counts use real data, updated live
+- [ ] Inbox "Approve", "Merge" and "Failed" items, "In progress" and sidebar counts use real data, updated live
 
 ### Phase 4 — Project Memory v0
 
@@ -384,4 +374,3 @@ Open questions:
 - [ ] How a post-receive hook reaches Solid Queue (HTTP callback vs `bin/rails runner`)
 - [ ] Exact `.project/` format (frontmatter, decision record fields)
 - [ ] Which UI locales ship (all copy goes through i18n per `CLAUDE.md`)
-- [ ] Whether a running run can be cancelled before the first milestone ends

@@ -17,7 +17,7 @@ module Workspace
         items: PlaceholderData.items(scenario),
         runs: PlaceholderData.runs(scenario),
         repositories: no_repositories? ? [] : repositories,
-        problems: problems,
+        problems: [],
         preview: scenario.present?
       )
     end
@@ -31,22 +31,13 @@ module Workspace
     end
 
     def repositories
-      entries = real_repositories
-      entries = PlaceholderData.repositories.map { |entry_| entry_.with(username: user.username) } if entries.empty? && %i[inbox empty].include?(scenario)
+      return real_repositories if real_repositories.any? || scenario.nil?
 
-      case scenario
-      when :inbox then entries.map { |entry_| entry_.with(mirror: :ok) }
-      when :empty then entries[0...-1].map { |entry_| entry_.with(mirror: :ok) } + [entries.last.with(mirror: :failing)]
-      else entries
-      end
+      PlaceholderData.repositories.map { |entry_| entry_.with(username: user.username) }
     end
 
     def real_repositories
-      @real_repositories ||= user.repositories.active.order(:name).map { |repository_| RepositoryEntry.new(name: repository_.name, slug: repository_.slug, username: user.username, mirror: :none, real: true) }
-    end
-
-    def problems
-      scenario == :empty ? [Problem.new(kind: :mirror_failing, repository: repositories.last.name)] : []
+      @real_repositories ||= user.repositories.active.order(:name).map { |repository_| RepositoryEntry.new(name: repository_.name, slug: repository_.slug, username: user.username, real: true) }
     end
   end
 end

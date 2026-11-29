@@ -2,10 +2,10 @@ require "test_helper"
 
 class Molecules::ConfigBanner::ComponentTest < ViewComponent::TestCase
   test "renders an alert with the problem and a fix link" do
-    problem = Workspace::Problem.new(kind: :mirror_failing, repository: "veta")
+    problem = Workspace::Problem.new(kind: :docker_unreachable)
     banner = render_inline(Molecules::ConfigBanner::Component.new(problem: problem))
 
-    assert_includes banner.css("[role=alert]").text, "The GitHub mirror for veta is failing."
+    assert_includes banner.css("[role=alert]").text, "Docker is not responding."
     assert_equal "/settings", banner.css("a").first["href"]
   end
 end

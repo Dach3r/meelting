@@ -1,7 +1,6 @@
 en:
   placeholders:
     phase: "Built in Phase %{phase}."
-    phase_short: "Phase %{phase}"
     runs:
       title: "Runs"
       body: "All the runs of your agents will be listed here."
@@ -11,7 +10,6 @@ en:
       subtitle: "%{name} · %{username}"
       access_tokens: "Access tokens"
       model_keys: "Model keys"
-      mirrors: "Mirrors"
       theme: "Theme"
       themes:
         system: "System"
