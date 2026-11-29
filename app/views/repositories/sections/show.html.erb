@@ -1,7 +1,7 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, t("sidebar.sections.#{@section}") %>
 <% if @section == "code" && @empty %>
-  <div class="flex w-full max-w-[1000px] flex-col">
+  <div class="flex w-full flex-col">
     <section id="empty_repository" class="flex flex-col gap-1.5">
       <% if repository_owner? %>
         <%= render Molecules::PushCommands::Component.new(repository: @repository) %>
