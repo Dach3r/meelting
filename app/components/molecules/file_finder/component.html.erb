@@ -1,16 +1,31 @@
-<div id="file_finder" class="w-full" data-controller="file-finder" data-file-finder-url-value="<%= paths_url %>" data-file-finder-template-value="<%= blob_template %>" data-file-finder-token-value="<%= PATH_TOKEN %>" data-file-finder-empty-value="<%= t("repositories.code.finder_empty") %>" data-action="keydown@document->file-finder#shortcut">
+<div id="file_finder" class="w-full" data-controller="file-finder" data-file-finder-url-value="<%= paths_url %>" data-file-finder-template-value="<%= blob_template %>" data-file-finder-token-value="<%= PATH_TOKEN %>" data-file-finder-preview-template-value="<%= preview_template %>" data-file-finder-empty-value="<%= t("repositories.code.finder_empty") %>" data-file-finder-no-preview-value="<%= t("repositories.code.finder_no_preview") %>" data-file-finder-last-change-value="<%= t("repositories.code.finder_last_change") %>" data-action="keydown@document->file-finder#shortcut">
   <button type="button" class="flex h-9 w-full cursor-pointer items-center gap-2 rounded-full border border-edge bg-field px-3 text-left text-sm text-muted transition-colors hover:border-ring hover:text-ink" aria-haspopup="dialog" data-file-finder-target="trigger" data-action="file-finder#open">
     <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
     <span class="min-w-0 flex-1 truncate"><%= t("repositories.code.go_to_file") %></span>
   </button>
 
-  <dialog class="mx-auto mt-[12vh] mb-auto w-[min(560px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border border-line bg-surface p-0 text-ink shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] backdrop:bg-forest/70 dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" aria-label="<%= t("repositories.code.go_to_file") %>" data-file-finder-target="dialog" data-action="click->file-finder#backdrop close->file-finder#reset">
-    <div class="flex flex-col gap-2 p-2">
-      <label class="flex h-9 flex-none items-center gap-2 rounded-full border border-edge pr-3.5 pl-3 text-muted focus-within:border-ring focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ring)_18%,transparent)]">
+  <dialog class="mx-auto mt-[10vh] mb-auto w-[min(980px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border border-line bg-surface p-0 text-ink shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] backdrop:bg-forest/70 dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" aria-label="<%= t("repositories.code.go_to_file") %>" data-file-finder-target="dialog" data-action="click->file-finder#backdrop close->file-finder#reset">
+    <div class="flex flex-col">
+      <label class="flex h-[52px] flex-none items-center gap-3 border-b border-line px-[18px] text-muted">
         <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
-        <input type="text" placeholder="<%= t("repositories.code.go_to_file") %>" aria-label="<%= t("repositories.code.go_to_file") %>" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="file_finder_results" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" data-file-finder-target="input" data-action="input->file-finder#filter keydown->file-finder#navigate">
+        <input type="text" placeholder="<%= t("repositories.code.go_to_file") %>" aria-label="<%= t("repositories.code.go_to_file") %>" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="file_finder_results" class="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted" data-file-finder-target="input" data-action="input->file-finder#filter keydown->file-finder#navigate">
+        <span class="flex-none rounded-full bg-field px-2.5 py-[3px] font-mono text-xs text-forest"><%= ref %></span>
       </label>
-      <ul id="file_finder_results" role="listbox" class="flex max-h-[min(360px,60vh)] flex-col gap-0.5 overflow-y-auto" data-file-finder-target="results"></ul>
+      <div class="grid h-[min(420px,60vh)] grid-cols-1 md:grid-cols-[5fr_6fr]">
+        <ul id="file_finder_results" role="listbox" class="flex min-h-0 flex-col gap-0.5 overflow-y-auto p-2 md:border-r md:border-line" data-file-finder-target="results"></ul>
+        <div class="hidden min-h-0 min-w-0 flex-col bg-field/60 md:flex" data-file-finder-target="preview">
+          <div class="flex flex-none flex-col gap-1 border-b border-line px-[18px] py-3.5">
+            <strong class="truncate font-mono text-sm font-medium" data-file-finder-target="previewPath"></strong>
+            <span class="truncate text-xs text-muted" data-file-finder-target="previewCommit"></span>
+          </div>
+          <pre class="m-0 min-h-0 flex-1 overflow-auto py-3.5 font-mono text-[12.5px] leading-[1.75]" data-file-finder-target="previewCode"></pre>
+        </div>
+      </div>
+      <div class="flex flex-none items-center gap-4 border-t border-line px-[18px] py-2.5 text-xs text-muted">
+        <span class="flex items-center gap-1.5"><kbd class="<%= KBD %>">↑</kbd><kbd class="<%= KBD %>">↓</kbd> <%= t("repositories.code.finder_navigate") %></span>
+        <span class="flex items-center gap-1.5"><kbd class="<%= KBD %>">↵</kbd> <%= t("repositories.code.finder_open") %></span>
+        <span class="flex items-center gap-1.5"><kbd class="<%= KBD %>">esc</kbd> <%= t("repositories.code.finder_close") %></span>
+      </div>
     </div>
   </dialog>
 </div>
