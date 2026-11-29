@@ -24,7 +24,6 @@ class Repositories::ListRefsTest < ActiveSupport::TestCase
       assert_equal 30, refs.second.activity.days.size
       assert_equal 2, refs.second.activity.days.last
       assert_includes refs.second.activity.authors, "Ada"
-      assert_equal :week, refs.second.recency
       assert_nil refs.third.activity
     end
   end

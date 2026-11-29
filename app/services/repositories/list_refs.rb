@@ -6,7 +6,6 @@ module Repositories
   class ListRefs
     ACTIVITY_DAYS = 30
     EXCLUSIVE_LIMIT = 3
-    RECENCIES = %i[week month inactive].freeze
 
     Activity = Data.define(:days, :authors) do
       def total
@@ -21,13 +20,6 @@ module Repositories
 
       def compared?
         !tag? && !default
-      end
-
-      def recency
-        if commit.authored_at >= 7.days.ago then :week
-        elsif commit.authored_at >= ACTIVITY_DAYS.days.ago then :month
-        else :inactive
-        end
       end
     end
 

@@ -135,29 +135,12 @@ en:
       back_to_default: "Back to %{branch}"
       trigger: "Switch branch"
       title: "Branches"
-      kinds:
-        branch: "Branch"
       search:
         branch: "Find or create a branch"
       empty:
         branch: "No branch matches."
         invalid: "Invalid branch name."
-      default: "default"
-      viewing: "Viewing now"
-      divergence: "%{ahead} commits ahead of and %{behind} behind %{base}"
-      groups:
-        week: "This week"
-        month: "This month"
-        inactive: "Inactive · over 30 days"
-      inactive: "Inactive"
-      behind: "↓ %{count} vs %{base}"
-      activity: "Commits, last 30 days"
-      authors:
-        one: "1 author this month"
-        other: "%{count} authors this month"
-      exclusive: "Only on this branch"
-      more: "and %{count} more"
-      merged: "All its work is already in %{base}."
+      updated: "%{time} ago"
       short_ago:
         minutes:
           one: "%{count} min"
@@ -166,25 +149,16 @@ en:
           one: "%{count} h"
           other: "%{count} h"
         days:
-          one: "1 day"
-          other: "%{count} days"
+          one: "%{count} d"
+          other: "%{count} d"
         months:
           one: "1 mo"
           other: "%{count} mo"
         years:
           one: "1 yr"
           other: "%{count} yr"
-        yesterday: "yesterday"
-      switch:
-        branch: "Switch"
-      copy: "Copy name"
-      copied: "Copied"
       create:
         option_html: "Create %{name}"
-        kind: "New branch"
-        from_html: "From %{ref}"
-        note: "Points at the same commit as the current revision. No files change."
-        submit: "Create branch"
     branches:
       create:
         invalid: "“%{name}” is not a valid branch name."

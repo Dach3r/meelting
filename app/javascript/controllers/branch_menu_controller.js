@@ -7,14 +7,11 @@ export default class extends Controller {
   static targets = [
     "input",
     "option",
-    "group",
-    "panel",
     "empty",
     "form",
     "nameField",
     "createOption",
     "createName",
-    "createPanel",
   ];
   static values = { current: String };
 
@@ -38,12 +35,6 @@ export default class extends Controller {
       const show = option.dataset.name.toLowerCase().includes(needle);
       option.hidden = !show;
       return show;
-    });
-
-    this.groupTargets.forEach((group) => {
-      group.hidden = !visible.some(
-        (option) => option.dataset.group === group.dataset.group,
-      );
     });
 
     const exists = this.optionTargets.some(
@@ -74,7 +65,7 @@ export default class extends Controller {
       : empty.dataset.emptyBranch;
   }
 
-  preview(event) {
+  hover(event) {
     const index = this.items.indexOf(event.currentTarget);
     if (index >= 0) this.activate(index, { scroll: false });
   }
@@ -109,13 +100,5 @@ export default class extends Controller {
     if (this.hasCreateOptionTarget && item !== this.createOptionTarget)
       this.createOptionTarget.removeAttribute("data-active");
     if (item && scroll) item.scrollIntoView({ block: "nearest" });
-
-    const creating =
-      this.hasCreateOptionTarget && item === this.createOptionTarget;
-    this.panelTargets.forEach((panel) => {
-      panel.hidden =
-        creating || !item || panel.dataset.name !== item.dataset.name;
-    });
-    if (this.hasCreatePanelTarget) this.createPanelTarget.hidden = !creating;
   }
 }
