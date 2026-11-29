@@ -29,7 +29,7 @@ module Molecules
       end
 
       def archive_path(format)
-        helpers.repository_archive_path(repository.user.username, repository.slug, "#{ref}.#{format}")
+        helpers.repository_download_path(repository, ref: ref, format: format)
       end
     end
   end

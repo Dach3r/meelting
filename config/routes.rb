@@ -42,6 +42,17 @@ Rails.application.routes.draw do
     get "/", to: "users#show", as: :user
     get "repositories", to: "users/repositories#index", as: :user_repositories
     get "stars", to: "users/stars#index", as: :user_stars
+    scope "repositories/:repository_slug/commits/:commit_id", as: :repository_commit, constraints: { commit_id: /[0-9a-f]{40}|[0-9a-f]{64}/ }, format: false do
+      get "/", to: "repositories/sections#show", defaults: { section: "code" }, as: :snapshot
+      get "tree/*path", to: "repositories/trees#show", as: :tree
+      get "blob/*path", to: "repositories/blobs#show", as: :blob
+      get "raw/*path", to: "repositories/raws#show", as: :raw
+      get "history(/*path)", to: "repositories/commits#index", as: :history
+      get "tree_nodes", to: "repositories/tree_nodes#index", as: :tree_nodes
+      get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
+      get "preview/*path", to: "repositories/previews#show", as: :preview
+      get "archive/:archive_format", to: "repositories/archives#show", as: :archive
+    end
     resources :repositories, only: [], param: :slug do
       get "blob/*path", to: "repositories/blobs#show", as: :blob, format: false
       get "raw/*path", to: "repositories/raws#show", as: :raw, format: false

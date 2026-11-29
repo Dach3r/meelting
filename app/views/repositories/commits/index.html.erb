@@ -38,12 +38,12 @@
   <% if @history.page > 1 || @history.next_page %>
     <nav id="commits_pagination" class="flex items-center justify-between gap-3" aria-label="<%= t("repositories.commits.index.pagination") %>">
       <% if @history.page > 1 %>
-        <%= link_to t("repositories.commits.index.newer"), repository_commits_path(@repository.user.username, @repository.slug, @history.path.presence, request.query_parameters.merge(page: @history.page - 1)), class: "flex h-[38px] items-center rounded-full border border-line bg-field px-4 font-semibold hover:bg-chip" %>
+        <%= link_to t("repositories.commits.index.newer"), repository_history_path(@repository, ref: @ref, path: @history.path, page: @history.page - 1), class: "flex h-[38px] items-center rounded-full border border-line bg-field px-4 font-semibold hover:bg-chip" %>
       <% else %>
         <span></span>
       <% end %>
       <% if @history.next_page %>
-        <%= link_to t("repositories.commits.index.older"), repository_commits_path(@repository.user.username, @repository.slug, @history.path.presence, request.query_parameters.merge(page: @history.next_page)), class: "flex h-[38px] items-center rounded-full border border-line bg-field px-4 font-semibold hover:bg-chip" %>
+        <%= link_to t("repositories.commits.index.older"), repository_history_path(@repository, ref: @ref, path: @history.path, page: @history.next_page), class: "flex h-[38px] items-center rounded-full border border-line bg-field px-4 font-semibold hover:bg-chip" %>
       <% end %>
     </nav>
   <% end %>

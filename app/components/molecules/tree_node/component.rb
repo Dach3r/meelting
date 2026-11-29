@@ -22,7 +22,7 @@ module Molecules
       end
 
       def nodes_url
-        helpers.repository_tree_nodes_path(repository.user.username, repository.slug, ref: ref, dir: node.path)
+        helpers.repository_revision_path(repository, ref, :repository_tree_nodes_path, :repository_commit_tree_nodes_path, dir: node.path)
       end
 
       def indent

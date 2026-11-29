@@ -4,7 +4,7 @@ Open **History** from the repository, a folder, or a file. Select a commit's sub
 
 ## URL and resolution
 
-The existing repository, tree, and blob routes accept `?ref=commit:<full-object-id>`. The selector displays a short SHA, while links carry the full ID. Folder navigation, search and previews, relative Markdown links, file history, raw files, and archive downloads use the same revision.
+The snapshot root is `/:username/repositories/:repository_slug/commits/:commit_id`. The explorer keeps tree, blob, raw, history, and archive endpoints under that path. Older `?ref=commit:<full-object-id>` links still resolve, and navigation from them uses the new paths. The selector displays a short SHA, while links carry the full ID. Folder navigation, search and previews, relative Markdown links, file history, raw files, and archive downloads use the same revision.
 
 The bare Git repository is the source of truth. Meelting accepts a full lowercase Git object ID and verifies that it resolves to that exact commit. Repository visibility applies to every snapshot request. Invalid or unavailable commits and missing paths return HTTP 404. A branch update does not change an existing snapshot link. Git garbage collection can eventually make an unreachable commit unavailable.
 

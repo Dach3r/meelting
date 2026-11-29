@@ -10,8 +10,12 @@ module Repositories
 
     def show
       @repository = find_repository
-      ref, format = split_ref(params[:ref])
-      sha = format && @repository.commit_for(ref)
+      ref, format = if request.path_parameters[:commit_id]
+        [requested_ref(@repository), params[:archive_format]]
+      else
+        split_ref(params[:ref])
+      end
+      sha = CONTENT_TYPES.key?(format) && @repository.commit_for(ref)
       raise ActiveRecord::RecordNotFound unless sha
 
       name = "#{@repository.slug}-#{ref.delete_prefix(Repository::Git::SNAPSHOT_PREFIX).tr("/", "-")}"

@@ -14,12 +14,11 @@ module Molecules
       attr_reader :repository, :ref
 
       def paths_url
-        options = ref == repository.default_branch ? {} : { ref: ref }
-        repository_paths_path(repository.user.username, repository.slug, options)
+        helpers.repository_revision_path(repository, ref, :repository_paths_path, :repository_commit_paths_path)
       end
 
       def preview_template
-        repository_preview_path(repository.user.username, repository.slug, PATH_TOKEN, ref: ref)
+        helpers.repository_revision_path(repository, ref, :repository_preview_path, :repository_commit_preview_path, PATH_TOKEN)
       end
 
       def blob_template
