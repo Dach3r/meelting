@@ -1,10 +1,22 @@
 <% content_for :title, t("placeholders.settings.title") unless content_for?(:title) %>
-<% content_for :main_class, "flex w-full flex-col overflow-clip p-0! sm:p-0! lg:flex-row lg:overflow-hidden!" %>
+<% content_for :main_class, "flex w-full flex-col overflow-clip p-0! sm:p-0! lg:overflow-hidden!" %>
 <% content_for :content do %>
-  <%= render Organisms::SettingsNav::Component.new(section: @section) %>
+  <header class="flex shrink-0 items-center gap-4 border-b border-line bg-raised px-6 py-6 sm:px-9 lg:px-8">
+    <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-xl bg-selected-chip text-on-selected-chip">
+      <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-5") %>
+    </span>
+    <div>
+      <p class="mb-1 text-xs font-medium tracking-widest text-muted uppercase"><%= t("settings.header.eyebrow") %></p>
+      <p class="text-[28px] leading-tight font-bold tracking-tight"><%= t("placeholders.settings.title") %></p>
+    </div>
+  </header>
 
-  <div class="min-h-0 min-w-0 flex-1 p-6 sm:p-9 lg:overflow-y-auto lg:overscroll-contain lg:px-14 lg:py-10">
-    <%= yield %>
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
+    <%= render Organisms::SettingsNav::Component.new(section: @section) %>
+
+    <div class="min-h-0 min-w-0 flex-1 p-6 sm:p-9 lg:overflow-y-auto lg:overscroll-contain lg:px-14 lg:py-10">
+      <%= yield %>
+    </div>
   </div>
 <% end %>
 <%= render template: "layouts/application" %>

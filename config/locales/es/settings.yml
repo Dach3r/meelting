@@ -1,5 +1,7 @@
 es:
   settings:
+    header:
+      eyebrow: "Preferencias de cuenta"
     nav:
       label: "Navegación de configuración"
       preferences: "Preferencias"
