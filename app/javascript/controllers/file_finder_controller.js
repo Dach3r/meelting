@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 const LIMIT = 20;
 
 export default class extends Controller {
-  static targets = ["input", "results"];
+  static targets = ["trigger", "dialog", "input", "results"];
   static values = { url: String, template: String, token: String, empty: String };
 
   connect() {
@@ -11,21 +11,26 @@ export default class extends Controller {
     this.active = -1;
   }
 
+  async open() {
+    this.dialogTarget.showModal();
+    this.inputTarget.focus();
+    await this.load();
+    this.filter();
+  }
+
   async load() {
-    if (!this.paths) {
-      try {
-        const response = await fetch(this.urlValue, { headers: { Accept: "application/json" } });
-        this.paths = response.ok ? await response.json() : [];
-      } catch {
-        this.paths = [];
-      }
+    if (this.paths) return;
+    try {
+      const response = await fetch(this.urlValue, { headers: { Accept: "application/json" } });
+      this.paths = response.ok ? await response.json() : [];
+    } catch {
+      this.paths = [];
     }
-    if (this.inputTarget.value) this.filter();
   }
 
   filter() {
+    if (!this.paths) return;
     const terms = this.inputTarget.value.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length || !this.paths) return this.close();
 
     const matches = this.paths
       .filter((path) => terms.every((term) => path.toLowerCase().includes(term)))
@@ -43,8 +48,6 @@ export default class extends Controller {
     this.resultsTarget.replaceChildren(...(matches.length ? matches.map((path) => this.item(path)) : [this.emptyItem()]));
     this.active = matches.length ? 0 : -1;
     this.highlight();
-    this.resultsTarget.hidden = false;
-    this.inputTarget.setAttribute("aria-expanded", "true");
   }
 
   item(path) {
@@ -53,7 +56,7 @@ export default class extends Controller {
     link.href = this.templateValue.replace(this.tokenValue, path.split("/").map(encodeURIComponent).join("/"));
     link.textContent = path;
     link.setAttribute("role", "option");
-    link.className = "block truncate rounded-lg px-2.5 py-2 font-mono text-[13px] hover:bg-field";
+    link.className = "block truncate rounded-full px-3 py-2 font-mono text-[13px] hover:bg-field";
     li.append(link);
     return li;
   }
@@ -67,7 +70,6 @@ export default class extends Controller {
 
   navigate(event) {
     const links = this.links();
-    if (event.key === "Escape") return this.close();
     if (!links.length) return;
 
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -100,16 +102,20 @@ export default class extends Controller {
     if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
 
     event.preventDefault();
-    this.inputTarget.focus();
+    this.open();
   }
 
-  dismiss(event) {
-    if (!this.element.contains(event.target)) this.close();
+  backdrop(event) {
+    if (event.target === this.dialogTarget) this.dialogTarget.close();
   }
 
-  close() {
-    this.resultsTarget.hidden = true;
-    this.inputTarget.setAttribute("aria-expanded", "false");
+  reset() {
+    this.inputTarget.value = "";
+    this.resultsTarget.replaceChildren();
     this.active = -1;
+  }
+
+  disconnect() {
+    if (this.dialogTarget.open) this.dialogTarget.close();
   }
 }
