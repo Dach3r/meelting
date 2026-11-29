@@ -1,11 +1,10 @@
-<aside id="file_tree" class="hidden w-[300px] flex-none flex-col gap-3 border-r border-line px-3.5 py-[22px] lg:sticky lg:-top-9 lg:flex lg:h-[calc(100svh-124px)] lg:self-start lg:overflow-y-auto">
-  <strong class="text-base font-bold"><%= t("repositories.file_tree.title") %></strong>
-
-  <div class="flex min-w-0 flex-col gap-3">
+<aside id="file_tree" class="hidden w-[300px] flex-none flex-col border-r border-line pb-[22px] lg:sticky lg:-top-9 lg:flex lg:h-[calc(100svh-124px)] lg:self-start lg:overflow-y-auto">
+  <header class="sticky top-0 z-10 flex flex-none items-center justify-between bg-surface px-3.5 pt-[22px] pb-3">
+    <strong class="text-base leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
     <%= render Molecules::FileFinder::Component.new(repository: repository, ref: ref) %>
+  </header>
 
-    <nav class="mt-1 flex flex-col gap-px" aria-label="<%= t("repositories.file_tree.label") %>" data-controller="file-tree">
-      <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref) %>
-    </nav>
-  </div>
+  <nav class="mt-1 flex min-w-0 flex-col gap-px px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-controller="file-tree">
+    <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref) %>
+  </nav>
 </aside>

@@ -8,7 +8,7 @@ class Molecules::FileFinder::ComponentTest < ViewComponent::TestCase
     assert_equal "/ada/repositories/meelting/paths?ref=feature", finder["data-file-finder-url-value"]
     assert_equal "/ada/repositories/meelting/blob/__path__?ref=feature", finder["data-file-finder-template-value"]
     assert_equal "Ir a archivo", node.css("dialog input").attr("placeholder").value
-    assert_equal "Ir a archivo", node.css("button[data-file-finder-target=trigger]").text.strip
+    assert_equal "Ir a archivo", node.css("button[data-file-finder-target=trigger]").attr("aria-label").value
     assert_equal "/ada/repositories/meelting/preview/__path__?ref=feature", finder["data-file-finder-preview-template-value"]
     assert_equal "Sin vista previa", finder["data-file-finder-no-preview-value"]
     assert_equal %w[↑ ↓ ↵ esc], node.css("dialog kbd").map(&:text)
