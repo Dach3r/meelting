@@ -1,4 +1,6 @@
 class SettingsController < ApplicationController
+  SECTIONS = %w[profile model_keys theme language].freeze
+
   before_action :load_settings, only: %i[show update]
 
   def show
@@ -16,6 +18,7 @@ class SettingsController < ApplicationController
 
   def load_settings
     @user = Current.user
+    @section = SECTIONS.find { |section_| section_ == params[:section] } || "profile"
     @provider_credential = @user.provider_credentials.first
     @countries = Country.order(:name)
   end

@@ -1,5 +1,10 @@
 en:
   settings:
+    nav:
+      label: "Settings navigation"
+      account: "Account"
+      preferences: "Preferences"
+      profile: "Profile"
     profile:
       title: "Edit profile"
       bio_placeholder: "Tell others who you are"

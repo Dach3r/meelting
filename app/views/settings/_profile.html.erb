@@ -1,8 +1,8 @@
-<%= form_with model: @user, url: settings_path, method: :patch, class: "grid w-full content-start" do |form| %>
-  <h2 id="profile" class="border-b border-line pb-4 text-xl font-bold"><%= t(".title") %></h2>
+<%= form_with model: @user, url: settings_path, method: :patch, class: "flex w-full max-w-[640px] flex-col gap-8" do |form| %>
+  <h2 id="profile" class="text-[28px] leading-[1.15] font-bold"><%= t(".title") %></h2>
 
   <% if @user.errors.any? %>
-    <div class="mt-7 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" id="error_explanation" role="alert">
+    <div class="rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" id="error_explanation" role="alert">
       <ul>
         <% @user.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -11,33 +11,24 @@
     </div>
   <% end %>
 
-  <div class="divide-y divide-line">
-    <%= render Molecules::SettingRow::Component.new(label: t("auth.fields.first_name"), label_for: "user_first_name") do %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :first_name, label: nil, icon: :user, autocomplete: "given-name") %>
-    <% end %>
-
-    <%= render Molecules::SettingRow::Component.new(label: t("auth.fields.last_name"), label_for: "user_last_name") do %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :last_name, label: nil, icon: :user, autocomplete: "family-name") %>
-    <% end %>
-
-    <%= render Molecules::SettingRow::Component.new(label: User.human_attribute_name(:bio), label_for: "user_bio") do %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: nil, icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 3, placeholder: t(".bio_placeholder")) %>
-    <% end %>
-
-    <%= render Molecules::SettingRow::Component.new(label: User.human_attribute_name(:country), label_for: "user_country_id") do %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :country_id, label: nil, icon: :map_pin) do |field| %>
-        <% field.with_control do %>
-          <%= form.collection_select :country_id, @countries, :id, :name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input" } %>
-        <% end %>
+  <div class="grid gap-6">
+    <div class="grid gap-6 sm:grid-cols-2">
+      <%= render Molecules::FormField::Component.new(form: form, attribute: :first_name, label: t("auth.fields.first_name"), icon: :user, autocomplete: "given-name") %>
+      <%= render Molecules::FormField::Component.new(form: form, attribute: :last_name, label: t("auth.fields.last_name"), icon: :user, autocomplete: "family-name") %>
+    </div>
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: User.human_attribute_name(:bio), icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder")) %>
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :country_id, label: User.human_attribute_name(:country), icon: :map_pin) do |field| %>
+      <% field.with_control do %>
+        <%= form.collection_select :country_id, @countries, :id, :name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input" } %>
       <% end %>
     <% end %>
   </div>
 
-  <div class="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-7">
-    <%= link_to t(".cancel"), user_path(@user.username), class: "flex h-16 min-w-48 items-center justify-center rounded-full border border-line bg-field px-8 text-[17px] font-semibold text-muted hover:text-ink" %>
-    <button type="submit" class="flex h-16 min-w-48 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-lime px-8 text-[17px] font-semibold text-on-lime hover:bg-lime/85">
+  <div class="flex flex-wrap items-center gap-3">
+    <button type="submit" class="flex h-14 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-lime px-8 text-[17px] font-semibold text-on-lime hover:bg-lime/85">
       <%= t(".submit") %>
       <%= render Atoms::Icon::Component.new(name: :check, class: "size-[18px]", "stroke-width": 2) %>
     </button>
+    <%= link_to t(".cancel"), user_path(@user.username), class: "flex h-14 min-w-36 items-center justify-center rounded-full border border-line bg-field px-8 text-[17px] font-semibold text-muted hover:text-ink" %>
   </div>
 <% end %>

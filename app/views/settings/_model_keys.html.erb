@@ -1,0 +1,23 @@
+<section id="model_keys" class="flex w-full max-w-[640px] flex-col gap-8">
+  <h2 class="text-[28px] leading-[1.15] font-bold"><%= t("placeholders.settings.model_keys") %></h2>
+
+  <div class="flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-raised p-6">
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime text-on-lime" aria-hidden="true"><%= render Atoms::Icon::Component.new(name: :bot, class: "size-[18px]", "stroke-width": 2) %></span>
+    <div class="flex min-w-0 flex-[1_1_240px] flex-col gap-0.5">
+      <span class="text-base font-semibold">
+        <%= @provider_credential ? t("provider_credentials.status.#{@provider_credential.status}", provider: t("provider_credentials.providers.#{@provider_credential.provider}")) : t("provider_credentials.status.none") %>
+      </span>
+      <span class="text-sm text-muted"><%= t("provider_credentials.new.lead") %></span>
+      <% if @provider_credential&.status_unverified? %>
+        <span class="text-sm font-semibold text-danger" role="status"><%= t("provider_credentials.unverified_notice") %></span>
+      <% end %>
+    </div>
+    <div class="flex items-center gap-2">
+      <% action = if @provider_credential.nil? then :add elsif @provider_credential.status_unverified? then :retry else :replace end %>
+      <%= render Atoms::LinkButton::Component.new(href: new_provider_credential_path, variant: :secondary, size: :sm) do %><%= t("provider_credentials.actions.#{action}") %><% end %>
+      <% if @provider_credential %>
+        <%= button_to t("provider_credentials.actions.remove"), provider_credential_path(@provider_credential), method: :delete, class: "nb-btn h-10 bg-transparent px-3.5 text-sm text-danger hover:bg-danger-soft" %>
+      <% end %>
+    </div>
+  </div>
+</section>

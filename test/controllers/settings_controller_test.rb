@@ -18,6 +18,36 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select#user_country_id option[value=?]", countries(:colombia).id, text: "Colombia"
   end
 
+  test "settings nav links every section and marks the current one" do
+    sign_in_as @user
+    get settings_path
+
+    assert_select "nav[aria-label] a[aria-current=page][href=?]", settings_path
+    assert_select "nav a[href=?]", access_tokens_path
+    %w[model_keys theme language].each { |section| assert_select "nav a[href=?]", settings_section_path(section) }
+  end
+
+  test "each section renders its pane" do
+    sign_in_as @user
+
+    { "model_keys" => "#model_keys", "theme" => "#theme", "language" => "#locale" }.each do |section, selector|
+      get settings_section_path(section)
+
+      assert_response :success
+      assert_select selector
+      assert_select "nav a[aria-current=page][href=?]", settings_section_path(section)
+      assert_select "#user_first_name", count: 0
+    end
+  end
+
+  test "unknown section is not routable" do
+    sign_in_as @user
+
+    get "/settings/unknown"
+
+    assert_response :not_found
+  end
+
   test "update saves the profile and returns to settings" do
     sign_in_as @user
     patch settings_path, params: { user: { first_name: "Augusta", bio: "  Poetical science ", country_id: countries(:colombia).id, username: "hacked" } }

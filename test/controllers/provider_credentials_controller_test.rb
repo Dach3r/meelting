@@ -15,7 +15,7 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
       post provider_credentials_path, params: { provider_credential: { api_key: "sk-good" } }
     end
 
-    assert_redirected_to settings_path
+    assert_redirected_to settings_section_path("model_keys")
     assert users(:one).provider_credentials.sole.status_valid?
     follow_redirect!
     assert_select "#model_keys", /DeepSeek: verificada/
@@ -61,7 +61,7 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     delete provider_credential_path(credential)
-    assert_redirected_to settings_path
+    assert_redirected_to settings_section_path("model_keys")
     assert_not ProviderCredential.exists?(credential.id)
   end
 end

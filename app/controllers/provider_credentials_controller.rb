@@ -10,7 +10,7 @@ class ProviderCredentialsController < ApplicationController
     @provider_credential.api_key = provider_credential_params[:api_key]
 
     if ProviderCredentials::Save.call(@provider_credential)
-      redirect_to settings_path, notice: t(".#{@provider_credential.status}")
+      redirect_to settings_section_path("model_keys"), notice: t(".#{@provider_credential.status}")
     else
       render :new, status: :unprocessable_entity
     end
@@ -18,7 +18,7 @@ class ProviderCredentialsController < ApplicationController
 
   def destroy
     Current.user.provider_credentials.find(params[:id]).destroy!
-    redirect_to settings_path, notice: t(".destroyed"), status: :see_other
+    redirect_to settings_section_path("model_keys"), notice: t(".destroyed"), status: :see_other
   end
 
   private
