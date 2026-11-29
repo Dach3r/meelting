@@ -1,14 +1,14 @@
 es:
   placeholders:
-    phase: "Se construye en la Fase %{phase}."
+    phase: "Disponible en la fase %{phase}."
     runs:
-      title: "Runs"
-      body: "Aquí verás todos los runs de tus agentes."
+      title: "Ejecuciones"
+      body: "Aquí verás todas las ejecuciones de tus agentes."
     repository: "Repositorio %{name}"
     settings:
       title: "Configuración"
       access_tokens: "Tokens de acceso"
-      model_keys: "Model keys"
+      model_keys: "Claves de API"
       theme: "Tema"
       themes:
         system: "Sistema"

@@ -1,11 +1,10 @@
 module Repositories
   # Saves the repository and creates its bare repo on disk. With a license, the default branch
-  # gets one "Initial commit" holding a single LICENSE file, written with git plumbing. The repo
+  # gets an initial commit holding a single LICENSE file, written with git plumbing. The repo
   # is built in a staging directory and moved into place, so a failure leaves neither a row nor
   # a directory behind.
   class Create
     LICENSE_FILE = "LICENSE"
-    INITIAL_COMMIT_MESSAGE = "Initial commit"
 
     def self.call(repository, git_class: Repository::Git)
       new(repository, git_class).call
@@ -54,7 +53,7 @@ module Repositories
     def commit_license(git)
       blob = git.hash_object(license.render(user: user))
       tree = git.mktree([Repository::Git::Entry.new(mode: "100644", type: "blob", sha: blob, name: LICENSE_FILE)])
-      commit = git.commit_tree(tree, message: INITIAL_COMMIT_MESSAGE, author: author, committer: committer)
+      commit = git.commit_tree(tree, message: I18n.t("repositories.create.initial_commit"), author: author, committer: committer)
       git.create_ref("refs/heads/#{repository.default_branch}", commit)
     end
 

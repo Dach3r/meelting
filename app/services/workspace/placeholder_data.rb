@@ -6,13 +6,13 @@ module Workspace
     SCENARIOS = %i[inbox empty no_repositories].freeze
 
     ITEMS = [
-      InboxItem.new(kind: :approve, title: "#14 Add issue comments", repository: "meelting", agent: "claude-code", waiting_seconds: 12.minutes.to_i, target: :run),
-      InboxItem.new(kind: :merge, title: "!9 File browser with syntax highlighting", repository: "meelting", agent: "claude-code", waiting_seconds: 2.hours.to_i, flag: :modifies_project, target: :pull_request),
-      InboxItem.new(kind: :failed, title: "#16 Scoped tokens for sandbox clone", repository: "meelting", agent: "claude-code", waiting_seconds: 5.hours.to_i, target: :run)
+      InboxItem.new(kind: :approve, title: :comments, repository: "meelting", agent: "claude-code", waiting_seconds: 12.minutes.to_i, target: :run),
+      InboxItem.new(kind: :merge, title: :file_browser, repository: "meelting", agent: "claude-code", waiting_seconds: 2.hours.to_i, flag: :modifies_project, target: :pull_request),
+      InboxItem.new(kind: :failed, title: :clone_tokens, repository: "meelting", agent: "claude-code", waiting_seconds: 5.hours.to_i, target: :run)
     ].freeze
 
     RUNS = [
-      RunEntry.new(title: "#18 Merge commit with per-repository lock", last_event: "bin/rails test test/models/git/merge_test.rb", elapsed_seconds: 258)
+      RunEntry.new(title: :merge_lock, last_event: "bin/rails test test/models/git/merge_test.rb", elapsed_seconds: 258)
     ].freeze
 
     REPOSITORIES = [
@@ -21,12 +21,17 @@ module Workspace
     ].freeze
 
     def self.items(scenario)
-      scenario == :inbox ? ITEMS.sort_by { |item_| -item_.waiting_seconds } : []
+      scenario == :inbox ? ITEMS.sort_by { |item_| -item_.waiting_seconds }.map { |item_| localize_title(item_) } : []
     end
 
     def self.runs(scenario)
-      scenario == :inbox ? RUNS : []
+      scenario == :inbox ? RUNS.map { |run_| localize_title(run_) } : []
     end
+
+    def self.localize_title(entry)
+      entry.with(title: I18n.t("home.examples.#{entry.title}"))
+    end
+    private_class_method :localize_title
 
     def self.repositories
       REPOSITORIES

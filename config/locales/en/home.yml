@@ -3,9 +3,16 @@ en:
     show:
       title: "Home"
     preview_label: "Preview data"
+    examples:
+      comments: "#14 Add issue comments"
+      file_browser: "!9 File browser with syntax highlighting"
+      clone_tokens: "#16 Scoped tokens for sandbox clone"
+      merge_lock: "#18 Merge commit with per-repository lock"
     inbox:
       title: "Needs your decision"
-      subtitle: "%{count} pending · %{repositories}"
+      subtitle:
+        one: "1 pending item · %{repositories}"
+        other: "%{count} pending items · %{repositories}"
       kinds:
         approve: "Approve"
         merge: "Merge"

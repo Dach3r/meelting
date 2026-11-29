@@ -50,8 +50,8 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       get root_path(preview: "empty")
     end
 
-    assert_select "h3", "Nada te necesita"
-    assert_select "a", "Asignar un issue"
+    assert_select "h3", "No hay revisiones pendientes"
+    assert_select "a", "Asignar una incidencia"
     assert_select "section#in-progress", count: 0
     assert_select "[role=alert]", count: 0
   end

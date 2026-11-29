@@ -8,7 +8,7 @@ en:
     settings:
       title: "Settings"
       access_tokens: "Access tokens"
-      model_keys: "Model keys"
+      model_keys: "API keys"
       theme: "Theme"
       themes:
         system: "System"

@@ -43,8 +43,8 @@ class SidebarTest < ActionDispatch::IntegrationTest
       get root_path(preview: "inbox")
     end
 
-    assert_select "a[href=?] span[aria-label=?]", root_path, "3 pendientes"
-    assert_select "a[href=?] [role=img][aria-label=?]", runs_path, "1 runs en curso"
+    assert_select "a[href=?] span[aria-label=?]", root_path, "3 elementos pendientes"
+    assert_select "a[href=?] [role=img][aria-label=?]", runs_path, "1 ejecución en curso"
   end
 
   test "preview no_repositories does not label real data as preview" do

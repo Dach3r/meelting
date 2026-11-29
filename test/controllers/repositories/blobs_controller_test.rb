@@ -17,7 +17,7 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "#license_summary h2", "MIT License"
       assert_select "#license_summary [data-group=permissions] li", "Uso comercial"
-      assert_select "#license_summary [data-group=conditions] li", "Aviso de licencia y copyright"
+      assert_select "#license_summary [data-group=conditions] li", "Aviso de licencia y derechos de autor"
       assert_select "#license_summary [data-group=limitations] li", "Responsabilidad"
       assert_select "#blob[data-kind=text] td", /Copyright \(c\) \d{4} Ada Lovelace/
     end
@@ -38,7 +38,7 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#blob_header", /1 línea/
       assert_select "#blob_header", /1 de código/
       assert_select "#last_commit", /Initial commit/
-      assert_select "#last_commit a[href=?]", repository_commits_path("ada", "meelting", "docs/notes.txt"), "1 commit"
+      assert_select "#last_commit a[href=?]", repository_commits_path("ada", "meelting", "docs/notes.txt"), "1 confirmación"
       assert_select "#blob_navigation_header #copy_path [data-clipboard-target=source]", "docs/notes.txt"
       assert_select "#blob_navigation_header #history_link[href=?]", repository_commits_path("ada", "meelting", "docs/notes.txt")
       assert_select "#file_tree [data-node='docs/notes.txt'] a[aria-current=page]"

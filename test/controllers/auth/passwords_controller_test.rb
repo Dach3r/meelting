@@ -23,7 +23,15 @@ module Auth
         post passwords_path, params: { email_address: "missing@example.com" }
       end
       assert_redirected_to new_session_path
-      assert_match "if user with that email", flash[:notice]
+      assert_equal I18n.t("auth.passwords.instructions_sent", locale: :en), flash[:notice]
+    end
+
+    test "recovery notices use the visitor language" do
+      patch locale_path, params: { locale: "es" }
+      post passwords_path, params: { email_address: @user.email_address }
+
+      assert_redirected_to new_session_path
+      assert_equal I18n.t("auth.passwords.instructions_sent", locale: :es), flash[:notice]
     end
 
     test "edit with valid token renders" do
@@ -58,7 +66,7 @@ module Auth
         put password_path(token), params: { password: "newpassword123", password_confirmation: "other12345" }
       end
       assert_redirected_to edit_password_path(token)
-      assert_match "did not match", flash[:alert]
+      assert_equal I18n.t("auth.passwords.update_failed", locale: :en), flash[:alert]
     end
 
     test "update with invalid token redirects" do

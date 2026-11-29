@@ -19,7 +19,7 @@
     <% if user.country %>
       <li class="flex items-start gap-3">
         <%= render Atoms::Icon::Component.new(name: :map_pin, class: "mt-0.5 size-4 shrink-0 text-muted", "stroke-width": 2) %>
-        <span id="profile_country"><%= user.country.name %></span>
+        <span id="profile_country"><%= user.country.display_name %></span>
       </li>
     <% end %>
     <% if user.bio %>

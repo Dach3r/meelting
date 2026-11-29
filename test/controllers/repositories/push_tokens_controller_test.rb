@@ -19,7 +19,7 @@ class Repositories::PushTokensControllerTest < ActionDispatch::IntegrationTest
 
     token = users(:one).access_tokens.order(:created_at).last
     assert_equal %w[git_read git_write], token.scopes
-    assert_equal "Push de Meelting", token.name
+    assert_equal "Subida de cambios de Meelting", token.name
     assert_select "turbo-stream[action=replace][target=push_commands]"
     assert_includes response.body, "git remote add origin http://www.example.com/ada/meelting.git"
     plain_token = response.body[/(#{AccessToken::PREFIX}[\w-]+)/, 1]

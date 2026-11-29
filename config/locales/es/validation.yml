@@ -1,0 +1,21 @@
+es:
+  errors:
+    messages:
+      blank: "es obligatorio"
+      confirmation: "no coincide con %{attribute}"
+      inclusion: "no es una opción válida"
+      invalid: "tiene un formato no válido"
+      required: "es obligatorio"
+      taken: "ya está en uso"
+      too_long:
+        one: "admite como máximo 1 carácter"
+        other: "admite como máximo %{count} caracteres"
+      too_short:
+        one: "debe tener al menos 1 carácter"
+        other: "debe tener al menos %{count} caracteres"
+      password_too_long: "supera la longitud máxima permitida"
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " y "
+      last_word_connector: " y "

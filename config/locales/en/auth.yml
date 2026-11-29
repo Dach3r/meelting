@@ -1,5 +1,14 @@
 en:
   activerecord:
+    attributes:
+      user:
+        first_name: "First name"
+        last_name: "Last name"
+        email_address: "Email"
+        password: "Password"
+        password_confirmation: "Password confirmation"
+        username: "Username"
+        country_id: "Country"
     errors:
       models:
         user:
@@ -12,6 +21,7 @@ en:
               too_long: "At most %{count} characters"
               invalid: "Start with a letter; lowercase letters, numbers and underscores only"
   auth:
+    rate_limited: "Try again later."
     fields:
       username: "Username"
       password: "Password"
@@ -21,6 +31,7 @@ en:
       last_name: "Last name"
       email_address: "Email"
     sessions:
+      invalid_credentials: "Try another username or password."
       new:
         title: "Sign in"
         username_placeholder: "your_username"
@@ -42,6 +53,10 @@ en:
       show:
         available: "Username available"
     passwords:
+      instructions_sent: "If an account exists for that email address, we’ll send password reset instructions."
+      updated: "Password has been reset."
+      update_failed: "Check that both passwords match and are at least 8 characters long."
+      invalid_link: "Password reset link is invalid or has expired."
       new:
         title: "Reset password"
         email_address_placeholder: "you@company.com"
@@ -51,3 +66,10 @@ en:
         password_placeholder: "Enter new password"
         password_confirmation_placeholder: "Repeat new password"
         submit: "Save"
+  passwords_mailer:
+    reset:
+      subject: "Reset your password"
+      instructions_html: "Use %{link} to reset your password."
+      link: "this link"
+      instructions: "Reset your password using the link below."
+      expires: "This link will expire in %{time}."

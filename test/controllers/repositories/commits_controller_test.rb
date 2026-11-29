@@ -16,7 +16,7 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#commits_header h1", "Historial"
-      assert_select "#commits_header .nb-chip", "2 commits"
+      assert_select "#commits_header .nb-chip", "2 confirmaciones"
       assert_select "#commits_breadcrumb [aria-current=page]", "app"
       assert_select "#commits_header a[href=?]", repository_tree_path("ada", "meelting", "app")
       assert_select "#branch_menu a[href=?]", repository_commits_path("ada", "meelting", "app", ref: "dev")
@@ -65,7 +65,7 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
 
       get root
       assert_response :success
-      assert_select "#branch_menu summary", /Commit #{sha.first(7)}/
+      assert_select "#branch_menu summary", /Confirmación #{sha.first(7)}/
       assert_select "a[href=?]", tree
 
       get tree

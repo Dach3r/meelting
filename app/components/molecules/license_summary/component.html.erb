@@ -4,7 +4,7 @@
       <%= render Atoms::Icon::Component.new(name: :scale, class: "size-5 flex-none", "stroke-width": 2) %>
       <%= license.name %>
     </h2>
-    <p class="text-[15px] text-muted"><%= license.description %></p>
+    <p class="text-[15px] text-muted"><%= t("licenses.descriptions.#{license.key}", default: license.description) %></p>
   </div>
   <div class="grid gap-5 sm:grid-cols-3">
     <% license.rules.each do |group, tags| %>

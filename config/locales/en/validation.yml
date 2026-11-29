@@ -1,0 +1,21 @@
+en:
+  errors:
+    messages:
+      blank: "can't be blank"
+      confirmation: "doesn't match %{attribute}"
+      inclusion: "is not included in the list"
+      invalid: "is invalid"
+      required: "must exist"
+      taken: "has already been taken"
+      too_long:
+        one: "is too long (maximum is 1 character)"
+        other: "is too long (maximum is %{count} characters)"
+      too_short:
+        one: "is too short (minimum is 1 character)"
+        other: "is too short (minimum is %{count} characters)"
+      password_too_long: "is too long"
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " and "
+      last_word_connector: ", and "

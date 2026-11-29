@@ -4,6 +4,8 @@ en:
       user:
         bio: "Bio"
         country: "Country"
+  countries:
+    colombia: "Colombia"
   users:
     layout:
       title: "%{name} (%{username})"

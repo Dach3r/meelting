@@ -22,7 +22,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
         get repository_section_path("ada", "meelting", section)
 
         assert_response :success
-        assert_select "p", "Se construye en la Fase #{phase}."
+        assert_select "p", "Disponible en la fase #{phase}."
         assert_select "#code_header", 0
         assert_select "nav[aria-label=?] a[aria-current=page]", "Secciones del repositorio", count: %w[runs memory].include?(section) ? 0 : 1
       end
@@ -49,7 +49,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#clone_actions a[href=?]", repository_archive_path("ada", "meelting", "main.zip")
       assert_select "#branch_menu summary", /main/
       assert_select "#last_commit", /Initial commit/
-      assert_select "#last_commit", /1 commit/
+      assert_select "#last_commit", /1 confirmación/
       assert_equal %w[.project app README.md], css_select("#file_table [data-entry]").map { |row_| row_["data-entry"] }
       assert_select "#file_table [data-entry='app'] a[href=?]", repository_tree_path("ada", "meelting", "app")
       assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md")

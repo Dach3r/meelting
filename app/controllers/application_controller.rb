@@ -13,7 +13,9 @@ class ApplicationController < ActionController::Base
     cookie_locale = cookies[:locale].presence_in(Language::NAMES_BY_LOCALE.keys)
     write_locale_cookie(account_locale) if account_locale && account_locale != cookie_locale
 
-    I18n.with_locale(account_locale || cookie_locale || I18n.default_locale, &action)
+    locale = account_locale || cookie_locale || I18n.default_locale
+    request.env["meelting.locale"] = locale.to_s
+    I18n.with_locale(locale, &action)
   end
 
   def write_locale_cookie(locale)

@@ -41,6 +41,13 @@ module Meelting
     config.i18n.default_locale = :en
     config.i18n.fallbacks = [:en]
 
+    public_exceptions = ActionDispatch::PublicExceptions.new(Rails.root.join("public"))
+    config.exceptions_app = lambda do |env|
+      locale = env["meelting.locale"] || Rack::Request.new(env).cookies["locale"]
+      locale = locale.presence_in(I18n.available_locales.map(&:to_s)) || I18n.default_locale
+      I18n.with_locale(locale) { public_exceptions.call(env) }
+    end
+
     # Don't generate system test files.
     config.generators.system_tests = nil
 

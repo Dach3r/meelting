@@ -3,40 +3,47 @@ es:
     show:
       title: "Inicio"
     preview_label: "Datos de ejemplo"
+    examples:
+      comments: "#14 Añadir comentarios a las incidencias"
+      file_browser: "!9 Explorador de archivos con resaltado de sintaxis"
+      clone_tokens: "#16 Tokens con permisos limitados para clonar en el entorno aislado"
+      merge_lock: "#18 Confirmación de integración con bloqueo por repositorio"
     inbox:
-      title: "Necesita tu decisión"
-      subtitle: "%{count} pendientes · %{repositories}"
+      title: "Pendientes de revisión"
+      subtitle:
+        one: "1 elemento pendiente · %{repositories}"
+        other: "%{count} elementos pendientes · %{repositories}"
       kinds:
         approve: "Aprobar"
-        merge: "Merge"
+        merge: "Integrar cambios"
         failed: "Falló"
       flags:
-        tests_failed: "Tests fallaron"
+        tests_failed: "Fallaron las pruebas"
         modifies_project: "Modifica .project/"
         has_conflicts: "Tiene conflictos"
       actions:
         approve: "Revisar"
-        merge: "Abrir PR"
-        failed: "Ver run"
+        merge: "Abrir solicitud de cambios"
+        failed: "Ver ejecución"
       context: "%{repository} · %{agent} · hace %{time}"
       waiting:
         minutes: "%{count} min"
         hours: "%{count} h"
         days: "%{count} d"
       empty:
-        title: "Nada te necesita"
-        body: "Cuando un agente termine, falle o abra un pull request, aparecerá aquí."
-        action: "Asignar un issue"
+        title: "No hay revisiones pendientes"
+        body: "Cuando un agente termine, falle o abra una solicitud de cambios, aparecerá aquí."
+        action: "Asignar una incidencia"
     in_progress:
       title: "En curso"
-      view_all: "Ver todos los runs →"
+      view_all: "Ver todas las ejecuciones →"
     banner:
       docker_unreachable:
         title: "Docker no responde."
-        detail: "Los runs no pueden iniciar su sandbox."
+        detail: "Las ejecuciones no pueden iniciar su entorno aislado."
         action: "Revisar Docker"
     no_repositories:
       title_html: "Crea tu primer %{accent}"
       title_accent: "repositorio"
-      body: "Tu inbox aparece aquí cuando tengas un repositorio en el que trabajar."
+      body: "Tu bandeja de entrada aparece aquí cuando tengas un repositorio en el que trabajar."
       action: "Crear repositorio"

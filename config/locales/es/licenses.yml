@@ -1,5 +1,19 @@
 es:
   licenses:
+    descriptions:
+      agpl-3.0: "Exige ofrecer el código fuente completo de las obras cubiertas y sus modificaciones bajo la misma licencia. También debes ofrecer el código fuente de una versión modificada a quienes interactúen con ella por red. Deben conservarse los avisos de derechos de autor y de licencia. Los colaboradores conceden una licencia expresa de patentes."
+      apache-2.0: "Permite distribuir el código y sus modificaciones bajo otros términos y sin publicar el código fuente. Deben conservarse los avisos de derechos de autor y de licencia. Los colaboradores conceden una licencia expresa de patentes."
+      bsd-2-clause: "Permite redistribuir el código fuente y los binarios si se conservan los avisos de derechos de autor, las condiciones y la exención de responsabilidad."
+      bsd-3-clause: "Añade a las condiciones de la licencia BSD de dos cláusulas la prohibición de usar el nombre de los titulares o colaboradores para promocionar productos derivados sin su autorización escrita."
+      bsl-1.0: "Exige conservar los avisos de derechos de autor y de licencia al distribuir el código fuente. Permite distribuir versiones binarias bajo otros términos y sin publicar el código fuente."
+      cc0-1.0: "Dedica la obra al dominio público mundial en la medida que permite la ley. Incluye una licencia de respaldo si la renuncia no surte efecto y excluye las garantías."
+      epl-2.0: "Permite distribuir binarios bajo términos comerciales y concede una licencia de patentes sin regalías. El código fuente cubierto debe ofrecerse bajo los términos aplicables de la licencia. Las obras enlazadas pueden usar otras licencias."
+      gpl-2.0: "Exige poner a disposición el código fuente de las obras derivadas que se distribuyan, bajo la misma licencia."
+      gpl-3.0: "Exige poner a disposición el código fuente completo de las obras cubiertas y sus modificaciones cuando se distribuyan. Deben conservarse los avisos de derechos de autor y de licencia. Los colaboradores conceden una licencia expresa de patentes."
+      lgpl-2.1: "Se usa principalmente para bibliotecas de software. Exige que las modificaciones distribuidas de la biblioteca se publiquen bajo la misma licencia. Las obras que solo enlazan con la biblioteca pueden usar otros términos si cumplen las condiciones de la licencia."
+      mit: "Permite usar, modificar y distribuir el software si se conservan los avisos de derechos de autor y de licencia. Permite distribuir obras derivadas bajo otros términos y sin publicar el código fuente."
+      mpl-2.0: "Exige publicar el código fuente de los archivos cubiertos y de sus modificaciones bajo la misma licencia o, en ciertos casos, bajo una licencia GNU compatible. Los demás archivos de una obra mayor pueden usar otros términos. Deben conservarse los avisos de derechos de autor y de licencia."
+      unlicense: "Dedica la obra al dominio público y permite distribuirla, con o sin modificaciones, bajo otros términos y sin publicar el código fuente."
     groups:
       permissions: "Permisos"
       conditions: "Condiciones"
@@ -12,8 +26,8 @@ es:
         patent-use: "Uso de patentes"
         private-use: "Uso privado"
       conditions:
-        include-copyright: "Aviso de licencia y copyright"
-        include-copyright--source: "Aviso de licencia y copyright en el código fuente"
+        include-copyright: "Aviso de licencia y derechos de autor"
+        include-copyright--source: "Aviso de licencia y derechos de autor en el código fuente"
         document-changes: "Indicar los cambios"
         disclose-source: "Publicar el código fuente"
         network-use-disclose: "El uso en red es distribución"

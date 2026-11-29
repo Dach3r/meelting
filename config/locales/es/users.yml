@@ -2,8 +2,10 @@ es:
   activerecord:
     attributes:
       user:
-        bio: "Bio"
+        bio: "Biografía"
         country: "País"
+  countries:
+    colombia: "Colombia"
   users:
     layout:
       title: "%{name} (%{username})"
@@ -23,7 +25,7 @@ es:
       other: "%{username} no tiene repositorios públicos."
     contributions:
       title: "Contribuciones"
-      soon: "Pronto verás aquí tus commits, issues y pull requests."
+      soon: "Pronto verás aquí tus confirmaciones, incidencias y solicitudes de cambios."
       less: "Menos"
       more: "Más"
       days:

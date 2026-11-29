@@ -1,26 +1,37 @@
 es:
   activerecord:
+    attributes:
+      user:
+        first_name: "Nombre"
+        last_name: "Apellido"
+        email_address: "Correo electrónico"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
+        username: "Nombre de usuario"
+        country_id: "País"
     errors:
       models:
         user:
           attributes:
             username:
-              blank: "Escribe un usuario"
-              taken: "Este usuario no está disponible"
-              exclusion: "Este usuario no está disponible"
+              blank: "Escribe un nombre de usuario"
+              taken: "Este nombre de usuario no está disponible"
+              exclusion: "Este nombre de usuario no está disponible"
               too_short: "Mínimo %{count} caracteres"
               too_long: "Máximo %{count} caracteres"
-              invalid: "Empieza con una letra; solo minúsculas, números y guion bajo"
+              invalid: "Empieza con una letra; usa solo minúsculas, números y guiones bajos"
   auth:
+    rate_limited: "Inténtalo de nuevo más tarde."
     fields:
-      username: "Usuario"
+      username: "Nombre de usuario"
       password: "Contraseña"
       new_password: "Nueva contraseña"
       password_confirmation: "Confirma la nueva contraseña"
       first_name: "Nombre"
       last_name: "Apellido"
-      email_address: "Correo"
+      email_address: "Correo electrónico"
     sessions:
+      invalid_credentials: "El nombre de usuario o la contraseña son incorrectos."
       new:
         title: "Iniciar sesión"
         username_placeholder: "tu_usuario"
@@ -32,7 +43,7 @@ es:
     registrations:
       new:
         title: "Crear cuenta"
-        username_placeholder: "Elige un usuario"
+        username_placeholder: "Elige un nombre de usuario"
         first_name_placeholder: "Ada"
         last_name_placeholder: "Lovelace"
         email_address_placeholder: "tu@empresa.com"
@@ -40,8 +51,12 @@ es:
         submit: "Crear cuenta"
     username_availabilities:
       show:
-        available: "Usuario disponible"
+        available: "Nombre de usuario disponible"
     passwords:
+      instructions_sent: "Si hay una cuenta asociada a ese correo, te enviaremos instrucciones para restablecer la contraseña."
+      updated: "Tu contraseña se ha restablecido."
+      update_failed: "Comprueba que las dos contraseñas coincidan y tengan al menos 8 caracteres."
+      invalid_link: "El enlace para restablecer la contraseña no es válido o ha caducado."
       new:
         title: "Restablecer contraseña"
         email_address_placeholder: "tu@empresa.com"
@@ -51,3 +66,10 @@ es:
         password_placeholder: "Escribe la nueva contraseña"
         password_confirmation_placeholder: "Repite la nueva contraseña"
         submit: "Guardar"
+  passwords_mailer:
+    reset:
+      subject: "Restablece tu contraseña"
+      instructions_html: "Usa %{link} para restablecer tu contraseña."
+      link: "este enlace"
+      instructions: "Usa el siguiente enlace para restablecer tu contraseña."
+      expires: "Este enlace caduca en %{time}."

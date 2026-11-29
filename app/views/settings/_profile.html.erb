@@ -17,7 +17,7 @@
 
     <%= render Molecules::FormField::Component.new(form: form, attribute: :country_id, label: User.human_attribute_name(:country), icon: :map_pin) do |field| %>
       <% field.with_control do %>
-        <%= form.collection_select :country_id, @countries, :id, :name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input appearance-auto" } %>
+        <%= form.collection_select :country_id, @countries, :id, :display_name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input appearance-auto" } %>
       <% end %>
     <% end %>
 

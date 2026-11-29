@@ -3,9 +3,13 @@ en:
     menu: "Menu"
     label: "Workspace navigation"
     inbox: "Inbox"
-    inbox_pending: "%{count} pending"
+    inbox_pending:
+      one: "1 pending item"
+      other: "%{count} pending items"
     runs: "Runs"
-    runs_in_progress: "%{count} runs in progress"
+    runs_in_progress:
+      one: "1 run in progress"
+      other: "%{count} runs in progress"
     expand: "Expand menu"
     collapse: "Collapse"
     preview: "Preview data"

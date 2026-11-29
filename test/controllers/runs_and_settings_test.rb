@@ -5,8 +5,8 @@ class RunsAndSettingsTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get runs_path
 
-    assert_select "h1", "Runs"
-    assert_select "p", "Se construye en la Fase 3."
+    assert_select "h1", "Ejecuciones"
+    assert_select "p", "Disponible en la fase 3."
   end
 
   test "settings links to access tokens" do
