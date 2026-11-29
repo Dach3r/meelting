@@ -4,10 +4,12 @@
 <% turbo_exempts_page_from_cache unless turbo_frame_request? %>
 
 <%= turbo_frame_tag "provider_credential_modal", target: (turbo_frame_request? ? nil : "_top") do %>
-  <dialog aria-labelledby="provider_credential_modal_title" data-controller="dialog" data-turbo-temporary class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[28px] border border-line bg-surface p-6 text-ink backdrop:bg-black/60 sm:p-8">
-    <h2 id="provider_credential_modal_title" class="mb-6 text-xl font-bold tracking-tight"><%= title %></h2>
+  <dialog aria-labelledby="provider_credential_modal_title" data-controller="dialog" data-turbo-temporary class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[28px] border border-line bg-surface p-0 text-ink backdrop:bg-black/60">
+    <header class="rounded-t-[27px] border-b border-line bg-raised px-6 py-5 sm:px-8">
+      <h2 id="provider_credential_modal_title" class="text-xl font-bold tracking-tight"><%= title %></h2>
+    </header>
 
-    <%= form_with model: @provider_credential, url: provider_credentials_path, method: :post, class: "flex w-full flex-col gap-6" do |form| %>
+    <%= form_with model: @provider_credential, url: provider_credentials_path, method: :post, class: "flex w-full flex-col gap-6 p-6 sm:p-8" do |form| %>
       <%= form.hidden_field :provider %>
       <% if @provider_credential.errors.any? %>
         <%= render Molecules::Notice::Component.new(tone: :alert, id: "error_explanation") do %>
