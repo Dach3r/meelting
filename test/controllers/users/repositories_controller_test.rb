@@ -6,6 +6,7 @@ class Users::RepositoriesControllerTest < ActionDispatch::IntegrationTest
     get user_repositories_path("ada")
 
     assert_response :success
+    assert_select "input[type=search][name=q]"
     assert_select "##{dom_id(repositories(:meelting))}"
     assert_select "##{dom_id(repositories(:public_notes))}", count: 0
     assert_select "main a[href=?]", new_repository_path
@@ -30,6 +31,8 @@ class Users::RepositoriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#no_repositories h2", "Crea tu primer repositorio"
     assert_select "#no_repositories a[href=?]", new_repository_path, text: "Crear repositorio"
+    assert_select "main a[href=?]", new_repository_path, count: 1
+    assert_select "input[type=search][name=q]", count: 0
   end
 
   test "is public" do

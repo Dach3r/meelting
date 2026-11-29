@@ -38,7 +38,7 @@ es:
         search_label: "Buscar un repositorio"
         search_placeholder: "Buscar un repositorio…"
         new: "Nuevo"
-        first_repository_body: "Los repositorios que crees aparecerán aquí."
+        first_repository_body: "Guarda el código de tu proyecto y lleva un historial de sus cambios."
         no_match: "Ningún repositorio coincide con «%{query}»."
     stars:
       index:
