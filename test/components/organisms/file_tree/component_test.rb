@@ -13,7 +13,7 @@ class Organisms::FileTree::ComponentTest < ViewComponent::TestCase
 
     assert_equal "/ada/repositories/meelting/tree/app?ref=dev", node.css("[data-node=app] a").attr("href").value
     assert_equal "/ada/repositories/meelting/blob/app/user.rb?ref=dev", node.css("[data-node='app/user.rb'] a").attr("href").value
-    assert_equal "padding-left: 22px", node.css("[data-node='app/user.rb']").attr("style").value
+    assert_equal "padding-left: 24px", node.css("[data-node='app/user.rb']").attr("style").value
     assert_equal "app/user.rb", node.css("[aria-current=page]").first.ancestors("[data-node]").attr("data-node").value
     assert_equal "Archivos", node.css("strong").text
   end

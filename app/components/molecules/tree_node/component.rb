@@ -2,7 +2,7 @@ module Molecules
   module TreeNode
     # One row of the file tree: the folder arrow that opens or closes it, and the link to the path.
     class Component < ViewComponent::Base
-      INDENT = 16
+      INDENT = 18
       INSET = 6
 
       with_collection_parameter :node

@@ -1,18 +1,18 @@
-<div class="<%= class_names("flex h-7 min-w-0 items-center gap-1.5 rounded-lg pr-2 text-sm hover:text-lime-deep dark:hover:text-lime", "bg-field font-semibold" => node.current) %>" style="<%= indent %>" data-node="<%= node.path %>" data-depth="<%= node.depth %>">
+<div class="<%= class_names("flex h-8 min-w-0 items-center gap-2 rounded-[10px] pr-2 hover:text-lime-deep dark:hover:text-lime", "bg-field font-semibold" => node.current) %>" style="<%= indent %>" data-node="<%= node.path %>" data-depth="<%= node.depth %>">
   <% if node.tree? %>
-    <button type="button" class="group/arrow grid size-4 flex-none cursor-pointer place-items-center rounded text-forest-muted hover:text-ink" aria-expanded="<%= node.open %>"
+    <button type="button" class="group/arrow grid size-5 flex-none cursor-pointer place-items-center rounded text-forest-muted hover:text-ink" aria-expanded="<%= node.open %>"
             aria-label="<%= t("repositories.file_tree.toggle", name: node.name) %>" data-url="<%= nodes_url %>" data-action="file-tree#toggle">
-      <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-3 transition-transform group-aria-expanded/arrow:rotate-90", "stroke-width": 2) %>
+      <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-3.5 transition-transform group-aria-expanded/arrow:rotate-90", "stroke-width": 2) %>
     </button>
   <% else %>
-    <span class="size-4 flex-none"></span>
+    <span class="size-5 flex-none"></span>
   <% end %>
-  <%= link_to href, class: "flex h-full min-w-0 flex-1 items-center gap-1.5", "aria-current": ("page" if node.current) do %>
+  <%= link_to href, class: "flex h-full min-w-0 flex-1 items-center gap-2", "aria-current": ("page" if node.current) do %>
     <% icon_color = node.current ? "text-lime-deep dark:text-lime" : "text-forest-muted" %>
     <% if node.tree? %>
-      <%= render Atoms::Icon::Component.new(name: :folder, class: "size-3.5 flex-none fill-current #{icon_color}", "stroke-width": 0) %>
+      <%= render Atoms::Icon::Component.new(name: :folder, class: "size-4 flex-none fill-current #{icon_color}", "stroke-width": 0) %>
     <% else %>
-      <%= render Atoms::Icon::Component.new(name: :file, class: "size-3.5 flex-none #{icon_color}", "stroke-width": 2) %>
+      <%= render Atoms::Icon::Component.new(name: :file, class: "size-4 flex-none #{icon_color}", "stroke-width": 2) %>
     <% end %>
     <span class="min-w-0 truncate"><%= node.name %></span>
   <% end %>
