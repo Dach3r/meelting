@@ -1,12 +1,16 @@
 <% content_for :title, t("users.layout.title", name: @profile.full_name, username: @profile.username) unless content_for?(:title) %>
 <% content_for :app_shell, "1" %>
 <% content_for :content do %>
-  <div class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
-    <%= render Organisms::ProfileCard::Component.new(user: @profile, owner: profile_owner?) %>
-    <div class="flex min-w-0 flex-col gap-7">
-      <%= render Molecules::ProfileTabs::Component.new(user: @profile, current: profile_tab, repositories_count: @profile_counts.values.sum) %>
-      <%= yield %>
+  <% if private_profile_for_visitor? %>
+    <%= yield %>
+  <% else %>
+    <div class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
+      <%= render Organisms::ProfileCard::Component.new(user: @profile, owner: profile_owner?) %>
+      <div class="flex min-w-0 flex-col gap-7">
+        <%= render Molecules::ProfileTabs::Component.new(user: @profile, current: profile_tab, repositories_count: @profile_counts.values.sum) %>
+        <%= yield %>
+      </div>
     </div>
-  </div>
+  <% end %>
 <% end %>
 <%= render template: "layouts/application" %>

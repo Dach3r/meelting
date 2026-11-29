@@ -9,6 +9,8 @@ es:
   users:
     layout:
       title: "%{name} (%{username})"
+    private_profile:
+      title: "Este usuario tiene un perfil privado"
     tabs:
       label: "Secciones del perfil"
       overview: "Resumen"

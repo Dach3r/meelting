@@ -125,9 +125,9 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#error_explanation li", 2
   end
 
-  test "private profile pages are only accessible to the account owner" do
+  test "private profiles show visitors only the profile identity and privacy notice" do
     sign_in_as @user
-    patch settings_path, params: { user: { profile_visibility: "private" } }
+    patch settings_path, params: { user: { profile_visibility: "private", bio: "Private bio" } }
 
     assert_redirected_to settings_path(anchor: "profile")
     assert_predicate @user.reload, :profile_visibility_private?
@@ -136,18 +136,25 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     paths.each do |path|
       get path
       assert_response :success
+      assert_select "#private_profile_title", count: 0
     end
 
     sign_in_as users(:two)
     paths.each do |path|
       get path
-      assert_response :not_found
+      assert_response :success
+      assert_select "h1", @user.full_name
+      assert_select "#private_profile_title", I18n.t("users.private_profile.title", locale: request.env.fetch("meelting.locale"))
+      assert_select "#profile_bio, #contributions, nav[aria-label='Profile sections']", count: 0
     end
 
     delete session_path
     paths.each do |path|
       get path
-      assert_response :not_found
+      assert_response :success
+      assert_select "h1", @user.full_name
+      assert_select "#private_profile_title", I18n.t("users.private_profile.title", locale: request.env.fetch("meelting.locale"))
+      assert_select "#profile_bio, #contributions, nav[aria-label='Profile sections']", count: 0
     end
   end
 
