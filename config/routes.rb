@@ -31,7 +31,7 @@ Rails.application.routes.draw do
     post "git-receive-pack", to: "git_http#receive_pack", as: :repository_git_receive_pack
   end
 
-  resources :provider_credentials, only: %i[new create destroy]
+  resources :provider_credentials, only: %i[index new create destroy]
   resources :runs, only: :index
   resource :settings, only: %i[show update]
   get "settings/:section", to: "settings#show", as: :settings_section, constraints: { section: /model_keys|preferences/ }

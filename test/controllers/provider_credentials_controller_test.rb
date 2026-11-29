@@ -10,6 +10,15 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "visiting provider credentials opens model keys settings" do
+    get provider_credentials_path
+
+    assert_redirected_to settings_section_path("model_keys")
+    follow_redirect!
+    assert_response :success
+    assert_select "#model_keys"
+  end
+
   test "saves a verified key" do
     with_provider_response(200) do
       post provider_credentials_path, params: { provider_credential: { api_key: "sk-good" } }
