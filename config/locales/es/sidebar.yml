@@ -13,5 +13,8 @@ es:
       code: "Código"
       issues: "Issues"
       pull_requests: "Pull requests"
+      agents: "Agentes"
+      actions: "Actions"
+      settings: "Ajustes"
       runs: "Runs"
       memory: "Memoria"

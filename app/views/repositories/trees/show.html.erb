@@ -1,3 +1,4 @@
 <% content_for :app_shell, "1" %>
+<%= render "repositories/tabs", current: :code %>
 <% content_for :title, "#{@tree.path} · #{@repository.name}" %>
 <%= render "repositories/code", repository: @repository, tree: @tree, refs: @refs, file_tree: @file_tree, git_token: @git_token %>

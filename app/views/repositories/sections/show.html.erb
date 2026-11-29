@@ -1,4 +1,5 @@
 <% content_for :app_shell, "1" %>
+<%= render "repositories/tabs", current: @section.to_sym %>
 <% content_for :title, t("sidebar.sections.#{@section}") %>
 <% if @section == "code" && @empty %>
   <div class="flex w-full flex-col">

@@ -1,4 +1,5 @@
 <% content_for :app_shell, "1" %>
+<%= render "repositories/tabs", current: :code %>
 <% content_for :title, @blob.path %>
 <%= render layout: "repositories/browser", locals: { repository: @repository, ref: @ref, refs: @refs, nodes: @file_tree, section_class: "gap-[18px] sm:px-7 sm:py-6" } do %>
   <div class="flex flex-wrap items-center gap-2.5">

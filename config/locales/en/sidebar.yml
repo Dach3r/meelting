@@ -13,5 +13,8 @@ en:
       code: "Code"
       issues: "Issues"
       pull_requests: "Pull requests"
+      agents: "Agents"
+      actions: "Actions"
+      settings: "Settings"
       runs: "Runs"
       memory: "Memory"

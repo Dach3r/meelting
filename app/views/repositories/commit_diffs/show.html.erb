@@ -1,4 +1,5 @@
 <% content_for :app_shell, "1" %>
+<%= render "repositories/tabs", current: :code %>
 <% content_for :title, t(".title") %>
 
 <div class="-m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 flex-col self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)] lg:flex-row" data-controller="diff-files">

@@ -1,0 +1,3 @@
+<% content_for :repository_nav do %>
+  <%= render Molecules::RepositoryTabs::Component.new(repository: @repository, current: current) %>
+<% end %>

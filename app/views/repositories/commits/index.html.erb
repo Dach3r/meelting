@@ -1,4 +1,5 @@
 <% content_for :app_shell, "1" %>
+<%= render "repositories/tabs", current: :code %>
 <% content_for :title, t("repositories.commits.index.title", path: @history.path.presence || @repository.name) %>
 <%= render layout: "repositories/browser", locals: { repository: @repository, ref: @ref, refs: @refs, nodes: @file_tree } do %>
   <div id="commits_header" class="flex flex-col gap-2">

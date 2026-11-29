@@ -63,7 +63,7 @@ Rails.application.routes.draw do
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
       get "preview/*path", to: "repositories/previews#show", as: :preview, format: false
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false
-      get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /issues|pull_requests|runs|memory/ }
+      get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /issues|pull_requests|agents|actions|settings|runs|memory/ }
       resource :push_token, only: :create, module: :repositories
       resources :branches, only: :create, module: :repositories
     end

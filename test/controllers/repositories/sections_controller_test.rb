@@ -18,12 +18,13 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
       sign_in_as users(:one)
 
-      { "issues" => 2, "pull_requests" => 2, "runs" => 3, "memory" => 4 }.each do |section, phase|
+      { "issues" => 2, "pull_requests" => 2, "agents" => 3, "actions" => 3, "settings" => 2, "runs" => 3, "memory" => 4 }.each do |section, phase|
         get repository_section_path("ada", "meelting", section)
 
         assert_response :success
         assert_select "p", "Se construye en la Fase #{phase}."
         assert_select "#code_header", 0
+        assert_select "nav[aria-label=?] a[aria-current=page]", "Secciones del repositorio", count: %w[runs memory].include?(section) ? 0 : 1
       end
     end
   end
