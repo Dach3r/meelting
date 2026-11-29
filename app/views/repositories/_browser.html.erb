@@ -4,7 +4,7 @@
     <% if Repository::Git::SNAPSHOT_REF.match?(ref.to_s) %>
       <nav class="flex flex-wrap items-center gap-4 text-sm font-medium text-muted">
         <%= link_to t("repositories.branch_menu.back_to_default", branch: repository.default_branch), repository_code_path(repository, ref: repository.default_branch), class: "hover:underline" %>
-        <%= link_to t("repositories.commit_diffs.show.title"), repository_commit_diff_path(repository.user.username, repository.slug, ref.delete_prefix(Repository::Git::SNAPSHOT_PREFIX)), class: "hover:underline" %>
+        <%= link_to t("repositories.commit_diffs.show.title"), repository_changes_path(repository, ref.delete_prefix(Repository::Git::SNAPSHOT_PREFIX)), class: "hover:underline" %>
       </nav>
     <% end %>
     <%= yield %>

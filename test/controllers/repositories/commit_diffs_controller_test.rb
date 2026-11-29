@@ -6,12 +6,17 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
   test "links to the diff and shows the changes made by the selected commit" do
     with_git_root do
       repository = repositories(:meelting)
-      create_bare_repository(repository, files: { "app/a.rb" => "old\n" })
+      create_bare_repository(repository, files: { "app/a.rb" => "old\n", "README.md" => "# Project\n" })
       first = repository.head_sha
       push_commit(repository, files: { "app/a.rb" => "<script>new</script>\n" }, message: "Update file")
       sha = repository.head_sha
       snapshot_path = repository_commit_snapshot_path("ada", "meelting", sha)
       diff_path = repository_commit_diff_path("ada", "meelting", sha)
+
+      get repository_path("ada", "meelting")
+      assert_select "#last_commit a[href=?]", diff_path, /Update file/
+      assert_select "[data-entry='app'] a[href=?]", diff_path, /Update file/
+      assert_select "[data-entry='README.md'] a[href=?]", repository_commit_diff_path("ada", "meelting", first), /Initial commit/
 
       get snapshot_path
       assert_select "a[href=?]", diff_path

@@ -1,7 +1,7 @@
 <div id="file_table" class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 overflow-hidden rounded-[14px] border border-line sm:grid-cols-[minmax(220px,1fr)_minmax(0,2fr)_auto]">
   <% if (commit = tree.last_commit) %>
     <div class="col-span-full">
-      <%= render Molecules::CommitBar::Component.new(commit: commit, author: author(commit), count: tree.commit_count, history_path: helpers.repository_history_path(repository, ref: tree.ref, path: tree.path)) %>
+      <%= render Molecules::CommitBar::Component.new(commit: commit, author: author(commit), count: tree.commit_count, diff_path: helpers.repository_changes_path(repository, commit.sha), history_path: helpers.repository_history_path(repository, ref: tree.ref, path: tree.path)) %>
     </div>
   <% end %>
   <% unless tree.root? %>
@@ -20,7 +20,9 @@
         <span class="<%= name_classes(entry) %>"><%= entry.name %></span>
       <% end %>
       <% if entry.commit %>
-        <%= render Molecules::CommitSubject::Component.new(commit: entry.commit, class: "hidden truncate text-muted sm:block") %>
+        <%= link_to helpers.repository_changes_path(repository, entry.commit.sha), class: "hidden truncate text-muted hover:underline sm:block" do %>
+          <%= render Molecules::CommitSubject::Component.new(commit: entry.commit) %>
+        <% end %>
       <% else %>
         <span class="hidden sm:block"></span>
       <% end %>

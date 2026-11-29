@@ -8,7 +8,7 @@
   </div>
   <% if (commit = @history&.last_commit) %>
     <%= render Molecules::CommitBar::Component.new(commit: commit, author: @history.authors.fetch(commit.author_email, commit.author_name), count: @history.count,
-                                                   history_path: repository_history_path(@repository, ref: @ref, path: @blob.path), variant: :card) %>
+                                                   diff_path: repository_changes_path(@repository, commit.sha), history_path: repository_history_path(@repository, ref: @ref, path: @blob.path), variant: :card) %>
   <% end %>
   <% if @license %>
     <%= render Molecules::LicenseSummary::Component.new(license: @license) %>

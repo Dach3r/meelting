@@ -18,4 +18,4 @@ Meelting applies the same commit-addressed browsing model to its existing explor
 
 ## View changes
 
-Open **Changes** from a snapshot or visit `/:username/repositories/:repository_slug/commits/:commit_id/diff`. The unified patch compares the commit with its first parent, including for merge commits. A root commit is compared with an empty tree. Git reports binary changes and detects renames. The page shows up to 512 KiB of patch text and indicates when the output is truncated.
+Select a commit message in the file table, open **Changes** from a snapshot, or visit `/:username/repositories/:repository_slug/commits/:commit_id/diff`. The unified patch compares the commit with its first parent, including for merge commits. A root commit is compared with an empty tree. Git reports binary changes and detects renames. The page shows up to 512 KiB of patch text and indicates when the output is truncated.

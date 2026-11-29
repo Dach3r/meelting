@@ -7,6 +7,10 @@ module RepositoriesHelper
     repository_revision_path(repository, ref, :repository_tree_path, :repository_commit_tree_path, path)
   end
 
+  def repository_changes_path(repository, sha)
+    repository_commit_diff_path(repository.user.username, repository.slug, sha)
+  end
+
   def repository_snapshot_path(repository, commit, path:, kind:)
     ref = "#{Repository::Git::SNAPSHOT_PREFIX}#{commit.sha}"
     return repository_file_path(repository, path, ref: ref) if kind == "blob"
