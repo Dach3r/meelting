@@ -1,15 +1,14 @@
 require "test_helper"
 
 class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
-  test "shows the https url with an icon copy button and repository stats" do
-    node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), size: 19_500_000, branches_count: 3, git_token: access_tokens(:git)))
+  test "shows the https url with an icon copy button" do
+    node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), git_token: access_tokens(:git)))
 
     assert_equal "Clonar", node.css("summary").text.strip
     assert_equal "http://test.host/ada/meelting.git", node.css("code").text
     assert_equal "clipboard#copy", node.css("button").attr("data-action").value
     assert_equal "Copiar URL", node.css("button [data-clipboard-target=label]").text
-    assert_equal ["18,6 MB", "3", "main"], node.css("#clone_stats dd").map(&:text)
-    assert_equal ["tamaño", "ramas", "rama por defecto"], node.css("#clone_stats dt").map(&:text)
+    assert_empty node.css("#clone_stats")
     assert_empty node.css("#clone_token_notice")
   end
 
@@ -19,7 +18,6 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
     assert_equal "/ada/repositories/meelting/archive/feature/x.zip", node.css("[data-archive=zip]").attr("href").value
     assert_equal "/ada/repositories/meelting/archive/feature/x.tar.gz", node.css("[data-archive='tar.gz']").attr("href").value
     assert_equal 2, node.css("#clone_actions a").size
-    assert_equal ["main"], node.css("#clone_stats dd").map(&:text)
   end
 
   test "asks to create a token when there is none" do

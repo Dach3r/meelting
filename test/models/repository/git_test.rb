@@ -93,17 +93,6 @@ class Repository::GitTest < ActiveSupport::TestCase
     end
   end
 
-  test "size_bytes counts loose and packed objects" do
-    Dir.mktmpdir do |dir_|
-      git = Repository::Git.new(Pathname(dir_).join("x.git"))
-      git.init_bare(default_branch: "main")
-      assert_equal 0, git.size_bytes
-
-      git.hash_object("x" * 10_000)
-      assert_operator git.size_bytes, :>, 0
-    end
-  end
-
   test "archive streams a commit and rejects unknown formats" do
     Dir.mktmpdir do |dir_|
       git = Repository::Git.new(Pathname(dir_).join("x.git"))

@@ -1,6 +1,5 @@
 <div class="flex w-full flex-col gap-6 self-start" data-controller="sticky-header">
-  <% branches_count = refs.count { |ref_| !ref_.tag? } %>
-  <% clone_menu = Molecules::CloneMenu::Component.new(repository: repository, ref: tree.ref, size: repository_size, branches_count: branches_count, git_token: git_token, owner: repository_owner?) %>
+  <% clone_menu = Molecules::CloneMenu::Component.new(repository: repository, ref: tree.ref, git_token: git_token, owner: repository_owner?) %>
   <div id="code_header" class="sticky -top-9 z-10 -mt-6 -mb-3 bg-surface pt-6 pb-3 sm:-top-14 sm:-mt-9 sm:pt-9" data-sticky-header-target="header">
     <%= render Molecules::RepositoryHeader::Component.new(repository: repository, clone_menu: clone_menu, owner: repository_owner?) %>
   </div>

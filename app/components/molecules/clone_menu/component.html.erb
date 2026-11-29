@@ -18,14 +18,6 @@
       <% if owner %>
       <p class="text-xs text-muted"><%= t("repositories.clone_menu.hint_html", token: link_to(t("repositories.clone_menu.token_link"), helpers.access_tokens_path, class: "font-medium text-lime-deep hover:underline dark:text-lime")) %></p>
       <% end %>
-      <dl id="clone_stats" class="grid grid-cols-3 gap-2">
-        <% stats.each do |value, label| %>
-          <div class="flex min-w-0 flex-col-reverse gap-0.5 rounded-[10px] bg-raised px-2.5 py-2">
-            <dt class="truncate text-[11px] text-muted"><%= label %></dt>
-            <dd class="truncate text-sm font-semibold tabular-nums"><%= value %></dd>
-          </div>
-        <% end %>
-      </dl>
     </section>
     <% if token_notice %>
       <section class="border-t border-line p-4">

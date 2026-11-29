@@ -33,7 +33,6 @@ module RepositoryScoped
   def load_code_view(path: nil)
     @tree = Repositories::ListTree.call(@repository, ref: requested_ref(@repository), path: path) or raise ActiveRecord::RecordNotFound
     @refs = Repositories::ListRefs.call(@repository)
-    @repository_size = @repository.disk_size
     @git_token = Current.user.access_tokens.longest_lived_for_git if repository_owner?
   end
 end

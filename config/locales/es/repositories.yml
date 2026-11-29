@@ -73,12 +73,6 @@ es:
       copied: "URL copiada"
       hint_html: "Git pedirá tu usuario y un %{token} como contraseña."
       token_link: "token de acceso"
-      stats:
-        size: "tamaño"
-        branches:
-          one: "rama"
-          other: "ramas"
-        default_branch: "rama por defecto"
       token_missing: "Aún no tienes un token con acceso a Git."
       token_create: "Crear token"
       token_expiring: "Tu token «%{name}» expira en %{time}."

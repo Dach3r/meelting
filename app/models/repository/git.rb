@@ -139,11 +139,6 @@ class Repository
       cat_blob(sha) if git("cat-file", "-t", sha).strip == "blob"
     end
 
-    def size_bytes
-      counts = git("count-objects", "-v").lines.to_h { |line_| line_.split(":", 2).map(&:strip) }
-      (counts["size"].to_i + counts["size-pack"].to_i) * 1.kilobyte
-    end
-
     def archive(commit, format:, prefix:)
       raise ArgumentError, "unknown archive format #{format}" unless ARCHIVE_FORMATS.include?(format)
 

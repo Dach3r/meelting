@@ -72,12 +72,6 @@ en:
       copied: "URL copied"
       hint_html: "Git will ask for your username and an %{token} as the password."
       token_link: "access token"
-      stats:
-        size: "size"
-        branches:
-          one: "branch"
-          other: "branches"
-        default_branch: "default branch"
       token_missing: "You don't have a token with Git access yet."
       token_create: "Create token"
       token_expiring: "Your token “%{name}” expires in %{time}."
