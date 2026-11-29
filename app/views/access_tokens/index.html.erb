@@ -1,45 +1,58 @@
 <% content_for :title, t(".title") %>
-<%= render Molecules::PageHeader::Component.new(title: t(".title"), icon: :key_round, class: "mb-10") do |header| %>
-  <% header.with_aside do %>
-    <%= render Atoms::LinkButton::Component.new(href: new_access_token_path, variant: :primary, size: :md) do %><%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %><%= t(".new") %><% end %>
-  <% end %>
-<% end %>
 
-<div class="flex w-full flex-col gap-6">
+<section aria-labelledby="access_tokens_title" class="@container flex w-full flex-col gap-8">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex min-w-0 items-center gap-4">
+      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-selected text-on-selected">
+        <%= render Atoms::Icon::Component.new(name: :key_round) %>
+      </span>
+      <h1 id="access_tokens_title" class="text-[28px] leading-tight font-bold tracking-tight"><%= t(".title") %></h1>
+    </div>
+    <%= render Atoms::LinkButton::Component.new(href: new_access_token_path, variant: :primary, size: :md) do %>
+      <%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %>
+      <%= t(".new") %>
+    <% end %>
+  </header>
+
   <% if @plain_token %>
-    <div class="rounded-xl border-2 border-ink bg-lime-soft p-4 dark:border-forest dark:text-forest" id="plain_token">
-      <p class="font-bold"><%= t(".copy_now") %></p>
-      <code class="mt-2 block break-all font-mono text-[13px] select-all"><%= @plain_token %></code>
+    <div id="plain_token" class="rounded-2xl border border-edge bg-field p-4 text-ink">
+      <p class="font-semibold"><%= t(".copy_now") %></p>
+      <code class="mt-3 block rounded-xl border border-line bg-surface p-3 font-mono text-sm break-all select-all"><%= @plain_token %></code>
     </div>
   <% end %>
 
-  <% if @access_tokens.empty? %>
-    <p class="border-t border-line pt-6 text-muted"><%= t(".empty") %></p>
-  <% else %>
-    <ul class="m-0 flex list-none flex-col border-t border-line p-0">
-      <% @access_tokens.each do |access_token| %>
-        <li class="flex items-center justify-between gap-4 border-b border-line py-5" id="<%= dom_id(access_token) %>">
-          <div class="flex min-w-0 flex-col gap-0.5">
-            <p class="text-[17px] font-bold"><%= access_token.name %></p>
-            <p class="text-sm text-muted">
-              <%= access_token.scopes.map { |scope| t("access_tokens.scopes.#{scope}") }.to_sentence %>
-            </p>
-            <p class="text-sm text-muted">
-              <%= access_token.last_used_at ? t(".last_used", time: l(access_token.last_used_at, format: :short)) : t(".never_used") %>
-              <% if access_token.expires_at %>
-                &middot; <%= t(".expires", time: l(access_token.expires_at, format: :short)) %>
-              <% end %>
-            </p>
-          </div>
-          <% if access_token.revoked? %>
-            <%= render Atoms::Chip::Component.new do %><%= t(".revoked") %><% end %>
-          <% elsif access_token.expired? %>
-            <%= render Atoms::Chip::Component.new do %><%= t(".expired") %><% end %>
-          <% else %>
-            <%= button_to t(".revoke"), access_token_path(access_token), method: :delete, class: "nb-btn h-10 bg-transparent px-3.5 text-sm text-danger hover:bg-danger-soft" %>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
+  <% active, inactive = @access_tokens.partition { |token| !token.revoked? && !token.expired? } %>
+  <section aria-labelledby="active_tokens_title" class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
+    <header class="flex items-center gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-lime-deep dark:text-lime">
+        <%= render Atoms::Icon::Component.new(name: :shield_check, class: "size-4") %>
+      </span>
+      <h2 id="active_tokens_title" class="text-lg font-bold"><%= t(".active") %></h2>
+      <span class="rounded-full bg-chip px-2.5 py-0.5 text-xs font-semibold text-ink tabular-nums"><%= active.size %></span>
+    </header>
+
+    <% if active.any? %>
+      <ul class="mt-4 grid gap-3">
+        <%= render partial: "token", collection: active, as: :token, locals: { inactive: false } %>
+      </ul>
+    <% else %>
+      <p class="mt-4 rounded-2xl border border-dashed border-edge bg-surface p-5 text-sm text-muted"><%= t(inactive.any? ? ".no_active" : ".empty") %></p>
+    <% end %>
+  </section>
+
+  <% if inactive.any? %>
+    <details class="group/history rounded-3xl border border-line bg-raised p-4 @lg:p-6">
+      <summary class="flex cursor-pointer list-none items-center gap-3 rounded-xl focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted">
+          <%= render Atoms::Icon::Component.new(name: :archive, class: "size-4") %>
+        </span>
+        <span class="text-lg font-bold"><%= t(".history") %></span>
+        <span class="rounded-full bg-chip px-2.5 py-0.5 text-xs font-semibold text-ink tabular-nums"><%= inactive.size %></span>
+        <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "ml-auto size-4 shrink-0 text-muted group-open/history:rotate-180") %>
+      </summary>
+      <ul class="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <%= render partial: "token", collection: inactive, as: :token, locals: { inactive: true } %>
+      </ul>
+    </details>
   <% end %>
-</div>
+</section>

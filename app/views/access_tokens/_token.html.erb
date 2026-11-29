@@ -1,0 +1,40 @@
+<li id="<%= dom_id(token) %>" class="<%= class_names("grid min-w-0 gap-4 p-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center", "rounded-2xl border border-line bg-surface" => !inactive) %>">
+  <div class="flex min-w-0 items-start gap-3">
+    <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-field text-muted">
+      <%= render Atoms::Icon::Component.new(name: :key_round, class: "size-4") %>
+    </span>
+    <div class="grid min-w-0 gap-2">
+      <h3 class="font-semibold break-words"><%= token.name %></h3>
+      <ul aria-label="<%= AccessToken.human_attribute_name(:scopes) %>" class="flex flex-wrap gap-1.5">
+        <% token.scopes.each do |scope| %>
+          <li class="rounded-md bg-field px-2 py-0.5 text-xs font-medium text-muted"><%= t("access_tokens.scopes.#{scope}") %></li>
+        <% end %>
+      </ul>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+        <span class="inline-flex items-center gap-1.5">
+          <%= render Atoms::Icon::Component.new(name: :clock, class: "size-3.5 shrink-0") %>
+          <%= token.last_used_at ? t("access_tokens.index.last_used", time: l(token.last_used_at, format: :short)) : t("access_tokens.index.never_used") %>
+        </span>
+        <% if token.expires_at %>
+          <span class="inline-flex items-center gap-1.5">
+            <%= render Atoms::Icon::Component.new(name: :calendar, class: "size-3.5 shrink-0") %>
+            <%= t("access_tokens.index.expires", time: l(token.expires_at, format: :short)) %>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-12 @2xl:pl-0">
+    <% if inactive %>
+      <span class="inline-flex rounded-full border border-line bg-field px-3 py-1 text-xs font-semibold text-muted">
+        <%= t(token.revoked? ? "access_tokens.index.revoked" : "access_tokens.index.expired") %>
+      </span>
+    <% else %>
+      <%= button_to access_token_path(token), method: :delete, class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft" do %>
+        <%= render Atoms::Icon::Component.new(name: :ban, class: "size-4") %>
+        <%= t("access_tokens.index.revoke") %>
+      <% end %>
+    <% end %>
+  </div>
+</li>

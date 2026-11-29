@@ -11,6 +11,9 @@ es:
       git_write: "Subir cambios por Git"
       api: "Acceso a la API"
     index:
+      active: "Tokens activos"
+      no_active: "No tienes tokens activos."
+      history: "Historial de tokens"
       title: "Tokens de acceso"
       new: "Nuevo token"
       empty: "Aún no tienes tokens de acceso."

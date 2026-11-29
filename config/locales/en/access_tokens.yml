@@ -11,6 +11,9 @@ en:
       git_write: "Push over Git"
       api: "API access"
     index:
+      active: "Active tokens"
+      no_active: "You have no active tokens."
+      history: "Token history"
       title: "Access tokens"
       new: "New token"
       empty: "You have no access tokens yet."
