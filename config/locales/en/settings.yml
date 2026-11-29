@@ -2,14 +2,22 @@ en:
   settings:
     nav:
       label: "Settings navigation"
-      preferences: "Theme and language"
+      preferences: "Preferences"
       profile: "My profile"
     preferences:
       appearance: "Appearance"
+      time_zone: "Time zone"
+      default_time_zone: "Use the default time zone"
+      save_time_zone: "Save time zone"
+      invalid_time_zone: "Select a valid time zone."
     profile:
       bio_placeholder: "Tell others who you are"
       no_country: "No country selected"
+      visibility:
+        public: "Public"
+        private: "Private"
       cancel: "Cancel"
       submit: "Save profile"
     update:
       updated: "Profile updated."
+      time_zone_updated: "Time zone updated."

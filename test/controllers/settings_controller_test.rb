@@ -14,6 +14,8 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#user_first_name[value=?]", "Ada"
+    assert_select "#user_job_title[autocomplete='organization-title']"
+    assert_select "select#user_profile_visibility option[selected][value='public']"
     assert_select "textarea#user_bio[maxlength='160']"
     assert_select "select#user_country_id option[value=?]", countries(:colombia).id, text: "Colombia"
   end
@@ -36,8 +38,39 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#theme"
     assert_select "#locale"
+    assert_select "select#user_time_zone option[value=?]", "America/Bogota"
     assert_select "nav a[aria-current=page][href=?]", settings_section_path("preferences")
     assert_select "#user_first_name", count: 0
+  end
+
+  test "preferences saves, displays and clears the account time zone" do
+    sign_in_as @user
+    preferences_path = settings_section_path("preferences")
+    update_path = settings_path(section: "preferences")
+
+    patch update_path, params: { user: { time_zone: "America/Bogota", first_name: "Changed" } }
+
+    assert_redirected_to settings_section_path("preferences", anchor: "time_zone")
+    assert_equal "America/Bogota", @user.reload.time_zone
+    assert_equal "Ada", @user.first_name
+
+    get preferences_path
+    assert_select "select#user_time_zone option[selected][value=?]", "America/Bogota"
+
+    patch update_path, params: { user: { time_zone: "" } }
+
+    assert_redirected_to settings_section_path("preferences", anchor: "time_zone")
+    assert_nil @user.reload.time_zone
+  end
+
+  test "preferences rejects an invalid time zone" do
+    sign_in_as @user
+
+    patch settings_path(section: "preferences"), params: { user: { time_zone: "Invalid/Zone" } }
+
+    assert_response :unprocessable_entity
+    assert_select "#time_zone [role=alert]"
+    assert_nil @user.reload.time_zone
   end
 
   test "settings header shows the active navigation label" do
@@ -73,11 +106,12 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
   test "update saves the profile and returns to settings" do
     sign_in_as @user
-    patch settings_path, params: { user: { first_name: "Augusta", bio: "  Poetical science ", country_id: countries(:colombia).id, username: "hacked" } }
+    patch settings_path, params: { user: { first_name: "Augusta", job_title: "  Mathematician ", bio: "  Poetical science ", country_id: countries(:colombia).id, username: "hacked" } }
 
     assert_redirected_to settings_path(anchor: "profile")
     @user.reload
     assert_equal "Augusta", @user.first_name
+    assert_equal "Mathematician", @user.job_title
     assert_equal "Poetical science", @user.bio
     assert_equal countries(:colombia), @user.country
     assert_equal "ada", @user.username
@@ -89,6 +123,32 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "#error_explanation li", 2
+  end
+
+  test "private profile pages are only accessible to the account owner" do
+    sign_in_as @user
+    patch settings_path, params: { user: { profile_visibility: "private" } }
+
+    assert_redirected_to settings_path(anchor: "profile")
+    assert_predicate @user.reload, :profile_visibility_private?
+
+    paths = [user_path(@user.username), user_repositories_path(@user.username), user_stars_path(@user.username)]
+    paths.each do |path|
+      get path
+      assert_response :success
+    end
+
+    sign_in_as users(:two)
+    paths.each do |path|
+      get path
+      assert_response :not_found
+    end
+
+    delete session_path
+    paths.each do |path|
+      get path
+      assert_response :not_found
+    end
   end
 
   test "update clears the selected country" do

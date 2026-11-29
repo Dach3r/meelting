@@ -15,6 +15,8 @@
       <%= render Molecules::FormField::Component.new(form: form, attribute: :last_name, label: t("auth.fields.last_name"), icon: :user, autocomplete: "family-name") %>
     </div>
 
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :job_title, label: User.human_attribute_name(:job_title), icon: :briefcase, autocomplete: "organization-title", required: false) %>
+
     <%= render Molecules::FormField::Component.new(form: form, attribute: :country_id, label: User.human_attribute_name(:country), icon: :map_pin) do |field| %>
       <% field.with_control do %>
         <%= form.collection_select :country_id, @countries, :id, :display_name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input appearance-auto" } %>
@@ -22,6 +24,12 @@
     <% end %>
 
     <%= render Molecules::FormField::Component.new(form: form, attribute: :bio, label: User.human_attribute_name(:bio), icon: :align_left, type: :text_area, required: false, maxlength: 160, rows: 4, placeholder: t(".bio_placeholder")) %>
+
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :profile_visibility, label: User.human_attribute_name(:profile_visibility), icon: :lock) do |field| %>
+      <% field.with_control do %>
+        <%= form.select :profile_visibility, User.profile_visibilities.keys.map { |visibility| [t(".visibility.#{visibility}"), visibility] }, {}, { class: "nb-field-shell-input appearance-auto" } %>
+      <% end %>
+    <% end %>
 
     <div class="grid gap-3 sm:grid-flow-col sm:justify-start">
       <%= render Atoms::SubmitButton::Component.new do %><%= t(".submit") %><% end %>

@@ -4,6 +4,8 @@ en:
       user:
         bio: "Bio"
         country: "Country"
+        job_title: "Job title"
+        profile_visibility: "Profile visibility"
   countries:
     colombia: "Colombia"
   users:

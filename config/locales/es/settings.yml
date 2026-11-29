@@ -2,14 +2,22 @@ es:
   settings:
     nav:
       label: "Navegación de configuración"
-      preferences: "Tema e idioma"
+      preferences: "Preferencias"
       profile: "Mi perfil"
     preferences:
       appearance: "Apariencia"
+      time_zone: "Zona horaria"
+      default_time_zone: "Usar la zona horaria predeterminada"
+      save_time_zone: "Guardar zona horaria"
+      invalid_time_zone: "Selecciona una zona horaria válida."
     profile:
       bio_placeholder: "Cuéntanos un poco sobre ti"
       no_country: "Sin país seleccionado"
+      visibility:
+        public: "Público"
+        private: "Privado"
       cancel: "Cancelar"
       submit: "Guardar perfil"
     update:
       updated: "Perfil actualizado."
+      time_zone_updated: "Zona horaria actualizada."

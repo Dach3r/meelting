@@ -15,7 +15,9 @@ class ApplicationController < ActionController::Base
 
     locale = account_locale || cookie_locale || I18n.default_locale
     request.env["meelting.locale"] = locale.to_s
-    I18n.with_locale(locale, &action)
+    I18n.with_locale(locale) do
+      Time.use_zone(Current.user&.time_zone, &action)
+    end
   end
 
   def write_locale_cookie(locale)

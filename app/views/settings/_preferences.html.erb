@@ -48,4 +48,19 @@
       <% end %>
     <% end %>
   </section>
+  <section id="time_zone" class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
+    <%= form_with model: @user, url: settings_path(section: "preferences"), method: :patch, class: "grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-end" do |form| %>
+      <%= render Molecules::FormField::Component.new(form: form, attribute: :time_zone, label: t(".time_zone"), icon: :clock) do |field| %>
+        <% field.with_control do %>
+          <%= form.select :time_zone, @time_zones, { include_blank: t(".default_time_zone") }, { class: "nb-field-shell-input appearance-auto" } %>
+        <% end %>
+      <% end %>
+      <div>
+        <%= render Atoms::SubmitButton::Component.new do %><%= t(".save_time_zone") %><% end %>
+      </div>
+      <% if @user.errors[:time_zone].any? %>
+        <p class="text-sm text-danger @2xl:col-span-2" role="alert"><%= t(".invalid_time_zone") %></p>
+      <% end %>
+    <% end %>
+  </section>
 </section>

@@ -7,6 +7,7 @@ class CreateUsers < ActiveRecord::Migration[8.1]
       t.string :email_address, null: false
       t.string :password_digest, null: false
       t.string :bio, limit: 160
+      t.string :job_title
       t.string :location, limit: 100
       t.string :time_zone
       t.string :theme, null: false, default: "system"

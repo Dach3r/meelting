@@ -12,6 +12,8 @@ module ProfileScoped
 
   def set_profile
     @profile = User.find_by!(username: params[:username])
+    return head :not_found if @profile.profile_visibility_private? && !profile_owner?
+
     @profile_repositories = @profile.repositories_visible_to(Current.user)
     @profile_counts = @profile_repositories.group(:visibility).count
   end

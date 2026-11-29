@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_secure_password
 
   enum :theme, { system: "system", light: "light", dark: "dark" }, default: :system, prefix: true, validate: true
+  enum :profile_visibility, { public: "public", private: "private" }, default: :public, prefix: true, validate: true
 
   belongs_to :language
   belongs_to :country, optional: true
@@ -18,7 +19,7 @@ class User < ApplicationRecord
   normalizes :username, with: ->(username_) { username_.strip }
   normalizes :email_address, with: ->(email_address_) { email_address_.strip.downcase }
   normalizes :first_name, :last_name, with: ->(name_) { name_.strip }
-  normalizes :bio, with: ->(text_) { text_.strip.presence }
+  normalizes :bio, :job_title, with: ->(text_) { text_.strip.presence }
   normalizes :time_zone, with: ->(identifier) { identifier.strip.presence }
 
   validates :first_name, :last_name, presence: true
