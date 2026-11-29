@@ -2,7 +2,7 @@
 <div class="flex items-center justify-between px-5 pb-3 pt-6 lg:hidden">
   <%= render Molecules::Brand::Component.new(tone: :light) %>
   <% if user %>
-  <button type="button" class="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-shell-active px-4 text-[15px] font-semibold text-ink" aria-expanded="false" aria-controls="sidebar-menu" data-sidebar-target="menuButton" data-action="sidebar#menu">
+  <button type="button" class="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-cream-line bg-shell-active px-4 text-[15px] font-semibold text-ink" aria-expanded="false" aria-controls="sidebar-menu" data-sidebar-target="menuButton" data-action="sidebar#menu">
     <%= t("sidebar.menu") %>
     <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-4") %>
   </button>

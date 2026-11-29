@@ -1,5 +1,5 @@
 <details id="branch_menu" class="group relative" data-controller="dropdown branch-menu" data-branch-menu-tab-value="<%= current_kind %>" data-branch-menu-current-value="<%= current %>" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close toggle->branch-menu#opened">
-  <summary class="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full bg-field pr-3 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>">
+  <summary class="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-field pr-3 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>">
     <span class="grid size-6 flex-none place-items-center rounded-full bg-chip text-lime-deep group-open:bg-lime group-open:text-on-lime dark:text-lime">
       <%= render Atoms::Icon::Component.new(name: current_kind == :tag ? :tag : :git_branch, class: "size-3.5", "stroke-width": 2.2) %>
     </span>
@@ -9,9 +9,9 @@
 
   <div class="absolute top-full left-0 z-20 mt-2 flex h-[min(360px,70vh)] w-[min(580px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border border-line bg-surface shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="dialog" aria-label="<%= t("repositories.branch_menu.title") %>">
     <div class="flex w-full min-w-0 flex-col gap-2 p-2 sm:w-[256px] sm:flex-none">
-      <div class="grid grid-cols-2 gap-0.5 rounded-full bg-raised p-0.5" role="tablist">
+      <div class="grid grid-cols-2 gap-0.5 rounded-full border border-line bg-raised p-0.5" role="tablist">
         <% KINDS.each do |kind| %>
-          <button type="button" role="tab" class="flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-muted hover:text-ink aria-selected:bg-chip aria-selected:text-ink" aria-selected="<%= kind == current_kind %>" data-branch-menu-target="tab" data-kind="<%= kind %>" data-action="branch-menu#showTab" data-branch-menu-kind-param="<%= kind %>">
+          <button type="button" role="tab" class="flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent text-xs font-semibold text-muted hover:text-ink aria-selected:border-line aria-selected:bg-chip aria-selected:text-ink" aria-selected="<%= kind == current_kind %>" data-branch-menu-target="tab" data-kind="<%= kind %>" data-action="branch-menu#showTab" data-branch-menu-kind-param="<%= kind %>">
             <%= t("repositories.branch_menu.tabs.#{kind}") %><span class="text-[11px] font-medium text-muted"><%= count(kind) %></span>
           </button>
         <% end %>
@@ -137,7 +137,7 @@
 
           <div class="mt-auto flex flex-wrap gap-2">
             <% unless selected?(ref) %>
-              <%= link_to t("repositories.branch_menu.switch.#{ref.kind}"), ref_path(ref), class: "flex h-8 items-center rounded-full bg-lime px-3.5 text-[13px] font-semibold text-on-lime" %>
+              <%= link_to t("repositories.branch_menu.switch.#{ref.kind}"), ref_path(ref), class: "flex h-8 items-center rounded-full border border-line bg-lime px-3.5 text-[13px] font-semibold text-on-lime" %>
             <% end %>
             <button type="button" class="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-edge px-3 text-[13px] font-medium text-ink hover:border-lime" data-action="clipboard#copy">
               <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-3.5", "stroke-width": 2) %></span>
@@ -160,7 +160,7 @@
           </div>
           <p class="text-xs leading-relaxed text-muted"><%= t("repositories.branch_menu.create.note") %></p>
           <div class="mt-auto">
-            <button type="submit" form="branch_create_form" class="flex h-8 cursor-pointer items-center rounded-full bg-lime px-3.5 text-[13px] font-semibold text-on-lime"><%= t("repositories.branch_menu.create.submit") %></button>
+            <button type="submit" form="branch_create_form" class="flex h-8 cursor-pointer items-center rounded-full border border-line bg-lime px-3.5 text-[13px] font-semibold text-on-lime"><%= t("repositories.branch_menu.create.submit") %></button>
           </div>
         </section>
       <% end %>

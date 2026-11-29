@@ -8,7 +8,7 @@
   </div>
 
   <% if owner %>
-    <%= render Atoms::LinkButton::Component.new(href: helpers.edit_profile_path, variant: :soft, size: :sm, class: "w-full border border-line") do %><%= render Atoms::Icon::Component.new(name: :pencil, class: "size-4", "stroke-width": 2) %><%= t("users.profile_card.edit") %><% end %>
+    <%= render Atoms::LinkButton::Component.new(href: helpers.edit_profile_path, variant: :soft, size: :sm, class: "w-full") do %><%= render Atoms::Icon::Component.new(name: :pencil, class: "size-4", "stroke-width": 2) %><%= t("users.profile_card.edit") %><% end %>
   <% end %>
 
   <ul class="m-0 flex list-none flex-col gap-3 rounded-[18px] border border-line bg-field p-4 text-sm">

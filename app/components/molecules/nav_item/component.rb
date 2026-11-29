@@ -18,9 +18,9 @@ module Molecules
 
       def classes
         class_names(
-          "flex items-center gap-3.5 rounded-xl px-4 text-[15px] font-semibold",
+          "flex items-center gap-3.5 rounded-xl border px-4 text-[15px] font-semibold",
           compact ? "h-[46px]" : "h-[50px]",
-          current ? "bg-shell-active text-ink dark:text-lime" : (muted ? "text-forest-muted hover:bg-shell-active" : "text-ink hover:bg-shell-active")
+          current ? "border-cream-line bg-shell-active text-ink dark:text-lime" : (muted ? "border-transparent text-forest-muted hover:bg-shell-active" : "border-transparent text-ink hover:bg-shell-active")
         )
       end
 
