@@ -7,7 +7,10 @@
   </header>
 
   <section id="theme" aria-labelledby="theme_label" class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
-    <header class="mb-5">
+    <header class="mb-5 flex items-center gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted">
+        <%= render Atoms::Icon::Component.new(name: :palette, class: "size-4") %>
+      </span>
       <h3 id="theme_label" class="text-lg font-bold"><%= t("settings.preferences.appearance") %></h3>
     </header>
 
