@@ -1,6 +1,8 @@
 <% content_for :title, t("placeholders.settings.model_keys") %>
+<% turbo_page_requires_reload if turbo_frame_request_id == "provider_credential_modal" %>
+<%= turbo_frame_tag "provider_credential_modal" %>
+
 <section id="model_keys" aria-labelledby="settings-title" class="flex w-full flex-col gap-4">
-  <p class="text-sm text-muted"><%= t("provider_credentials.lead") %></p>
   <% ProviderCredential.providers.each_key do |provider| %>
     <% credential = @provider_credentials[provider] %>
     <% name = t("provider_credentials.providers.#{provider}") %>
@@ -15,7 +17,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <% action = if credential.nil? then :add elsif credential.status_unverified? then :retry else :replace end %>
-        <%= render Atoms::LinkButton::Component.new(href: new_provider_credential_path(provider: provider), variant: :secondary, size: :sm, "aria-describedby": "provider_name_#{provider}") do %><%= t("provider_credentials.actions.#{action}") %><% end %>
+        <%= render Atoms::LinkButton::Component.new(href: new_provider_credential_path(provider: provider), variant: :soft, size: :sm, data: { turbo_frame: "provider_credential_modal" }, "aria-describedby": "provider_name_#{provider}") do %><%= t("provider_credentials.actions.#{action}") %><% end %>
         <% if credential %>
           <%= button_to t("provider_credentials.actions.remove"), provider_credential_path(credential), method: :delete, "aria-describedby": "provider_name_#{provider}", class: "nb-btn h-10 bg-transparent px-3.5 text-sm text-danger hover:bg-danger-soft" %>
         <% end %>

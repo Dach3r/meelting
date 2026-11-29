@@ -18,6 +18,40 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main nav a[aria-current=page][href=?]", provider_credentials_path
   end
 
+  test "new returns not found without a supported provider" do
+    [nil, "", "unsupported", ["openai"]].each do |provider|
+      get new_provider_credential_path(provider: provider)
+
+      assert_response :not_found
+      assert_empty response.body
+    end
+  end
+
+  test "frame submission keeps the form on rejection and refreshes the list on success" do
+    headers = { "Turbo-Frame" => "provider_credential_modal" }
+    get new_provider_credential_path(provider: "openai"), headers: headers
+
+    assert_response :success
+    assert_select "turbo-frame#provider_credential_modal dialog[data-controller=dialog] input[type=password]"
+
+    headers["Accept"] = "text/vnd.turbo-stream.html, text/html"
+    params = { provider_credential: { provider: "openai", api_key: "sk-test" } }
+    with_provider_response(401) { post provider_credentials_path, params: params, headers: headers }
+
+    assert_response :unprocessable_entity
+    assert_select "turbo-frame#provider_credential_modal dialog #error_explanation"
+    assert_select 'input[type=password][value="sk-test"]', count: 0
+
+    with_provider_response(200) { post provider_credentials_path, params: params, headers: headers }
+
+    assert_response :see_other
+    follow_redirect!(headers: headers)
+    assert_select 'meta[name="turbo-visit-control"][content="reload"]'
+    get provider_credentials_path
+    assert_select "#notice", /Clave de API verificada/
+    assert_select "#provider_openai", /Verificada/
+  end
+
   test "saves a verified key" do
     with_provider_response(200) do
       post provider_credentials_path, params: { provider_credential: { api_key: "sk-good" } }

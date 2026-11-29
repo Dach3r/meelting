@@ -3,14 +3,15 @@ class ProviderCredentialsController < ApplicationController
 
   before_action :set_settings_section, only: %i[index new create]
 
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to provider_credentials_path, alert: t("provider_credentials.create.rate_limited") }
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to provider_credentials_path, alert: t("provider_credentials.create.rate_limited"), status: :see_other }
 
   def index
+    flash.keep if turbo_frame_request_id == "provider_credential_modal"
     @provider_credentials = Current.user.provider_credentials.index_by(&:provider)
   end
 
   def new
-    provider = params.fetch(:provider, "deepseek")
+    provider = params[:provider]
     return head :not_found unless ProviderCredential.providers.key?(provider)
 
     @provider_credential = Current.user.provider_credentials.new(provider: provider)
@@ -25,9 +26,9 @@ class ProviderCredentialsController < ApplicationController
     @provider_credential.api_key = attributes[:api_key]
 
     if ProviderCredentials::Save.call(@provider_credential)
-      redirect_to provider_credentials_path, notice: t(".#{@provider_credential.status}")
+      redirect_to provider_credentials_path, notice: t(".#{@provider_credential.status}"), status: :see_other
     else
-      render :new, status: :unprocessable_entity
+      render :new, formats: [:html], status: :unprocessable_entity
     end
   end
 
