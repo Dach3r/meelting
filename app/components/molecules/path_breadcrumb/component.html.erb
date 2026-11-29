@@ -1,12 +1,20 @@
-<%= tag.nav **html_options, "aria-label": t("repositories.code.breadcrumb"), class: class_names("flex min-w-0 flex-wrap items-center font-mono", SIZES.fetch(size), html_options[:class]) do %>
-  <%= link_to repository.slug, helpers.repository_code_path(repository, ref: ref), class: "text-link hover:text-lime-deep dark:hover:text-lime" %>
-  <% segments.each_with_index do |segment, index| %>
-    <span class="text-dashed">/</span>
-    <% if index == segments.size - 1 %>
-      <span class="font-semibold text-ink" aria-current="page"><%= segment %></span>
-    <% else %>
-      <%= link_to segment, segment_path(index), class: "text-muted hover:text-lime-deep dark:hover:text-lime" %>
+<%= tag.nav **html_options, "aria-label": t("repositories.code.breadcrumb"), class: class_names("min-w-0 font-mono", html_options[:class]) do %>
+  <ol class="<%= class_names("inline-flex max-w-full flex-wrap items-stretch overflow-hidden rounded-xl border border-edge bg-surface", SIZES.fetch(size)) %>">
+    <li class="flex border-r border-line last:border-r-0">
+      <%= link_to repository.slug, helpers.repository_code_path(repository, ref: ref), class: "flex items-center px-4 py-2 font-medium text-link hover:bg-raised hover:text-lime-deep dark:hover:text-lime" %>
+    </li>
+    <% segments.each_with_index do |segment, index| %>
+      <% last = index == segments.size - 1 %>
+      <li class="flex border-r border-line last:border-r-0">
+        <% if last %>
+          <span class="flex items-center bg-raised px-4 py-2 font-semibold text-ink">
+            <span aria-current="page"><%= segment %></span>
+            <% if trailing_slash %><span class="text-dashed">/</span><% end %>
+          </span>
+        <% else %>
+          <%= link_to segment, segment_path(index), class: "flex items-center px-4 py-2 text-muted hover:bg-raised hover:text-lime-deep dark:hover:text-lime" %>
+        <% end %>
+      </li>
     <% end %>
-  <% end %>
-  <% if trailing_slash %><span class="text-dashed">/</span><% end %>
+  </ol>
 <% end %>
