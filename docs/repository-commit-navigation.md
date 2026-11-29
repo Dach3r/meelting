@@ -1,6 +1,6 @@
 # Browse a repository at a commit
 
-Open **History** from the repository, a folder, or a file. Select a commit's subject or short SHA to inspect the code at that revision. The history of a folder or file opens the same path when it exists at the selected commit and opens the project root otherwise. The copy button copies the full SHA. Use **Back to** the default branch or the branch selector to leave the snapshot.
+Open **History** from the repository, a folder, or a file. Select a commit's subject or short SHA to open its diff. Select **Browse code** to inspect the repository at that revision. The history of a folder or file opens the same path when it exists at the selected commit and opens the project root otherwise. The copy button copies the full SHA. Use **Back to** the default branch or the branch selector to leave the snapshot.
 
 ## URL and resolution
 
@@ -18,4 +18,4 @@ Meelting applies the same commit-addressed browsing model to its existing explor
 
 ## View changes
 
-Select a commit message in the file table, open **Changes** from a snapshot, or visit `/:username/repositories/:repository_slug/commits/:commit_id/diff`. The unified patch compares the commit with its first parent, including for merge commits. A root commit is compared with an empty tree. Git reports binary changes and detects renames. The page shows up to 512 KiB of patch text and indicates when the output is truncated.
+Select a commit message in the file table, open **Changes** from a snapshot, or visit `/:username/repositories/:repository_slug/commits/:commit_id/diff`. The unified patch compares the commit with its first parent, including for merge commits. A root commit is compared with an empty tree. Use the filterable file index to jump to a collapsible patch. Each patch shows insertion and deletion counts, old and new line numbers, and full-width change highlighting. Git reports binary changes and detects renames. The page shows up to 512 KiB of patch text and indicates when the output is truncated.

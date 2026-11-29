@@ -10,17 +10,60 @@
     <%= link_to t(".browse"), repository_code_path(@repository, ref: @ref), class: "rounded-full border border-line bg-field px-4 py-2 text-sm font-semibold hover:bg-chip" %>
   </header>
 
-  <% if @diff.text.empty? %>
-    <p class="text-sm text-muted"><%= t(".empty") %></p>
-  <% else %>
-    <pre class="overflow-x-auto rounded-[14px] border border-line bg-surface py-3 font-mono text-xs leading-6"><code><% @diff.text.each_line do |line| %><% tone = case line
-      when /\A(?:diff --git|--- |\+\+\+ )/ then "bg-raised font-semibold"
-      when /\A@@/ then "bg-field text-muted"
-      when /\A\+/ then "bg-green-500/10"
-      when /\A-/ then "bg-red-500/10"
-      end %><span class="<%= class_names("block w-max min-w-full px-4", tone) %>"><%= line.chomp %></span><% end %></code></pre>
-  <% end %>
   <% if @diff.truncated %>
-    <p class="text-sm text-muted"><%= t(".truncated") %></p>
+    <p role="status" class="rounded-lg border border-line bg-raised px-4 py-3 text-sm text-muted"><%= t(".truncated") %></p>
+  <% end %>
+
+  <% if @diff.files.empty? %>
+    <% unless @diff.truncated %><p class="text-sm text-muted"><%= t(".empty") %></p><% end %>
+  <% else %>
+    <div class="grid min-w-0 gap-5 lg:grid-cols-[minmax(12rem,16rem)_minmax(0,1fr)]" data-controller="diff-files">
+      <aside class="min-w-0 self-start rounded-[14px] border border-line bg-raised p-3 lg:sticky lg:top-0">
+        <h2 class="px-2 pb-2 text-sm font-semibold"><%= t(".files", count: @diff.files.size) %></h2>
+        <input type="search" aria-label="<%= t(".filter") %>" placeholder="<%= t(".filter") %>" class="w-full rounded-full border border-line bg-field px-3 py-2 text-sm" data-action="input->diff-files#filter">
+        <nav aria-label="<%= t(".files", count: @diff.files.size) %>" class="mt-2 max-h-64 overflow-y-auto lg:max-h-[60vh]">
+          <ul>
+            <% @diff.files.each_with_index do |file, index| %>
+              <li data-diff-files-target="item">
+                <a href="#diff-file-<%= index %>" class="block break-all rounded-lg px-2 py-1.5 font-mono text-xs hover:bg-field" data-action="diff-files#reveal"><%= file.previous_path ? "#{file.previous_path} → " : "" %><%= file.path %></a>
+              </li>
+            <% end %>
+          </ul>
+        </nav>
+        <p hidden data-diff-files-target="empty" class="px-2 py-2 text-xs text-muted"><%= t(".no_matches") %></p>
+      </aside>
+
+      <div class="flex min-w-0 flex-col gap-4">
+        <% @diff.files.each_with_index do |file, index| %>
+          <details id="diff-file-<%= index %>" open class="group min-w-0 scroll-mt-4 overflow-hidden rounded-[14px] border border-line bg-surface">
+            <summary class="flex cursor-pointer list-none items-center gap-3 bg-raised px-4 py-3 [&::-webkit-details-marker]:hidden">
+              <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-4 flex-none -rotate-90 text-muted group-open:rotate-0") %>
+              <span class="min-w-0 flex-1 break-all font-mono text-sm font-semibold"><%= file.previous_path ? "#{file.previous_path} → " : "" %><%= file.path %></span>
+              <% if file.added %>
+                <span class="shrink-0 font-mono text-xs tabular-nums"><span class="text-green-700 dark:text-green-300">+<%= file.added %></span> <span class="text-red-700 dark:text-red-300">−<%= file.removed %></span></span>
+              <% else %>
+                <span class="text-xs text-muted"><%= t(".binary") %></span>
+              <% end %>
+            </summary>
+            <% if file.lines.empty? %>
+              <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t(".patch_unavailable") %></p>
+            <% else %>
+              <div class="overflow-x-auto border-t border-line">
+                <div class="w-max min-w-full font-mono text-xs leading-6">
+                  <% file.lines.each do |line| %>
+                    <% tone = { addition: "bg-[#e6f5e9] dark:bg-[#172d23]", deletion: "bg-[#fbe9e7] dark:bg-[#352126]", hunk: "bg-field text-muted", note: "text-muted" }[line.kind] %>
+                    <div data-diff-line="<%= line.kind %>" class="<%= class_names("grid grid-cols-[3.5rem_3.5rem_minmax(0,1fr)]", tone) %>">
+                      <span data-line-before class="select-none px-2 text-right tabular-nums text-muted"><%= line.before %></span>
+                      <span data-line-after class="select-none border-r border-line px-2 text-right tabular-nums text-muted"><%= line.after %></span>
+                      <pre class="px-3"><code><%= line.text %></code></pre>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </details>
+        <% end %>
+      </div>
+    </div>
   <% end %>
 </section>

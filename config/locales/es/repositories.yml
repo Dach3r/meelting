@@ -110,6 +110,13 @@ es:
         tar_gz: "tar.gz"
     commit_diffs:
       show:
+        files:
+          one: "1 archivo modificado"
+          other: "%{count} archivos modificados"
+        filter: "Filtrar archivos"
+        no_matches: "No hay archivos que coincidan."
+        binary: "Binario"
+        patch_unavailable: "Parche no disponible."
         title: "Cambios"
         browse: "Explorar código"
         empty: "Este commit no tiene cambios en archivos."

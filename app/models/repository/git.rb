@@ -31,7 +31,6 @@ class Repository
     SNAPSHOT_REF = /\Acommit:([0-9a-f]{40}|[0-9a-f]{64})\z/
     REF_PREFIXES = { branch: "refs/heads/", tag: "refs/tags/" }.freeze
     REF_FIELDS = %w[objectname authorname authoremail authordate:unix subject].freeze
-    Diff = Data.define(:text, :truncated)
     DIFF_MAX_BYTES = 512.kilobytes
     ARCHIVE_FORMATS = %w[zip tar.gz].freeze
     ARCHIVE_CHUNK_SIZE = 64.kilobytes
@@ -182,7 +181,7 @@ class Repository
       _, first_parent = git("rev-list", "--parents", "-n", "1", sha).split
       revisions = first_parent ? [first_parent, sha] : ["--root", sha]
       stream("diff-tree", "--no-commit-id", "-r", "-p", "--no-color", "--no-ext-diff", "--no-textconv",
-        "--find-renames", "-l1000", *revisions, "--") do |stdin_, stdout_, process_|
+        "--find-renames", "-l1000", "--numstat", "-z", *revisions, "--") do |stdin_, stdout_, process_|
         stdin_.close
         stdout_.binmode
         patch = stdout_.read(DIFF_MAX_BYTES + 1).to_s
@@ -190,7 +189,7 @@ class Repository
         stdout_.close
         raise Error, "git diff-tree failed" unless process_.value.success? || truncated
 
-        Diff.new(patch.byteslice(0, DIFF_MAX_BYTES).force_encoding(Encoding::UTF_8).scrub, truncated)
+        Repository::Diff.new(patch.byteslice(0, DIFF_MAX_BYTES), truncated: truncated)
       end
     end
 

@@ -109,6 +109,13 @@ en:
         tar_gz: "tar.gz"
     commit_diffs:
       show:
+        files:
+          one: "1 changed file"
+          other: "%{count} changed files"
+        filter: "Filter files"
+        no_matches: "No matching files."
+        binary: "Binary"
+        patch_unavailable: "Patch unavailable."
         title: "Changes"
         browse: "Browse code"
         empty: "This commit has no file changes."
