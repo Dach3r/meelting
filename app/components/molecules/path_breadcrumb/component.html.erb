@@ -1,13 +1,13 @@
 <%= tag.nav **html_options, "aria-label": t("repositories.code.breadcrumb"), class: class_names("min-w-0 font-mono", html_options[:class]) do %>
   <ol class="<%= class_names("inline-flex max-w-full flex-wrap items-stretch overflow-hidden rounded-full border border-edge bg-surface", SIZES.fetch(size)) %>">
     <li class="flex border-r border-line last:border-r-0">
-      <%= link_to repository.slug, helpers.repository_code_path(repository, ref: ref), class: "flex items-center px-4 py-2 font-medium text-lime-deep hover:bg-raised dark:text-lime" %>
+      <%= link_to repository.slug, helpers.repository_code_path(repository, ref: ref), class: "flex items-center px-4 py-2 text-lime-deep hover:bg-raised dark:text-lime" %>
     </li>
     <% segments.each_with_index do |segment, index| %>
       <% last = index == segments.size - 1 %>
       <li class="flex border-r border-line last:border-r-0">
         <% if last %>
-          <span class="flex items-center bg-raised px-4 py-2 font-semibold text-ink">
+          <span class="flex items-center bg-raised px-4 py-2 text-ink">
             <span aria-current="page"><%= segment %></span>
             <% if trailing_slash %><span class="text-dashed">/</span><% end %>
           </span>
