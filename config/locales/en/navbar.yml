@@ -7,12 +7,6 @@ en:
     profile: "Your profile"
     settings: "Settings"
     sign_out: "Sign out"
-    theme: "Theme"
-    theme_switch: "Theme: %{current}. Switch to %{next}"
-    themes:
-      system: "System"
-      light: "Light"
-      dark: "Dark"
     sign_in: "Sign in"
     sign_up: "Sign up"
     search_placeholder: "Search or jump to…"

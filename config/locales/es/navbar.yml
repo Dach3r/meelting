@@ -7,12 +7,6 @@ es:
     profile: "Tu perfil"
     settings: "Configuración"
     sign_out: "Cerrar sesión"
-    theme: "Tema"
-    theme_switch: "Tema: %{current}. Cambiar a %{next}"
-    themes:
-      system: "Sistema"
-      light: "Claro"
-      dark: "Oscuro"
     sign_in: "Iniciar sesión"
     sign_up: "Registrarse"
     search_placeholder: "Buscar o ir a…"

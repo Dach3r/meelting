@@ -27,13 +27,6 @@
       <span class="flex-1"><%= t("navbar.settings") %></span>
       <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 shrink-0 text-forest-muted", "stroke-width": 2) %>
     <% end %>
-    <%= form_with url: theme_path, method: :patch, data: { controller: "theme" } do %>
-      <%= button_tag name: :theme, value: next_theme, class: ITEM_CLASSES, aria: { label: t("navbar.theme_switch", current: theme_name(theme), next: theme_name(next_theme)) }, data: { action: "theme#apply" } do %>
-        <%= render Atoms::Icon::Component.new(name: theme_icon, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
-        <span class="flex-1"><%= t("navbar.theme") %></span>
-        <span class="text-[13px] text-forest-muted"><%= theme_name(theme) %></span>
-      <% end %>
-    <% end %>
     <div class="-mx-2 my-1.5 h-px bg-cream-line"></div>
     <%= button_to session_path, method: :delete, class: SIGN_OUT_CLASSES do %>
       <%= render Atoms::Icon::Component.new(name: :log_out, class: "size-[18px] shrink-0", "stroke-width": 1.9) %>

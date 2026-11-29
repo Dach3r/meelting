@@ -1,8 +1,6 @@
 module Molecules
   module UserMenu
     class Component < ViewComponent::Base
-      THEME_ICONS = { system: :monitor, light: :sun, dark: :moon }.freeze
-
       ROW_CLASSES = "flex h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-sm font-medium".freeze
       ITEM_CLASSES = "#{ROW_CLASSES} text-ink hover:bg-field".freeze
       SIGN_OUT_CLASSES = "#{ROW_CLASSES} text-danger hover:bg-danger-soft".freeze
@@ -18,23 +16,6 @@ module Molecules
 
       def initial
         user.initials.first
-      end
-
-      def theme
-        user.theme.to_sym
-      end
-
-      def next_theme
-        themes = THEME_ICONS.keys
-        themes[(themes.index(theme) + 1) % themes.size]
-      end
-
-      def theme_icon
-        THEME_ICONS.fetch(theme)
-      end
-
-      def theme_name(value)
-        t("navbar.themes.#{value}")
       end
 
       def details_classes
