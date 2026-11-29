@@ -40,7 +40,7 @@
 </nav>
 
 <nav id="sidebar-menu" class="hidden flex-col px-4 pb-6 data-open:flex lg:h-full lg:overflow-x-hidden lg:overflow-y-auto lg:whitespace-nowrap lg:py-[22px] lg:group-data-sidebar-expanded/shell:flex" aria-label="<%= t("sidebar.label") %>" data-sidebar-target="menu">
-  <div class="mb-5 hidden h-[54px] items-center px-[18px] lg:flex">
+  <div class="mb-5 hidden h-[54px] items-center justify-center lg:flex">
     <%= render Molecules::Brand::Component.new(tone: :light) %>
   </div>
   <% if workspace&.placeholder? %>
