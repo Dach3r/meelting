@@ -56,6 +56,26 @@ class Users::RepositoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#no_repositories", "No repository matches “zzz”."
   end
 
+  test "updates the results frame when searching and clearing the query" do
+    headers = { "Turbo-Frame" => "repository_results" }
+
+    get user_repositories_path("alan"), params: { q: "secret" }, headers: headers
+
+    assert_response :success
+    assert_select "turbo-frame#repository_results[target='_top']" do
+      assert_select "#no_repositories", "No repository matches “secret”."
+      assert_select "##{dom_id(repositories(:secret_notes))}", count: 0
+    end
+
+    get user_repositories_path("alan"), params: { q: "" }, headers: headers
+
+    assert_response :success
+    assert_select "turbo-frame#repository_results" do
+      assert_select "##{dom_id(repositories(:public_notes))}"
+      assert_select "#no_repositories", count: 0
+    end
+  end
+
   test "hides archived repositories" do
     repositories(:public_notes).update!(archived_at: Time.current)
     get user_repositories_path("alan")

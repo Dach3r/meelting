@@ -1,28 +1,30 @@
 <% if profile_owner? && @profile_counts.empty? %>
-  <section id="no_repositories" aria-labelledby="no_repositories_title" class="rounded-[20px] border border-line bg-field p-5 sm:p-7">
-    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-      <div class="flex min-w-0 flex-[1_1_22rem] flex-col items-start gap-4 sm:flex-row sm:items-center">
-        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-lime/20 text-on-lime dark:text-lime" aria-hidden="true">
-          <%= render Atoms::Icon::Component.new(name: :folder_plus, class: "size-6", "stroke-width": 1.75) %>
-        </span>
-        <div class="min-w-0">
-          <h2 id="no_repositories_title" class="text-xl leading-tight font-bold"><%= t(".first_repository_title") %></h2>
-          <p class="mt-1.5 max-w-md text-sm leading-relaxed text-muted"><%= t(".first_repository_body") %></p>
+  <%= turbo_frame_tag "repository_results", target: "_top" do %>
+    <section id="no_repositories" aria-labelledby="no_repositories_title" class="rounded-[20px] border border-line bg-field p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <div class="flex min-w-0 flex-[1_1_22rem] flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-lime/20 text-on-lime dark:text-lime" aria-hidden="true">
+            <%= render Atoms::Icon::Component.new(name: :folder_plus, class: "size-6", "stroke-width": 1.75) %>
+          </span>
+          <div class="min-w-0">
+            <h2 id="no_repositories_title" class="text-xl leading-tight font-bold"><%= t(".first_repository_title") %></h2>
+            <p class="mt-1.5 max-w-md text-sm leading-relaxed text-muted"><%= t(".first_repository_body") %></p>
+          </div>
         </div>
+        <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :accent, size: :md, class: "w-full sm:w-auto") do %>
+          <%= t(".first_repository_action") %>
+        <% end %>
       </div>
-      <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :accent, size: :md, class: "w-full sm:w-auto") do %>
-        <%= t(".first_repository_action") %>
-      <% end %>
-    </div>
-  </section>
+    </section>
+  <% end %>
 <% else %>
   <div class="flex flex-col gap-5">
     <div class="flex flex-wrap items-center gap-3">
-      <%= form_with url: user_repositories_path(@profile.username), method: :get, class: "min-w-0 flex-[1_1_260px]", role: "search" do |form| %>
+      <%= form_with url: user_repositories_path(@profile.username), method: :get, class: "min-w-0 flex-[1_1_260px]", role: "search", data: { turbo_frame: "repository_results", controller: "live-search", action: "submit->live-search#cancel" } do |form| %>
         <%= form.label :q, t(".search_label"), class: "sr-only" %>
         <div class="nb-field-shell h-12 pl-1.5">
           <span class="nb-field-shell-icon size-9"><%= render Atoms::Icon::Component.new(name: :search, class: "size-4", "stroke-width": 2) %></span>
-          <%= form.search_field :q, value: @query, placeholder: t(".search_placeholder"), autocomplete: "off", class: "nb-field-shell-input text-[15px]" %>
+          <%= form.search_field :q, value: @query, placeholder: t(".search_placeholder"), autocomplete: "off", data: { action: "input->live-search#schedule" }, class: "nb-field-shell-input text-[15px]" %>
         </div>
       <% end %>
       <% if profile_owner? %>
@@ -30,16 +32,18 @@
       <% end %>
     </div>
 
-    <% if @repositories.empty? %>
-      <p class="border-t border-line pt-6 text-muted" id="no_repositories">
-        <% if @query.present? %><%= t(".no_match", query: @query) %><% else %><%= t("users.empty.other", username: @profile.username) %><% end %>
-      </p>
-    <% else %>
-      <ul class="m-0 flex list-none flex-col border-t border-line p-0">
-        <% @repositories.each do |repository| %>
-          <%= render Molecules::RepositorySummary::Component.new(repository: repository, href: repository_path(@profile.username, repository.slug)) %>
-        <% end %>
-      </ul>
+    <%= turbo_frame_tag "repository_results", target: "_top", aria: { live: "polite" } do %>
+      <% if @repositories.empty? %>
+        <p class="border-t border-line pt-6 text-muted" id="no_repositories">
+          <% if @query.present? %><%= t(".no_match", query: @query) %><% else %><%= t("users.empty.other", username: @profile.username) %><% end %>
+        </p>
+      <% else %>
+        <ul class="m-0 flex list-none flex-col border-t border-line p-0">
+          <% @repositories.each do |repository| %>
+            <%= render Molecules::RepositorySummary::Component.new(repository: repository, href: repository_path(@profile.username, repository.slug)) %>
+          <% end %>
+        </ul>
+      <% end %>
     <% end %>
   </div>
 <% end %>
