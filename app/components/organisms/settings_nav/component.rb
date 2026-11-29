@@ -1,19 +1,20 @@
 module Organisms
   module SettingsNav
     class Component < ViewComponent::Base
-      LABEL_KEYS = {
-        "profile" => "settings.nav.profile",
-        "access_tokens" => "placeholders.settings.access_tokens",
-        "model_keys" => "placeholders.settings.model_keys",
-        "preferences" => "settings.nav.preferences"
+      SECTIONS = {
+        "profile" => { label_key: "settings.nav.profile", icon: :user }.freeze,
+        "access_tokens" => { label_key: "placeholders.settings.access_tokens", icon: :key_round }.freeze,
+        "model_keys" => { label_key: "placeholders.settings.model_keys", icon: :bot }.freeze,
+        "preferences" => { label_key: "settings.nav.preferences", icon: :sliders_horizontal }.freeze
       }.freeze
+      DEFAULT_SECTION = { label_key: "placeholders.settings.title", icon: :settings_2 }.freeze
 
       def initialize(section:)
         @section = section.to_s
       end
 
-      def current_label_key
-        LABEL_KEYS.fetch(section, "placeholders.settings.title")
+      def current_section
+        SECTIONS.fetch(section, DEFAULT_SECTION)
       end
 
       private
@@ -22,15 +23,16 @@ module Organisms
 
       def items
         [
-          item("profile", helpers.settings_path, :user),
-          item("access_tokens", helpers.access_tokens_path, :key_round),
-          item("model_keys", helpers.provider_credentials_path, :bot),
-          item("preferences", helpers.settings_section_path("preferences"), :sliders_horizontal)
+          item("profile", helpers.settings_path),
+          item("access_tokens", helpers.access_tokens_path),
+          item("model_keys", helpers.provider_credentials_path),
+          item("preferences", helpers.settings_section_path("preferences"))
         ]
       end
 
-      def item(key, href, icon)
-        { label: t(LABEL_KEYS.fetch(key)), href: href, icon: icon, current: key == section }
+      def item(key, href)
+        details = SECTIONS.fetch(key)
+        { label: t(details[:label_key]), href: href, icon: details[:icon], current: key == section }
       end
     end
   end

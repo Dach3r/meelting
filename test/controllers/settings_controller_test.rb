@@ -47,9 +47,11 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
       get path
 
       assert_response :success
-      active_label = css_select("main nav a[aria-current=page]").sole.text.strip
-      assert_select "main h1", text: active_label, count: 1
+      active_link = css_select("main nav a[aria-current=page]").sole
+      assert_select "main h1", text: active_link.text.strip, count: 1
       assert_select "main h1", count: 1
+      assert_select "main > header p", count: 0
+      assert_equal active_link.at_css("svg").inner_html, css_select("main > header svg").sole.inner_html
     end
   end
 
