@@ -146,12 +146,12 @@ class Repository::GitTest < ActiveSupport::TestCase
     end
   end
 
-  test "splits a conventional commit subject and drops a leading gitmoji" do
+  test "splits a conventional commit subject and preserves a leading gitmoji" do
     commit = ->(subject_) { Repository::Git::Commit.new("a" * 40, "Ada", "ada@example.com", Time.current, subject_) }
 
-    assert_equal ["feat(repositories):", "show a breadcrumb"], commit.("✨ feat(repositories): show a breadcrumb").subject_parts
-    assert_equal ["style(theme):", "switch palette"], commit.("💄 style(theme): switch palette").subject_parts
-    assert_equal ["fix!:", "break things"], commit.(":bug: fix!: break things").subject_parts
-    assert_equal [nil, "Initial commit"], commit.("Initial commit").subject_parts
+    assert_equal ["✨", "feat(repositories):", "show a breadcrumb"], commit.("✨ feat(repositories): show a breadcrumb").subject_parts
+    assert_equal ["💄", "style(theme):", "switch palette"], commit.("💄 style(theme): switch palette").subject_parts
+    assert_equal [":bug:", "fix!:", "break things"], commit.(":bug: fix!: break things").subject_parts
+    assert_equal [nil, nil, "Initial commit"], commit.("Initial commit").subject_parts
   end
 end

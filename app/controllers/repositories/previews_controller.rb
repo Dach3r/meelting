@@ -25,8 +25,8 @@ module Repositories
     def commit_payload(commit)
       return unless commit
 
-      type, description = commit.subject_parts
-      { type: type, description: description }
+      gitmoji, type, description = commit.subject_parts
+      { gitmoji: gitmoji, type: type, description: description }
     end
   end
 end

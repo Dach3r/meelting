@@ -216,11 +216,11 @@ export default class extends Controller {
     if (!path) return;
 
     if (data?.commit) {
-      const { type, description } = data.commit;
+      const { gitmoji, type, description } = data.commit;
       this.previewCommitTarget.append(`${this.lastChangeValue} `);
       const text = document.createElement("span");
       text.className = "font-mono text-ink";
-      text.textContent = [type, description].filter(Boolean).join(" ");
+      text.textContent = [gitmoji, type, description].filter(Boolean).join(" ");
       this.previewCommitTarget.append(text);
     }
 

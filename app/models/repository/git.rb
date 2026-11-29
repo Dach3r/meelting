@@ -12,16 +12,13 @@ class Repository
         sha.first(7)
       end
 
-      # [type, description] of a Conventional Commits subject, without a leading gitmoji;
-      # type is nil when the subject has none.
+      # [gitmoji, type, description] of a Conventional Commits subject.
       def subject_parts
-        text = subject.sub(LEADING_EMOJI, "")
-        match = text.match(CONVENTIONAL_SUBJECT)
-        match ? [match[:type], match[:description]] : [nil, text]
+        match = subject.match(CONVENTIONAL_SUBJECT)
+        match ? [match[:gitmoji], match[:type], match[:description]] : [nil, nil, subject]
       end
     end
-    LEADING_EMOJI = /\A(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+|:[a-z0-9_+-]+:)\s+/
-    CONVENTIONAL_SUBJECT = /\A(?<type>[a-z]+(?:\([^)]*\))?!?:)\s+(?<description>.+)\z/
+    CONVENTIONAL_SUBJECT = /\A(?:(?<gitmoji>[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}\u{200D}]+|:[a-z0-9_+-]+:)\s+)?(?<type>[a-z]+(?:\([^)]*\))?!?:)\s+(?<description>.+)\z/
 
     Ref = Data.define(:name, :kind, :commit) do
       def tag?

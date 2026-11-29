@@ -1,6 +1,6 @@
 module Molecules
   module CommitSubject
-    # A commit subject with its Conventional Commits type set apart and any gitmoji dropped.
+    # A commit subject with its Conventional Commits type set apart.
     class Component < ViewComponent::Base
       def initialize(commit:, **html_options)
         @commit = commit
@@ -8,9 +8,9 @@ module Molecules
       end
 
       def call
-        type, description = @commit.subject_parts
+        gitmoji, type, description = @commit.subject_parts
         tag.span(**@html_options) do
-          safe_join([(tag.span(type, class: "font-mono text-[12.5px] text-forest-muted") if type), description].compact, " ")
+          safe_join([gitmoji, (tag.span(type, class: "font-mono text-[12.5px] text-forest-muted") if type), description].compact, " ")
         end
       end
     end
