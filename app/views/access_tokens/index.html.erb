@@ -1,9 +1,9 @@
 <% content_for :title, t(".title") %>
 
 <% content_for :settings_header_action do %>
-  <%= render Atoms::LinkButton::Component.new(href: new_access_token_path, variant: :primary, size: :md) do %>
+  <%= render Atoms::LinkButton::Component.new(href: new_access_token_path, variant: :primary, size: :md, class: "@max-lg:w-11 @max-lg:px-0", title: t(".new")) do %>
     <%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %>
-    <%= t(".new") %>
+    <span class="sr-only @lg:not-sr-only"><%= t(".new") %></span>
   <% end %>
 <% end %>
 

@@ -3,15 +3,15 @@
 <% content_for :content do %>
   <% settings_nav = Organisms::SettingsNav::Component.new(section: @section) %>
   <% current_section = settings_nav.current_section %>
-  <header class="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-line bg-raised px-6 py-6 sm:px-9 lg:col-start-2 lg:row-start-1 lg:bg-ink/[0.03] lg:px-8">
-    <div class="flex min-w-0 items-center gap-4">
+  <header class="@container flex shrink-0 items-center gap-4 border-b border-line bg-raised px-6 py-6 sm:px-9 lg:col-start-2 lg:row-start-1 lg:bg-ink/[0.03] lg:px-8">
+    <div class="flex min-h-11 min-w-0 flex-1 items-center gap-4">
       <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-xl bg-selected-chip text-on-selected-chip">
         <%= render Atoms::Icon::Component.new(name: current_section[:icon], class: "size-5") %>
       </span>
-      <h1 id="settings-title" class="text-[28px] leading-tight font-bold tracking-tight"><%= t(current_section[:label_key]) %></h1>
+      <h1 id="settings-title" class="line-clamp-2 text-xl leading-5 font-bold tracking-tight @lg:truncate @lg:text-[28px] @lg:leading-tight"><%= t(current_section[:label_key]) %></h1>
     </div>
     <% if content_for?(:settings_header_action) %>
-      <div class="ml-auto shrink-0"><%= yield :settings_header_action %></div>
+      <div class="flex shrink-0 items-center"><%= yield :settings_header_action %></div>
     <% end %>
   </header>
 
