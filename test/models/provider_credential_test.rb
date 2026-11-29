@@ -7,7 +7,10 @@ class ProviderCredentialTest < ActiveSupport::TestCase
     assert credential.deepseek?
     assert credential.status_unverified?
     assert_equal "sk-secret", credential.reload.api_key
-    assert_not_includes ProviderCredential.connection.select_value("SELECT api_key FROM provider_credentials WHERE id = #{credential.id}"), "sk-secret"
+    encrypted_key = ProviderCredential.with_connection do |connection|
+      connection.select_value("SELECT api_key FROM provider_credentials WHERE id = #{connection.quote(credential.id)}")
+    end
+    assert_not_includes encrypted_key, "sk-secret"
   end
 
   test "requires an api key and one credential per provider" do

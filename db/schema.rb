@@ -10,25 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_004328) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "uuid-ossp"
 
-  create_table "access_tokens", force: :cascade do |t|
+  create_table "access_tokens", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "token_digest", null: false
     t.string "scopes", default: [], null: false, array: true
     t.datetime "last_used_at"
     t.datetime "expires_at"
     t.datetime "revoked_at"
-    t.bigint "user_id", null: false
+    t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_access_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_access_tokens_on_user_id"
   end
 
-  create_table "licenses", force: :cascade do |t|
+  create_table "licenses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
     t.string "status", default: "active", null: false
@@ -39,13 +40,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
     t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'inactive'::character varying]::text[])", name: "licenses_status_check"
   end
 
-  create_table "provider_credentials", force: :cascade do |t|
+  create_table "provider_credentials", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "status", default: "unverified", null: false
     t.string "provider", null: false
     t.string "last_error"
     t.text "api_key", null: false
     t.datetime "validated_at"
-    t.bigint "user_id", null: false
+    t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "provider"], name: "index_provider_credentials_on_user_id_and_provider", unique: true
@@ -53,7 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
     t.check_constraint "status::text = ANY (ARRAY['unverified'::character varying, 'valid'::character varying, 'invalid'::character varying]::text[])", name: "provider_credentials_status_check"
   end
 
-  create_table "repositories", force: :cascade do |t|
+  create_table "repositories", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
     t.string "description", limit: 350
@@ -61,8 +62,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
     t.string "default_branch", default: "main", null: false
     t.datetime "archived_at"
     t.datetime "pushed_at"
-    t.bigint "license_id"
-    t.bigint "user_id", null: false
+    t.uuid "license_id"
+    t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["license_id"], name: "index_repositories_on_license_id"
@@ -71,16 +72,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
     t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "repositories_visibility_check"
   end
 
-  create_table "sessions", force: :cascade do |t|
+  create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "ip_address"
     t.string "user_agent"
-    t.bigint "user_id", null: false
+    t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
-  create_table "users", force: :cascade do |t|
+  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "first_name", null: false
     t.string "last_name", null: false
     t.string "username", null: false
