@@ -28,7 +28,7 @@
         </div>
       <% end %>
       <% if profile_owner? %>
-        <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :primary, size: :md, class: "h-12") do %><%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %><%= t(".new") %><% end %>
+        <%= render Atoms::LinkButton::Component.new(href: new_repository_path, variant: :primary, size: :md, class: "h-12 border border-line") do %><%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %><%= t(".new") %><% end %>
       <% end %>
     </div>
 
