@@ -9,15 +9,15 @@
 
   <div class="absolute top-full left-0 z-20 mt-2 flex h-[min(360px,70vh)] w-[min(580px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border border-line bg-surface shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="dialog" aria-label="<%= t("repositories.branch_menu.title") %>">
     <div class="flex w-full min-w-0 flex-col gap-2 p-2 sm:w-[256px] sm:flex-none">
-      <div class="grid grid-cols-2 gap-0.5 rounded-[10px] bg-raised p-0.5" role="tablist">
+      <div class="grid grid-cols-2 gap-0.5 rounded-full bg-raised p-0.5" role="tablist">
         <% KINDS.each do |kind| %>
-          <button type="button" role="tab" class="flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-muted hover:text-ink aria-selected:bg-chip aria-selected:text-ink" aria-selected="<%= kind == current_kind %>" data-branch-menu-target="tab" data-kind="<%= kind %>" data-action="branch-menu#showTab" data-branch-menu-kind-param="<%= kind %>">
+          <button type="button" role="tab" class="flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-muted hover:text-ink aria-selected:bg-chip aria-selected:text-ink" aria-selected="<%= kind == current_kind %>" data-branch-menu-target="tab" data-kind="<%= kind %>" data-action="branch-menu#showTab" data-branch-menu-kind-param="<%= kind %>">
             <%= t("repositories.branch_menu.tabs.#{kind}") %><span class="text-[11px] font-medium text-muted"><%= count(kind) %></span>
           </button>
         <% end %>
       </div>
 
-      <label class="flex h-9 flex-none items-center gap-2 rounded-[10px] border border-edge px-3 text-muted focus-within:border-lime">
+      <label class="flex h-9 flex-none items-center gap-2 rounded-full border border-edge pr-3.5 pl-3 text-muted focus-within:border-lime">
         <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
         <input type="text" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="branch_menu_options"
                aria-label="<%= t("repositories.branch_menu.search.#{current_kind}") %>" placeholder="<%= t("repositories.branch_menu.search.#{current_kind}") %>"
@@ -49,8 +49,8 @@
           <%= form_with url: helpers.repository_branches_path(repository.user.username, repository.slug), scope: :branch, id: "branch_create_form", class: "contents", data: { branch_menu_target: "form" } do |form_| %>
             <%= form_.hidden_field :from, value: current %>
             <%= form_.hidden_field :name, value: "", data: { branch_menu_target: "nameField" } %>
-            <button type="submit" hidden class="flex h-9 flex-none cursor-pointer items-center gap-2.5 rounded-[10px] px-1.5 text-left text-[13px] data-active:bg-field" data-branch-menu-target="createOption" data-action="mouseenter->branch-menu#preview focus->branch-menu#preview">
-              <span class="grid size-6 flex-none place-items-center rounded-md text-lime-deep ring-[1.5px] ring-lime ring-inset dark:text-lime">
+            <button type="submit" hidden class="flex h-9 flex-none cursor-pointer items-center gap-2.5 rounded-full px-1.5 text-left text-[13px] data-active:bg-field" data-branch-menu-target="createOption" data-action="mouseenter->branch-menu#preview focus->branch-menu#preview">
+              <span class="grid size-6 flex-none place-items-center rounded-full text-lime-deep ring-[1.5px] ring-lime ring-inset dark:text-lime">
                 <%= render Atoms::Icon::Component.new(name: :plus, class: "size-3.5", "stroke-width": 2.4) %>
               </span>
               <span class="min-w-0 flex-1 truncate"><%= t("repositories.branch_menu.create.option_html", name: tag.b("", class: "font-mono font-semibold", data: { branch_menu_target: "createName" })) %></span>

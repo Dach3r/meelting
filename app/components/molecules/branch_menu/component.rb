@@ -39,12 +39,12 @@ module Molecules
       end
 
       def row_classes(ref)
-        base = "flex h-9 flex-none items-center gap-2.5 rounded-[10px] pr-2.5 pl-1.5 text-[13px] outline-none"
+        base = "flex h-9 flex-none items-center gap-2.5 rounded-full pr-3 pl-1.5 text-[13px] outline-none"
         selected?(ref) ? "#{base} bg-lime font-semibold text-on-lime" : "#{base} data-active:bg-field"
       end
 
       def icon_classes(ref)
-        base = "grid size-6 flex-none place-items-center rounded-md"
+        base = "grid size-6 flex-none place-items-center rounded-full"
         selected?(ref) ? "#{base} bg-on-lime text-lime" : "#{base} bg-raised text-muted"
       end
     end
