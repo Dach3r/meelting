@@ -21,8 +21,8 @@
     <legend class="text-[15px] font-bold"><%= AccessToken.human_attribute_name(:scopes) %></legend>
     <% AccessToken::SCOPES.each do |scope| %>
       <div class="mt-3 flex items-center gap-2.5">
-        <%= check_box_tag "access_token[scopes][]", scope, @access_token.scopes.include?(scope), id: "access_token_scopes_#{scope}", class: "size-[18px] accent-forest dark:accent-lime" %>
-        <%= label_tag "access_token_scopes_#{scope}", t("access_tokens.scopes.#{scope}"), class: "text-base" %>
+        <%= check_box_tag "access_token[scopes][]", scope, @access_token.scopes.include?(scope), id: "access_token_scopes_#{scope}", class: "nb-checkbox" %>
+        <%= label_tag "access_token_scopes_#{scope}", t("access_tokens.scopes.#{scope}"), class: "cursor-pointer text-base" %>
       </div>
     <% end %>
   </fieldset>

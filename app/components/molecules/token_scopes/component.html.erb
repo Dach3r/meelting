@@ -4,7 +4,7 @@
   <div class="flex flex-col gap-1">
     <% AccessToken::SCOPES.each do |scope| %>
       <label for="<%= field_id(scope) %>" class="flex w-full cursor-pointer items-center gap-3 rounded-lg py-1.5 text-[15px] text-ink">
-        <%= check_box_tag "access_token[scopes][]", scope, access_token.scopes.include?(scope), id: field_id(scope), class: "size-[18px] shrink-0 cursor-pointer accent-forest dark:accent-lime" %>
+        <%= check_box_tag "access_token[scopes][]", scope, access_token.scopes.include?(scope), id: field_id(scope), class: "nb-checkbox" %>
         <%= t("access_tokens.scopes.#{scope}") %>
       </label>
     <% end %>
