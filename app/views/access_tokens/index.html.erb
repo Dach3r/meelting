@@ -6,10 +6,6 @@
 <% end %>
 
 <div class="flex w-full max-w-[760px] flex-col gap-6">
-  <% if notice = flash[:notice] %>
-    <%= render Molecules::Notice::Component.new(tone: :notice, id: "notice") do %><%= notice %><% end %>
-  <% end %>
-
   <% if @plain_token %>
     <div class="rounded-xl border-2 border-ink bg-lime-soft p-4 dark:border-forest dark:text-forest" id="plain_token">
       <p class="font-bold"><%= t(".copy_now") %></p>

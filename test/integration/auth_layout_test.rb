@@ -10,11 +10,17 @@ class AuthLayoutTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "flash messages render inside the layout" do
+  test "a sign in error appears in a dismissible toast" do
     post session_path, params: { username: "nobody", password: "wrong" }
     follow_redirect!
 
-    assert_select "#alert[role=alert]"
+    assert_select "body > #flash_toasts[data-turbo-temporary]" do
+      assert_select "#alert[role=alert]", text: "Try another username or password."
+      assert_select "button[data-action='toast#dismiss'][aria-label]"
+    end
+
+    get new_session_path
+    assert_select "#flash_toasts", count: 0
   end
 
   test "sign in page sets its own title" do

@@ -25,6 +25,7 @@
         <%= content_for?(:content) ? yield(:content) : yield %>
       </main>
     </div>
+    <%= render "shared/flash_toasts" %>
   </body>
 <% else %>
   <body class="flex min-h-svh flex-col bg-canvas px-5 pb-5 text-ink">
@@ -32,6 +33,7 @@
     <main class="<%= content_for(:main_class) || "flex w-full pb-16 pl-5 pr-2" %>">
       <%= content_for?(:content) ? yield(:content) : yield %>
     </main>
+    <%= render "shared/flash_toasts" %>
   </body>
 <% end %>
 </html>

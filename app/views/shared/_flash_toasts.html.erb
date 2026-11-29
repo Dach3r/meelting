@@ -1,0 +1,14 @@
+<% if flash[:alert].present? || flash[:notice].present? %>
+  <div id="flash_toasts" class="pointer-events-none fixed inset-x-4 bottom-4 z-50 grid gap-2 sm:left-auto sm:w-96" data-turbo-temporary>
+    <% { alert: "border-danger-soft bg-danger-soft text-danger", notice: "border-lime-soft bg-lime-soft text-forest" }.each do |tone, colors| %>
+      <% if (message = flash[tone]).present? %>
+        <div class="pointer-events-auto flex items-start gap-3 rounded-xl border py-3 pr-2 pl-4 shadow-lg <%= colors %>" data-controller="toast">
+          <p id="<%= tone %>" role="<%= tone == :alert ? "alert" : "status" %>" class="min-w-0 flex-1 break-words py-1 text-sm font-semibold"><%= message %></p>
+          <button type="button" class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2" aria-label="<%= t("toasts.dismiss") %>" data-toast-target="dismissButton" data-action="toast#dismiss" hidden>
+            <%= render Atoms::Icon::Component.new(name: :x, class: "size-4", "aria-hidden": true) %>
+          </button>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

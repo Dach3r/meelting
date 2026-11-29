@@ -6,14 +6,6 @@
     <section class="grid gap-7 rounded-[28px] border border-line bg-surface p-6 sm:p-10">
       <%= render Molecules::AuthHeading::Component.new(title: yield(:heading).presence || yield(:title), title_dim: yield(:heading_dim).presence) %>
 
-      <% if flash[:alert] %>
-        <%= render Molecules::Notice::Component.new(tone: :alert, id: "alert") do %><%= flash[:alert] %><% end %>
-      <% end %>
-
-      <% if flash[:notice] %>
-        <%= render Molecules::Notice::Component.new(tone: :notice, id: "notice") do %><%= flash[:notice] %><% end %>
-      <% end %>
-
       <%= yield %>
     </section>
   </div>
