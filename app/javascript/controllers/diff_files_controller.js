@@ -47,6 +47,6 @@ export default class extends Controller {
 
   reveal(event) {
     const file = document.getElementById(event.currentTarget.hash.slice(1));
-    if (file) file.querySelector(":scope > details").open = true;
+    if (file) file.querySelector(".diff-panel-toggle").open = true;
   }
 }

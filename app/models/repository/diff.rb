@@ -2,6 +2,10 @@ class Repository
   class Diff
     Line = Data.define(:kind, :before, :after, :text)
     FileChange = Data.define(:path, :previous_path, :added, :removed, :lines) do
+      def anchor_id
+        "diff-#{Digest::SHA256.hexdigest(path)}"
+      end
+
       def markdown?
         Repository::Blob::MARKDOWN_EXTENSIONS.include?(File.extname(path).downcase)
       end
@@ -25,13 +29,13 @@ class Repository
 
     def file_tree
       root = { folders: {}, files: [] }
-      files.each_with_index do |file, index|
+      files.each do |file|
         segments = file.path.split("/")
         name = segments.pop
         directory = segments.reduce(root) do |node, folder|
           node[:folders][folder] ||= { folders: {}, files: [] }
         end
-        directory[:files] << [name, file, index]
+        directory[:files] << [name, file]
       end
       root
     end

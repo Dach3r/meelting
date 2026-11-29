@@ -1,8 +1,8 @@
-<% actions_path = ->(mode) { repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, file: index, mode: mode, anchor: "diff-file-#{index}") } %>
-<% patch_path = repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, anchor: "diff-file-#{index}") %>
-<% button_class = "grid size-9 flex-none place-items-center rounded-full text-muted hover:bg-field hover:text-ink focus-visible:ring-2 focus-visible:ring-ring" %>
-<div class="relative z-10 flex flex-none items-center gap-1">
-  <%= render Atoms::CopyButton::Component.new(text: file.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied")) %>
+<% actions_path = ->(mode) { repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, file: index, mode: mode, anchor: file.anchor_id) } %>
+<% patch_path = repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, anchor: file.anchor_id) %>
+<% button_class = "grid size-8 flex-none place-items-center rounded-full text-muted hover:bg-field hover:text-ink focus-visible:ring-2 focus-visible:ring-ring" %>
+<div class="relative z-10 flex flex-none items-center gap-0.5 border-l border-line pl-2">
+  <%= render Atoms::CopyButton::Component.new(text: file.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), class: "[&>button]:size-8") %>
   <% if file.text_patch? %>
     <% context_label = t("repositories.commit_diffs.show.#{mode == 'context' ? 'less_context' : 'more_context'}") %>
     <%= link_to mode == "context" ? patch_path : actions_path.call("context"), class: button_class, title: context_label, aria: { label: context_label }, data: { turbo_prefetch: false } do %>

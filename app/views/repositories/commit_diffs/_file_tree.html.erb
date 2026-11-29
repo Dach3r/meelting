@@ -13,9 +13,9 @@
       </details>
     </li>
   <% end %>
-  <% node[:files].sort_by(&:first).each do |name, file, index| %>
+  <% node[:files].sort_by(&:first).each do |name, file| %>
     <li data-diff-files-target="item" data-path="<%= file.path %>" data-previous-path="<%= file.previous_path %>">
-      <a href="#diff-file-<%= index %>" title="<%= file.previous_path ? "#{file.previous_path} → #{file.path}" : file.path %>" class="flex h-8 min-w-0 items-center gap-2 rounded-[10px] pr-2 hover:text-lime-deep dark:hover:text-lime" data-action="diff-files#reveal">
+      <a href="#<%= file.anchor_id %>" title="<%= file.previous_path ? "#{file.previous_path} → #{file.path}" : file.path %>" class="flex h-8 min-w-0 items-center gap-2 rounded-[10px] pr-2 hover:text-lime-deep dark:hover:text-lime" data-action="diff-files#reveal">
         <span class="size-5 flex-none"></span>
         <%= render Atoms::Icon::Component.new(name: :file, class: "size-4 flex-none text-forest-muted", "stroke-width": 2) %>
         <span class="truncate"><%= name %></span>

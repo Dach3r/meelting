@@ -40,20 +40,28 @@
     <% @diff.files.each_with_index do |file, index| %>
       <% mode = (index == @selected_index ? @mode : nil) %>
       <% lines = (mode == "context" ? @expanded.files.find { |change| change.path == file.path }&.lines : file.lines) || [] %>
-      <article id="diff-file-<%= index %>" class="relative min-w-0 scroll-mt-4 rounded-[14px] border border-line bg-surface has-[details[data-controller=dropdown][open]]:z-20">
-        <div class="flex justify-end rounded-t-[13px] bg-raised px-2 py-1 sm:absolute sm:right-1 sm:top-1 sm:bg-transparent sm:p-0">
-          <%= render "file_actions", file: file, index: index, mode: mode %>
-        </div>
-        <details open class="group min-w-0">
-          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-t-[13px] bg-raised px-4 py-3 sm:pr-60 [&::-webkit-details-marker]:hidden">
-            <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-4 flex-none -rotate-90 text-muted group-open:rotate-0") %>
-            <span class="min-w-0 flex-1 break-all font-mono text-sm font-semibold"><%= file.previous_path ? "#{file.previous_path} → " : "" %><%= file.path %></span>
+      <% anchor = file.anchor_id %>
+      <article id="<%= anchor %>" class="group/panel relative min-w-0 scroll-mt-4 rounded-[14px] border border-line bg-surface has-[details[data-controller=dropdown][open]]:z-20">
+        <header class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[13px] bg-raised px-3 py-1.5 group-has-[.diff-panel-toggle[open]]/panel:rounded-b-none">
+          <details open class="diff-panel-toggle group/toggle min-w-0 flex-[1_1_10rem]">
+            <summary class="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-lg px-1 text-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden" aria-controls="<%= anchor %>-content" title="<%= file.path %>">
+              <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 flex-none transition-transform group-open/toggle:rotate-90") %>
+              <span class="min-w-0 truncate font-mono text-sm font-semibold text-ink"><%= file.previous_path ? "#{file.previous_path} → " : "" %><%= file.path %></span>
+            </summary>
+          </details>
+          <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
             <% if file.added %>
-              <span class="shrink-0 font-mono text-xs tabular-nums"><span class="text-green-700 dark:text-green-300">+<%= file.added %></span> <span class="text-red-700 dark:text-red-300">−<%= file.removed %></span></span>
+              <span class="inline-flex gap-2 rounded-full border border-line bg-surface px-2.5 py-1 font-mono text-xs tabular-nums">
+                <span class="text-green-700 dark:text-green-300">+<%= file.added %></span>
+                <span class="text-red-700 dark:text-red-300">−<%= file.removed %></span>
+              </span>
             <% else %>
-              <span class="text-xs text-muted"><%= t(".binary") %></span>
+              <span class="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-muted"><%= t(".binary") %></span>
             <% end %>
-          </summary>
+            <%= render "file_actions", file: file, index: index, mode: mode %>
+          </div>
+        </header>
+        <div id="<%= anchor %>-content" class="hidden group-has-[.diff-panel-toggle[open]]/panel:block">
           <% if mode == "ask" %>
             <div class="border-t border-line px-4 py-3">
               <p class="mb-2 text-sm text-muted"><%= t(".ask_description") %></p>
@@ -89,7 +97,7 @@
           <% if mode == "context" && @expanded.truncated %>
             <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t(".truncated") %></p>
           <% end %>
-        </details>
+        </div>
       </article>
     <% end %>
   </section>

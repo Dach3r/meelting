@@ -18,6 +18,8 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       assert_select "[data-entry='app'] a[href=?]", diff_path, /Update file/
       assert_select "[data-entry='README.md'] a[href=?]", repository_commit_diff_path("ada", "meelting", first), /Initial commit/
 
+      anchor = "diff-#{Digest::SHA256.hexdigest("app/a.rb")}"
+
       get snapshot_path
       assert_select "a[href=?]", diff_path
       get diff_path
@@ -25,9 +27,11 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", snapshot_path
       assert_select "nav li[data-diff-files-target=folder] details[open]" do
         assert_select "summary", "app"
-        assert_select "a[href='#diff-file-0'][title='app/a.rb']", "a.rb"
+        assert_select "a[href='##{anchor}'][title='app/a.rb']", "a.rb"
       end
-      assert_select "#diff-file-0 > details[open] > summary", /app\/a.rb.*\+1.*−1/m
+      assert_select "##{anchor} header details[open] > summary[aria-controls=#{anchor}-content]", "app/a.rb"
+      assert_select "##{anchor} header", /\+1.*−1/m
+      assert_select "##{anchor} a[href$='##{anchor}']"
       assert_select "[data-diff-line=deletion] [data-line-before]", "1"
       assert_select "[data-diff-line=addition] [data-line-after]", "1"
       assert_select "pre code", /-old/
