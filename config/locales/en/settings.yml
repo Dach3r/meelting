@@ -1,6 +1,6 @@
 en:
-  profiles:
-    edit:
+  settings:
+    profile:
       title: "Edit profile"
       bio_placeholder: "Tell others who you are"
       no_country: "No country selected"

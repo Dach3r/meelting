@@ -1,6 +1,6 @@
 es:
-  profiles:
-    edit:
+  settings:
+    profile:
       title: "Editar perfil"
       bio_placeholder: "Cuéntale a otros quién eres"
       no_country: "Sin país seleccionado"

@@ -1,16 +1,16 @@
 require "test_helper"
 
-class ProfilesControllerTest < ActionDispatch::IntegrationTest
+class SettingsControllerTest < ActionDispatch::IntegrationTest
   setup { @user = users(:one) }
 
   test "requires authentication" do
-    get edit_profile_path
+    get settings_path
     assert_redirected_to new_session_path
   end
 
-  test "edit shows the current user's fields" do
+  test "settings shows the current user's fields" do
     sign_in_as @user
-    get edit_profile_path
+    get settings_path
 
     assert_response :success
     assert_select "#user_first_name[value=?]", "Ada"
@@ -18,11 +18,11 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "select#user_country_id option[value=?]", countries(:colombia).id, text: "Colombia"
   end
 
-  test "update saves the profile and returns to it" do
+  test "update saves the profile and returns to settings" do
     sign_in_as @user
-    patch profile_path, params: { user: { first_name: "Augusta", bio: "  Poetical science ", country_id: countries(:colombia).id, username: "hacked" } }
+    patch settings_path, params: { user: { first_name: "Augusta", bio: "  Poetical science ", country_id: countries(:colombia).id, username: "hacked" } }
 
-    assert_redirected_to user_path("ada")
+    assert_redirected_to settings_path(anchor: "profile")
     @user.reload
     assert_equal "Augusta", @user.first_name
     assert_equal "Poetical science", @user.bio
@@ -32,7 +32,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
 
   test "update with invalid data re-renders the form" do
     sign_in_as @user
-    patch profile_path, params: { user: { first_name: "", bio: "x" * 161 } }
+    patch settings_path, params: { user: { first_name: "", bio: "x" * 161 } }
 
     assert_response :unprocessable_entity
     assert_select "#error_explanation li", 2
@@ -42,16 +42,16 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     @user.update!(country: countries(:colombia))
     sign_in_as @user
 
-    patch profile_path, params: { user: { country_id: "" } }
+    patch settings_path, params: { user: { country_id: "" } }
 
-    assert_redirected_to user_path("ada")
+    assert_redirected_to settings_path(anchor: "profile")
     assert_nil @user.reload.country
   end
 
   test "update rejects a country outside the catalog" do
     sign_in_as @user
 
-    patch profile_path, params: { user: { country_id: SecureRandom.uuid } }
+    patch settings_path, params: { user: { country_id: SecureRandom.uuid } }
 
     assert_response :unprocessable_entity
     assert_select "select#user_country_id"

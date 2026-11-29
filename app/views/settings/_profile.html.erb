@@ -1,7 +1,5 @@
-<% content_for :title, t(".title") %>
-
-<%= form_with model: @user, url: profile_path, method: :patch, class: "grid w-full content-start" do |form| %>
-  <h1 class="border-b border-line pb-7 text-[34px] leading-[1.05] font-extrabold tracking-[-0.02em]"><%= t(".title") %></h1>
+<%= form_with model: @user, url: settings_path, method: :patch, class: "grid w-full content-start" do |form| %>
+  <h2 id="profile" class="border-b border-line pb-4 text-xl font-bold"><%= t(".title") %></h2>
 
   <% if @user.errors.any? %>
     <div class="mt-7 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" id="error_explanation" role="alert">
@@ -29,7 +27,7 @@
     <%= render Molecules::SettingRow::Component.new(label: User.human_attribute_name(:country), label_for: "user_country_id") do %>
       <%= render Molecules::FormField::Component.new(form: form, attribute: :country_id, label: nil, icon: :map_pin) do |field| %>
         <% field.with_control do %>
-          <%= form.collection_select :country_id, Country.order(:name), :id, :name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input" } %>
+          <%= form.collection_select :country_id, @countries, :id, :name, { include_blank: t(".no_country") }, { class: "nb-field-shell-input" } %>
         <% end %>
       <% end %>
     <% end %>

@@ -33,10 +33,9 @@ Rails.application.routes.draw do
 
   resources :provider_credentials, only: %i[new create destroy]
   resources :runs, only: :index
-  resource :settings, only: :show
+  resource :settings, only: %i[show update]
   resource :theme, only: :update
   resource :locale, only: :update
-  resource :profile, only: %i[edit update]
 
   scope ":username", constraints: { username: /[a-z][a-z0-9_]*/ } do
     get "/", to: "users#show", as: :user

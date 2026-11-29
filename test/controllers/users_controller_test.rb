@@ -8,7 +8,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Alan Turing"
     assert_select "##{dom_id(repositories(:public_notes))}"
     assert_select "##{dom_id(repositories(:secret_notes))}", count: 0
-    assert_select "a[href=?]", edit_profile_path, count: 0
+    assert_select "a[href=?]", settings_path(anchor: "profile"), count: 0
     assert_select "nav[aria-label='Profile sections'] a[aria-current=page]", text: "Overview"
     assert_select "#contributions"
     assert_select "main.rounded-\\[28px\\].bg-surface"
@@ -23,7 +23,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get user_path("alan")
 
     assert_select "##{dom_id(repositories(:secret_notes))}"
-    assert_select "a[href=?]", edit_profile_path
+    assert_select "a[href=?]", settings_path(anchor: "profile")
     assert_select "a[href=?]", repository_path("alan", "notes")
   end
 

@@ -3,6 +3,8 @@
 <%= render Molecules::PageHeader::Component.new(title: t("placeholders.settings.title"), subtitle: t("placeholders.settings.subtitle", name: Current.user.full_name, username: Current.user.username), initial: Current.user.initials.first, class: "mb-10") %>
 
 <div class="flex w-full max-w-[760px] flex-col gap-6">
+  <%= render "profile" %>
+
   <ul class="m-0 flex list-none flex-col border-t border-line p-0">
     <li class="border-b border-line">
       <%= link_to access_tokens_path, class: "flex items-center gap-4 py-5 text-ink" do %>

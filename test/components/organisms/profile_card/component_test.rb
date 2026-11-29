@@ -29,6 +29,6 @@ class Organisms::ProfileCard::ComponentTest < ViewComponent::TestCase
   test "offers the edit link to the owner" do
     node = render_inline(Organisms::ProfileCard::Component.new(user: users(:one), owner: true))
 
-    assert_equal "/profile/edit", node.css("a").first["href"]
+    assert_equal "/settings#profile", node.css("a").first["href"]
   end
 end
