@@ -21,7 +21,6 @@ es:
       expired: "Expirado"
       revoked: "Revocado"
       revoke: "Revocar"
-      back: "Volver"
     new:
       title: "Nuevo token de acceso"
       expires_hint: "Déjalo vacío para un token que nunca expira."

@@ -21,7 +21,6 @@ en:
       expired: "Expired"
       revoked: "Revoked"
       revoke: "Revoke"
-      back: "Back"
     new:
       title: "New access token"
       expires_hint: "Leave empty for a token that never expires."
