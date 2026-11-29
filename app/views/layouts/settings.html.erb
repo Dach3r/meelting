@@ -1,7 +1,7 @@
 <% content_for :title, t("placeholders.settings.title") unless content_for?(:title) %>
 <% content_for :main_class, "flex w-full flex-col overflow-clip p-0! sm:p-0! lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden!" %>
 <% content_for :content do %>
-  <header class="flex shrink-0 items-center gap-4 border-b border-line bg-raised px-6 py-6 sm:px-9 lg:col-start-2 lg:row-start-1 lg:px-8">
+  <header class="flex shrink-0 items-center gap-4 border-b border-line bg-raised px-6 py-6 sm:px-9 lg:col-start-2 lg:row-start-1 lg:bg-ink/[0.03] lg:px-8">
     <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-xl bg-selected-chip text-on-selected-chip">
       <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-5") %>
     </span>
