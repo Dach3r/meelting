@@ -24,9 +24,9 @@ module Molecules
 
       def summary_classes
         class_names(
-          "flex cursor-pointer list-none items-center rounded-xl [&::-webkit-details-marker]:hidden",
-          compact ? "size-[54px] justify-center hover:bg-shell-active" : [
-            "h-[54px] gap-3.5 border border-cream-line pr-4 pl-[9px] text-ink hover:bg-shell-active",
+          "flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden",
+          compact ? "size-[54px] justify-center rounded-xl hover:bg-shell-active" : [
+            "h-[54px] gap-3.5 rounded-2xl border border-cream-line pr-4 pl-[9px] text-ink hover:bg-shell-active",
             "group-open/user-menu:rounded-t-none group-open/user-menu:rounded-b-2xl group-open/user-menu:border-cream-line",
             "group-open/user-menu:bg-surface group-open/user-menu:hover:bg-field"
           ]
