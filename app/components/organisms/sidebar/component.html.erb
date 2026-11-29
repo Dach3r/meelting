@@ -9,7 +9,7 @@
   <% end %>
 </div>
 
-<nav class="hidden h-full flex-col px-4 py-[22px] lg:flex lg:group-data-sidebar-expanded/shell:hidden" aria-label="<%= t("sidebar.label") %>">
+<nav class="hidden h-full flex-col px-4 py-[22px] pt-[21px] lg:flex lg:group-data-sidebar-expanded/shell:hidden" aria-label="<%= t("sidebar.label") %>">
   <div class="mb-5 flex h-[54px] items-center justify-center">
     <%= render Molecules::Brand::Component.new(tone: :light, compact: true) %>
   </div>
@@ -39,7 +39,7 @@
   </div>
 </nav>
 
-<nav id="sidebar-menu" class="hidden flex-col px-4 pb-6 data-open:flex lg:h-full lg:overflow-x-hidden lg:overflow-y-auto lg:whitespace-nowrap lg:py-[22px] lg:group-data-sidebar-expanded/shell:flex" aria-label="<%= t("sidebar.label") %>" data-sidebar-target="menu">
+<nav id="sidebar-menu" class="hidden flex-col px-4 pb-6 data-open:flex lg:h-full lg:overflow-x-hidden lg:overflow-y-auto lg:whitespace-nowrap lg:py-[22px] lg:pt-[21px] lg:group-data-sidebar-expanded/shell:flex" aria-label="<%= t("sidebar.label") %>" data-sidebar-target="menu">
   <div class="mb-5 hidden h-[54px] items-center px-[18px] lg:flex">
     <%= render Molecules::Brand::Component.new(tone: :light) %>
   </div>
