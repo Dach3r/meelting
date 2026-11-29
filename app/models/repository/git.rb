@@ -93,6 +93,16 @@ class Repository
       capture("rev-parse", "--verify", "--quiet", "refs/heads/#{name}")[1].success?
     end
 
+    def first_branch_name
+      prefix = REF_PREFIXES.fetch(:branch)
+      refs = git("for-each-ref", "--sort=refname", "--format=%(refname)", prefix)
+      refs.force_encoding(Encoding::UTF_8).each_line.find(&:valid_encoding?)&.chomp&.delete_prefix(prefix)
+    end
+
+    def point_head_to_branch(name)
+      git("symbolic-ref", "HEAD", "#{REF_PREFIXES.fetch(:branch)}#{name}")
+    end
+
     def valid_branch_name?(name)
       return false if name.blank? || name == "HEAD"
 

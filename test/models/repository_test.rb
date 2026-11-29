@@ -88,11 +88,18 @@ class RepositoryTest < ActiveSupport::TestCase
     assert_not_includes Repository.active, repository
   end
 
-  test "touch_pushed sets pushed_at" do
-    repository = repositories(:meelting)
-    assert_nil repository.pushed_at
-    repository.touch_pushed
-    assert_not_nil repository.reload.pushed_at
+  test "record_push keeps the configured branch when no branches exist" do
+    with_git_root do
+      repository = repositories(:meelting)
+      repository.git.init_bare(default_branch: repository.default_branch)
+
+      assert_nil repository.pushed_at
+      repository.record_push
+
+      assert repository.reload.pushed?
+      assert_equal "main", repository.default_branch
+      assert_not repository.initialized?
+    end
   end
 
   test "stores the bare repository under the git root by id" do

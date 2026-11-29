@@ -25,8 +25,20 @@ class Repository < ApplicationRecord
     pushed_at || updated_at
   end
 
-  def touch_pushed
-    update_column(:pushed_at, Time.current)
+  def record_push
+    bare_repository = git
+    bare_repository.with_lock do
+      reload
+      attributes = { pushed_at: Time.current }
+      unless bare_repository.branch?(default_branch)
+        branch = bare_repository.first_branch_name
+        if branch
+          bare_repository.point_head_to_branch(branch)
+          attributes[:default_branch] = branch
+        end
+      end
+      update_columns(attributes)
+    end
   end
 
   def pushed?

@@ -34,10 +34,6 @@
       </div>
     <% end %>
 
-    <%= render Molecules::SettingRow::Component.new(label: Repository.human_attribute_name(:default_branch), label_for: "repository_default_branch") do %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :default_branch, label: nil, icon: :git_branch, autocapitalize: "none", class: "nb-field-shell-input font-mono") %>
-    <% end %>
-
     <%= render Molecules::SettingRow::Component.new(label: Repository.human_attribute_name(:license_id), id: "repository_license_label") do %>
       <%= render Molecules::SelectMenu::Component.new(form: form, attribute: :license_id, label: nil, labelledby: "repository_license_label", icon: :scale, options: [ [ t(".no_license"), "" ], *@licenses.map { [ it.name, it.id ] } ]) %>
     <% end %>

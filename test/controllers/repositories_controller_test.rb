@@ -14,7 +14,7 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def valid_params(overrides = {})
-    { repository: { name: "Docs", description: "Notes", visibility: "public", license_id: licenses(:mit).id, default_branch: "main" }.merge(overrides) }
+    { repository: { name: "Docs", description: "Notes", visibility: "public", license_id: licenses(:mit).id }.merge(overrides) }
   end
 
   test "requires authentication" do
@@ -27,7 +27,7 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
     get new_repository_path
     assert_response :success
     fields = css_select("form input:not([type=hidden]), form select, form textarea").map { |field| field["name"] }.uniq
-    assert_equal %w[repository[name] repository[description] repository[visibility] repository[default_branch] repository[license_id]], fields
+    assert_equal %w[repository[name] repository[description] repository[visibility] repository[license_id]], fields
     assert_select "#repository_name[autofocus]"
     assert_select "input#repository_description[type=text]:not([required])"
     assert_select "label[for=repository_description]", "Descripción"
@@ -45,6 +45,7 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
     repository = @user.repositories.find_by!(slug: "docs")
     assert repository.visibility_public?
     assert_equal licenses(:mit), repository.license
+    assert_equal "main", repository.default_branch
     assert repository.initialized?
     assert_equal ["LICENSE"], repository.git.ls_tree(repository.head_sha).map(&:name)
   end
@@ -95,10 +96,16 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create failure re-renders the form with errors" do
-    post repositories_path, params: valid_params(default_branch: "")
+    post repositories_path, params: valid_params(name: "")
     assert_response :unprocessable_entity
     assert_select "#error_explanation"
-    assert_select "#repository_default_branch"
+    assert_select "#repository_name"
+  end
+
+  test "create ignores a submitted default branch" do
+    post repositories_path, params: valid_params(default_branch: "custom")
+
+    assert_equal "main", @user.repositories.find_by!(slug: "docs").default_branch
   end
 
   test "create with inactive license fails" do

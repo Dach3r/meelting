@@ -12,25 +12,32 @@ class GitOverHttpTest < ActionDispatch::IntegrationTest
 
   teardown { @server.stop(true) }
 
-  test "pushes to an empty repository, marks it pushed and clones it back" do
-    with_git_root do
-      repository = repositories(:meelting)
-      Repository::Git.new(repository.git_path).init_bare(default_branch: "main")
+  %w[main legacy/stable].each do |branch|
+    test "uses #{branch} as the default after the first push and clones it back" do
+      with_git_root do
+        repository = repositories(:meelting)
+        Repository::Git.new(repository.git_path).init_bare(default_branch: "main")
 
-      Dir.mktmpdir do |dir_|
-        work = File.join(dir_, "work")
-        git!("init", "-q", "-b", "main", work)
-        File.write(File.join(work, "README.md"), "hello\n")
-        git!("-C", work, "add", "README.md")
-        git!("-C", work, "-c", "user.name=Ada", "-c", "user.email=ada@example.com", "commit", "-q", "-m", "First")
-        git!("-C", work, "push", "-q", remote_url("mlt_fixture_git"), "main")
+        Dir.mktmpdir do |dir_|
+          work = File.join(dir_, "work")
+          git!("init", "-q", "-b", branch, work)
+          File.write(File.join(work, "README.md"), "hello\n")
+          git!("-C", work, "add", "README.md")
+          git!("-C", work, "-c", "user.name=Ada", "-c", "user.email=ada@example.com", "commit", "-q", "-m", "First")
+          git!("-C", work, "push", "-q", remote_url("mlt_fixture_git"), branch)
 
-        assert repository.reload.pushed?
-        assert repository.initialized?
+          assert repository.reload.pushed?
+          assert repository.initialized?
+          assert_equal branch, repository.default_branch
 
-        clone = File.join(dir_, "clone")
-        git!("clone", "-q", remote_url("mlt_fixture_git"), clone)
-        assert_equal "hello\n", File.read(File.join(clone, "README.md"))
+          git!("-C", work, "push", "-q", remote_url("mlt_fixture_git"), "HEAD:refs/heads/aaa")
+          assert_equal branch, repository.reload.default_branch
+
+          clone = File.join(dir_, "clone")
+          git!("clone", "-q", remote_url("mlt_fixture_git"), clone)
+          assert_equal "ref: refs/heads/#{branch}\n", File.read(File.join(clone, ".git", "HEAD"))
+          assert_equal "hello\n", File.read(File.join(clone, "README.md"))
+        end
       end
     end
   end
