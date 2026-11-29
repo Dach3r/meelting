@@ -127,12 +127,6 @@ en:
     code:
       assign: "Assign issue to an agent"
       assign_soon: "Available when agents arrive (Phase 3)."
-      branches:
-        one: "1 branch"
-        other: "%{count} branches"
-      tags:
-        one: "1 tag"
-        other: "%{count} tags"
       commits:
         one: "1 commit"
         other: "%{count} commits"

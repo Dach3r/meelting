@@ -7,10 +7,7 @@
 
   <div id="code_toolbar" class="flex flex-wrap items-center gap-2">
     <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, refs: refs, owner: repository_owner?) %>
-    <% if tree.root? %>
-      <span class="px-2 text-muted"><%= t("repositories.code.branches", count: branches_count) %></span>
-      <span class="px-2 text-muted"><%= t("repositories.code.tags", count: refs.size - branches_count) %></span>
-    <% else %>
+    <% unless tree.root? %>
       <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, id: "tree_breadcrumb") %>
     <% end %>
     <div class="flex-1"></div>

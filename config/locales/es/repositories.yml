@@ -128,12 +128,6 @@ es:
     code:
       assign: "Asignar issue a un agente"
       assign_soon: "Disponible cuando lleguen los agentes (Fase 3)."
-      branches:
-        one: "1 rama"
-        other: "%{count} ramas"
-      tags:
-        one: "1 etiqueta"
-        other: "%{count} etiquetas"
       commits:
         one: "1 commit"
         other: "%{count} commits"

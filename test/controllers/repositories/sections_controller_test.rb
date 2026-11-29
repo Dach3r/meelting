@@ -43,8 +43,9 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#clone_token_notice", 0
       assert_select "#clone_actions a[href=?]", repository_archive_path("ada", "meelting", "main.zip")
       assert_select "#branch_menu summary", /main/
-      assert_select "#code_toolbar span", "1 rama"
-      assert_select "#code_toolbar span", "0 etiquetas"
+      assert_select "#code_toolbar > span", 0
+      assert_select "#branch_menu [role=tab][data-kind=branch] span", "1"
+      assert_select "#branch_menu [role=tab][data-kind=tag] span", "0"
       assert_select "#last_commit", /Initial commit/
       assert_select "#last_commit", /1 commit/
       assert_equal %w[.project app README.md], css_select("#file_table [data-entry]").map { |row_| row_["data-entry"] }
@@ -84,7 +85,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#branch_menu summary", /v1/
       assert_select "#branch_menu[data-branch-menu-tab-value=tag]"
       assert_select "#branch_create_form input[name='branch[from]'][value=v1]"
-      assert_select "#code_toolbar span", "1 etiqueta"
+      assert_select "#branch_menu [role=tab][data-kind=tag] span", "1"
     end
   end
 
