@@ -24,26 +24,34 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "nav[aria-label] a[aria-current=page][href=?]", settings_path
     assert_select "nav a[href=?]", access_tokens_path
-    %w[model_keys preferences].each { |section| assert_select "nav a[href=?]", settings_section_path(section) }
+    assert_select "nav a[href=?]", provider_credentials_path
+    assert_select "nav a[href=?]", settings_section_path("preferences")
   end
 
-  test "each section renders its pane" do
+  test "preferences renders its pane" do
     sign_in_as @user
 
-    { "model_keys" => "#model_keys", "preferences" => "#theme, #locale" }.each do |section, selector|
-      get settings_section_path(section)
+    get settings_section_path("preferences")
 
-      assert_response :success
-      assert_select selector
-      assert_select "nav a[aria-current=page][href=?]", settings_section_path(section)
-      assert_select "#user_first_name", count: 0
-    end
+    assert_response :success
+    assert_select "#theme"
+    assert_select "#locale"
+    assert_select "nav a[aria-current=page][href=?]", settings_section_path("preferences")
+    assert_select "#user_first_name", count: 0
   end
 
   test "unknown section is not routable" do
     sign_in_as @user
 
     get "/settings/unknown"
+
+    assert_response :not_found
+  end
+
+  test "the former model keys path is not routable" do
+    sign_in_as @user
+
+    get "/settings/model_keys"
 
     assert_response :not_found
   end

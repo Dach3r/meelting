@@ -13,10 +13,9 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
   test "visiting provider credentials opens model keys settings" do
     get provider_credentials_path
 
-    assert_redirected_to settings_section_path("model_keys")
-    follow_redirect!
     assert_response :success
     assert_select "#model_keys"
+    assert_select "main nav a[aria-current=page][href=?]", provider_credentials_path
   end
 
   test "saves a verified key" do
@@ -24,7 +23,7 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
       post provider_credentials_path, params: { provider_credential: { api_key: "sk-good" } }
     end
 
-    assert_redirected_to settings_section_path("model_keys")
+    assert_redirected_to provider_credentials_path
     assert users(:one).provider_credentials.sole.status_valid?
     follow_redirect!
     assert_select "#model_keys", /DeepSeek: verificada/
@@ -46,6 +45,7 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
+    assert_select "main nav a[aria-current=page][href=?]", provider_credentials_path
     assert_select "#error_explanation", /rechazada por el proveedor/
     assert_empty users(:one).provider_credentials
   end
@@ -70,7 +70,7 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     delete provider_credential_path(credential)
-    assert_redirected_to settings_section_path("model_keys")
+    assert_redirected_to provider_credentials_path
     assert_not ProviderCredential.exists?(credential.id)
   end
 end

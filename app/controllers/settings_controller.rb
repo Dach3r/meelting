@@ -1,5 +1,5 @@
 class SettingsController < ApplicationController
-  SECTIONS = %w[profile model_keys preferences].freeze
+  SECTIONS = %w[profile preferences].freeze
 
   layout "settings"
 
@@ -21,7 +21,6 @@ class SettingsController < ApplicationController
   def load_settings
     @user = Current.user
     @section = SECTIONS.find { |section_| section_ == params[:section] } || "profile"
-    @provider_credential = @user.provider_credentials.first if @section == "model_keys"
     @countries = Country.order(:name)
   end
 

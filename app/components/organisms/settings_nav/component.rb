@@ -13,7 +13,7 @@ module Organisms
         [
           item(:profile, t("settings.nav.profile"), helpers.settings_path, :user),
           item(:access_tokens, t("placeholders.settings.access_tokens"), helpers.access_tokens_path, :key_round),
-          item(:model_keys, t("placeholders.settings.model_keys"), helpers.settings_section_path("model_keys"), :bot),
+          item(:model_keys, t("placeholders.settings.model_keys"), helpers.provider_credentials_path, :bot),
           item(:preferences, t("settings.nav.preferences"), helpers.settings_section_path("preferences"), :sliders_horizontal)
         ]
       end
