@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_004328) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_004329) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -27,6 +27,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_004328) do
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_access_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_access_tokens_on_user_id"
+  end
+
+  create_table "countries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_countries_on_lower_name", unique: true
+  end
+
+  create_table "languages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_languages_on_lower_name", unique: true
   end
 
   create_table "licenses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -92,7 +108,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_004328) do
     t.string "theme", default: "system", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "language_id", null: false
+    t.uuid "country_id"
+    t.index ["country_id"], name: "index_users_on_country_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["language_id"], name: "index_users_on_language_id"
     t.index ["username"], name: "index_users_on_username", unique: true
     t.check_constraint "theme::text = ANY (ARRAY['system'::character varying, 'light'::character varying, 'dark'::character varying]::text[])", name: "users_theme_check"
   end
@@ -102,4 +122,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_004328) do
   add_foreign_key "repositories", "licenses"
   add_foreign_key "repositories", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "users", "countries"
+  add_foreign_key "users", "languages"
 end

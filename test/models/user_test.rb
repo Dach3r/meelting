@@ -2,7 +2,7 @@ require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
   test "valid user" do
-    user = User.new(username: "grace", first_name: "Grace", last_name: "Hopper", email_address: "new@example.com", password: "password123", password_confirmation: "password123")
+    user = User.new(language: languages(:spanish), username: "grace", first_name: "Grace", last_name: "Hopper", email_address: "new@example.com", password: "password123", password_confirmation: "password123")
     assert user.valid?
   end
 
@@ -117,12 +117,14 @@ class UserTest < ActiveSupport::TestCase
     assert_includes user.errors[:username], "Este usuario no está disponible"
   end
 
-  test "limits bio and location and stores blanks as nil" do
+  test "limits bio and stores blanks as nil" do
     user = users(:one)
-    user.assign_attributes(bio: "  ", location: "x" * 101)
+    user.bio = "  "
     assert_nil user.bio
+
+    user.bio = "x" * 161
     assert_not user.valid?
-    assert user.errors[:location].any?
+    assert user.errors[:bio].any?
   end
 
   test "repositories visible to the owner include private ones" do

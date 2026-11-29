@@ -16,6 +16,6 @@ class ProfilesController < ApplicationController
   private
 
   def profile_params
-    params.expect(user: %i[first_name last_name bio location])
+    params.expect(user: %i[first_name last_name bio country_id])
   end
 end

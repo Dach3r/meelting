@@ -3,7 +3,7 @@ es:
     attributes:
       user:
         bio: "Bio"
-        location: "Ubicación"
+        country: "País"
   users:
     layout:
       title: "%{name} (%{username})"

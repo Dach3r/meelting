@@ -15,18 +15,18 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#user_first_name[value=?]", "Ada"
     assert_select "textarea#user_bio[maxlength='160']"
-    assert_select "#user_location"
+    assert_select "select#user_country_id option[value=?]", countries(:colombia).id, text: "Colombia"
   end
 
   test "update saves the profile and returns to it" do
     sign_in_as @user
-    patch profile_path, params: { user: { first_name: "Augusta", bio: "  Poetical science ", location: "London", username: "hacked" } }
+    patch profile_path, params: { user: { first_name: "Augusta", bio: "  Poetical science ", country_id: countries(:colombia).id, username: "hacked" } }
 
     assert_redirected_to user_path("ada")
     @user.reload
     assert_equal "Augusta", @user.first_name
     assert_equal "Poetical science", @user.bio
-    assert_equal "London", @user.location
+    assert_equal countries(:colombia), @user.country
     assert_equal "ada", @user.username
   end
 
@@ -36,5 +36,25 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "#error_explanation li", 2
+  end
+
+  test "update clears the selected country" do
+    @user.update!(country: countries(:colombia))
+    sign_in_as @user
+
+    patch profile_path, params: { user: { country_id: "" } }
+
+    assert_redirected_to user_path("ada")
+    assert_nil @user.reload.country
+  end
+
+  test "update rejects a country outside the catalog" do
+    sign_in_as @user
+
+    patch profile_path, params: { user: { country_id: SecureRandom.uuid } }
+
+    assert_response :unprocessable_entity
+    assert_select "select#user_country_id"
+    assert_nil @user.reload.country
   end
 end

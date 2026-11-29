@@ -10,6 +10,7 @@ module Auth
 
     def create
       @user = User.new(user_params)
+      @user.language = Language.find_by!(name: I18n.locale == :es ? "spanish" : "english")
 
       if @user.save
         start_new_session_for @user

@@ -39,12 +39,12 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#no_repositories", "ada no tiene repositorios públicos."
   end
 
-  test "shows bio and location" do
-    users(:two).update!(bio: "Breaks codes", location: "Bletchley")
+  test "shows bio and country" do
+    users(:two).update!(bio: "Breaks codes", country: countries(:colombia))
     get user_path("alan")
 
     assert_select "#profile_bio", "Breaks codes"
-    assert_select "#profile_location", "Bletchley"
+    assert_select "#profile_country", "Colombia"
   end
 
   test "an unknown user is not found" do

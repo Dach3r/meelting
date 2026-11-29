@@ -3,7 +3,7 @@ es:
     edit:
       title: "Editar perfil"
       bio_placeholder: "Cuéntale a otros quién eres"
-      location_placeholder: "Medellín, Colombia"
+      no_country: "Sin país seleccionado"
       cancel: "Cancelar"
       submit: "Guardar perfil"
     update:

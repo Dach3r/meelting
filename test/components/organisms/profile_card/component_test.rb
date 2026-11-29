@@ -11,18 +11,18 @@ class Organisms::ProfileCard::ComponentTest < ViewComponent::TestCase
     assert_includes node.text, "Miembro desde marzo de 2026"
     assert_not_includes node.text, "repositorio"
     assert_empty node.css("a")
-    assert_empty node.css("#profile_bio, #profile_location")
+    assert_empty node.css("#profile_bio, #profile_country")
   end
 
-  test "lists location and bio after the member date" do
+  test "lists country and bio after the member date" do
     user = users(:one)
-    user.location = "London"
+    user.country = countries(:colombia)
     user.bio = "Poetical science"
     items = render_inline(Organisms::ProfileCard::Component.new(user: user, owner: false)).css("li")
 
     assert_equal 3, items.size
     assert_includes items[0].text, "Miembro desde"
-    assert_equal "London", items[1].text.strip
+    assert_equal "Colombia", items[1].text.strip
     assert_equal "Poetical science", items[2].text.strip
   end
 
