@@ -2,6 +2,7 @@ class CreateCountries < ActiveRecord::Migration[8.1]
   def change
     create_table :countries, id: :uuid do |t|
       t.string :name, null: false
+      t.string :phone_code, null: false
       t.boolean :active, null: false, default: true
 
       t.timestamps

@@ -19,12 +19,14 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(email_address_) { email_address_.strip.downcase }
   normalizes :first_name, :last_name, with: ->(name_) { name_.strip }
   normalizes :bio, with: ->(text_) { text_.strip.presence }
+  normalizes :time_zone, with: ->(identifier) { identifier.strip.presence }
 
   validates :first_name, :last_name, presence: true
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :username, presence: true, uniqueness: true, length: { in: 3..39 }, format: { with: /\A[a-z][a-z0-9_]*\z/ }, exclusion: { in: RESERVED_USERNAMES }
   validates :bio, length: { maximum: 160 }
+  validates :time_zone, inclusion: { in: ->(_user) { TZInfo::Timezone.all_identifiers } }, allow_nil: true
   validates :country, presence: true, if: :country_id?
 
   def self.username_errors(username)

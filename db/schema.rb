@@ -31,6 +31,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_163720) do
 
   create_table "countries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
+    t.string "phone_code", null: false
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -105,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_163720) do
     t.string "password_digest", null: false
     t.string "bio", limit: 160
     t.string "location", limit: 100
+    t.string "time_zone"
     t.string "theme", default: "system", null: false
     t.uuid "language_id", null: false
     t.uuid "country_id"
