@@ -12,6 +12,7 @@ class Molecules::RepositoryTabs::ComponentTest < ViewComponent::TestCase
       /ada/repositories/meelting/actions
       /ada/repositories/meelting/settings
     ], node.css("a").map { it["href"] }
+    assert_equal "Meelting", node.css("li").first.text.squish
     current = node.css("a[aria-current=page]")
     assert_equal 1, current.size
     assert_equal "Issues", current.text.squish
