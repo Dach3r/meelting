@@ -1,7 +1,1 @@
-<% content_for :title, t("placeholders.settings.title") %>
-<% content_for :main_class, "flex w-full flex-col overflow-hidden p-0! sm:p-0! lg:flex-row" %>
-<%= render Organisms::SettingsNav::Component.new(user: Current.user, section: @section, provider_credential: @provider_credential) %>
-
-<div class="min-w-0 flex-1 p-6 sm:p-9 lg:px-14 lg:py-10">
-  <%= render @section %>
-</div>
+<%= render @section %>

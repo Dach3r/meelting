@@ -15,6 +15,7 @@ class AccessTokensControllerTest < ActionDispatch::IntegrationTest
   test "index lists only the current user's tokens" do
     get access_tokens_path
     assert_response :success
+    assert_select "main nav a[href='#{access_tokens_path}'][aria-current='page']"
     assert_select "##{dom_id(access_tokens(:git))}"
     assert_select "##{dom_id(access_tokens(:other_user))}", count: 0
   end
@@ -22,6 +23,7 @@ class AccessTokensControllerTest < ActionDispatch::IntegrationTest
   test "new renders form" do
     get new_access_token_path
     assert_response :success
+    assert_select "main nav a[href='#{access_tokens_path}'][aria-current='page']"
   end
 
   test "create stores the token and shows it once" do

@@ -1,4 +1,8 @@
 class AccessTokensController < ApplicationController
+  layout "settings", only: %i[index new create]
+
+  before_action :load_settings_navigation, only: %i[index new create]
+
   def index
     @access_tokens = Current.user.access_tokens.order(created_at: :desc)
     @plain_token = flash[:plain_token]
@@ -41,6 +45,11 @@ class AccessTokensController < ApplicationController
   end
 
   private
+
+  def load_settings_navigation
+    @section = "access_tokens"
+    @provider_credential = Current.user.provider_credentials.first
+  end
 
   def access_token_params
     params.expect(access_token: [:name, :expires_at, { scopes: [] }])

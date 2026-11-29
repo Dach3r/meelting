@@ -1,4 +1,4 @@
-<% content_for :main_class, "flex w-full flex-col" %>
+<% content_for :title, t(".title") %>
 <%= render Molecules::PageHeader::Component.new(title: t(".title"), icon: :key_round, class: "mb-10") %>
 
 <%= form_with model: @access_token, class: "flex w-full max-w-[600px] flex-col gap-6" do |form| %>

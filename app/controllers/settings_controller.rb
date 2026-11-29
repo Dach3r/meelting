@@ -1,6 +1,8 @@
 class SettingsController < ApplicationController
   SECTIONS = %w[profile model_keys preferences].freeze
 
+  layout "settings"
+
   before_action :load_settings, only: %i[show update]
 
   def show
