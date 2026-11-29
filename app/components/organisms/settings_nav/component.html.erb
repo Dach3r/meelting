@@ -1,18 +1,14 @@
 <nav class="flex flex-col gap-1.5 border-b border-line bg-ink/[0.03] p-5 lg:w-[300px] lg:shrink-0 lg:border-r lg:border-b-0 lg:py-8" aria-label="<%= t("settings.nav.label") %>">
   <%= render Molecules::PageHeader::Component.new(title: t("placeholders.settings.title"), subtitle: t("placeholders.settings.subtitle", name: user.full_name, username: user.username), initial: user.initials.first, class: "px-2 pb-5 flex-nowrap! gap-3!") %>
-  <% groups.each do |label, items| %>
-    <p class="px-3.5 pt-4 pb-1.5 text-xs font-semibold tracking-[0.04em] text-muted uppercase"><%= label %></p>
-    <% items.each do |item| %>
-      <%= render Molecules::NavItem::Component.new(label: item[:label], href: item[:href], icon: item[:icon], current: item[:current], muted: !item[:current], compact: true) do |nav| %>
-        <% nav.with_trailing do %>
-          <% case item[:trailing] %>
-          <% when :chevron %>
-            <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 text-muted", "stroke-width": 2) %>
-          <% when :value %>
-            <span class="text-[13px] font-medium text-muted"><%= item[:value] %></span>
-          <% when :dot %>
-            <% if (dot_label = model_keys_dot_label) %><%= render Atoms::StatusDot::Component.new(tone: provider_credential ? :bad : :warn, label: dot_label) %><% end %>
-          <% end %>
+  <p class="px-3.5 pt-4 pb-1.5 text-xs font-semibold tracking-[0.04em] text-muted uppercase"><%= t("settings.nav.account") %></p>
+  <% items.each do |item| %>
+    <%= render Molecules::NavItem::Component.new(label: item[:label], href: item[:href], icon: item[:icon], current: item[:current], muted: !item[:current], compact: true) do |nav| %>
+      <% nav.with_trailing do %>
+        <% case item[:trailing] %>
+        <% when :chevron %>
+          <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 text-muted", "stroke-width": 2) %>
+        <% when :dot %>
+          <% if (dot_label = model_keys_dot_label) %><%= render Atoms::StatusDot::Component.new(tone: provider_credential ? :bad : :warn, label: dot_label) %><% end %>
         <% end %>
       <% end %>
     <% end %>

@@ -34,7 +34,7 @@ Rails.application.routes.draw do
   resources :provider_credentials, only: %i[new create destroy]
   resources :runs, only: :index
   resource :settings, only: %i[show update]
-  get "settings/:section", to: "settings#show", as: :settings_section, constraints: { section: /model_keys|theme|language/ }
+  get "settings/:section", to: "settings#show", as: :settings_section, constraints: { section: /model_keys|preferences/ }
   resource :theme, only: :update
   resource :locale, only: :update
 

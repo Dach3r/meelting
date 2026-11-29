@@ -1,5 +1,5 @@
 class SettingsController < ApplicationController
-  SECTIONS = %w[profile model_keys theme language].freeze
+  SECTIONS = %w[profile model_keys preferences].freeze
 
   before_action :load_settings, only: %i[show update]
 
