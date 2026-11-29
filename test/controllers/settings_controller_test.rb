@@ -40,6 +40,19 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#user_first_name", count: 0
   end
 
+  test "settings header shows the active navigation label" do
+    sign_in_as @user
+
+    [settings_path, access_tokens_path, new_access_token_path, provider_credentials_path, settings_section_path("preferences")].each do |path|
+      get path
+
+      assert_response :success
+      active_label = css_select("main nav a[aria-current=page]").sole.text.strip
+      assert_select "main h1", text: active_label, count: 1
+      assert_select "main h1", count: 1
+    end
+  end
+
   test "unknown section is not routable" do
     sign_in_as @user
 

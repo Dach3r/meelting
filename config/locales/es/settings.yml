@@ -9,8 +9,6 @@ es:
     preferences:
       appearance: "Apariencia"
     profile:
-      title: "Editar perfil"
-      description: "Actualiza la información que aparece en tu perfil."
       bio_placeholder: "Cuéntale a otros quién eres"
       no_country: "Sin país seleccionado"
       cancel: "Cancelar"

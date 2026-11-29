@@ -1,17 +1,10 @@
-<section aria-labelledby="preferences" class="@container flex w-full flex-col gap-8">
-  <header class="flex items-center gap-4">
-    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-selected text-on-selected">
-      <%= render Atoms::Icon::Component.new(name: :sliders_horizontal) %>
-    </span>
-    <h2 id="preferences" class="text-[28px] leading-tight font-bold tracking-tight"><%= t("settings.nav.preferences") %></h2>
-  </header>
-
+<section aria-labelledby="settings-title" class="@container flex w-full flex-col gap-8">
   <section id="theme" aria-labelledby="theme_label" class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
     <header class="mb-5 flex items-center gap-3">
       <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted">
         <%= render Atoms::Icon::Component.new(name: :palette, class: "size-4") %>
       </span>
-      <h3 id="theme_label" class="text-lg font-bold"><%= t("settings.preferences.appearance") %></h3>
+      <h2 id="theme_label" class="text-lg font-bold"><%= t("settings.preferences.appearance") %></h2>
     </header>
 
     <%= form_with url: theme_path, method: :patch, class: "grid gap-3 @lg:grid-cols-3", role: "group", aria: { labelledby: "theme_label" }, data: { controller: "theme" } do %>
@@ -41,7 +34,7 @@
       <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted">
         <%= render Atoms::Icon::Component.new(name: :languages, class: "size-4") %>
       </span>
-      <h3 id="locale_label" class="text-lg font-bold"><%= t("locale_picker.label") %></h3>
+      <h2 id="locale_label" class="text-lg font-bold"><%= t("locale_picker.label") %></h2>
     </header>
 
     <%= form_with url: locale_path, method: :patch, class: "grid grid-cols-2 gap-2 @2xl:w-80", role: "group", aria: { labelledby: "locale_label" } do %>

@@ -1,13 +1,6 @@
 <% content_for :title, t(".title") %>
 
-<section aria-labelledby="new_access_token_title" class="@container flex w-full flex-col gap-8">
-  <header class="flex items-center gap-4">
-    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-selected text-on-selected">
-      <%= render Atoms::Icon::Component.new(name: :key_round) %>
-    </span>
-    <h1 id="new_access_token_title" class="text-[28px] leading-tight font-bold tracking-tight"><%= t(".title") %></h1>
-  </header>
-
+<section aria-labelledby="settings-title" class="@container flex w-full flex-col gap-8">
   <%= form_with model: @access_token, class: "grid gap-6" do |form| %>
     <% if @access_token.errors.any? %>
       <%= render Molecules::Notice::Component.new(tone: :alert, id: "error_explanation") do %>

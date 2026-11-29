@@ -1,8 +1,19 @@
 module Organisms
   module SettingsNav
     class Component < ViewComponent::Base
+      LABEL_KEYS = {
+        "profile" => "settings.nav.profile",
+        "access_tokens" => "placeholders.settings.access_tokens",
+        "model_keys" => "placeholders.settings.model_keys",
+        "preferences" => "settings.nav.preferences"
+      }.freeze
+
       def initialize(section:)
         @section = section.to_s
+      end
+
+      def current_label_key
+        LABEL_KEYS.fetch(section, "placeholders.settings.title")
       end
 
       private
@@ -11,15 +22,15 @@ module Organisms
 
       def items
         [
-          item(:profile, t("settings.nav.profile"), helpers.settings_path, :user),
-          item(:access_tokens, t("placeholders.settings.access_tokens"), helpers.access_tokens_path, :key_round),
-          item(:model_keys, t("placeholders.settings.model_keys"), helpers.provider_credentials_path, :bot),
-          item(:preferences, t("settings.nav.preferences"), helpers.settings_section_path("preferences"), :sliders_horizontal)
+          item("profile", helpers.settings_path, :user),
+          item("access_tokens", helpers.access_tokens_path, :key_round),
+          item("model_keys", helpers.provider_credentials_path, :bot),
+          item("preferences", helpers.settings_section_path("preferences"), :sliders_horizontal)
         ]
       end
 
-      def item(key, label, href, icon)
-        { label: label, href: href, icon: icon, current: key.to_s == section }
+      def item(key, href, icon)
+        { label: t(LABEL_KEYS.fetch(key)), href: href, icon: icon, current: key == section }
       end
     end
   end

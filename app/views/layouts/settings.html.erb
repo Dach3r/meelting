@@ -1,18 +1,19 @@
 <% content_for :title, t("placeholders.settings.title") unless content_for?(:title) %>
 <% content_for :main_class, "flex w-full flex-col overflow-clip p-0! sm:p-0! lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden!" %>
 <% content_for :content do %>
+  <% settings_nav = Organisms::SettingsNav::Component.new(section: @section) %>
   <header class="flex shrink-0 items-center gap-4 border-b border-line bg-raised px-6 py-6 sm:px-9 lg:col-start-2 lg:row-start-1 lg:bg-ink/[0.03] lg:px-8">
     <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-xl bg-selected-chip text-on-selected-chip">
       <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-5") %>
     </span>
     <div>
       <p class="mb-1 text-xs font-medium tracking-widest text-muted uppercase"><%= t("settings.header.eyebrow") %></p>
-      <p class="text-[28px] leading-tight font-bold tracking-tight"><%= t("placeholders.settings.title") %></p>
+      <h1 id="settings-title" class="text-[28px] leading-tight font-bold tracking-tight"><%= t(settings_nav.current_label_key) %></h1>
     </div>
   </header>
 
   <div class="contents lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex">
-    <%= render Organisms::SettingsNav::Component.new(section: @section) %>
+    <%= render settings_nav %>
   </div>
 
   <div class="min-h-0 min-w-0 flex-1 p-6 sm:p-9 lg:col-start-2 lg:row-start-2 lg:overflow-y-auto lg:overscroll-contain lg:px-14 lg:py-10">

@@ -1,18 +1,12 @@
 <% content_for :title, t(".title") %>
 
-<section aria-labelledby="access_tokens_title" class="@container flex w-full flex-col gap-8">
-  <header class="flex flex-wrap items-center justify-between gap-4">
-    <div class="flex min-w-0 items-center gap-4">
-      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-selected text-on-selected">
-        <%= render Atoms::Icon::Component.new(name: :key_round) %>
-      </span>
-      <h1 id="access_tokens_title" class="text-[28px] leading-tight font-bold tracking-tight"><%= t(".title") %></h1>
-    </div>
+<section aria-labelledby="settings-title" class="@container flex w-full flex-col gap-8">
+  <div class="flex justify-end">
     <%= render Atoms::LinkButton::Component.new(href: new_access_token_path, variant: :primary, size: :md) do %>
       <%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %>
       <%= t(".new") %>
     <% end %>
-  </header>
+  </div>
 
   <% if @plain_token %>
     <div id="plain_token" class="rounded-2xl border border-edge bg-field p-4 text-ink">

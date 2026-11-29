@@ -9,8 +9,6 @@ en:
     preferences:
       appearance: "Appearance"
     profile:
-      title: "Edit profile"
-      description: "Update the information shown on your profile."
       bio_placeholder: "Tell others who you are"
       no_country: "No country selected"
       cancel: "Cancel"
