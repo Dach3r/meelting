@@ -14,7 +14,7 @@ class Organisms::ProfileCard::ComponentTest < ViewComponent::TestCase
     assert_empty node.css("#profile_job_title, #profile_bio, #profile_country")
   end
 
-  test "shows the job title and bio above country and membership details" do
+  test "shows the bio and lists the job title, country, and membership details" do
     user = users(:one)
     user.country = countries(:colombia)
     user.bio = "Poetical science"
@@ -23,7 +23,7 @@ class Organisms::ProfileCard::ComponentTest < ViewComponent::TestCase
 
     assert_equal "Mathematician", node.css("#profile_job_title").text
     assert_equal "Poetical science", node.css("#profile_bio").text
-    assert_equal "Colombia", node.css("li").first.text.strip
+    assert_equal %w[Mathematician Colombia], node.css("li").first(2).map { |item| item.text.strip }
     assert_includes node.css("li").last.text, "Member since"
   end
 

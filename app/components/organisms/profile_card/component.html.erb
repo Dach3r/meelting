@@ -4,9 +4,6 @@
     <div class="flex min-w-0 flex-col gap-0.5 lg:w-full lg:items-center">
       <h1 class="text-2xl leading-tight font-bold tracking-[-0.01em] text-balance lg:text-center lg:text-[28px]"><%= user.full_name %></h1>
       <p class="text-base text-muted wrap-break-word lg:text-center">@<%= user.username %></p>
-      <% if !private_view && user.job_title.present? %>
-        <p class="mt-1.5 text-sm font-medium leading-snug text-ink wrap-anywhere lg:text-center" id="profile_job_title"><%= user.job_title %></p>
-      <% end %>
     </div>
   </div>
 
@@ -20,6 +17,12 @@
         <p class="m-0 text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-ink" id="profile_bio"><%= user.bio %></p>
       <% end %>
       <ul class="m-0 flex list-none flex-col gap-3 border-t border-line px-0 pt-4 text-sm leading-snug text-muted">
+        <% if user.job_title.present? %>
+          <li class="flex items-start gap-2.5">
+            <%= render Atoms::Icon::Component.new(name: :briefcase, class: "size-4 shrink-0", "stroke-width": 2) %>
+            <span class="min-w-0 wrap-anywhere" id="profile_job_title"><%= user.job_title %></span>
+          </li>
+        <% end %>
         <% if user.country %>
           <li class="flex items-start gap-2.5">
             <%= render Atoms::Icon::Component.new(name: :map_pin, class: "size-4 shrink-0", "stroke-width": 2) %>
