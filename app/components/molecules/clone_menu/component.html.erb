@@ -1,6 +1,6 @@
 <details id="clone_menu" class="relative" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
   <summary class="flex h-[38px] cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-lime px-4 text-sm font-semibold text-on-lime [&::-webkit-details-marker]:hidden">
-    <%= t("repositories.clone_menu.trigger") %><%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5", "stroke-width": 2.4) %>
+    <%= render Atoms::Icon::Component.new(name: :download, class: "size-4", "stroke-width": 2.2) %><%= t("repositories.clone_menu.trigger") %><%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5", "stroke-width": 2.4) %>
   </summary>
   <div class="absolute top-full right-0 z-20 mt-2 flex w-[min(400px,calc(100vw-2rem))] flex-col rounded-[14px] border border-line bg-surface shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]">
     <section class="flex flex-col gap-2.5 p-4">
