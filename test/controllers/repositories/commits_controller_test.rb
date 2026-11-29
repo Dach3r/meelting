@@ -18,7 +18,7 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
       assert_select "[data-commit]", 2
       assert_select "[data-commit]:first-child", /feat\(app\):\s+change a/
       assert_select "[data-commit]", { text: /✨/, count: 0 }
-      assert_select "#file_tree a[aria-current=page][data-node=app]"
+      assert_select "#file_tree [data-node=app] a[aria-current=page]"
       assert_select "#commits_pagination", 0
     end
   end

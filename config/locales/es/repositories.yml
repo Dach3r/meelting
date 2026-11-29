@@ -52,8 +52,7 @@ es:
     file_tree:
       title: "Archivos"
       label: "Árbol de archivos"
-      hide: "Ocultar árbol"
-      show: "Mostrar árbol"
+      toggle: "Abrir o cerrar %{name}"
     commits:
       index:
         title: "Historial de %{path}"

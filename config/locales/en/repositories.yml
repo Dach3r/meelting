@@ -51,8 +51,7 @@ en:
     file_tree:
       title: "Files"
       label: "File tree"
-      hide: "Hide file tree"
-      show: "Show file tree"
+      toggle: "Open or close %{name}"
     commits:
       index:
         title: "History of %{path}"

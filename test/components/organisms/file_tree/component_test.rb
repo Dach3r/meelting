@@ -11,18 +11,24 @@ class Organisms::FileTree::ComponentTest < ViewComponent::TestCase
     ]
     node = render_inline(Organisms::FileTree::Component.new(repository: repositories(:meelting), ref: "dev", refs: [], nodes: nodes))
 
-    assert_equal "/ada/repositories/meelting/tree/app?ref=dev", node.css("[data-node=app]").attr("href").value
-    assert_equal "/ada/repositories/meelting/blob/app/user.rb?ref=dev", node.css("[data-node='app/user.rb']").attr("href").value
+    assert_equal "/ada/repositories/meelting/tree/app?ref=dev", node.css("[data-node=app] a").attr("href").value
+    assert_equal "/ada/repositories/meelting/blob/app/user.rb?ref=dev", node.css("[data-node='app/user.rb'] a").attr("href").value
     assert_equal "padding-left: 24px", node.css("[data-node='app/user.rb']").attr("style").value
-    assert_equal "app/user.rb", node.css("[aria-current=page]").attr("data-node").value
+    assert_equal "app/user.rb", node.css("[aria-current=page]").first.ancestors("[data-node]").attr("data-node").value
     assert_equal "Archivos", node.css("strong").text
-    assert_equal "Ocultar árbol", node.css("[data-action='file-tree#toggle']").attr("aria-label").value
   end
 
-  test "offers to show the tree when collapsed" do
-    node = render_inline(Organisms::FileTree::Component.new(repository: repositories(:meelting), ref: "main", refs: [], nodes: [], collapsed: true))
+  test "gives folders an arrow that opens and closes them, files none" do
+    nodes = [
+      Node.new(name: "app", path: "app", kind: :tree, depth: 0, open: true, current: false),
+      Node.new(name: "lib", path: "lib", kind: :tree, depth: 0, open: false, current: false),
+      Node.new(name: "README.md", path: "README.md", kind: :blob, depth: 0, open: false, current: false)
+    ]
+    node = render_inline(Organisms::FileTree::Component.new(repository: repositories(:meelting), ref: "dev", refs: [], nodes: nodes))
 
-    assert_equal "false", node.css("[data-action='file-tree#toggle']").attr("aria-expanded").value
-    assert_equal "Mostrar árbol", node.css("[data-action='file-tree#toggle']").attr("aria-label").value
+    assert_equal "true", node.css("[data-node=app] button").attr("aria-expanded").value
+    assert_equal "false", node.css("[data-node=lib] button").attr("aria-expanded").value
+    assert_equal "/ada/repositories/meelting/tree_nodes?dir=lib&ref=dev", node.css("[data-node=lib] button").attr("data-url").value
+    assert_empty node.css("[data-node='README.md'] button")
   end
 end

@@ -1,6 +1,5 @@
-<% collapsed = file_tree_collapsed? %>
-<div id="code_browser" class="group/browser -m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)]" data-controller="file-tree" data-file-tree-cookie-value="<%= ApplicationHelper::FILE_TREE_COOKIE %>" <%= "data-collapsed" if collapsed %>>
-  <%= render Organisms::FileTree::Component.new(repository: repository, ref: ref, refs: refs, nodes: nodes, owner: repository_owner?, collapsed: collapsed) %>
+<div id="code_browser" class="-m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)]" data-controller="file-tree">
+  <%= render Organisms::FileTree::Component.new(repository: repository, ref: ref, refs: refs, nodes: nodes, owner: repository_owner?) %>
   <section class="<%= class_names("flex min-w-0 flex-1 flex-col self-start p-6", local_assigns.fetch(:section_class, "gap-5 sm:px-8 sm:py-[26px]")) %>">
     <%= yield %>
   </section>

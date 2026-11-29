@@ -19,7 +19,7 @@ class Repositories::TreesControllerTest < ActionDispatch::IntegrationTest
       assert_select "#history_link[href=?]", repository_commits_path("ada", "meelting", "app")
       assert_select "#file_table", /Nombre/
       assert_select "#last_commit a[href=?]", repository_commits_path("ada", "meelting", "app"), /1 commit/
-      assert_select "#file_tree a[aria-current=page][data-node=app]"
+      assert_select "#file_tree [data-node=app] a[aria-current=page]"
       assert_equal %w[app app/models app/README.md], css_select("#file_tree [data-node]").map { |node_| node_["data-node"] }
     end
   end

@@ -1,15 +1,37 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["toggle"];
-  static values = { cookie: String };
+  async toggle(event) {
+    const button = event.currentTarget;
+    const row = button.closest("[data-node]");
 
-  toggle() {
-    const collapsed = this.element.toggleAttribute("data-collapsed");
-    const label = collapsed ? this.toggleTarget.dataset.labelShow : this.toggleTarget.dataset.labelHide;
+    if (button.getAttribute("aria-expanded") === "true") {
+      this.collapse(row);
+      button.setAttribute("aria-expanded", "false");
+    } else {
+      button.disabled = true;
+      try {
+        await this.expand(row, button.dataset.url);
+        button.setAttribute("aria-expanded", "true");
+      } finally {
+        button.disabled = false;
+      }
+    }
+  }
 
-    this.toggleTarget.setAttribute("aria-expanded", !collapsed);
-    this.toggleTarget.setAttribute("aria-label", label);
-    document.cookie = `${this.cookieValue}=${collapsed ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
+  collapse(row) {
+    const depth = Number(row.dataset.depth);
+    let next = row.nextElementSibling;
+
+    while (next && Number(next.dataset.depth) > depth) {
+      const gone = next;
+      next = next.nextElementSibling;
+      gone.remove();
+    }
+  }
+
+  async expand(row, url) {
+    const response = await fetch(url, { headers: { Accept: "text/html" } });
+    if (response.ok) row.insertAdjacentHTML("afterend", await response.text());
   }
 }
