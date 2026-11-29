@@ -7,8 +7,8 @@ es:
     repository: "Repositorio %{name}"
     settings:
       title: "Configuración"
-      access_tokens: "Tokens de acceso"
-      model_keys: "Claves de API"
+      access_tokens: "Tokens personales"
+      model_keys: "Claves de API para IA"
       theme: "Tema"
       themes:
         system: "Sistema"

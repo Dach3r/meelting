@@ -7,8 +7,8 @@ en:
     repository: "Repository %{name}"
     settings:
       title: "Settings"
-      access_tokens: "Access tokens"
-      model_keys: "API keys"
+      access_tokens: "Personal access tokens"
+      model_keys: "AI provider API keys"
       theme: "Theme"
       themes:
         system: "System"

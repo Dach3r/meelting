@@ -2,8 +2,8 @@ es:
   settings:
     nav:
       label: "Navegación de configuración"
-      preferences: "Preferencias"
-      profile: "Perfil"
+      preferences: "Tema e idioma"
+      profile: "Mi perfil"
     preferences:
       appearance: "Apariencia"
     profile:
