@@ -26,6 +26,7 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "#diff_header a[href=?]", snapshot_path
       assert_select "#diff_header #copy_sha [data-clipboard-target=source]", sha
+      assert_select "aside > header > input[type=search][data-action='input->diff-files#filter']"
       assert_select "nav li[data-diff-files-target=folder] details[open]" do
         assert_select "summary", "app"
         assert_select "a[href='##{anchor}'][title='app/a.rb']", "a.rb"

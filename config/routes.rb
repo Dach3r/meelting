@@ -51,7 +51,6 @@ Rails.application.routes.draw do
       get "history(/*path)", to: "repositories/commits#index", as: :history
       get "tree_nodes", to: "repositories/tree_nodes#index", as: :tree_nodes
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
-      get "preview/*path", to: "repositories/previews#show", as: :preview
       get "archive/:archive_format", to: "repositories/archives#show", as: :archive
     end
     resources :repositories, only: [], param: :slug do
@@ -61,7 +60,6 @@ Rails.application.routes.draw do
       get "commits(/*path)", to: "repositories/commits#index", as: :commits, format: false
       get "tree_nodes", to: "repositories/tree_nodes#index", as: :tree_nodes
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
-      get "preview/*path", to: "repositories/previews#show", as: :preview, format: false
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false
       get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /issues|pull_requests|agents|actions|settings|runs|memory/ }
       resource :push_token, only: :create, module: :repositories

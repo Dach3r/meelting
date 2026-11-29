@@ -5,21 +5,11 @@
 <div class="-m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 flex-col self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)] lg:flex-row" data-controller="diff-files">
   <% if @diff.files.any? %>
     <aside class="min-w-0 flex-none border-b border-line bg-surface pb-[22px] lg:sticky lg:-top-9 lg:h-[calc(100svh-124px)] lg:w-[300px] lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
-      <header class="sticky top-0 z-10 bg-surface px-3.5 pt-[22px] pb-3">
-        <details class="group/search" data-action="toggle->diff-files#focusFilter">
-          <summary class="flex cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
-            <strong class="text-xl leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
-            <span aria-label="<%= t(".filter") %>" title="<%= t(".filter") %>" class="grid size-9 place-items-center rounded-full border border-edge bg-field text-muted group-open/search:border-ring group-hover/search:text-ink group-focus-visible/search:border-ring">
-              <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px]", "stroke-width": 2) %>
-            </span>
-          </summary>
-          <input type="search" aria-label="<%= t(".filter") %>" placeholder="<%= t(".filter") %>" class="mt-2 w-full rounded-full border border-line bg-field px-3 py-2 text-sm" data-diff-files-target="input" data-action="input->diff-files#filter">
-        </details>
-      </header>
+      <%= render "repositories/file_filter_header", controller: "diff-files" %>
       <nav aria-label="<%= t(".files", count: @diff.files.size) %>" class="mt-1 max-h-64 overflow-y-auto px-3.5 lg:max-h-none lg:overflow-visible">
         <%= render "file_tree", node: @diff.file_tree %>
       </nav>
-      <p hidden data-diff-files-target="empty" class="px-4 py-2 text-xs text-muted"><%= t(".no_matches") %></p>
+      <p hidden data-diff-files-target="empty" class="px-4 py-2 text-xs text-muted"><%= t("repositories.file_tree.no_matches") %></p>
     </aside>
   <% end %>
 

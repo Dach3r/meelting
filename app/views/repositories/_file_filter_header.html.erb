@@ -1,0 +1,10 @@
+<header class="sticky top-0 z-10 flex-none bg-surface px-3.5 pt-[22px] pb-3">
+  <% label = t("repositories.file_tree.filter") %>
+  <div class="flex items-center justify-between">
+    <strong class="text-xl leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
+    <label class="grid size-9 cursor-pointer place-items-center rounded-full border border-ring bg-field text-muted hover:text-ink" for="<%= controller %>-input" title="<%= label %>">
+      <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px]", "stroke-width": 2) %>
+    </label>
+  </div>
+  <input id="<%= controller %>-input" type="search" aria-label="<%= label %>" placeholder="<%= label %>" autocomplete="off" class="mt-2 w-full rounded-full border border-line bg-field px-3 py-2 text-sm" data-<%= controller %>-target="input" data-action="input-><%= controller %>#filter">
+</header>

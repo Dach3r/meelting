@@ -1,11 +1,19 @@
-<aside id="file_tree" class="hidden w-[300px] flex-none lg:w-[var(--file-tree-width,300px)] flex-col border-r border-line pb-[22px] lg:sticky lg:-top-9 lg:flex lg:h-[calc(100svh-124px)] lg:self-start lg:overflow-y-auto">
-  <header class="sticky top-0 z-10 flex flex-none items-center justify-between bg-surface px-3.5 pt-[22px] pb-3">
-    <strong class="text-xl leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
-    <%= render Molecules::FileFinder::Component.new(repository: repository, ref: ref) %>
-  </header>
+<aside id="file_tree" class="hidden w-[300px] flex-none lg:w-[var(--file-tree-width,300px)] flex-col border-r border-line pb-[22px] lg:sticky lg:-top-9 lg:flex lg:h-[calc(100svh-124px)] lg:self-start lg:overflow-y-auto" data-controller="repository-file-filter" data-repository-file-filter-url-value="<%= paths_url %>" data-repository-file-filter-file-url-value="<%= file_url_template %>">
+  <%= render "repositories/file_filter_header", controller: "repository-file-filter" %>
 
-  <nav class="mt-1 flex min-w-0 flex-col gap-px px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-controller="file-tree">
+  <nav class="mt-1 flex min-w-0 flex-col gap-px px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-controller="file-tree" data-repository-file-filter-target="tree">
     <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref) %>
   </nav>
+  <ul hidden class="mt-1 px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-repository-file-filter-target="results"></ul>
+  <p hidden role="status" class="px-4 py-2 text-xs text-muted" data-repository-file-filter-target="empty"><%= t("repositories.file_tree.no_matches") %></p>
+  <p hidden role="status" class="px-4 py-2 text-xs text-muted" data-repository-file-filter-target="error"><%= t("repositories.file_tree.filter_error") %></p>
+  <template data-repository-file-filter-target="result">
+    <li>
+      <a class="flex h-8 min-w-0 items-center gap-2 rounded-[10px] px-2 hover:text-lime-deep dark:hover:text-lime">
+        <%= render Atoms::Icon::Component.new(name: :file, class: "size-4 flex-none text-forest-muted", "stroke-width": 2) %>
+        <span class="min-w-0 truncate"></span>
+      </a>
+    </li>
+  </template>
 </aside>
 <div class="hidden w-1 flex-none cursor-col-resize self-start bg-transparent transition-colors hover:bg-line focus-visible:bg-line data-[dragging]:bg-line lg:sticky lg:-top-9 lg:-ml-0.5 lg:-mr-0.5 lg:z-20 lg:block lg:h-[calc(100svh-124px)]" role="separator" aria-orientation="vertical" aria-label="<%= t("repositories.file_tree.resize") %>" aria-valuemin="300" tabindex="0" data-controller="panel-resize" data-action="pointerdown->panel-resize#start pointermove->panel-resize#move pointerup->panel-resize#stop pointercancel->panel-resize#stop keydown->panel-resize#key dblclick->panel-resize#reset"></div>

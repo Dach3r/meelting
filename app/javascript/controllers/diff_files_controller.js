@@ -5,10 +5,6 @@ export default class extends Controller {
 
   folderStates = new WeakMap();
 
-  focusFilter(event) {
-    if (event.currentTarget.open) this.inputTarget.focus();
-  }
-
   filter(event) {
     const query = event.target.value.trim().toLowerCase();
     const visibleFolders = new Set();
