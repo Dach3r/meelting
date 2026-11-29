@@ -4,6 +4,8 @@ en:
       label: "Settings navigation"
       preferences: "Preferences"
       profile: "Profile"
+    preferences:
+      appearance: "Appearance"
     profile:
       title: "Edit profile"
       bio_placeholder: "Tell others who you are"

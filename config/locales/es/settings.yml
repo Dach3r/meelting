@@ -4,6 +4,8 @@ es:
       label: "Navegación de configuración"
       preferences: "Preferencias"
       profile: "Perfil"
+    preferences:
+      appearance: "Apariencia"
     profile:
       title: "Editar perfil"
       bio_placeholder: "Cuéntale a otros quién eres"

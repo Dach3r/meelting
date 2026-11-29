@@ -1,20 +1,55 @@
-<section class="flex w-full flex-col gap-10">
-  <h2 id="preferences" class="text-[28px] leading-[1.15] font-bold"><%= t("settings.nav.preferences") %></h2>
+<section aria-labelledby="preferences" class="@container mx-auto flex w-full max-w-5xl flex-col gap-8">
+  <header class="flex items-center gap-4">
+    <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-selected text-on-selected">
+      <%= render Atoms::Icon::Component.new(name: :sliders_horizontal) %>
+    </span>
+    <h2 id="preferences" class="text-[28px] leading-tight font-bold tracking-tight"><%= t("settings.nav.preferences") %></h2>
+  </header>
 
-  <div id="theme" class="flex flex-col gap-4">
-    <h3 class="text-[17px] font-bold" id="theme_label"><%= t("placeholders.settings.theme") %></h3>
-    <%= form_with url: theme_path, method: :patch, class: "flex flex-wrap gap-2", role: "group", aria: { labelledby: "theme_label" }, data: { controller: "theme" } do %>
+  <section id="theme" aria-labelledby="theme_label" class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
+    <header class="mb-5">
+      <h3 id="theme_label" class="text-lg font-bold"><%= t("settings.preferences.appearance") %></h3>
+    </header>
+
+    <%= form_with url: theme_path, method: :patch, class: "grid gap-3 @lg:grid-cols-3", role: "group", aria: { labelledby: "theme_label" }, data: { controller: "theme" } do %>
       <% { system: :monitor, light: :sun, dark: :moon }.each do |theme, icon| %>
-        <% current = Current.user.theme == theme.to_s %>
-        <%= button_tag name: :theme, value: theme, aria: { pressed: current }, data: { action: "theme#apply" }, class: class_names("nb-btn h-10 px-4 text-sm", current ? "bg-selected text-on-selected" : "bg-field text-ink hover:bg-cream-line") do %>
-          <%= render Atoms::Icon::Component.new(name: icon, class: "size-4", "stroke-width": 2) %><%= t("placeholders.settings.themes.#{theme}") %>
+        <%= button_tag name: :theme, value: theme, aria: { pressed: Current.user.theme == theme.to_s }, data: { action: "theme#apply" }, class: "preference-option grid min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 rounded-2xl p-2.5 text-left @lg:grid-cols-1" do %>
+          <span aria-hidden="true" class="preference-preview preference-preview--<%= theme %>">
+            <span class="preference-preview__window">
+              <span class="preference-preview__toolbar"></span>
+              <span class="preference-preview__sidebar"></span>
+              <span class="preference-preview__content"><span></span></span>
+            </span>
+          </span>
+          <span class="flex min-w-0 items-center gap-2 @lg:px-1 @lg:pb-1">
+            <%= render Atoms::Icon::Component.new(name: icon, class: "size-4 shrink-0 text-muted") %>
+            <span class="min-w-0 flex-1 text-sm font-semibold"><%= t("placeholders.settings.themes.#{theme}") %></span>
+            <span aria-hidden="true" class="preference-indicator">
+              <%= render Atoms::Icon::Component.new(name: :check, class: "size-3") %>
+            </span>
+          </span>
         <% end %>
       <% end %>
     <% end %>
-  </div>
+  </section>
 
-  <div id="locale" class="flex flex-col gap-4">
-    <h3 class="text-[17px] font-bold"><%= t("locale_picker.label") %></h3>
-    <%= render "shared/locale_picker" %>
-  </div>
+  <section id="locale" aria-labelledby="locale_label" class="flex flex-col gap-4 rounded-3xl border border-line bg-raised p-4 @2xl:flex-row @2xl:items-center @2xl:justify-between @lg:p-6">
+    <header class="flex items-center gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted">
+        <%= render Atoms::Icon::Component.new(name: :languages, class: "size-4") %>
+      </span>
+      <h3 id="locale_label" class="text-lg font-bold"><%= t("locale_picker.label") %></h3>
+    </header>
+
+    <%= form_with url: locale_path, method: :patch, class: "grid grid-cols-2 gap-2 @2xl:w-80", role: "group", aria: { labelledby: "locale_label" } do %>
+      <% Language::NAMES_BY_LOCALE.each_key do |locale| %>
+        <%= button_tag name: :locale, value: locale, lang: locale, aria: { pressed: I18n.locale.to_s == locale }, class: "preference-option flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold" do %>
+          <span><%= t("locale_picker.languages.#{locale}") %></span>
+          <span aria-hidden="true" class="preference-indicator">
+            <%= render Atoms::Icon::Component.new(name: :check, class: "size-3") %>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
 </section>
