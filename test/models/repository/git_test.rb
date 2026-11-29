@@ -58,13 +58,38 @@ class Repository::GitTest < ActiveSupport::TestCase
       assert_nil git.tree_at(second, "README.md")
       assert_nil git.tree_at(second, "missing")
       assert_equal %w[README.md app/user.rb], git.paths(second)
-      assert_equal %w[feature main], git.branches
-      assert_equal 0, git.tags_count
+      assert_equal [["feature", :branch, first], ["main", :branch, second]], git.refs.map { |ref_| [ref_.name, ref_.kind, ref_.commit.sha] }
       assert_equal 2, git.commit_count(second)
 
       commit = git.last_commit(second)
       assert_equal ["Second", "Ada", "ada@example.com", second.first(7)], [commit.subject, commit.author_name, commit.author_email, commit.short_sha]
       assert_equal "Initial commit", git.last_commit(second, "app").subject
+    end
+  end
+
+  test "lists and resolves annotated and lightweight tags, measures divergence and checks branch names" do
+    Dir.mktmpdir do |dir_|
+      git = Repository::Git.new(Pathname(dir_).join("x.git"))
+      git.init_bare(default_branch: "main")
+      person = Repository::Git::Identity.new(name: "Ada", email: "ada@example.com")
+      tree = git.mktree([])
+      base = git.commit_tree(tree, message: "Base", author: person, committer: person)
+      main = git.commit_tree(tree, message: "On main", author: person, committer: person, parents: [base])
+      feature = git.commit_tree(tree, message: "On feature", author: person, committer: person, parents: [base])
+      feature = git.commit_tree(tree, message: "More feature", author: person, committer: person, parents: [feature])
+      git.create_ref("refs/heads/main", main)
+      git.create_ref("refs/heads/feature", feature)
+      git.create_ref("refs/tags/v0.1.0", base)
+      system("git", "--git-dir=#{git.path}", "-c", "user.name=Ada", "-c", "user.email=ada@example.com", "tag", "-a", "v0.2.0", "-m", "Release", main, exception: true)
+
+      tags = git.refs.select { |ref_| ref_.kind == :tag }
+      assert_equal [["v0.1.0", base, "Base"], ["v0.2.0", main, "On main"]], tags.map { |ref_| [ref_.name, ref_.commit.sha, ref_.commit.subject] }
+      assert_equal main, git.resolve("v0.2.0")
+      assert_equal [2, 1], git.ahead_behind(main, feature)
+      assert git.branch?("feature")
+      assert_not git.branch?("v0.1.0")
+      assert git.valid_branch_name?("feat/menu-2")
+      ["", "HEAD", "-x", "a..b", "a b", "a/", "x.lock", "a:b"].each { |name_| assert_not git.valid_branch_name?(name_), name_ }
     end
   end
 

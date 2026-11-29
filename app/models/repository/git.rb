@@ -13,7 +13,15 @@ class Repository
       end
     end
 
+    Ref = Data.define(:name, :kind, :commit) do
+      def tag?
+        kind == :tag
+      end
+    end
+
     COMMIT_FORMAT = %w[%H %an %ae %at %s].join("%x00")
+    REF_PREFIXES = { branch: "refs/heads/", tag: "refs/tags/" }.freeze
+    REF_FIELDS = %w[objectname authorname authoremail authordate:unix subject].freeze
     ARCHIVE_FORMATS = %w[zip tar.gz].freeze
     ARCHIVE_CHUNK_SIZE = 64.kilobytes
 
@@ -54,9 +62,22 @@ class Repository
       git("update-ref", ref, sha, "")
     end
 
-    def resolve(branch)
-      out, status = capture("rev-parse", "--verify", "--quiet", "refs/heads/#{branch}^{commit}")
-      out.strip if status.success?
+    def resolve(ref)
+      REF_PREFIXES.each_value do |prefix_|
+        out, status = capture("rev-parse", "--verify", "--quiet", "#{prefix_}#{ref}^{commit}")
+        return out.strip if status.success?
+      end
+      nil
+    end
+
+    def branch?(name)
+      capture("rev-parse", "--verify", "--quiet", "refs/heads/#{name}")[1].success?
+    end
+
+    def valid_branch_name?(name)
+      return false if name.blank? || name == "HEAD"
+
+      capture("check-ref-format", "--branch", name, git_dir: false)[1].success?
     end
 
     def ls_tree(treeish)
@@ -76,12 +97,22 @@ class Repository
       git("ls-tree", "-r", "-z", "--name-only", commit).split("\0")
     end
 
-    def branches
-      git("for-each-ref", "--format=%(refname:short)", "refs/heads").split("\n").sort
+    # Branches and tags with the commit each points to; annotated tags are peeled.
+    def refs
+      fields = REF_FIELDS.map { |field_| "%(if)%(*objectname)%(then)%(*#{field_})%(else)%(#{field_})%(end)" }
+      out = git("for-each-ref", "--format=#{["%(refname)", *fields].join("%00")}", *REF_PREFIXES.values)
+      out.force_encoding(Encoding::UTF_8).scrub.split("\n").filter_map do |line_|
+        refname, sha, name, email, time, subject = line_.split("\0", 6)
+        next if time.blank?
+
+        kind, prefix = REF_PREFIXES.find { |_, prefix_| refname.start_with?(prefix_) }
+        Ref.new(refname.delete_prefix(prefix), kind, Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s))
+      end
     end
 
-    def tags_count
-      git("for-each-ref", "--format=%(refname)", "refs/tags").count("\n")
+    def ahead_behind(base, commit)
+      behind, ahead = git("rev-list", "--left-right", "--count", "#{base}...#{commit}").split.map(&:to_i)
+      [ahead, behind]
     end
 
     def commit_count(commit)

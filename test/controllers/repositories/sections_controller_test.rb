@@ -71,6 +71,23 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "code browses a tag and offers the owner to create a branch" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
+      repository.git.create_ref("refs/tags/v1", repository.head_sha)
+      sign_in_as users(:one)
+
+      get repository_path("ada", "meelting", ref: "v1")
+
+      assert_response :success
+      assert_select "#branch_menu summary", /v1/
+      assert_select "#branch_menu[data-branch-menu-tab-value=tag]"
+      assert_select "#branch_create_form input[name='branch[from]'][value=v1]"
+      assert_select "#code_toolbar span", "1 etiqueta"
+    end
+  end
+
   test "code returns not found for an unknown branch" do
     with_git_root do
       create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })

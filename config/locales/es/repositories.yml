@@ -88,12 +88,46 @@ es:
       formats:
         zip: "ZIP"
         tar_gz: "tar.gz"
+    branch_menu:
+      trigger: "Cambiar de rama o etiqueta"
+      title: "Ramas y etiquetas"
+      tabs:
+        branch: "Ramas"
+        tag: "Etiquetas"
+      kinds:
+        branch: "Rama"
+        tag: "Etiqueta"
+      search:
+        branch: "Buscar o crear una rama"
+        tag: "Buscar una etiqueta"
+      empty:
+        branch: "Ninguna rama coincide."
+        tag: "Ninguna etiqueta coincide."
+        invalid: "Nombre de rama no válido."
+      default: "por defecto"
+      viewing: "Viendo ahora"
+      divergence: "%{ahead} commits por delante y %{behind} por detrás de %{base}"
+      ahead: "por delante de %{base}"
+      behind: "por detrás de %{base}"
+      switch:
+        branch: "Cambiar a esta rama"
+        tag: "Ver esta etiqueta"
+      copy: "Copiar nombre"
+      copied: "Copiado"
+      create:
+        option_html: "Crear %{name}"
+        kind: "Nueva rama"
+        from_html: "Desde %{ref}"
+        note: "Apunta al mismo commit que la revisión actual. No cambia ningún archivo."
+        submit: "Crear rama"
+    branches:
+      create:
+        invalid: "«%{name}» no es un nombre de rama válido."
+        taken: "Ya existe una rama llamada «%{name}»."
+        missing_source: "La revisión de origen ya no existe."
     code:
       assign: "Asignar issue a un agente"
       assign_soon: "Disponible cuando lleguen los agentes (Fase 3)."
-      switch_branch: "Cambiar de rama"
-      branches_title: "Ramas"
-      default_branch: "por defecto"
       branches:
         one: "1 rama"
         other: "%{count} ramas"

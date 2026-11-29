@@ -87,12 +87,46 @@ en:
       formats:
         zip: "ZIP"
         tar_gz: "tar.gz"
+    branch_menu:
+      trigger: "Switch branch or tag"
+      title: "Branches and tags"
+      tabs:
+        branch: "Branches"
+        tag: "Tags"
+      kinds:
+        branch: "Branch"
+        tag: "Tag"
+      search:
+        branch: "Find or create a branch"
+        tag: "Find a tag"
+      empty:
+        branch: "No branch matches."
+        tag: "No tag matches."
+        invalid: "Invalid branch name."
+      default: "default"
+      viewing: "Viewing now"
+      divergence: "%{ahead} commits ahead of and %{behind} behind %{base}"
+      ahead: "ahead of %{base}"
+      behind: "behind %{base}"
+      switch:
+        branch: "Switch to this branch"
+        tag: "View this tag"
+      copy: "Copy name"
+      copied: "Copied"
+      create:
+        option_html: "Create %{name}"
+        kind: "New branch"
+        from_html: "From %{ref}"
+        note: "Points at the same commit as the current revision. No files change."
+        submit: "Create branch"
+    branches:
+      create:
+        invalid: "“%{name}” is not a valid branch name."
+        taken: "A branch named “%{name}” already exists."
+        missing_source: "The source revision no longer exists."
     code:
       assign: "Assign issue to an agent"
       assign_soon: "Available when agents arrive (Phase 3)."
-      switch_branch: "Switch branch"
-      branches_title: "Branches"
-      default_branch: "default"
       branches:
         one: "1 branch"
         other: "%{count} branches"
