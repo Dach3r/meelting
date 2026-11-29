@@ -112,9 +112,9 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "rejects usernames taken by top level routes" do
-    user = User.new(username: "settings")
+    user = User.new(username: "locale")
     assert_not user.valid?
-    assert_includes user.errors[:username], "Este usuario no está disponible"
+    assert_includes user.errors[:username], "This username is not available"
   end
 
   test "limits bio and stores blanks as nil" do

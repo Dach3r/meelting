@@ -8,6 +8,6 @@ class Molecules::ContributionGraph::ComponentTest < ViewComponent::TestCase
     assert_equal 370, days
     assert_equal 1, node.css("span.invisible").size
     labels = node.css("span.whitespace-nowrap").map(&:text).reject(&:blank?)
-    assert_equal %w[dic ene feb mar abr may jun jul ago sep oct nov], labels
+    assert_equal %w[Dec Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov], labels
   end
 end

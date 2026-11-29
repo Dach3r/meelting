@@ -1,0 +1,6 @@
+es:
+  locale_picker:
+    label: Idioma
+    languages:
+      en: English
+      es: Español

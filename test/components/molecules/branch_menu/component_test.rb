@@ -23,29 +23,29 @@ class Molecules::BranchMenu::ComponentTest < ViewComponent::TestCase
     options = node.css("[data-branch-menu-target='option']")
     assert_equal %w[main feature spike].map { |name_| "/ada/repositories/meelting#{"?ref=#{name_}" unless name_ == "main"}" }, options.map { |option_| option_["href"] }
     assert_equal "true", options[1]["aria-current"]
-    assert_includes options[0].text, "por defecto"
-    assert_equal "5 commits por delante y 1 por detrás de main", options[1].at_css("svg[role=img]")["aria-label"]
+    assert_includes options[0].text, "default"
+    assert_equal "5 commits ahead of and 1 behind main", options[1].at_css("svg[role=img]")["aria-label"]
     assert_equal "GH", options[2].at_css("[role=img]").text
-    assert_equal ["Esta semana", "Inactivas · más de 30 días"], node.css("[data-branch-menu-target='group']").map(&:text)
+    assert_equal ["This week", "Inactive · over 30 days"], node.css("[data-branch-menu-target='group']").map(&:text)
     assert_empty node.css("[role='tab']")
     assert_empty node.css("[data-name='v1']")
 
     main = node.at_css("[data-branch-menu-target='panel'][data-name='main']")
-    assert_includes main.text, "2 autores este mes"
+    assert_includes main.text, "2 authors this month"
     assert_includes main.text, "Add the menu"
 
     feature = node.at_css("[data-branch-menu-target='panel'][data-name='feature']")
-    assert_equal ["Viendo ahora", "↑ 5", "↓ 1 de main"], feature.css("span.rounded-md").map(&:text)
-    assert_includes feature.text, "Commits, últimos 30 días"
-    assert_includes feature.text, "Solo en esta rama"
+    assert_equal ["Viewing now", "↑ 5", "↓ 1 vs main"], feature.css("span.rounded-md").map(&:text)
+    assert_includes feature.text, "Commits, last 30 days"
+    assert_includes feature.text, "Only on this branch"
     assert_equal 3, feature.css("li [role=img]").size
-    assert_includes feature.text, "y 2 más"
+    assert_includes feature.text, "and 2 more"
     assert_empty feature.css("a")
 
     spike = node.at_css("[data-branch-menu-target='panel'][data-name='spike']")
-    assert_equal ["Inactiva", "↑ 0", "↓ 12 de main"], spike.css("span.rounded-md").map(&:text)
-    assert_includes spike.text, "Todo su trabajo ya está en main."
-    assert_equal "Cambiar", spike.at_css("a").text
+    assert_equal ["Inactive", "↑ 0", "↓ 12 vs main"], spike.css("span.rounded-md").map(&:text)
+    assert_includes spike.text, "All its work is already in main."
+    assert_equal "Switch", spike.at_css("a").text
     assert_empty node.css("form")
   end
 

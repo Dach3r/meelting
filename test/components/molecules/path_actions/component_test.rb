@@ -6,7 +6,7 @@ class Molecules::PathActions::ComponentTest < ViewComponent::TestCase
 
     assert_equal "app/models", node.css("[data-clipboard-target=source]").text
     assert_equal ["/ada/repositories/meelting/archive/dev.zip", "/ada/repositories/meelting/archive/dev.tar.gz"], node.css("a[data-archive]").map { it["href"] }
-    assert_equal ["Descargar ZIP", "Descargar tar.gz"], node.css("a[data-archive]").map { it.text.strip }
+    assert_equal ["Download ZIP", "Download tar.gz"], node.css("a[data-archive]").map { it.text.strip }
   end
 
   test "has no copy action at the root" do

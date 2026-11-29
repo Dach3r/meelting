@@ -1,6 +1,6 @@
 class User < ApplicationRecord
   RESERVED_USERNAMES = %w[
-    access_tokens assets passwords profile provider_credentials rails registration repositories runs session settings theme username_availability
+    access_tokens assets locale passwords profile provider_credentials rails registration repositories runs session settings theme username_availability
   ].freeze
 
   has_secure_password

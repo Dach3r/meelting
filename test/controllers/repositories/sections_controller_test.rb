@@ -129,7 +129,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     get repository_path("alan", "notes")
 
     assert_response :success
-    assert_select "#empty_repository p", "Este repositorio aún no tiene código."
+    assert_select "#empty_repository p", "This repository has no code yet."
     assert_select "#push_commands", 0
   end
 

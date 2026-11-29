@@ -5,7 +5,7 @@ class Users::StarsControllerTest < ActionDispatch::IntegrationTest
     get user_stars_path("alan")
 
     assert_response :success
-    assert_select "#stars_empty h2", "Todavía no hay estrellas"
-    assert_select "nav[aria-label='Secciones del perfil'] a[aria-current=page]", text: "Estrellas"
+    assert_select "#stars_empty h2", "No stars yet"
+    assert_select "nav[aria-label='Profile sections'] a[aria-current=page]", text: "Stars"
   end
 end

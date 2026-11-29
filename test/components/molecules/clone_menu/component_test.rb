@@ -4,10 +4,10 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
   test "shows the https url with an icon copy button" do
     node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), git_token: access_tokens(:git)))
 
-    assert_equal "Clonar", node.css("summary").text.strip
+    assert_equal "Clone", node.css("summary").text.strip
     assert_equal "http://test.host/ada/meelting.git", node.css("code").text
     assert_equal "clipboard#copy", node.css("button").attr("data-action").value
-    assert_equal "Copiar URL", node.css("button [data-clipboard-target=label]").text
+    assert_equal "Copy URL", node.css("button [data-clipboard-target=label]").text
     assert_empty node.css("#clone_stats")
     assert_empty node.css("#clone_token_notice")
   end
@@ -33,7 +33,7 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
 
     node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), git_token: token, owner: true))
 
-    assert_equal "Tu token «Laptop» expira en 5 días. Renovar", node.css("#clone_token_notice p").text.squish
+    assert_equal "Your token “Laptop” expires in 5 days. Renew", node.css("#clone_token_notice p").text.squish
   end
 
   test "hides token hints from visitors" do

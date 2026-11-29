@@ -8,6 +8,6 @@ class Molecules::LicenseSummary::ComponentTest < ViewComponent::TestCase
     assert_equal "GNU Affero General Public License v3.0", node.css("h2").text.strip
     assert_equal license.description, node.css("h2 + p").text
     assert_equal %w[permissions conditions limitations], node.css("[data-group]").map { |group_| group_["data-group"] }
-    assert_includes node.css("[data-group=conditions] li").map(&:text), "El uso en red es distribución"
+    assert_includes node.css("[data-group=conditions] li").map(&:text), "Network use is distribution"
   end
 end

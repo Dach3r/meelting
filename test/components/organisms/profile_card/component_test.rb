@@ -8,8 +8,8 @@ class Organisms::ProfileCard::ComponentTest < ViewComponent::TestCase
 
     assert_equal "Ada Lovelace", node.css("h1").text
     assert_equal "AL", node.css("span[aria-hidden]").first.text.strip
-    assert_includes node.text, "Miembro desde marzo de 2026"
-    assert_not_includes node.text, "repositorio"
+    assert_includes node.text, "Member since March 2026"
+    assert_not_includes node.text, "repository"
     assert_empty node.css("a")
     assert_empty node.css("#profile_bio, #profile_country")
   end
@@ -21,7 +21,7 @@ class Organisms::ProfileCard::ComponentTest < ViewComponent::TestCase
     items = render_inline(Organisms::ProfileCard::Component.new(user: user, owner: false)).css("li")
 
     assert_equal 3, items.size
-    assert_includes items[0].text, "Miembro desde"
+    assert_includes items[0].text, "Member since"
     assert_equal "Colombia", items[1].text.strip
     assert_equal "Poetical science", items[2].text.strip
   end

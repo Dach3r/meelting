@@ -1,0 +1,6 @@
+<%= form_with url: locale_path, method: :patch, class: "flex flex-wrap items-center gap-2", aria: { label: t("locale_picker.label") } do %>
+  <% Language::NAMES_BY_LOCALE.each_key do |locale| %>
+    <% selected = I18n.locale.to_s == locale %>
+    <%= button_tag t("locale_picker.languages.#{locale}"), name: :locale, value: locale, lang: locale, aria: { pressed: selected }, class: class_names("nb-btn h-10 px-4 text-sm", selected ? "bg-selected text-on-selected" : "bg-field text-ink hover:bg-cream-line") %>
+  <% end %>
+<% end %>

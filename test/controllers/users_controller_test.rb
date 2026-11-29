@@ -9,7 +9,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(repositories(:public_notes))}"
     assert_select "##{dom_id(repositories(:secret_notes))}", count: 0
     assert_select "a[href=?]", edit_profile_path, count: 0
-    assert_select "nav[aria-label='Secciones del perfil'] a[aria-current=page]", text: "Resumen"
+    assert_select "nav[aria-label='Profile sections'] a[aria-current=page]", text: "Overview"
     assert_select "#contributions"
     assert_select "main.rounded-\\[28px\\].bg-surface"
     assert_select "[data-controller=sidebar]"
@@ -36,7 +36,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   test "says when a user has no public repositories" do
     get user_path("ada")
 
-    assert_select "#no_repositories", "ada no tiene repositorios públicos."
+    assert_select "#no_repositories", "ada has no public repositories."
   end
 
   test "shows bio and country" do

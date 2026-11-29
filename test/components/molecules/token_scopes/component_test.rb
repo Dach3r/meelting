@@ -15,6 +15,6 @@ class Molecules::TokenScopes::ComponentTest < ViewComponent::TestCase
 
     node = render_inline(Molecules::TokenScopes::Component.new(access_token: token))
 
-    assert_equal "Elige al menos un permiso.", node.css("[role=alert]").text
+    assert_equal "Choose at least one permission.", node.css("[role=alert]").text
   end
 end

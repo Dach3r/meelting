@@ -40,7 +40,7 @@ class Users::RepositoriesControllerTest < ActionDispatch::IntegrationTest
   test "says when nothing matches" do
     get user_repositories_path("alan", q: "zzz")
 
-    assert_select "#no_repositories", "Ningún repositorio coincide con «zzz»."
+    assert_select "#no_repositories", "No repository matches “zzz”."
   end
 
   test "hides archived repositories" do

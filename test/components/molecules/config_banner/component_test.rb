@@ -5,7 +5,7 @@ class Molecules::ConfigBanner::ComponentTest < ViewComponent::TestCase
     problem = Workspace::Problem.new(kind: :mirror_failing, repository: "veta")
     banner = render_inline(Molecules::ConfigBanner::Component.new(problem: problem))
 
-    assert_includes banner.css("[role=alert]").text, "El mirror de GitHub de veta está fallando."
+    assert_includes banner.css("[role=alert]").text, "The GitHub mirror for veta is failing."
     assert_equal "/settings", banner.css("a").first["href"]
   end
 end

@@ -8,13 +8,13 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
     remote = "git remote add origin http://test.host/ada/meelting.git"
 
     assert_equal [
-      'echo "# meelting" >> README.md', "git init", "git add README.md", 'git commit -m "primer commit"',
+      'echo "# meelting" >> README.md', "git init", "git add README.md", 'git commit -m "first commit"',
       "git branch -M main", remote, "git push -u origin main"
     ], node.css("[data-mode=new] li code").map(&:text)
     assert_equal [remote, "git branch -M main", "git push -u origin main"], node.css("[data-mode=existing] li code").map(&:text)
     assert_equal %w[01 02 03 04 05 06 07], node.css("[data-mode=new] li span").map(&:text)
     assert_equal "/ada/repositories/meelting/push_token", node.css("form").first["action"]
-    assert_includes node.css("form button").text, "Generar token"
+    assert_includes node.css("form button").text, "Generate token"
     assert_empty node.css("#push_token")
   end
 
@@ -23,10 +23,10 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
 
     assert_equal "push-guide", node.css("#push_commands").first["data-controller"]
     assert_equal %w[true false], node.css("button[data-push-guide-target=tab]").map { _1["aria-pressed"] }
-    assert_equal ["Proyecto nuevo", "Ya tengo un proyecto"], node.css("button[data-push-guide-target=tab]").map(&:text)
+    assert_equal ["New project", "I already have a project"], node.css("button[data-push-guide-target=tab]").map(&:text)
     assert_nil node.css("[data-push-guide-target=panel][data-mode=new]").first["hidden"]
     assert_not_nil node.css("[data-push-guide-target=panel][data-mode=existing]").first["hidden"]
-    assert_equal ["Copiar"] * 10, node.css("li button[data-clipboard-target=label]").map(&:text)
+    assert_equal ["Copy"] * 10, node.css("li button[data-clipboard-target=label]").map(&:text)
   end
 
   test "opens the token in a modal apart from the commands, as the password for the username" do
@@ -43,6 +43,6 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
     assert_equal %w[git_read git_write], node.css("#push_token input[type=checkbox][checked]").map { _1["value"] }
     assert_equal 3, node.css("#push_token input[type=checkbox]").size
     assert_equal "/access_tokens/#{token.id}", node.css("#push_token form").first["action"]
-    assert_equal "Aceptar", node.css("#push_token form button[type=submit]").text
+    assert_equal "Accept", node.css("#push_token form button[type=submit]").text
   end
 end

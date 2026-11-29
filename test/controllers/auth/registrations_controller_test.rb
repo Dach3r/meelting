@@ -17,7 +17,14 @@ module Auth
       end
       assert_redirected_to root_url
       assert cookies[:session_id].present?
-      assert User.exists?(email_address: "new@example.com")
+      assert_equal languages(:english), User.find_by!(email_address: "new@example.com").language
+    end
+
+    test "create uses the language selected before registration" do
+      patch locale_path, params: { locale: "es" }
+      post registration_path, params: valid_params
+
+      assert_equal languages(:spanish), User.find_by!(email_address: "new@example.com").language
     end
 
     test "create stores names" do

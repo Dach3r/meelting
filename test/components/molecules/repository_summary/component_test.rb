@@ -7,11 +7,11 @@ class Molecules::RepositorySummary::ComponentTest < ViewComponent::TestCase
     node = render_inline(Molecules::RepositorySummary::Component.new(repository: repository, href: "/ada/repositories/meelting"))
 
     assert_equal "/ada/repositories/meelting", node.css("a").first["href"]
-    assert_includes node.text, "Privado"
+    assert_includes node.text, "Private"
     assert_includes node.text, repository.description
     assert_includes node.text, repository.license.name
     assert_includes node.text, "main"
-    assert_includes node.text, "Actualizado hace 3 horas"
+    assert_includes node.text, "Updated about 3 hours ago"
   end
 
   test "card without href shows a plain name and leaves the license out" do

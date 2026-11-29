@@ -6,7 +6,7 @@ class Molecules::CommitBar::ComponentTest < ViewComponent::TestCase
     node = render_inline(Molecules::CommitBar::Component.new(commit: commit, author: "ada", count: 5, history_path: "/history", variant: :card))
 
     assert_includes node.css("#last_commit").text, "bbbbbbb"
-    assert_includes node.css("#last_commit time").text, "hace"
+    assert_includes node.css("#last_commit time").text, "ago"
     assert_equal "feat(repositories):", node.css("#last_commit .font-mono.text-forest-muted").first.text
     assert_equal "5 commits", node.css("a[href='/history']").text.strip
     assert_includes node.css("#last_commit").attr("class").value, "rounded-[14px]"

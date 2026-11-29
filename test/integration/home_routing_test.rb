@@ -5,7 +5,7 @@ class HomeRoutingTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_equal "landing", @controller.controller_name
-    assert_select "h1", /Construye software\s+junto a agentes/
+    assert_select "h1", /Build software\s+alongside AI agents/
   end
 
   test "root with session renders home#show" do

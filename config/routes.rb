@@ -35,6 +35,7 @@ Rails.application.routes.draw do
   resources :runs, only: :index
   resource :settings, only: :show
   resource :theme, only: :update
+  resource :locale, only: :update
   resource :profile, only: %i[edit update]
 
   scope ":username", constraints: { username: /[a-z][a-z0-9_]*/ } do

@@ -47,7 +47,7 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert users(:one).provider_credentials.sole.status_unverified?
-    assert_equal I18n.t("provider_credentials.create.unverified"), flash[:notice]
+    assert_equal I18n.t("provider_credentials.create.unverified", locale: :es), flash[:notice]
     follow_redirect!
     assert_select "#model_keys [role=status]", /No pudimos verificarla/
     assert_select "#model_keys a", "Reintentar"

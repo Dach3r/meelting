@@ -37,7 +37,8 @@ module Meelting
     # config.eager_load_paths << Rails.root.join("extras")
 
     config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.yml")]
-    config.i18n.default_locale = :es
+    config.i18n.available_locales = %i[en es]
+    config.i18n.default_locale = :en
     config.i18n.fallbacks = [:en]
 
     # Don't generate system test files.
