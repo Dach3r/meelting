@@ -3,6 +3,7 @@
 <%= render layout: "repositories/browser", locals: { repository: @repository, ref: @ref, refs: @refs, nodes: @file_tree } do %>
   <div id="commits_header" class="flex flex-col gap-2">
     <div class="flex flex-wrap items-center gap-3">
+      <%= render Molecules::BranchMenu::Component.new(repository: @repository, current: @ref, refs: @refs, owner: repository_owner?) %>
       <h1 class="text-xl font-bold"><%= t("repositories.commits.index.heading") %></h1>
       <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 text-xs") do %><%= t("repositories.code.commits", count: @history.count) %><% end %>
     </div>

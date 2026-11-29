@@ -1,6 +1,6 @@
 module Organisms
   module FileTree
-    # The panel beside the Code view: branch menu, file finder and the tree of the
+    # The panel beside the Code view: file finder and the tree of the
     # repository with the folders on the way to the current path opened.
     class Component < ViewComponent::Base
       def initialize(repository:, ref:, refs:, nodes:, owner: false)

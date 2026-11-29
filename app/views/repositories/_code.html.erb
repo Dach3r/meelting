@@ -6,6 +6,7 @@
         <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, trailing_slash: true, id: "tree_breadcrumb") %>
         <%= render Atoms::CopyButton::Component.new(text: tree.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), id: "copy_path") %>
       <% end %>
+      <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, refs: refs, owner: repository_owner?) %>
       <%= render Atoms::Chip::Component.new(class: "h-[38px] gap-1.5 px-4 text-sm") do %><%= render Atoms::Icon::Component.new(name: repository.visibility_public? ? :globe : :lock, class: "size-4", "stroke-width": 2) %><%= t("repositories.visibilities.#{repository.visibility}") %><% end %>
       <div class="flex-1"></div>
       <% if tree.root? && repository_owner? %>

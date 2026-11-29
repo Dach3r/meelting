@@ -1,5 +1,5 @@
 <details id="branch_menu" class="group relative" data-controller="dropdown branch-menu" data-branch-menu-tab-value="<%= current_kind %>" data-branch-menu-current-value="<%= current %>" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close toggle->branch-menu#opened">
-  <summary class="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-field pr-3 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>">
+  <summary class="flex h-[38px] cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-field pr-3 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>">
     <span class="grid size-6 flex-none place-items-center rounded-full bg-chip text-lime-deep group-open:bg-lime group-open:text-on-lime dark:text-lime">
       <%= render Atoms::Icon::Component.new(name: current_kind == :tag ? :tag : :git_branch, class: "size-3.5", "stroke-width": 2.2) %>
     </span>

@@ -2,7 +2,6 @@
   <strong class="text-base font-bold"><%= t("repositories.file_tree.title") %></strong>
 
   <div class="flex min-w-0 flex-col gap-3">
-    <%= render Molecules::BranchMenu::Component.new(repository: repository, current: ref, refs: refs, owner: owner) %>
     <%= render Molecules::FileFinder::Component.new(repository: repository, ref: ref) %>
 
     <nav class="mt-1 flex flex-col gap-px" aria-label="<%= t("repositories.file_tree.label") %>" data-controller="file-tree">
