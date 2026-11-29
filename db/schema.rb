@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_163720) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -66,7 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_195943) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "provider"], name: "index_provider_credentials_on_user_id_and_provider", unique: true
-    t.check_constraint "provider::text = 'deepseek'::text", name: "provider_credentials_provider_check"
+    t.check_constraint "provider::text = ANY (ARRAY['deepseek'::character varying, 'anthropic'::character varying, 'openai'::character varying, 'gemini'::character varying, 'grok'::character varying, 'kimi'::character varying]::text[])", name: "provider_credentials_provider_check"
     t.check_constraint "status::text = ANY (ARRAY['unverified'::character varying, 'valid'::character varying, 'invalid'::character varying]::text[])", name: "provider_credentials_status_check"
   end
 

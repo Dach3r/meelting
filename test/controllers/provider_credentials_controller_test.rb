@@ -26,7 +26,36 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to provider_credentials_path
     assert users(:one).provider_credentials.sole.status_valid?
     follow_redirect!
-    assert_select "#model_keys", /DeepSeek: verificada/
+    assert_select "#provider_deepseek", /Verificada/
+  end
+
+  test "multiple provider keys coexist and their forms select the correct provider" do
+    providers = %w[deepseek anthropic openai gemini grok kimi]
+    with_provider_response(200) do
+      providers.each do |provider|
+        get new_provider_credential_path(provider: provider)
+        assert_response :success
+        assert_select 'input[type=hidden][name="provider_credential[provider]"][value=?]', provider
+
+        post provider_credentials_path, params: { provider_credential: { provider: provider, api_key: "key-#{provider}" } }
+        assert_redirected_to provider_credentials_path
+      end
+    end
+
+    follow_redirect!
+    providers.each do |provider|
+      assert_select "#provider_#{provider} a[href=?]", new_provider_credential_path(provider: provider)
+    end
+    assert_equal providers.sort, users(:one).provider_credentials.pluck(:provider).sort
+  end
+
+  test "an unsupported provider cannot replace a configured key" do
+    credential = users(:one).provider_credentials.create!(api_key: "sk-old")
+
+    post provider_credentials_path, params: { provider_credential: { provider: "unsupported", api_key: "sk-new" } }
+
+    assert_response :unprocessable_entity
+    assert_equal "sk-old", credential.reload.api_key
   end
 
   test "replaces the existing key" do

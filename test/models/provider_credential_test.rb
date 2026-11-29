@@ -22,16 +22,16 @@ class ProviderCredentialTest < ActiveSupport::TestCase
     assert duplicate.errors[:provider].any?
   end
 
-  test "only accepts deepseek as provider" do
-    credential = ProviderCredential.new(user: users(:one), api_key: "sk", provider: "anthropic")
+  test "rejects unsupported providers" do
+    credential = ProviderCredential.new(user: users(:one), api_key: "sk", provider: "unsupported")
 
     assert_not credential.valid?
     assert credential.errors[:provider].any?
   end
 
-  test "the database rejects unknown providers and statuses" do
+  test "the database rejects unknown providers" do
     credential = users(:one).provider_credentials.create!(api_key: "sk")
 
-    assert_raises(ActiveRecord::StatementInvalid) { credential.update_columns(provider: "anthropic") }
+    assert_raises(ActiveRecord::StatementInvalid) { credential.update_columns(provider: "unsupported") }
   end
 end
