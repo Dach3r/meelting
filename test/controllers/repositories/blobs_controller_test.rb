@@ -39,7 +39,8 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#blob_header", /1 de código/
       assert_select "#last_commit", /Initial commit/
       assert_select "#last_commit a[href=?]", repository_commits_path("ada", "meelting", "docs/notes.txt"), "1 commit"
-      assert_select "#copy_path [data-clipboard-target=source]", "docs/notes.txt"
+      assert_select "#blob_navigation_header #copy_path [data-clipboard-target=source]", "docs/notes.txt"
+      assert_select "#blob_navigation_header #history_link[href=?]", repository_commits_path("ada", "meelting", "docs/notes.txt")
       assert_select "#file_tree [data-node='docs/notes.txt'] a[aria-current=page]"
       assert_select "#blob_raw[href=?]", "/ada/repositories/meelting/raw/docs/notes.txt"
       assert_select "#blob_download[href=?]", "/ada/repositories/meelting/raw/docs/notes.txt?download=1"

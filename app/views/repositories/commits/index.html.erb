@@ -2,14 +2,18 @@
 <%= render "repositories/tabs", current: :code %>
 <% content_for :title, t("repositories.commits.index.title", path: @history.path.presence || @repository.name) %>
 <%= render layout: "repositories/browser", locals: { repository: @repository, ref: @ref, refs: @refs, nodes: @file_tree } do %>
-  <div id="commits_header" class="flex flex-col gap-2">
-    <div class="flex flex-wrap items-center gap-3">
-      <%= render Molecules::BranchMenu::Component.new(repository: @repository, current: @ref, refs: @refs, owner: repository_owner?) %>
-      <h1 class="text-xl font-bold"><%= t("repositories.commits.index.heading") %></h1>
-      <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 text-xs") do %><%= t("repositories.code.commits", count: @history.count) %><% end %>
-    </div>
-    <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @history.path, size: :file, trailing_slash: @history.tree?, id: "commits_breadcrumb") %>
-  </div>
+  <% context = capture do %>
+    <%= render Molecules::BranchMenu::Component.new(repository: @repository, current: @ref, refs: @refs, destinations: @branch_history_paths) %>
+    <h1 class="text-xl font-bold"><%= t("repositories.commits.index.heading") %></h1>
+    <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 text-xs") do %><%= t("repositories.code.commits", count: @history.count) %><% end %>
+    <%= render Molecules::PathBreadcrumb::Component.new(repository: @repository, ref: @ref, path: @history.path, trailing_slash: @history.tree?, id: "commits_breadcrumb") %>
+  <% end %>
+  <% actions = capture do %>
+    <%= link_to repository_browse_path(@repository, ref: @ref, path: @history.path, kind: @history.kind), class: repository_header_action_class do %>
+      <%= render Atoms::Icon::Component.new(name: :code, class: "size-4", "stroke-width": 2) %><%= t("repositories.commit_diffs.show.browse") %>
+    <% end %>
+  <% end %>
+  <%= render "repositories/view_header", id: "commits_header", context: context, actions: actions %>
 
   <% @history.commits.group_by { |commit_| commit_.authored_at.to_date }.each do |day, commits| %>
     <section class="flex flex-col gap-2.5" data-day="<%= day.iso8601 %>">

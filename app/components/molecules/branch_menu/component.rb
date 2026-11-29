@@ -1,7 +1,8 @@
 module Molecules
   module BranchMenu
     class Component < ViewComponent::Base
-      def initialize(repository:, current:, refs:, owner: false)
+      def initialize(repository:, current:, refs:, owner: false, destinations: {})
+        @destinations = destinations
         @repository = repository
         @current = current
         @refs = refs.reject(&:tag?)
@@ -31,7 +32,7 @@ module Molecules
       end
 
       def ref_path(ref)
-        helpers.repository_code_path(repository, ref: ref.name)
+        @destinations.fetch(ref.name) { helpers.repository_code_path(repository, ref: ref.name) }
       end
 
       # The selected ref first, the rest by latest commit.

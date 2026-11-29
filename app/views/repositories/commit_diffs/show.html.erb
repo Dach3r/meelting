@@ -23,14 +23,23 @@
     </aside>
   <% end %>
 
-  <section class="flex min-w-0 flex-1 flex-col gap-4 p-6 sm:px-8 sm:py-[26px]">
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex min-w-0 flex-col gap-1">
-        <h1 class="text-xl font-bold"><%= t(".title") %> <span class="font-mono text-sm text-muted"><%= @commit.short_sha %></span></h1>
-        <%= render Molecules::CommitSubject::Component.new(commit: @commit, class: "break-words text-muted") %>
-      </div>
-      <%= link_to t(".browse"), repository_code_path(@repository, ref: @ref), class: "rounded-full border border-line bg-field px-4 py-2 text-sm font-semibold hover:bg-chip" %>
-    </header>
+  <section class="flex min-w-0 flex-1 flex-col gap-5 p-6 sm:px-8 sm:py-[26px]">
+    <% context = capture do %>
+      <h1 class="text-xl font-bold"><%= t(".title") %></h1>
+      <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 font-mono text-xs") do %><%= @commit.short_sha %><% end %>
+    <% end %>
+    <% actions = capture do %>
+      <%= render Atoms::CopyButton::Component.new(text: @commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied"), id: "copy_sha") %>
+      <%= link_to repository_code_path(@repository, ref: @ref), class: repository_header_action_class do %>
+        <%= render Atoms::Icon::Component.new(name: :code, class: "size-4", "stroke-width": 2) %><%= t(".browse") %>
+      <% end %>
+    <% end %>
+    <% detail = capture do %>
+      <p class="min-w-0 break-words text-sm text-muted">
+        <%= render Molecules::CommitSubject::Component.new(commit: @commit) %>
+      </p>
+    <% end %>
+    <%= render "repositories/view_header", id: "diff_header", context: context, actions: actions, detail: detail %>
 
     <% if @diff.truncated %>
       <p role="status" class="rounded-lg border border-line bg-raised px-4 py-3 text-sm text-muted"><%= t(".truncated") %></p>

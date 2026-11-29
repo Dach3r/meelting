@@ -1,5 +1,5 @@
-<details id="branch_menu" class="group relative" data-controller="dropdown branch-menu" data-branch-menu-current-value="<%= current %>" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close toggle->branch-menu#opened">
-  <summary class="flex h-[38px] cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-field pr-3 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>">
+<details id="branch_menu" class="group relative max-w-full" data-controller="dropdown branch-menu" data-branch-menu-current-value="<%= current %>" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close toggle->branch-menu#opened">
+  <summary class="flex h-[38px] cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-field pr-3 pl-1.5 font-mono text-[13px] font-medium hover:bg-chip group-open:bg-chip [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>: <%= current_label %>">
     <span class="grid size-6 flex-none place-items-center rounded-full bg-chip text-lime-deep group-open:bg-lime group-open:text-on-lime dark:text-lime">
       <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-3.5", "stroke-width": 2.2) %>
     </span>
@@ -11,7 +11,7 @@
     <label class="flex h-9 flex-none items-center gap-2 rounded-full border border-edge pr-3.5 pl-3 text-muted focus-within:border-ring focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ring)_18%,transparent)]">
       <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
       <input type="text" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="branch_menu_options"
-             aria-label="<%= t("repositories.branch_menu.search.branch") %>" placeholder="<%= t("repositories.branch_menu.search.branch") %>"
+             aria-label="<%= t(owner ? "repositories.branch_menu.search.branch" : "repositories.branch_menu.search.switch") %>" placeholder="<%= t(owner ? "repositories.branch_menu.search.branch" : "repositories.branch_menu.search.switch") %>"
              data-branch-menu-target="input"
              data-action="input->branch-menu#filter keydown->branch-menu#navigate">
     </label>

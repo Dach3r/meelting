@@ -139,6 +139,7 @@ es:
       trigger: "Cambiar de rama"
       title: "Ramas"
       search:
+        switch: "Buscar una rama"
         branch: "Buscar o crear una rama"
       empty:
         branch: "Ninguna rama coincide."
@@ -174,8 +175,6 @@ es:
       more: "Más acciones"
       download_zip: "Descargar ZIP"
       download_tar_gz: "Descargar tar.gz"
-      assign: "Asignar issue a un agente"
-      assign_soon: "Disponible cuando lleguen los agentes (Fase 3)."
       commits:
         one: "1 commit"
         other: "%{count} commits"

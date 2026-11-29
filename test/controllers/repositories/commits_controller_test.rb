@@ -6,7 +6,10 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
   test "lists the commits of a folder grouped by day with the tree opened on it" do
     with_git_root do
       repository = repositories(:meelting)
-      create_bare_repository(repository, files: { "app/a.rb" => "0\n", "README.md" => "hi\n" })
+      create_bare_repository(repository, files: { "README.md" => "hi\n" })
+      repository.git.create_ref("refs/heads/legacy", repository.head_sha)
+      push_commit(repository, files: { "app/a.rb" => "0\n" }, message: "Add app")
+      repository.git.create_ref("refs/heads/dev", repository.head_sha)
       push_commit(repository, files: { "app/a.rb" => "1\n" }, message: "✨ feat(app): change a")
 
       get repository_commits_path("ada", "meelting", "app")
@@ -15,6 +18,9 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#commits_header h1", "Historial"
       assert_select "#commits_header .nb-chip", "2 commits"
       assert_select "#commits_breadcrumb [aria-current=page]", "app"
+      assert_select "#commits_header a[href=?]", repository_tree_path("ada", "meelting", "app")
+      assert_select "#branch_menu a[href=?]", repository_commits_path("ada", "meelting", "app", ref: "dev")
+      assert_select "#branch_menu a[href=?]", repository_commits_path("ada", "meelting", ref: "legacy")
       assert_select "[data-commit]", 2
       assert_select "[data-commit]:first-child", /feat\(app\):\s+change a/
       assert_select "[data-commit]", { text: /✨/, count: 1 }
@@ -80,6 +86,7 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
       get repository_commit_history_path("ada", "meelting", sha, "app/a.rb")
       assert_response :success
       assert_select "[data-commit]", 1
+      assert_select "#commits_header a[href=?]", blob
 
       get repository_commit_archive_path("ada", "meelting", sha, "zip")
       assert_response :success

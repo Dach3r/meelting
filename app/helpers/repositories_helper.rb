@@ -1,4 +1,8 @@
 module RepositoriesHelper
+  def repository_header_action_class
+    "inline-flex h-[38px] items-center gap-2 rounded-full border border-line bg-field px-4 text-sm font-semibold whitespace-nowrap hover:bg-chip"
+  end
+
   def repository_code_path(repository, ref:, path: nil)
     if path.blank?
       return repository_revision_path(repository, ref, :repository_path, :repository_commit_snapshot_path)
@@ -13,9 +17,13 @@ module RepositoriesHelper
 
   def repository_snapshot_path(repository, commit, path:, kind:)
     ref = "#{Repository::Git::SNAPSHOT_PREFIX}#{commit.sha}"
-    return repository_file_path(repository, path, ref: ref) if kind == "blob"
+    repository_browse_path(repository, ref: ref, path: path, kind: kind)
+  end
 
-    repository_code_path(repository, ref: ref, path: (path if kind == "tree"))
+  def repository_browse_path(repository, ref:, path:, kind:)
+    return repository_file_path(repository, path, ref: ref) if kind.to_s == "blob"
+
+    repository_code_path(repository, ref: ref, path: (path if kind.to_s == "tree"))
   end
 
   def repository_file_path(repository, path, ref:)

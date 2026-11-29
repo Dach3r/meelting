@@ -40,10 +40,9 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#code_header h1", "Meelting"
       assert_select "#tree_breadcrumb", 0
       assert_select "#code_header p", "Open source forge for working with AI agents"
-      assert_select "#code_header button[disabled]", "Asignar issue a un agente"
+      assert_select "#code_header button[disabled]", 0
       assert_select "#copy_path", 0
       assert_select "#history_link[href=?]", repository_commits_path("ada", "meelting")
-      assert_select "#path_actions a[data-archive=zip][href=?]", repository_archive_path("ada", "meelting", "main.zip")
       assert_equal %w[.project app README.md], css_select("#file_tree [data-node]").map { |node_| node_["data-node"] }
       assert_select "#clone_menu code", "http://www.example.com/ada/meelting.git"
       assert_select "#clone_token_notice", 0

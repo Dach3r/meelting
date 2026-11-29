@@ -1,0 +1,3 @@
+<%= link_to repository_history_path(repository, ref: ref, path: path), id: "history_link", class: repository_header_action_class do %>
+  <%= render Atoms::Icon::Component.new(name: :history, class: "size-4", "stroke-width": 2) %><%= t("repositories.code.history") %>
+<% end %>

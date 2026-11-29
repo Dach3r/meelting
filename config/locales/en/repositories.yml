@@ -138,6 +138,7 @@ en:
       trigger: "Switch branch"
       title: "Branches"
       search:
+        switch: "Find a branch"
         branch: "Find or create a branch"
       empty:
         branch: "No branch matches."
@@ -173,8 +174,6 @@ en:
       more: "More actions"
       download_zip: "Download ZIP"
       download_tar_gz: "Download tar.gz"
-      assign: "Assign issue to an agent"
-      assign_soon: "Available when agents arrive (Phase 3)."
       commits:
         one: "1 commit"
         other: "%{count} commits"

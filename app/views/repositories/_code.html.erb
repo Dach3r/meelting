@@ -1,31 +1,31 @@
 <%= render layout: "repositories/browser", locals: { repository: repository, ref: tree.ref, refs: refs, nodes: file_tree } do %>
-  <div id="code_header" class="flex flex-col gap-1.5">
-    <h1 class="sr-only"><%= tree.root? ? repository.name : tree.path %></h1>
-    <div class="flex flex-wrap items-center gap-3">
-      <% unless tree.root? %>
-        <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, trailing_slash: true, id: "tree_breadcrumb") %>
-        <%= render Atoms::CopyButton::Component.new(text: tree.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), id: "copy_path") %>
+  <% context = capture do %>
+    <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, refs: refs, owner: repository_owner?) %>
+    <% if tree.root? %>
+      <h1 class="min-w-0 break-words text-xl font-bold"><%= repository.name %></h1>
+      <%= render Atoms::Chip::Component.new(class: "h-6 gap-1.5 px-2.5 text-xs") do %>
+        <%= render Atoms::Icon::Component.new(name: repository.visibility_public? ? :globe : :lock, class: "size-3.5", "stroke-width": 2) %><%= t("repositories.visibilities.#{repository.visibility}") %>
       <% end %>
-      <%= render Molecules::BranchMenu::Component.new(repository: repository, current: tree.ref, refs: refs, owner: repository_owner?) %>
-      <%= render Atoms::Chip::Component.new(class: "h-[38px] gap-1.5 px-4 text-sm") do %><%= render Atoms::Icon::Component.new(name: repository.visibility_public? ? :globe : :lock, class: "size-4", "stroke-width": 2) %><%= t("repositories.visibilities.#{repository.visibility}") %><% end %>
-      <div class="flex-1"></div>
-      <% if tree.root? && repository_owner? %>
-        <button type="button" disabled title="<%= t("repositories.code.assign_soon") %>" class="flex h-[38px] cursor-not-allowed items-center gap-2 rounded-full border border-line bg-field px-4 text-sm font-medium">
-          <%= render Atoms::Icon::Component.new(name: :bot, class: "size-4", "stroke-width": 2) %><%= t("repositories.code.assign") %>
-        </button>
-      <% end %>
-      <% if tree.root? %>
-        <%= render Molecules::CloneMenu::Component.new(repository: repository, ref: tree.ref, git_token: git_token, owner: repository_owner?) %>
-      <% end %>
-      <%= link_to repository_history_path(repository, ref: tree.ref, path: tree.path), id: "history_link", class: "flex h-[38px] items-center gap-2 rounded-full border border-line bg-field px-4 font-semibold whitespace-nowrap hover:bg-chip" do %>
-        <%= render Atoms::Icon::Component.new(name: :history, class: "size-4", "stroke-width": 2) %><%= t("repositories.code.history") %>
-      <% end %>
-      <%= render Molecules::PathActions::Component.new(repository: repository, ref: tree.ref, path: tree.path) %>
-    </div>
-    <% if tree.root? && repository.description.present? %>
-      <p class="text-sm text-muted"><%= repository.description %></p>
+    <% else %>
+      <h1 class="sr-only"><%= tree.path %></h1>
+      <%= render Molecules::PathBreadcrumb::Component.new(repository: repository, ref: tree.ref, path: tree.path, trailing_slash: true, id: "tree_breadcrumb") %>
     <% end %>
-  </div>
+  <% end %>
+  <% actions = capture do %>
+    <% unless tree.root? %>
+      <%= render Atoms::CopyButton::Component.new(text: tree.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), id: "copy_path") %>
+    <% end %>
+    <%= render "repositories/history_link", repository: repository, ref: tree.ref, path: tree.path %>
+    <% if tree.root? %>
+      <%= render Molecules::CloneMenu::Component.new(repository: repository, ref: tree.ref, git_token: git_token, owner: repository_owner?) %>
+    <% end %>
+  <% end %>
+  <% detail = capture do %>
+    <% if tree.root? && repository.description.present? %>
+      <p class="break-words text-sm text-muted"><%= repository.description %></p>
+    <% end %>
+  <% end %>
+  <%= render "repositories/view_header", id: "code_header", context: context, actions: actions, detail: detail %>
 
   <%= render Organisms::FileTable::Component.new(repository: repository, tree: tree) %>
 
