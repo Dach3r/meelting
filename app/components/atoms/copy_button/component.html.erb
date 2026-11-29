@@ -1,6 +1,6 @@
 <%= tag.span **html_options, data: { controller: "clipboard", clipboard_copied_value: copied } do %>
   <span hidden data-clipboard-target="source"><%= text %></span>
-  <button type="button" title="<%= label %>" class="grid size-8 cursor-pointer place-items-center rounded-lg text-muted hover:bg-field hover:text-ink" data-action="clipboard#copy">
+  <button type="button" title="<%= label %>" class="grid size-[38px] cursor-pointer place-items-center rounded-full text-muted hover:bg-field hover:text-ink" data-action="clipboard#copy">
     <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-[15px]", "stroke-width": 2) %></span>
     <span class="hidden text-lime-deep dark:text-lime" data-clipboard-target="doneIcon"><%= render Atoms::Icon::Component.new(name: :check, class: "size-[15px]", "stroke-width": 2.4) %></span>
     <span class="sr-only" aria-live="polite" data-clipboard-target="label"><%= label %></span>

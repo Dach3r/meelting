@@ -1,7 +1,7 @@
 module Molecules
   module PathBreadcrumb
     class Component < ViewComponent::Base
-      SIZES = { folder: "text-xl", file: "text-[17px]" }.freeze
+      SIZES = { folder: "h-[38px] text-base [&_li>*]:py-0", file: "text-[17px]" }.freeze
 
       def initialize(repository:, ref:, path:, size: :folder, trailing_slash: false, **html_options)
         @repository = repository
