@@ -6,11 +6,20 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     get repository_path("ada", "meelting")
 
     assert_response :success
+    assert_select "nav[aria-label=?]", "Secciones del repositorio", count: 0
     assert_select "section#empty_repository #push_commands button[data-mode=new][aria-pressed=true]", "Proyecto nuevo"
     assert_select "#push_commands button[data-mode=existing][aria-pressed=false]", "Ya tengo un proyecto"
     assert_select "#push_commands [data-mode=existing][hidden] li", 3
     assert_select "#push_commands code", /git remote add origin http:\/\/www.example.com\/ada\/meelting.git/
     assert_select "#push_commands form[action=?] button", repository_push_token_path("ada", "meelting"), "Generar token"
+  end
+
+  test "hides repository tabs when opening a section before the first commit" do
+    sign_in_as users(:one)
+    get repository_section_path("ada", "meelting", "issues")
+
+    assert_response :success
+    assert_select "nav[aria-label=?]", "Secciones del repositorio", count: 0
   end
 
   test "shows the phase that builds each section other than code" do
@@ -37,6 +46,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       get repository_path("ada", "meelting")
 
       assert_response :success
+      assert_select "nav[aria-label=?] a[aria-current=page]", "Secciones del repositorio", count: 1
       assert_select "#code_header h1.sr-only", "Meelting"
       assert_select "#tree_breadcrumb", 0
       assert_select "#code_header p", "Open source forge for working with AI agents"
