@@ -1,9 +1,9 @@
 <% content_for :title, t("placeholders.settings.title") unless content_for?(:title) %>
-<% content_for :main_class, "flex w-full flex-col overflow-hidden p-0! sm:p-0! lg:flex-row" %>
+<% content_for :main_class, "flex w-full flex-col overflow-clip p-0! sm:p-0! lg:flex-row lg:overflow-hidden!" %>
 <% content_for :content do %>
   <%= render Organisms::SettingsNav::Component.new(section: @section) %>
 
-  <div class="min-w-0 flex-1 p-6 sm:p-9 lg:px-14 lg:py-10">
+  <div class="min-h-0 min-w-0 flex-1 p-6 sm:p-9 lg:overflow-y-auto lg:overscroll-contain lg:px-14 lg:py-10">
     <%= yield %>
   </div>
 <% end %>

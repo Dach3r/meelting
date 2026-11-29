@@ -1,4 +1,4 @@
-<nav class="flex flex-col gap-1.5 border-b border-line bg-ink/[0.03] p-5 lg:w-[300px] lg:shrink-0 lg:border-r lg:border-b-0 lg:py-8" aria-label="<%= t("settings.nav.label") %>">
+<nav class="sticky top-0 z-10 flex flex-col gap-1.5 border-b border-line bg-raised p-5 lg:static lg:z-auto lg:bg-ink/[0.03] lg:w-[300px] lg:shrink-0 lg:border-r lg:border-b-0 lg:py-8" aria-label="<%= t("settings.nav.label") %>">
   <% items.each do |item| %>
     <%= render Molecules::NavItem::Component.new(label: item[:label], href: item[:href], icon: item[:icon], current: item[:current], muted: !item[:current], compact: true) %>
   <% end %>
