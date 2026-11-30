@@ -101,6 +101,81 @@ docker compose --profile ssh up -d --build
 
 See [SSH deployment and host fingerprint verification](docs/git-ssh-access.md#enable-ssh-in-docker-compose).
 
+## Use Cloudflare Tunnel
+
+You need a domain managed by Cloudflare and a running `cloudflared` connector
+on the machine hosting Meelting. Use an existing tunnel or create one under
+**Networking → Tunnels** and follow the connector installation instructions.
+The examples use `example.com` and assume the connector runs on the host,
+outside any containers. [Cloudflare Tunnel setup guide](https://developers.cloudflare.com/tunnel/get-started/)
+
+### Publish the web app and Git over HTTPS
+
+1. Run Meelting on a free port. For local development, set
+   `RAILS_DEVELOPMENT_HOSTS=meelting.example.com` so Rails accepts the public
+   hostname, then start or restart with `PORT=4000 bin/dev`. With Compose, set
+   `PORT=4000` in `.env` and run `docker compose up -d`. For native production,
+   use `-p 4000` when starting Rails. In either production setup, set
+   `APP_HOST=meelting.example.com` and `FORCE_SSL=true`.
+2. In the tunnel, select **Routes → Add route → Published application**.
+   Set the hostname to `meelting.example.com`, leave **Path** empty, select
+   **HTTP** as the service type, and enter `127.0.0.1:4000` as the service URL.
+   Cloudflare serves HTTPS to visitors and forwards requests to Rails over HTTP.
+3. Open `https://meelting.example.com` and use **Clone → HTTPS** to copy a
+   repository URL.
+
+If Rails returns `403 Blocked hosts`, check the development hostname setting
+and restart Rails. If your checkout reads `PUBLIC_URL` into `config.hosts` in
+`config/environments/development.rb`, set
+`PUBLIC_URL=https://meelting.example.com` in `.env`.
+If Cloudflare returns `502`, check that the configured
+origin responds from the connector host with `curl -I http://127.0.0.1:4000`.
+
+### Publish Git over SSH
+
+1. Start the [native OpenSSH listener](#enable-native-git-over-ssh) or the
+   [Compose SSH service](#run-with-docker-compose). Both use port `2222` by
+   default. Keep the host key fingerprint handy for the first connection.
+2. Add a second **Published application** to the same tunnel. Set the hostname
+   to `ssh-meelting.example.com`, leave **Path** empty, select **SSH**, and
+   enter `127.0.0.1:2222` as the service URL. You can protect this hostname with
+   a Cloudflare Access policy for your team.
+   [Cloudflare SSH setup guide](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/ssh/ssh-cloudflared-authentication/)
+3. Set the clone endpoint in `.env` and restart Rails:
+
+   ```dotenv
+   MEELTING_SSH_HOST=ssh-meelting.example.com
+   MEELTING_SSH_USER=your-os-user
+   MEELTING_SSH_PORT=22
+   ```
+
+   For native OpenSSH, use the OS account passed to `bin/setup-native-ssh`.
+   The native listener stays on `2222` while Rails advertises the default SSH
+   port for clients using the proxy. With Compose, use the default user
+   `git` and keep `MEELTING_SSH_PORT=2222` to match the published host port,
+   then apply the settings with `docker compose --profile ssh up -d`.
+4. On each client, install `cloudflared` and add this entry to `~/.ssh/config`:
+
+   ```sshconfig
+   Host ssh-meelting.example.com
+       ProxyCommand cloudflared access ssh --hostname %h
+   ```
+
+5. Add the client's public key in **Settings → SSH keys**. Test the connection
+   with `ssh -T your-os-user@ssh-meelting.example.com` (use `git` for Compose).
+   Compare the server fingerprint on first connection. Meelting confirms
+   successful authentication with `SSH authentication succeeded`.
+6. Copy the SSH URL from **Clone**. With the proxy configured, Git also accepts
+   the short form below. Replace `owner/repository` with the repository path
+   shown in Meelting and use the same SSH user as in the previous step.
+
+   ```sh
+   git clone your-os-user@ssh-meelting.example.com:owner/repository.git
+   ```
+
+If you get `Permission denied (publickey)`, check that the key SSH offers is
+registered in the Meelting account that has access to the repository.
+
 ## Contributing
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md). Commits must be signed off under the [DCO](DCO).
