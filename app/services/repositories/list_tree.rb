@@ -60,7 +60,9 @@ module Repositories
       candidates = {
         readme: files.find { |file_| file_.name.match?(README_PATTERN) },
         contributing: files.find { |file_| file_.name.match?(CONTRIBUTING_PATTERN) },
-        license: DetectLicense.best_candidate(files)
+        license: DetectLicense.best_candidate(files),
+        agent: files.find { |file_| file_.name.casecmp?("AGENT.md") },
+        claude: files.find { |file_| file_.name.casecmp?("CLAUDE.md") }
       }
       candidates.filter_map { |kind_, file_| build_document(kind_, file_) if file_ }
     end

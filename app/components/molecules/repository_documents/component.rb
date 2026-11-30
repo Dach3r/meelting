@@ -13,6 +13,10 @@ module Molecules
 
       attr_reader :documents
 
+      def grid_columns
+        %w[grid-cols-1 grid-cols-2 grid-cols-3 grid-cols-4 grid-cols-5].fetch(documents.size - 1)
+      end
+
       def label(document)
         return t("repositories.code.identified_license", license: document.spdx_id) if document.spdx_id.present?
 

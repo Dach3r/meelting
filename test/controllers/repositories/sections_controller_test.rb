@@ -57,6 +57,8 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
         "README.md" => "# Meelting\n",
         "CONTRIBUTING.md" => "# How to help\n",
         "LICENSE" => Rails.root.join("LICENSE").read,
+        "AGENT.md" => "# Agent instructions\n",
+        "CLAUDE.md" => "# Claude instructions\n",
         "app/models/user.rb" => "class User; end\n",
         ".project/overview.md" => "Overview\n"
       })
@@ -72,18 +74,23 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#code_header button[disabled]", 0
       assert_select "#copy_path", 0
       assert_select "#history_link[href=?]", repository_commits_path("ada", "meelting")
-      assert_equal %w[.project app CONTRIBUTING.md LICENSE README.md], css_select("#file_tree [data-node]").map { |node_| node_["data-node"] }
+      assert_equal %w[.project app AGENT.md CLAUDE.md CONTRIBUTING.md LICENSE README.md], css_select("#file_tree [data-node]").map { |node_| node_["data-node"] }
       assert_select "#clone_menu code", "http://www.example.com/ada/meelting.git"
       assert_select "#clone_token_notice", 0
       assert_select "#clone_actions a[href=?]", repository_archive_path("ada", "meelting", "main.zip")
       assert_select "#branch_menu summary", /main/
       assert_select "#last_commit", /Initial commit/
       assert_select "#last_commit", /1 confirmación/
-      assert_equal %w[.project app CONTRIBUTING.md LICENSE README.md], css_select("#file_table [data-entry]").map { |row_| row_["data-entry"] }
+      assert_equal %w[.project app AGENT.md CLAUDE.md CONTRIBUTING.md LICENSE README.md], css_select("#file_table [data-entry]").map { |row_| row_["data-entry"] }
       assert_select "#file_table [data-entry='app'] a[href=?]", repository_tree_path("ada", "meelting", "app")
       assert_select "#file_table [data-entry='README.md'] a[href=?]", repository_blob_path("ada", "meelting", "README.md")
       assert_select "#file_table [data-entry='.project'] .text-lime-deep", ".project"
-      assert_select "#readme input[checked][value=readme]", count: 1
+      assert_select "#readme .grid-cols-5 label.relative input[type=radio]", count: 5
+      assert_select "#readme label[for=repository_document_readme] input[checked][value=readme]", count: 1
+      assert_select "#readme label[for=repository_document_agent]", "AGENT.md"
+      assert_select "#readme label[for=repository_document_claude]", "CLAUDE.md"
+      assert_select "#readme .markdown-body h1", "Agent instructions"
+      assert_select "#readme .markdown-body h1", "Claude instructions"
       assert_select "#readme label[for=repository_document_contributing]", "Contribución"
       assert_select "#readme label[for=repository_document_license]", "Licencia AGPL-3.0"
       assert_select "#readme .markdown-body h1", "Meelting"

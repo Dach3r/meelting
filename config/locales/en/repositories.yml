@@ -186,3 +186,5 @@ en:
       contributing: "Contributing"
       license: "License"
       identified_license: "%{license} license"
+      agent: "AGENT.md"
+      claude: "CLAUDE.md"

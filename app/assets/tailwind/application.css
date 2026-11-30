@@ -597,3 +597,15 @@
     grid-column: span 2;
   }
 }
+
+.repository-documents > [data-document] {
+  display: none;
+}
+
+.repository-documents:has(#repository_document_readme:checked) > [data-document="readme"],
+.repository-documents:has(#repository_document_contributing:checked) > [data-document="contributing"],
+.repository-documents:has(#repository_document_license:checked) > [data-document="license"],
+.repository-documents:has(#repository_document_agent:checked) > [data-document="agent"],
+.repository-documents:has(#repository_document_claude:checked) > [data-document="claude"] {
+  display: block;
+}
