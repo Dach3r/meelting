@@ -97,8 +97,8 @@
     </section>
   </div>
 
-  <div class="-mx-6 -mb-6 grid gap-3 rounded-b-[27px] border-t border-line bg-raised px-6 py-6 sm:-mx-9 sm:-mb-9 sm:grid-cols-2 sm:px-9">
-    <%= render Atoms::LinkButton::Component.new(href: repository_tasks_path(@repository.user.username, @repository.slug), variant: :secondary, size: :block) do %><%= t("tasks.cancel") %><% end %>
-    <%= render Atoms::SubmitButton::Component.new do %><%= task.persisted? ? t("tasks.save") : t("tasks.create") %><% end %>
+  <div class="-mx-6 -mb-6 flex flex-wrap items-center justify-end gap-3 rounded-b-[27px] border-t border-line bg-raised px-6 py-5 sm:-mx-9 sm:-mb-9 sm:px-9">
+    <%= render Atoms::LinkButton::Component.new(href: repository_tasks_path(@repository.user.username, @repository.slug), variant: :secondary, size: :md) do %><%= t("tasks.cancel") %><% end %>
+    <%= render Atoms::SubmitButton::Component.new(class: "w-auto! h-11! px-5 text-[15px]!") do %><%= task.persisted? ? t("tasks.save") : t("tasks.create") %><% end %>
   </div>
 <% end %>
