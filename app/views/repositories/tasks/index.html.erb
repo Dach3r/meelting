@@ -12,7 +12,7 @@
       <p class="mt-2 max-w-2xl text-base text-muted"><%= t("tasks.subtitle") %></p>
     </div>
     <div class="flex shrink-0 flex-wrap items-center gap-3">
-      <% if @can_manage_tasks %><%= link_to t("agents.manage"), agents_path, class: "inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold transition-colors hover:bg-field" %><% end %>
+      <% if @can_manage_tasks %><%= link_to t("labels.manage"), repository_labels_path(@repository.user.username, @repository.slug), class: "inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold transition-colors hover:bg-field" %><%= link_to t("agents.manage"), agents_path, class: "inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold transition-colors hover:bg-field" %><% end %>
       <%= link_to t("tasks.new"), new_repository_task_path(@repository.user.username, @repository.slug), class: "inline-flex h-11 items-center justify-center rounded-full bg-lime px-5 text-sm font-bold text-on-lime transition hover:brightness-95" %>
     </div>
   </header>
@@ -78,6 +78,7 @@
           <svg viewBox="0 0 20 20" fill="none" class="size-4" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <%= t("tasks.new") %>
         <% end %>
+        <% if @can_manage_tasks %><%= link_to t("labels.manage"), repository_labels_path(@repository.user.username, @repository.slug), class: "mt-3 inline-flex h-11 items-center rounded-full border border-line px-5 text-sm font-semibold hover:bg-field" %><% end %>
       </div>
       <div class="relative hidden overflow-hidden border-l border-line bg-field/60 p-8 md:flex md:items-center md:justify-center lg:p-10">
         <div class="absolute -right-20 -top-20 size-72 rounded-full border border-lime/15"></div>
