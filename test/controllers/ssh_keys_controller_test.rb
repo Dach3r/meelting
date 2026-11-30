@@ -2,6 +2,19 @@ require "test_helper"
 require "open3"
 
 class SshKeysControllerTest < ActionDispatch::IntegrationTest
+  test "opens the new key form from the list" do
+    sign_in_as users(:one)
+    get ssh_keys_path
+    assert_response :success
+    assert_select "header a[href=?]", "/ssh_keys/new", "Nueva clave SSH"
+    assert_select "form[action='/ssh_keys']", count: 0
+
+    get new_ssh_key_path
+    assert_response :success
+    assert_select "form[action='/ssh_keys'][method='post'] textarea[name='ssh_key[public_key]']"
+    assert_select "a[href=?]", ssh_keys_path, "Cancelar"
+  end
+
   test "manages keys through the signed-in account" do
     sign_in_as users(:one)
     Dir.mktmpdir do |dir|

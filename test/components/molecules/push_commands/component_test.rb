@@ -38,7 +38,7 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
     assert_equal %w[ssh https], node.css("select option").map { |option| option["value"] }
     assert_includes node.at_css("[data-transport=ssh]").text, "git remote add origin ssh://git@git.example.com:2222/ada/meelting.git"
     assert_includes node.at_css("[data-transport=ssh]").text, "git remote set-url origin ssh://git@git.example.com:2222/ada/meelting.git"
-    assert node.at_css("[data-transport=ssh] a[href='/settings/ssh_keys']")
+    assert node.at_css("[data-transport=ssh] a[href='/ssh_keys']")
     assert node.at_css("[data-transport=https][hidden] a[href='/access_tokens']")
     assert_includes node.at_css("[data-transport=https]").text, "git_read and git_write"
   ensure

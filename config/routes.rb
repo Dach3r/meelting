@@ -22,7 +22,7 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :ssh_keys, path: "settings/ssh_keys", only: %i[index create destroy]
+  resources :ssh_keys, only: %i[index new create destroy]
   resources :access_tokens, only: %i[index new create update destroy]
   resources :repositories, only: %i[new create]
   scope ":username/:repository_slug.git", module: :repositories, format: false,

@@ -4,8 +4,11 @@ class SshKeysController < ApplicationController
   before_action { @section = "ssh_keys" }
 
   def index
+    @ssh_keys = Current.user.ssh_keys.order(created_at: :desc)
+  end
+
+  def new
     @ssh_key = Current.user.ssh_keys.new
-    load_keys
   end
 
   def create
@@ -27,13 +30,8 @@ class SshKeysController < ApplicationController
 
   private
 
-  def load_keys
-    @ssh_keys = Current.user.ssh_keys.order(created_at: :desc)
-  end
-
   def render_errors
     @ssh_key.public_key = nil if @ssh_key.errors[:public_key].any?
-    load_keys
-    render :index, status: :unprocessable_entity
+    render :new, status: :unprocessable_entity
   end
 end

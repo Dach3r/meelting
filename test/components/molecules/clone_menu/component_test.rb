@@ -56,7 +56,7 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
       assert_equal %w[ssh https], node.css("select option").map { |option| option["value"] }
       assert_equal "ssh://rails@git.example.com:2022/ada/meelting.git", node.at_css("[data-transport=ssh] code").text
       assert_includes node.at_css("[data-transport=ssh]").text, "git remote set-url origin ssh://rails@git.example.com:2022/ada/meelting.git"
-      assert_equal "Claves SSH", node.at_css("a[href='/settings/ssh_keys']").text
+      assert_equal "Claves SSH", node.at_css("a[href='/ssh_keys']").text
       assert_equal "http://test.host/ada/meelting.git", node.at_css("[data-transport=https][hidden] code").text
     end
   ensure

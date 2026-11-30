@@ -1,0 +1,27 @@
+<% content_for :title, t(".title") %>
+
+<section aria-labelledby="settings-title" class="@container grid gap-6">
+  <p class="text-sm text-muted"><%= t(".description") %></p>
+
+  <%= form_with model: @ssh_key, class: "grid gap-4 rounded-2xl border border-line bg-raised p-4" do |form| %>
+    <% if @ssh_key.errors.any? %>
+      <%= render Molecules::Notice::Component.new(tone: :alert, id: "error_explanation") do %>
+        <ul class="list-disc space-y-1 pl-4">
+          <% @ssh_key.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :name, label: SshKey.human_attribute_name(:name), icon: :tag, maxlength: 100) %>
+    <div class="grid gap-2">
+      <%= form.label :public_key, class: "text-sm font-semibold" %>
+      <%= form.text_area :public_key, rows: 4, required: true, spellcheck: false, class: "w-full rounded-xl border border-edge bg-field p-3 font-mono text-sm" %>
+    </div>
+    <div class="grid gap-3 @sm:grid-flow-col @sm:justify-start">
+      <%= render Atoms::SubmitButton::Component.new do %><%= t(".add") %><% end %>
+      <%= render Atoms::LinkButton::Component.new(href: ssh_keys_path, size: :block) do %><%= t(".cancel") %><% end %>
+    </div>
+  <% end %>
+</section>

@@ -19,10 +19,14 @@ es:
   ssh_keys:
     index:
       title: "Claves SSH"
-      description: "Agrega una clave pública para clonar, descargar y subir cambios por SSH con tu cuenta."
-      add: "Agregar clave SSH"
+      new: "Nueva clave SSH"
       revoke: "Revocar"
       empty: "Aún no tienes claves SSH."
+    new:
+      title: "Nueva clave SSH"
+      description: "Agrega una clave pública para clonar, descargar y subir cambios por SSH con tu cuenta."
+      add: "Agregar clave SSH"
+      cancel: "Cancelar"
     create:
       added: "Clave SSH agregada."
     destroy:

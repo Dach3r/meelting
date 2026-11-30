@@ -7,7 +7,7 @@ class Organisms::SettingsNav::ComponentTest < ViewComponent::TestCase
     assert_equal %w[a a a a a], nav.at_css("nav").element_children.map(&:name)
     assert_equal ["/settings/preferences"], nav.css("a[aria-current=page]").map { |link_| link_["href"] }
     assert_equal 1, nav.css("a[href='/access_tokens']").size
-    assert_equal 1, nav.css("a[href='/settings/ssh_keys']").size
+    assert_equal 1, nav.css("a[href='/ssh_keys']").size
   end
 
   test "links only show their leading icon and label" do
