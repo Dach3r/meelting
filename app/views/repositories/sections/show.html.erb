@@ -8,6 +8,7 @@
         <%= render Molecules::PushCommands::Component.new(repository: @repository) %>
       </section>
     <% else %>
+      <% content_for :main_bare, "1" %>
       <%= render Organisms::EmptyRepository::Component.new(repository: @repository) %>
     <% end %>
   </div>
