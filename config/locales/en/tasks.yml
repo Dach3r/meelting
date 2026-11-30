@@ -20,7 +20,7 @@ en:
       priority: "Priority"
       assignee: "Assignee"
       labels: "Labels"
-      labels_hint: "Comma-separated; shared across repositories"
+      no_labels: "No labels are defined for this repository yet."
     statuses:
       to_do: "To do"
       in_progress: "In progress"
@@ -55,3 +55,14 @@ en:
     empty: "You have not created any agents yet."
     created: "Agent created."
     deleted: "Agent deleted."
+  labels:
+    title: "Repository labels"
+    description: "Manage the labels available to tasks and pull requests in this repository."
+    back: "← Back to tasks"
+    manage: "Manage labels"
+    name_placeholder: "snake_case_name"
+    add: "Add label"
+    delete: "Delete"
+    empty: "No labels yet."
+    created: "Label added."
+    deleted: "Label deleted."

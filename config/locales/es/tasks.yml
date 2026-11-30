@@ -20,7 +20,7 @@ es:
       priority: "Prioridad"
       assignee: "Asignada a"
       labels: "Etiquetas"
-      labels_hint: "Separadas por comas; se comparten entre repositorios"
+      no_labels: "Este repositorio todavía no tiene etiquetas."
     statuses:
       to_do: "Por hacer"
       in_progress: "En progreso"
@@ -55,3 +55,14 @@ es:
     empty: "Todavía no has creado agentes."
     created: "Agente creado."
     deleted: "Agente eliminado."
+  labels:
+    title: "Etiquetas del repositorio"
+    description: "Administra las etiquetas disponibles para tareas y pull requests de este repositorio."
+    back: "← Volver a tareas"
+    manage: "Administrar etiquetas"
+    name_placeholder: "nombre_en_snake_case"
+    add: "Agregar etiqueta"
+    delete: "Eliminar"
+    empty: "Todavía no hay etiquetas."
+    created: "Etiqueta agregada."
+    deleted: "Etiqueta eliminada."
