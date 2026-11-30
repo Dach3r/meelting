@@ -6,9 +6,21 @@
       <% end %>
     </div>
     <% if repository.deletable? %>
-      <%= button_to t("repositories.empty.delete"), repository_path(username, repository.slug), method: :delete,
-            form_class: "ml-auto", form: { data: { turbo_confirm: t("repositories.empty.delete_confirm", name: repository.name) } },
-            class: "cursor-pointer rounded-full border border-danger/30 px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger-soft" %>
+      <div class="ml-auto">
+        <%= render Molecules::ConfirmationDialog::Component.new(
+          id: "delete_repository", title: t("repositories.empty.delete"),
+          message: t("repositories.empty.delete_confirm", name: repository.name),
+          trigger_label: t("repositories.empty.delete"), confirm_label: t("repositories.empty.delete"),
+          url: repository_path(username, repository.slug), method: :delete, destructive: true
+        ) do |dialog| %>
+          <% dialog.with_fields do %>
+            <%= label_tag :delete_repository_password, t("repositories.empty.current_password"), class: "mb-1.5 block text-sm font-semibold" %>
+            <div class="nb-field-shell">
+              <%= password_field_tag :password, nil, id: "delete_repository_password", required: true, autocomplete: "current-password", class: "nb-field-shell-input" %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
   </div>
   <div class="flex w-full flex-col items-start gap-3 rounded-xl border border-lime-deep/30 bg-lime/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-lime/30 dark:bg-lime/10">

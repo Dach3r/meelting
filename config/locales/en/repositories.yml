@@ -36,6 +36,8 @@ en:
       initial_commit: "Initial commit"
       created: "Repository created."
     destroy:
+      invalid_password: "Enter your current password to delete the repository."
+      rate_limited: "You have reached the deletion attempt limit. Try again in five minutes."
       deleted: "Repository deleted."
       initialized: "The repository has already received changes."
     push_tokens:
@@ -101,7 +103,8 @@ en:
       too_large: "This file is too large to display."
     empty:
       delete: "Delete repository"
-      delete_confirm: "Delete the repository “%{name}”? This action is permanent."
+      delete_confirm: "Enter your current password to permanently delete “%{name}”."
+      current_password: "Current password"
       visitor: "This repository has no code yet."
     clone_menu:
       trigger: "Clone"

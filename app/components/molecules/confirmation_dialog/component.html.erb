@@ -1,0 +1,20 @@
+<div data-controller="confirmation-dialog" data-action="turbo:before-cache@document->confirmation-dialog#reset">
+  <button type="button" class="<%= trigger_classes %>" aria-haspopup="dialog" aria-controls="<%= id %>" data-action="confirmation-dialog#open">
+    <%= trigger_label %>
+  </button>
+  <dialog id="<%= id %>" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[28px] border border-line bg-surface p-6 text-ink backdrop:bg-forest/70"
+      aria-labelledby="<%= id %>_title" aria-describedby="<%= id %>_message"
+      data-confirmation-dialog-target="dialog" data-action="close->confirmation-dialog#clear">
+    <h2 id="<%= id %>_title" class="text-xl font-bold"><%= title %></h2>
+    <p id="<%= id %>_message" class="mt-2 text-sm leading-relaxed text-muted"><%= message %></p>
+    <%= form_with url: url, method: method, class: "mt-5", data: { confirmation_dialog_target: "form" } do %>
+      <%= fields if fields? %>
+      <div class="mt-5 flex flex-wrap justify-end gap-2">
+        <button type="button" class="h-11 cursor-pointer rounded-full border border-line px-5 text-sm font-semibold text-ink hover:bg-raised" autofocus data-action="confirmation-dialog#cancel">
+          <%= t("confirmation_dialog.cancel") %>
+        </button>
+        <button type="submit" class="<%= confirm_classes %>"><%= confirm_label %></button>
+      </div>
+    <% end %>
+  </dialog>
+</div>

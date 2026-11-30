@@ -65,10 +65,15 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
     path = repository_path(@user.username, repository.slug)
 
     get path
-    assert_select "form[data-turbo-confirm][action=?] button", path, "Eliminar repositorio"
+    assert_select "button[aria-controls=delete_repository]", "Eliminar repositorio"
+    assert_select "dialog#delete_repository form[action=?]", path do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "input[type=password][name=password][autocomplete=current-password][required]"
+      assert_select "button[type=submit]", "Eliminar repositorio"
+    end
 
     assert_difference "Repository.count", -1 do
-      delete path
+      delete path, params: { password: "password123" }
     end
     assert_response :see_other
     assert_redirected_to user_repositories_path(@user.username)
@@ -81,20 +86,56 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
     path = repository_path(@user.username, repository.slug)
 
     get path
-    assert_select "form[data-turbo-confirm][action=?]", path, count: 0
+    assert_select "dialog#delete_repository", count: 0
 
     assert_no_difference "Repository.count" do
-      delete path
+      delete path, params: { password: "password123" }
     end
     assert_redirected_to path
     assert repository.git.branch?("other")
+  end
+
+  test "owner cannot delete an empty repository without their current password" do
+    post repositories_path, params: valid_params(license_id: "")
+    repository = @user.repositories.find_by!(slug: "docs")
+    path = repository_path(@user.username, repository.slug)
+
+    [{}, { password: "wrong" }, { password: { unexpected: "password123" } }].each do |parameters|
+      assert_no_difference "Repository.count" do
+        delete path, params: parameters
+      end
+      assert_redirected_to path
+      assert_equal I18n.t("repositories.destroy.invalid_password", locale: :es), flash[:alert]
+    end
+    assert repository.git_path.directory?
+  end
+
+  test "repository deletion requires a session" do
+    sign_out
+
+    assert_no_difference "Repository.count" do
+      delete repository_path(@user.username, repositories(:meelting).slug), params: { password: "password123" }
+    end
+    assert_redirected_to new_session_path
+  end
+
+  test "repository deletion rejects requests without CSRF protection" do
+    original = RepositoriesController.allow_forgery_protection
+    RepositoriesController.allow_forgery_protection = true
+
+    assert_no_difference "Repository.count" do
+      delete repository_path(@user.username, repositories(:meelting).slug), params: { password: "password123" }
+    end
+    assert_response :unprocessable_entity
+  ensure
+    RepositoriesController.allow_forgery_protection = original
   end
 
   test "another user cannot delete a repository" do
     sign_in_as users(:two)
 
     assert_no_difference "Repository.count" do
-      delete repository_path(@user.username, repositories(:meelting).slug)
+      delete repository_path(@user.username, repositories(:meelting).slug), params: { password: "password123" }
     end
     assert_response :not_found
   end

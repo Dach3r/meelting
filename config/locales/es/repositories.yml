@@ -36,6 +36,8 @@ es:
       initial_commit: "Cambios iniciales"
       created: "Repositorio creado."
     destroy:
+      invalid_password: "Introduce tu contraseña actual para eliminar el repositorio."
+      rate_limited: "Alcanzaste el límite de intentos de eliminación. Vuelve a intentarlo en cinco minutos."
       deleted: "Repositorio eliminado."
       initialized: "El repositorio ya recibió cambios."
     push_tokens:
@@ -101,7 +103,8 @@ es:
       too_large: "Este archivo es demasiado grande para mostrarlo."
     empty:
       delete: "Eliminar repositorio"
-      delete_confirm: "¿Eliminar el repositorio «%{name}»? Esta acción es permanente."
+      delete_confirm: "Introduce tu contraseña actual para eliminar «%{name}» de forma permanente."
+      current_password: "Contraseña actual"
       visitor: "Este repositorio aún no tiene código."
     clone_menu:
       trigger: "Clonar"
