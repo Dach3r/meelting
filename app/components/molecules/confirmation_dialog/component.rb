@@ -26,7 +26,7 @@ module Molecules
 
       def confirm_classes
         class_names("nb-btn px-4 text-sm disabled:opacity-50",
-          @destructive ? "bg-danger-soft text-danger hover:border-danger" : "bg-lime text-on-lime hover:bg-lime/85")
+          @destructive ? "border-danger/40 bg-danger-soft text-danger hover:border-danger" : "bg-lime text-on-lime hover:bg-lime/85")
       end
     end
   end
