@@ -43,22 +43,23 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
     assert_empty node.css("a[href='/access_tokens']")
     assert_equal "http://test.host/alan/notes.git", node.css("code").text
   end
+
   test "offers SSH first alongside HTTPS and a remote update command" do
     config = Rails.configuration.x
-    original = [config.ssh_host, config.ssh_port]
-    config.ssh_host, config.ssh_port = "git.example.com", 2022
+    original = [config.ssh_host, config.ssh_port, config.ssh_user]
+    config.ssh_host, config.ssh_port, config.ssh_user = "git.example.com", 2022, "rails"
 
     I18n.with_locale(:es) do
       node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting)))
 
       assert_equal "Transporte de Git", node.at_css("select").parent.children.first.text.strip
       assert_equal %w[ssh https], node.css("select option").map { |option| option["value"] }
-      assert_equal "ssh://git@git.example.com:2022/ada/meelting.git", node.at_css("[data-transport=ssh] code").text
-      assert_includes node.at_css("[data-transport=ssh]").text, "git remote set-url origin ssh://git@git.example.com:2022/ada/meelting.git"
+      assert_equal "ssh://rails@git.example.com:2022/ada/meelting.git", node.at_css("[data-transport=ssh] code").text
+      assert_includes node.at_css("[data-transport=ssh]").text, "git remote set-url origin ssh://rails@git.example.com:2022/ada/meelting.git"
       assert_equal "Claves SSH", node.at_css("a[href='/settings/ssh_keys']").text
       assert_equal "http://test.host/ada/meelting.git", node.at_css("[data-transport=https][hidden] code").text
     end
   ensure
-    config.ssh_host, config.ssh_port = original
+    config.ssh_host, config.ssh_port, config.ssh_user = original
   end
 end

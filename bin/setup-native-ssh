@@ -1,0 +1,80 @@
+#!/bin/sh
+set -eu
+
+shell_quote() {
+  printf "'"
+  printf '%s' "$1" | sed "s/'/'\\\\''/g"
+  printf "'"
+}
+
+usage() {
+  echo "Usage: sudo bin/setup-native-ssh APP_USER /absolute/path/to/ruby [PORT] [LISTEN_ADDRESS] [RAILS_ENV]" >&2
+  exit 1
+}
+
+[ "$#" -ge 2 ] && [ "$#" -le 5 ] || usage
+app_user=$1
+ruby_path=$2
+port=${3:-2222}
+listen_address=${4:-127.0.0.1}
+rails_env=${5:-development}
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+app_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+case "$app_user" in -*|*[!a-zA-Z0-9_.-]*|'') usage ;; esac
+case "$port" in *[!0-9]*) usage ;; esac
+case "$listen_address" in *[!a-fA-F0-9.:]*) usage ;; esac
+case "$rails_env" in development|production) ;; *) usage ;; esac
+case "$ruby_path" in /*) ;; *) usage ;; esac
+[ -x "$ruby_path" ] && [ -x /usr/sbin/sshd ] && [ -x /usr/bin/ssh-keygen ] || usage
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Run this installer with sudo to install the root-owned OpenSSH helper." >&2
+  exit 1
+fi
+[ "$(id -u "$app_user")" -ne 0 ] || usage
+app_group=$(id -gn "$app_user")
+root_group=$(id -gn)
+
+config_dir=/etc/meelting-ssh
+install -d -m 0755 -o root -g "$root_group" "$config_dir"
+if [ "$(uname -s)" = Linux ]; then
+  install -d -m 0755 -o root -g "$root_group" /run/sshd
+fi
+
+umask 077
+host_key="$config_dir/ssh_host_ed25519_key"
+[ -s "$host_key" ] || /usr/bin/ssh-keygen -q -t ed25519 -N '' -f "$host_key"
+[ -s "$host_key.pub" ] || /usr/bin/ssh-keygen -y -f "$host_key" > "$host_key.pub"
+chmod 0644 "$host_key.pub"
+if [ ! -e "$config_dir/environment.json" ]; then
+  printf '{}\n' > "$config_dir/environment.json"
+fi
+chown "root:$app_group" "$config_dir/environment.json"
+chmod 0640 "$config_dir/environment.json"
+
+staging=$(mktemp -d "$config_dir/setup.XXXXXX")
+trap 'rm -rf -- "$staging"' EXIT
+cat > "$staging/helper" <<WRAPPER
+#!/bin/sh
+set -eu
+export RAILS_ENV='$rails_env'
+export MEELTING_SSH_ENV_FILE='$config_dir/environment.json'
+export MEELTING_SSH_HELPER='$config_dir/helper'
+cd $(shell_quote "$app_root")
+exec $(shell_quote "$ruby_path") $(shell_quote "$app_root/bin/meelting-ssh") "\$@"
+WRAPPER
+{
+  printf 'ListenAddress %s\nPidFile %s/sshd.pid\n' "$listen_address" "$config_dir"
+  sed -e "s/^Port .*/Port $port/" \
+    -e "s|^HostKey .*|HostKey $host_key|" \
+    -e "s|^AuthorizedKeysCommand .*|AuthorizedKeysCommand $config_dir/helper authorize %f|" \
+    -e "s/^AuthorizedKeysCommandUser .*/AuthorizedKeysCommandUser $app_user/" \
+    -e "s/^AllowUsers .*/AllowUsers $app_user/" \
+    "$app_root/config/ssh/sshd_config"
+} > "$staging/sshd_config"
+/usr/sbin/sshd -t -f "$staging/sshd_config"
+install -m 0755 -o root -g "$root_group" "$staging/helper" "$config_dir/helper"
+install -m 0644 -o root -g "$root_group" "$staging/sshd_config" "$config_dir/sshd_config"
+
+printf 'Start OpenSSH with sudo /usr/sbin/sshd -D -e -f %s/sshd_config\n' "$config_dir"
+/usr/bin/ssh-keygen -l -E sha256 -f "$host_key.pub"

@@ -67,7 +67,7 @@ module RepositoriesHelper
     return unless host
 
     URI::Generic.build(
-      scheme: "ssh", userinfo: "git", host: host, port: Rails.configuration.x.ssh_port,
+      scheme: "ssh", userinfo: Rails.configuration.x.ssh_user, host: host, port: Rails.configuration.x.ssh_port,
       path: "/#{repository.user.username}/#{repository.slug}.git"
     ).to_s
   end

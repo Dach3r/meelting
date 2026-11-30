@@ -1,8 +1,12 @@
 #!/usr/local/bin/ruby
 require "json"
 
-ENV.update(JSON.parse(File.read("/run/meelting-ssh/environment.json")))
+environment_file = ENV.fetch("MEELTING_SSH_ENV_FILE", "/run/meelting-ssh/environment.json")
+helper = ENV.fetch("MEELTING_SSH_HELPER", "/rails/bin/meelting-ssh")
+ENV.update(JSON.parse(File.read(environment_file)))
 ENV["PATH"] = "/usr/local/bin:/usr/bin:/bin"
+# Keep Rails boot logs out of the authorized-key output and Git protocol.
+ENV["RAILS_LOG_LEVEL"] = "fatal"
 require_relative "../config/environment"
 
 Rails.logger.level = Logger::UNKNOWN
@@ -15,7 +19,7 @@ when "authorize"
   key = SshKey.find_by(fingerprint: argument)
   exit 1 unless key
 
-  puts %(restrict,command="/rails/bin/meelting-ssh dispatch #{key.id}" #{key.public_key})
+  puts %(restrict,command="#{helper} dispatch #{key.id}" #{key.public_key})
 when "dispatch"
   command = ENV["SSH_ORIGINAL_COMMAND"]
   exit 0 if Repositories::SshCommand.call(key_id: argument, command: command, protocol: ENV["GIT_PROTOCOL"])

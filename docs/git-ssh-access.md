@@ -85,3 +85,61 @@ client, add `-o IdentitiesOnly=yes -i ~/.ssh/id_ed25519` to the command.
 HTTPS remains available through the clone menu. Use an account access token
 with `git_read` and `git_write` to clone, fetch, and push across repositories
 you own. When Git prompts for a password, enter the token.
+
+## Run OpenSSH natively
+
+Install Git and the OpenSSH client and server. Run Rails and the SSH Git commands
+as the same unprivileged OS account so they use identical ownership for bare
+repositories and lock files. On a shared server, provision a dedicated account
+and group for Meelting, for example `git`, with a functional login shell and a
+home directory. OpenSSH must recognize that account as unlocked for public-key
+authentication. The Meelting listener disables password authentication.
+
+Prepare Rails first using the [local development setup](../README.md#run-locally-without-docker)
+or the [native production setup](../README.md#run-in-production-without-docker).
+
+Install the dedicated listener with the checkout's absolute Ruby path. For example,
+on Linux with a dedicated `git` account and a public listener:
+
+```sh
+sudo bin/setup-native-ssh git /usr/local/bin/ruby 2222 0.0.0.0 production
+```
+
+The optional arguments are the port (default `2222`), listen address (default
+`127.0.0.1`), and Rails environment (default `development`). The installer uses
+`/etc/meelting-ssh` for the configuration, root-owned helper, and persistent host
+key. It leaves the system's default SSH service alone, preserves the key and
+environment file on reruns, and checks the generated configuration with
+`sshd -t`.
+
+Both processes can pick up the checkout's Rails `.env` file. If Rails receives
+database, encryption, storage, or Bundler settings only from its service manager,
+copy the applicable variables into `/etc/meelting-ssh/environment.json` as a JSON
+object with string values, or move the shared settings into the checkout's
+`.env`. OpenSSH starts its helper with a minimal environment. In either case,
+give both processes the same `MEELTING_GIT_ROOT` if you override the default
+`storage/repositories`. On the **web** process, set `MEELTING_SSH_HOST` to the
+address clients use, `MEELTING_SSH_PORT` to the listen port, and
+`MEELTING_SSH_USER` to the selected OS account (default `git`). Restart Rails
+after changing these options.
+
+Run the listener in the foreground on macOS or Linux:
+
+```sh
+sudo /usr/sbin/sshd -D -e -f /etc/meelting-ssh/sshd_config
+```
+
+On Linux with systemd, you can run the same listener persistently:
+
+```sh
+sudo install -m 0644 config/ssh/meelting-sshd.service /etc/systemd/system/meelting-sshd.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now meelting-sshd
+```
+
+Read the trusted host fingerprint with
+`ssh-keygen -l -E sha256 -f /etc/meelting-ssh/ssh_host_ed25519_key.pub`.
+After adding an account key in Meelting, use
+`ssh -T -p 2222 git@git.example.com`, substituting your account and host.
+The authentication message and exit status 1 indicate that the connection
+succeeded and the listener only serves Git commands.

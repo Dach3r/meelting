@@ -55,6 +55,7 @@ module Meelting
     config.active_record.encryption.deterministic_key = ENV["ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"]
     config.active_record.encryption.key_derivation_salt = ENV["ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT"]
 
+    config.x.ssh_user = ENV["MEELTING_SSH_USER"].presence || "git"
     config.x.ssh_host = ENV["MEELTING_SSH_HOST"].to_s.strip.presence
     config.x.ssh_port = Integer(ENV["MEELTING_SSH_PORT"].presence || "2222", 10) if config.x.ssh_host
     config.x.git_root = Pathname(ENV["MEELTING_GIT_ROOT"].presence || Rails.root.join("storage/repositories"))
