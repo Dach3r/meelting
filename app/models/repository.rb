@@ -16,8 +16,9 @@ class Repository < ApplicationRecord
   validates :name, presence: true
   validates :default_branch, presence: true
   validates :description, length: { maximum: 350 }
-  validate :license_is_selectable, if: :license_id_changed?
   validates :slug, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 100 }, format: { with: SLUG_FORMAT }
+
+  validate :license_is_selectable, if: :license_id_changed?
 
   scope :active, -> { where(archived_at: nil) }
   scope :recently_pushed, -> { order(arel_table[:pushed_at].desc.nulls_last, updated_at: :desc) }
@@ -27,7 +28,6 @@ class Repository < ApplicationRecord
     pushed_at || updated_at
   end
 
-  # Called while the receive-pack response holds the repository lock.
   def record_push
     bare_repository = git
     reload
