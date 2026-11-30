@@ -1,0 +1,78 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, @pull_request.title %>
+<%= render "repositories/tabs", current: :pull_requests %>
+
+<main class="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 py-6">
+  <header class="flex flex-col items-start gap-2">
+    <%= link_to t("pull_requests.back"), repository_pull_requests_path(@repository.user.username, @repository.slug), class: "text-sm text-muted hover:underline" %>
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="break-words text-2xl font-semibold"><%= @pull_request.title %></h1>
+      <%= render "status", merged: @merge_commit.present? %>
+    </div>
+    <%= render "branches", pull_request: @pull_request %>
+  </header>
+  <% if @pull_request.description.present? %>
+    <p class="whitespace-pre-wrap break-words rounded-2xl border border-line bg-surface p-5"><%= @pull_request.description %></p>
+  <% end %>
+
+  <section class="flex min-w-0 flex-col gap-3">
+    <h2 class="text-lg font-semibold"><%= t("pull_requests.changes") %></h2>
+    <% if @diff %>
+      <% if @diff.truncated %>
+        <p role="status" class="text-sm text-muted"><%= t("repositories.commit_diffs.show.truncated") %></p>
+      <% elsif @diff.files.empty? %>
+        <p class="text-sm text-muted"><%= t("repositories.commit_diffs.show.empty") %></p>
+      <% end %>
+      <% @diff.files.each do |file| %>
+        <details open class="min-w-0 rounded-2xl border border-line bg-surface">
+          <summary class="cursor-pointer break-all rounded-t-2xl bg-raised px-4 py-3 font-mono text-sm font-semibold">
+            <%= "#{file.previous_path} → " if file.previous_path %><%= file.path %>
+          </summary>
+          <% if file.lines.any? %>
+            <%= render "repositories/commit_diffs/patch", file: file, lines: file.lines %>
+          <% else %>
+            <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t("repositories.commit_diffs.show.patch_unavailable") %></p>
+          <% end %>
+        </details>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-muted"><%= t("pull_requests.comparison_unavailable") %></p>
+    <% end %>
+  </section>
+
+  <% if @merge_commit %>
+    <%= link_to t("pull_requests.view_merge", sha: @merge_commit.first(7)),
+      repository_commit_diff_path(@repository.user.username, @repository.slug, @merge_commit),
+      class: "self-start text-sm font-semibold text-lime-deep hover:underline dark:text-lime" %>
+  <% elsif repository_owner? && @comparison %>
+    <% if @comparison.source == @comparison.base %>
+      <p class="text-sm text-muted"><%= t("pull_requests.merge_results.no_changes") %></p>
+    <% else %>
+      <%= form_with url: repository_pull_request_merge_path(@repository.user.username, @repository.slug, @pull_request), scope: :merge, class: "self-start" do |form| %>
+        <%= form.hidden_field :source, value: @comparison.source %>
+        <%= form.hidden_field :target, value: @comparison.target %>
+        <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.merge") %><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <section id="comments" class="flex flex-col gap-3">
+    <h2 class="text-lg font-semibold"><%= t("tasks.comments.title") %></h2>
+    <% @comments.each do |comment| %>
+      <article class="rounded-2xl border border-line bg-surface p-5">
+        <header class="mb-2 flex flex-wrap justify-between gap-2 text-sm">
+          <strong><%= comment.user.full_name %></strong>
+          <time datetime="<%= comment.created_at.iso8601 %>" class="text-muted"><%= l(comment.created_at, format: :short) %></time>
+        </header>
+        <p class="whitespace-pre-wrap break-words text-sm"><%= comment.body %></p>
+      </article>
+    <% end %>
+    <% if repository_owner? %>
+      <%= form_with model: PullRequestComment.new, url: repository_pull_request_comments_path(@repository.user.username, @repository.slug, @pull_request), class: "flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5" do |form| %>
+        <%= form.label :body, t("tasks.comments.add"), class: "text-sm font-semibold" %>
+        <%= form.text_area :body, required: true, maxlength: 10_000, rows: 4, class: "rounded-xl border border-line bg-field px-3 py-2" %>
+        <%= render Atoms::SubmitButton::Component.new do %><%= t("tasks.comments.submit") %><% end %>
+      <% end %>
+    <% end %>
+  </section>
+</main>

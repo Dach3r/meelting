@@ -1,0 +1,38 @@
+en:
+  activerecord:
+    attributes:
+      pull_request:
+        title: Title
+        description: Description
+        source_branch: Source branch
+        target_branch: Target branch
+    errors:
+      models:
+        pull_request:
+          attributes:
+            source_branch:
+              invalid_comparison: must have commits to contribute to the target branch and share its history
+  pull_requests:
+    title: Pull requests
+    new: New pull request
+    open: Open pull request
+    back: Back to pull requests
+    empty: No pull requests yet.
+    need_branches: Push or create another branch to open a pull request.
+    branch_direction: "%{source} → %{target}"
+    changes: Changes
+    comparison_unavailable: The branches are unavailable or no longer share a Git history.
+    comment_added: Comment added.
+    merge: Merge pull request
+    view_merge: "View merge commit %{sha}"
+    statuses:
+      open: Open
+      merged: Merged
+    merge_results:
+      merged: Pull request merged.
+      already_merged: This pull request has already been merged.
+      unavailable: Both branches must exist and share a Git history to merge.
+      stale: A branch changed after you opened the page. Review the latest changes and try again.
+      no_changes: The target branch already contains the source commits.
+      conflict: The branches have merge conflicts. Resolve them on the source branch and try again.
+      failed: Git could not complete the merge. Refresh to check the pull request status before trying again.

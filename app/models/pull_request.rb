@@ -1,0 +1,33 @@
+class PullRequest < ApplicationRecord
+  Comparison = Data.define(:base, :target, :source)
+
+  belongs_to :repository
+  belongs_to :user
+  has_many :comments, -> { order(:created_at, :id) }, class_name: "PullRequestComment", dependent: :destroy
+
+  normalizes :title, :description, with: ->(text_) { text_.strip }
+
+  validates :title, presence: true, length: { maximum: 255 }
+  validates :source_branch, :target_branch, presence: true
+  validate :branches_can_be_compared, on: :create
+
+  def comparison(merge_commit: nil)
+    git = repository.git
+    target, source = if merge_commit
+      git.commit_parents(merge_commit)
+    else
+      [git.branch_commit(target_branch), git.branch_commit(source_branch)]
+    end
+    base = git.merge_base(target, source) if target && source
+    Comparison.new(base, target, source) if base
+  end
+
+  private
+
+  def branches_can_be_compared
+    return if errors.any?
+    return if source_branch != target_branch && (range = comparison) && range.base != range.source
+
+    errors.add(:source_branch, :invalid_comparison)
+  end
+end

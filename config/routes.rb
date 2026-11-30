@@ -67,7 +67,11 @@ Rails.application.routes.draw do
         resources :comments, only: :create, controller: "task_comments"
       end
       resources :labels, only: %i[index create destroy], module: :repositories
-      get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /pull_requests|agents|actions|settings|runs|memory/ }
+      resources :pull_requests, only: %i[index new create show], module: :repositories do
+        resources :comments, only: :create, controller: "pull_request_comments"
+        resource :merge, only: :create, controller: "pull_request_merges"
+      end
+      get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /agents|actions|settings|runs|memory/ }
       resources :branches, only: :create, module: :repositories
       get "branches/:branch_name", to: "repositories/sections#show", as: :branch, constraints: { branch_name: /.+/ }, defaults: { section: "code" }, format: false
     end

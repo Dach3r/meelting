@@ -17,10 +17,11 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
   test "redirects repository sections and code references to the push guide before the first commit" do
     sign_in_as users(:one)
     home_path = repository_path("ada", "meelting")
-    paths = %w[pull_requests agents actions settings runs memory].map do |section|
+    paths = %w[agents actions settings runs memory].map do |section|
       repository_section_path("ada", "meelting", section)
     end
     paths += [
+      repository_pull_requests_path("ada", "meelting"),
       repository_branch_path("ada", "meelting", "main"),
       repository_commit_snapshot_path("ada", "meelting", "a" * 40),
       repository_path("ada", "meelting", ref: "main")
@@ -40,7 +41,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
       sign_in_as users(:one)
 
-      { "pull_requests" => 2, "agents" => 3, "actions" => 3, "settings" => 2, "runs" => 3, "memory" => 4 }.each do |section, phase|
+      { "agents" => 3, "actions" => 3, "settings" => 2, "runs" => 3, "memory" => 4 }.each do |section, phase|
         get repository_section_path("ada", "meelting", section)
 
         assert_response :success

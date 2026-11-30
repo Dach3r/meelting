@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_154014) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -98,6 +98,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
     t.index ["user_id", "provider"], name: "index_provider_credentials_on_user_id_and_provider", unique: true
     t.check_constraint "provider::text = ANY (ARRAY['deepseek'::character varying, 'anthropic'::character varying, 'openai'::character varying, 'gemini'::character varying, 'grok'::character varying, 'kimi'::character varying]::text[])", name: "provider_credentials_provider_check"
     t.check_constraint "status::text = ANY (ARRAY['unverified'::character varying, 'valid'::character varying, 'invalid'::character varying]::text[])", name: "provider_credentials_status_check"
+  end
+
+  create_table "pull_request_comments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.text "body", null: false
+    t.uuid "user_id", null: false
+    t.uuid "pull_request_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pull_request_id"], name: "index_pull_request_comments_on_pull_request_id"
+    t.index ["user_id"], name: "index_pull_request_comments_on_user_id"
+  end
+
+  create_table "pull_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "title", null: false
+    t.string "source_branch", null: false
+    t.string "target_branch", null: false
+    t.text "description"
+    t.uuid "user_id", null: false
+    t.uuid "repository_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["repository_id"], name: "index_pull_requests_on_repository_id"
+    t.index ["user_id"], name: "index_pull_requests_on_user_id"
   end
 
   create_table "repositories", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -194,6 +217,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
   add_foreign_key "labelings", "labels"
   add_foreign_key "labels", "repositories"
   add_foreign_key "provider_credentials", "users"
+  add_foreign_key "pull_request_comments", "pull_requests"
+  add_foreign_key "pull_request_comments", "users"
+  add_foreign_key "pull_requests", "repositories"
+  add_foreign_key "pull_requests", "users"
   add_foreign_key "repositories", "licenses"
   add_foreign_key "repositories", "users"
   add_foreign_key "sessions", "users"

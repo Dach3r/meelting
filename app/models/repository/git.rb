@@ -31,6 +31,7 @@ class Repository
     SNAPSHOT_REF = /\Acommit:([0-9a-f]{40}|[0-9a-f]{64})\z/
     REF_PREFIXES = { branch: "refs/heads/", tag: "refs/tags/" }.freeze
     REF_FIELDS = %w[objectname authorname authoremail authordate:unix subject].freeze
+    PULL_REQUEST_REFS = "refs/meelting/pull-requests/".freeze
     DIFF_MAX_BYTES = 512.kilobytes
     ARCHIVE_FORMATS = %w[zip tar.gz].freeze
     ARCHIVE_CHUNK_SIZE = 64.kilobytes
@@ -108,6 +109,48 @@ class Repository
 
     def branch?(name)
       capture("rev-parse", "--verify", "--quiet", "refs/heads/#{name}")[1].success?
+    end
+
+    def merged_pull_request_ids
+      git("for-each-ref", "--format=%(refname:strip=3)", PULL_REQUEST_REFS).split.to_set
+    end
+
+    def pull_request_merge_commit(id)
+      exact_ref("#{PULL_REQUEST_REFS}#{id}")
+    end
+
+    def merge_tree(target, source)
+      out, status = capture("merge-tree", "--write-tree", target, source)
+      return out.lines.first.strip if status.success?
+      return if status.exitstatus == 1
+
+      raise Error, "git merge-tree failed"
+    end
+
+    def publish_pull_request_merge(pull_request, comparison, commit)
+      source_ref = "#{REF_PREFIXES.fetch(:branch)}#{pull_request.source_branch}"
+      target_ref = "#{REF_PREFIXES.fetch(:branch)}#{pull_request.target_branch}"
+      # Publish the branch and merge record in the same ref transaction.
+      commands = [
+        "verify #{source_ref} #{comparison.source}",
+        "update #{target_ref} #{commit} #{comparison.target}",
+        "create #{PULL_REQUEST_REFS}#{pull_request.id} #{commit}"
+      ]
+      git("update-ref", "--stdin", stdin: commands.join("\n") + "\n")
+    end
+
+    def branch_commit(name)
+      return if name.blank? || name.include?("\0")
+
+      ref = "#{REF_PREFIXES.fetch(:branch)}#{name}"
+      return unless capture("check-ref-format", ref, git_dir: false)[1].success?
+
+      exact_ref(ref)
+    end
+
+    def merge_base(target, source)
+      out, status = capture("merge-base", target, source)
+      out.strip if status.success?
     end
 
     def first_branch_name
@@ -219,12 +262,20 @@ class Repository
     end
 
     def commit_parent(sha)
-      git("rev-list", "--parents", "-n", "1", sha).split[1]
+      commit_parents(sha).first
+    end
+
+    def commit_parents(sha)
+      git("rev-list", "--parents", "-n", "1", sha).split.drop(1)
     end
 
     def commit_diff(sha, paths: [], context: 3)
       first_parent = commit_parent(sha)
       revisions = first_parent ? [first_parent, sha] : ["--root", sha]
+      diff_between(*revisions, paths: paths, context: context)
+    end
+
+    def diff_between(*revisions, paths: [], context: 3)
       stream("diff-tree", "--no-commit-id", "-r", "-p", "--no-color", "--no-ext-diff", "--no-textconv",
         "--find-renames", "-l1000", "--numstat", "-z", "--unified=#{context}", *revisions, "--",
         *paths.map { |path_| ":(literal)#{path_}" }) do |stdin_, stdout_, process_|
@@ -253,6 +304,11 @@ class Repository
     end
 
     private
+
+    def exact_ref(ref)
+      out, status = capture("show-ref", "--hash", "--verify", ref)
+      out.strip if status.success?
+    end
 
     def git(*args, stdin: nil, env: {}, git_dir: true)
       out, status, err = capture(*args, stdin: stdin, env: env, git_dir: git_dir)

@@ -1,0 +1,38 @@
+es:
+  activerecord:
+    attributes:
+      pull_request:
+        title: Título
+        description: Descripción
+        source_branch: Rama de origen
+        target_branch: Rama de destino
+    errors:
+      models:
+        pull_request:
+          attributes:
+            source_branch:
+              invalid_comparison: debe aportar confirmaciones a la rama de destino y compartir su historial
+  pull_requests:
+    title: Pull requests
+    new: Nuevo pull request
+    open: Abrir pull request
+    back: Volver a pull requests
+    empty: Todavía no hay pull requests.
+    need_branches: Sube o crea otra rama para abrir un pull request.
+    branch_direction: "%{source} → %{target}"
+    changes: Cambios
+    comparison_unavailable: Las ramas no están disponibles o ya no comparten un historial de Git.
+    comment_added: Comentario añadido.
+    merge: Fusionar pull request
+    view_merge: "Ver commit de fusión %{sha}"
+    statuses:
+      open: Abierto
+      merged: Fusionado
+    merge_results:
+      merged: Pull request fusionado.
+      already_merged: Este pull request ya se fusionó.
+      unavailable: Ambas ramas deben existir y compartir un historial de Git para fusionarlas.
+      stale: Una rama cambió desde que abriste la página. Revisa los cambios actuales y vuelve a intentarlo.
+      no_changes: La rama de destino ya contiene los commits de origen.
+      conflict: Hay conflictos entre las ramas. Resuélvelos en la rama de origen y vuelve a intentarlo.
+      failed: Git no pudo completar la fusión. Actualiza la página para comprobar el estado antes de volver a intentarlo.

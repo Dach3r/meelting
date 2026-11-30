@@ -1,0 +1,38 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, t("pull_requests.new") %>
+<%= render "repositories/tabs", current: :pull_requests %>
+
+<main class="mx-auto flex w-full max-w-2xl flex-col gap-5 py-6">
+  <%= link_to t("pull_requests.back"), repository_pull_requests_path(@repository.user.username, @repository.slug), class: "self-start text-sm text-muted hover:underline" %>
+  <h1 class="text-2xl font-semibold"><%= t("pull_requests.new") %></h1>
+  <% if @branches.size < 2 %>
+    <p class="rounded-2xl border border-line bg-surface p-5 text-sm text-muted"><%= t("pull_requests.need_branches") %></p>
+  <% else %>
+    <%= form_with model: @pull_request, url: repository_pull_requests_path(@repository.user.username, @repository.slug), class: "flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5" do |form| %>
+      <% if @pull_request.errors.any? %>
+        <div role="alert">
+          <ul class="list-disc space-y-1 pl-5 text-sm text-red-700 dark:text-red-300">
+            <% @pull_request.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+          </ul>
+        </div>
+      <% end %>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <% %i[source_branch target_branch].each do |attribute| %>
+          <div class="flex min-w-0 flex-col gap-2">
+            <%= form.label attribute, class: "text-sm font-semibold" %>
+            <%= form.select attribute, @branches, { include_blank: true }, required: true, class: "rounded-xl border border-line bg-field px-3 py-2" %>
+          </div>
+        <% end %>
+      </div>
+      <div class="flex flex-col gap-2">
+        <%= form.label :title, class: "text-sm font-semibold" %>
+        <%= form.text_field :title, required: true, maxlength: 255, class: "rounded-xl border border-line bg-field px-3 py-2" %>
+      </div>
+      <div class="flex flex-col gap-2">
+        <%= form.label :description, class: "text-sm font-semibold" %>
+        <%= form.text_area :description, rows: 5, class: "rounded-xl border border-line bg-field px-3 py-2" %>
+      </div>
+      <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.open") %><% end %>
+    <% end %>
+  <% end %>
+</main>

@@ -59,6 +59,23 @@ class GitOverHttpTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "keeps internal pull request merge references out of Git transport" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository)
+      ref = "#{Repository::Git::PULL_REQUEST_REFS}#{SecureRandom.uuid}"
+      repository.git.create_ref(ref, repository.head_sha)
+
+      Dir.mktmpdir do |dir_|
+        remote = remote_url("mlt_fixture_git")
+        git!("clone", "-q", remote, dir_)
+        assert_not git("ls-remote", "--exit-code", remote, ref)
+        assert_not git("-C", dir_, "push", "-q", remote, ":#{ref}")
+        assert_not git("-C", dir_, "push", "-q", remote, "HEAD:#{ref}-other")
+      end
+    end
+  end
+
   private
 
   def remote_url(token)

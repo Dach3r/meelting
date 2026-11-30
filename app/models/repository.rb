@@ -6,6 +6,7 @@ class Repository < ApplicationRecord
   belongs_to :license, optional: true
 
   has_many :tasks, dependent: :destroy
+  has_many :pull_requests, dependent: :destroy
   has_many :labels, dependent: :destroy
 
   after_create :create_default_labels

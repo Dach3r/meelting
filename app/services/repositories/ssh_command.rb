@@ -52,7 +52,8 @@ module Repositories
     def run_git(service, repository)
       env = { "PATH" => "/usr/local/bin:/usr/bin:/bin" }
       env["GIT_PROTOCOL"] = @protocol if %w[version=0 version=1 version=2].include?(@protocol)
-      system(env, "git", service.delete_prefix("git-"), repository.git_path.to_s, unsetenv_others: true)
+      system(env, "git", "-c", "transfer.hideRefs=#{Repository::Git::PULL_REQUEST_REFS}",
+        service.delete_prefix("git-"), repository.git_path.to_s, unsetenv_others: true)
     end
   end
 end

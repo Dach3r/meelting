@@ -34,6 +34,9 @@ class Repository
     def cgi_env(path, request, remote_user)
       {
         "PATH" => ENV["PATH"],
+        "GIT_CONFIG_COUNT" => "1",
+        "GIT_CONFIG_KEY_0" => "transfer.hideRefs",
+        "GIT_CONFIG_VALUE_0" => Repository::Git::PULL_REQUEST_REFS,
         "GIT_PROJECT_ROOT" => repository.git_path.dirname.to_s,
         "GIT_HTTP_EXPORT_ALL" => "1",
         "PATH_INFO" => "/#{repository.git_path.basename}#{path}",

@@ -1,0 +1,3 @@
+<%= render Atoms::Chip::Component.new(class: "px-2.5 py-1 text-xs") do %>
+  <%= t(merged ? "pull_requests.statuses.merged" : "pull_requests.statuses.open") %>
+<% end %>

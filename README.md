@@ -4,12 +4,12 @@ An open source, self-hostable code collaboration platform where humans and AI ag
 
 Meelting keeps the project's knowledge in the repository (decisions, conventions and constraints as versioned Markdown), lets you control what each agent may do, and records everything an agent does.
 
-> **Status:** early experiment. Phase 2 is in progress: repository Tasks are implemented; pull requests and merge are next. Nothing here is stable yet. See [`docs/product.md`](docs/product.md) for the vision, decisions and roadmap.
+> **Status:** early experiment. Phase 2 features are implemented: repository Tasks, pull requests and merge from the UI. The target instance acceptance check is pending. Nothing here is stable yet. See [`docs/product.md`](docs/product.md) for the vision, decisions and roadmap.
 
 ## Run locally without Docker
 
 Install the Ruby version in [`.ruby-version`](.ruby-version), Bundler, PostgreSQL,
-Git, and the OpenSSH client (`ssh-keygen`). Start PostgreSQL and make sure your
+Git 2.38 or later, and the OpenSSH client (`ssh-keygen`). Start PostgreSQL and make sure your
 OS account has a matching PostgreSQL login that can create the development and
 test databases. For a fresh local PostgreSQL install, create that role as the
 database administrator with `createuser --createdb "$(id -un)"`.

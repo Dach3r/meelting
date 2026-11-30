@@ -24,6 +24,7 @@ module Molecules
       def href(tab)
         username = @repository.user.username
         return helpers.repository_path(username, @repository.slug) if tab.key == :code
+        return helpers.repository_pull_requests_path(username, @repository.slug) if tab.key == :pull_requests
         return helpers.repository_tasks_path(username, @repository.slug) if tab.key == :tasks
 
         helpers.repository_section_path(username, @repository.slug, tab.key)

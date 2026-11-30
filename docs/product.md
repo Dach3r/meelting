@@ -279,7 +279,7 @@ Done when: `docker compose up` starts the app from a clean checkout.
 
 Done when: Meelting's own repository can be pushed, cloned and browsed on a self-hosted Meelting instance.
 
-The hosting features are implemented. The remaining acceptance check is to run that workflow with Meelting's own repository on the target instance. The next implementation task is Tasks in Phase 2.
+The hosting features are implemented. The remaining acceptance check is to run that workflow with Meelting's own repository on the target instance. Phase 2 adds repository tasks and pull requests.
 
 - [x] Navigation sidebar and Inbox home with placeholder data (see "Authenticated home and navigation")
 - [x] Create bare repositories on disk
@@ -293,9 +293,11 @@ The hosting features are implemented. The remaining acceptance check is to run t
 Done when: a pull request is merged without leaving Meelting.
 
 - [x] Tasks with title, description, status, assignment to a person or agent, priority, shared labels and comments
-- [ ] Pull requests between branches of the same repository, with diff and general comments
-- [ ] Merge commit from the UI (`git merge-tree` + `git commit-tree`, per-repository lock)
+- [x] Pull requests between branches of the same repository, with diff and general comments
+- [x] Merge commit from the UI (`git merge-tree` + `git commit-tree`, per-repository lock)
 - [x] Point the empty Inbox action to the repository's Tasks
+
+The remaining acceptance check is to open, review and merge a real Meelting pull request through the target instance.
 
 ### Phase 3 — First agent: task to pull request
 
