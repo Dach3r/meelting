@@ -18,6 +18,10 @@ module Molecules
         @remote_url ||= helpers.repository_remote_url(repository)
       end
 
+      def ssh_url
+        helpers.repository_ssh_url(repository)
+      end
+
       def token_notice
         return unless owner
 

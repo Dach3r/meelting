@@ -1,0 +1,16 @@
+Port 2222
+HostKey /var/lib/meelting-ssh/ssh_host_ed25519_key
+AuthorizedKeysFile none
+AuthorizedKeysCommand /rails/bin/meelting-ssh authorize %f
+AuthorizedKeysCommandUser git
+AllowUsers git
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PermitTTY no
+DisableForwarding yes
+PermitUserRC no
+PermitUserEnvironment no
+AcceptEnv GIT_PROTOCOL
+UsePAM no

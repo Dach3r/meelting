@@ -1,0 +1,29 @@
+en:
+  activerecord:
+    attributes:
+      ssh_key:
+        name: "Key name"
+        public_key: "Public key"
+        fingerprint: "Fingerprint"
+    errors:
+      models:
+        ssh_key:
+          attributes:
+            name:
+              blank: "is required"
+              too_long: "must be at most %{count} characters"
+            public_key:
+              invalid: "must be a valid Ed25519, ECDSA, or RSA public key"
+            fingerprint:
+              taken: "is already registered"
+  ssh_keys:
+    index:
+      title: "SSH keys"
+      description: "Add a public key to clone, fetch, and push over SSH with your account."
+      add: "Add SSH key"
+      revoke: "Revoke"
+      empty: "You have no SSH keys."
+    create:
+      added: "SSH key added."
+    destroy:
+      revoked: "SSH key revoked."

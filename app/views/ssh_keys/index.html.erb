@@ -1,0 +1,40 @@
+<% content_for :title, t(".title") %>
+
+<section aria-labelledby="settings-title" class="grid gap-6">
+  <p class="text-sm text-muted"><%= t(".description") %></p>
+
+  <%= form_with model: @ssh_key, class: "grid gap-4 rounded-2xl border border-line bg-raised p-4" do |form| %>
+    <% if @ssh_key.errors.any? %>
+      <%= render Molecules::Notice::Component.new(tone: :alert, id: "error_explanation") do %>
+        <ul class="list-disc space-y-1 pl-4">
+          <% @ssh_key.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+
+    <%= render Molecules::FormField::Component.new(form: form, attribute: :name, label: SshKey.human_attribute_name(:name), icon: :tag, maxlength: 100) %>
+    <div class="grid gap-2">
+      <%= form.label :public_key, class: "text-sm font-semibold" %>
+      <%= form.text_area :public_key, rows: 4, required: true, spellcheck: false, class: "w-full rounded-xl border border-edge bg-field p-3 font-mono text-sm" %>
+    </div>
+    <div><%= render Atoms::SubmitButton::Component.new do %><%= t(".add") %><% end %></div>
+  <% end %>
+
+  <% if @ssh_keys.any? %>
+    <ul class="divide-y divide-line rounded-2xl border border-line bg-raised">
+      <% @ssh_keys.each do |key| %>
+        <li class="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div class="min-w-0">
+            <p class="font-semibold break-all"><%= key.name %></p>
+            <code class="text-xs text-muted break-all"><%= key.fingerprint %></code>
+          </div>
+          <%= button_to t(".revoke"), ssh_key_path(key), method: :delete, class: "nb-btn cursor-pointer" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-sm text-muted"><%= t(".empty") %></p>
+  <% end %>
+</section>

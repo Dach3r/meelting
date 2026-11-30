@@ -1,0 +1,29 @@
+es:
+  activerecord:
+    attributes:
+      ssh_key:
+        name: "Nombre de la clave"
+        public_key: "Clave pública"
+        fingerprint: "Huella digital"
+    errors:
+      models:
+        ssh_key:
+          attributes:
+            name:
+              blank: "es obligatorio"
+              too_long: "debe tener como máximo %{count} caracteres"
+            public_key:
+              invalid: "debe ser una clave pública Ed25519, ECDSA o RSA válida"
+            fingerprint:
+              taken: "ya está registrada"
+  ssh_keys:
+    index:
+      title: "Claves SSH"
+      description: "Agrega una clave pública para clonar, descargar y subir cambios por SSH con tu cuenta."
+      add: "Agregar clave SSH"
+      revoke: "Revocar"
+      empty: "Aún no tienes claves SSH."
+    create:
+      added: "Clave SSH agregada."
+    destroy:
+      revoked: "Clave SSH revocada."

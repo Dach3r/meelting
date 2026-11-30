@@ -40,9 +40,6 @@ es:
       rate_limited: "Alcanzaste el límite de intentos de eliminación. Vuelve a intentarlo en cinco minutos."
       deleted: "Repositorio eliminado."
       initialized: "El repositorio ya recibió cambios."
-    push_tokens:
-      create:
-        name: "Subida de cambios de %{repository}"
     push:
       mode_label: "¿Cómo empiezas?"
       modes:
@@ -52,15 +49,7 @@ es:
         new: "Copia cada comando por separado y ejecútalos en orden."
         existing: "Si ya confirmaste cambios en tu proyecto, ejecuta estos tres comandos."
       first_commit: "Cambios iniciales"
-      credentials_hint: "Para subir cambios, necesitas un token con el permiso «%{permission}»."
       credentials_usage: "Cuando Git te pida las credenciales, usa tu nombre de usuario y el token como contraseña."
-      generate: "Generar token"
-      shown_once: "Cópialo ahora: el token no se volverá a mostrar."
-      credentials: "Cuando Git te pida las credenciales, usa tu nombre de usuario y este token como contraseña. El gestor de credenciales de Git puede guardarlo."
-      username: "Nombre de usuario"
-      password: "Contraseña"
-      modal_title: "Tu token de acceso"
-      accept: "Aceptar"
       copy: "Copiar"
       copied: "Copiado"
       permissions: "Permisos"
@@ -106,13 +95,17 @@ es:
       delete_confirm: "Introduce tu contraseña actual para eliminar «%{name}» de forma permanente."
       current_password: "Contraseña actual"
       visitor: "Este repositorio aún no tiene código."
+    transport:
+      label: "Transporte de Git"
+      ssh_hint_html: "Agrega una clave pública en %{keys} para usar SSH."
+      existing_remote: "Actualiza el remoto de un clon existente."
+      https_hint_html: "Usa un solo %{tokens} con los permisos git_read y git_write en todos tus repositorios."
+      tokens: "token de acceso de cuenta"
     clone_menu:
       trigger: "Clonar"
       https: "Clonar con HTTPS"
       copy: "Copiar URL"
       copied: "URL copiada"
-      hint_html: "Git pedirá tu nombre de usuario y un %{token} como contraseña."
-      token_link: "token de acceso"
       token_missing: "Aún no tienes un token con acceso a Git."
       token_create: "Crear token"
       token_expiring: "Tu token «%{name}» expira en %{time}."

@@ -40,9 +40,6 @@ en:
       rate_limited: "You have reached the deletion attempt limit. Try again in five minutes."
       deleted: "Repository deleted."
       initialized: "The repository has already received changes."
-    push_tokens:
-      create:
-        name: "Push to %{repository}"
     push:
       mode_label: "How are you starting?"
       modes:
@@ -52,15 +49,7 @@ en:
         new: "Copy each command separately and run them in order."
         existing: "Your project already has commits: it is just three commands."
       first_commit: "first commit"
-      credentials_hint: "To push, you need a token with the “%{permission}” permission."
       credentials_usage: "When Git asks for credentials, enter your username and use the token as the password."
-      generate: "Generate token"
-      shown_once: "Copy it now: the token will not be shown again."
-      credentials: "When git asks for credentials, use your username as the username and this token as the password. Git's credential helper stores it."
-      username: "Username"
-      password: "Password"
-      modal_title: "Your access token"
-      accept: "Accept"
       copy: "Copy"
       copied: "Copied"
       permissions: "Permissions"
@@ -106,13 +95,17 @@ en:
       delete_confirm: "Enter your current password to permanently delete “%{name}”."
       current_password: "Current password"
       visitor: "This repository has no code yet."
+    transport:
+      label: "Git transport"
+      ssh_hint_html: "Add a public key in %{keys} to use SSH."
+      existing_remote: "Update the remote in an existing clone."
+      https_hint_html: "Use one %{tokens} with git_read and git_write scopes across your repositories."
+      tokens: "account access token"
     clone_menu:
       trigger: "Clone"
       https: "Clone over HTTPS"
       copy: "Copy URL"
       copied: "URL copied"
-      hint_html: "Git will ask for your username and an %{token} as the password."
-      token_link: "access token"
       token_missing: "You don't have a token with Git access yet."
       token_create: "Create token"
       token_expiring: "Your token “%{name}” expires in %{time}."

@@ -144,7 +144,7 @@ SSH (later, Go)  ┄┄┄▶   Agent runs (Solid Queue jobs)  ─────�
                         (code + .project/)      (data + index)          DeepSeek first; others later
 ```
 
-- **Git.** Smart HTTP through `git http-backend`; trees, diffs and blame through the git CLI. Access tokens never go in the remote URL: the push commands show a credential-free URL and git asks for username and token, so the credential helper stores them. Merges use `git merge-tree` and `git commit-tree` under a per-repository lock. SSH is deferred to a separate Go service, the first component outside Rails.
+- **Git.** Smart HTTP through `git http-backend`; trees, diffs and blame through the git CLI. Access tokens never go in the remote URL: the push commands show a credential-free URL and git asks for username and token, so the credential helper stores them. Merges use `git merge-tree` and `git commit-tree` under a per-repository lock. An optional OpenSSH service uses Rails to authorize account keys and shares the repository volume and push lock with Smart HTTP.
 - **Agents.** Solid Queue jobs orchestrate runs. The own agent loop (later) runs in the job with RubyLLM and executes its tools inside the sandbox. External agents run as CLI processes inside the sandbox.
 - **Why Ruby is enough.** There is an official MCP SDK for Ruby, and RubyLLM covers multiple providers, DeepSeek included. Meelting does not need an agent SDK in Ruby: external agents run as CLIs.
 - **Self-hosting.** A Docker image of the app + PostgreSQL + a Docker daemon for sandboxes. Mounting the Docker socket into the app is equivalent to root access on the host, so use a separate runner or a socket proxy with limited permissions.

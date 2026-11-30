@@ -3,26 +3,25 @@ module Molecules
     class Component < ViewComponent::Base
       MODES = %i[new existing].freeze
 
-      def initialize(repository:, access_token: nil)
+      def initialize(repository:)
         @repository = repository
-        @access_token = access_token
       end
 
       private
 
-      attr_reader :repository, :access_token
+      attr_reader :repository
 
       def username
         repository.user.username
       end
 
-      def remote_url
-        URI.join(root_url, "#{username}/#{repository.slug}.git").to_s
+      def transport_urls
+        { ssh: helpers.repository_ssh_url(repository), https: helpers.repository_remote_url(repository) }.compact
       end
 
-      def commands(mode)
+      def commands(mode, url)
         branch = repository.default_branch
-        remote = "git remote add origin #{remote_url}"
+        remote = "git remote add origin #{Shellwords.escape(url)}"
         push = "git push -u origin #{branch}"
 
         case mode

@@ -12,6 +12,7 @@ class User < ApplicationRecord
   belongs_to :country, optional: true
 
   has_many :sessions, dependent: :destroy
+  has_many :ssh_keys, dependent: :destroy
   has_many :access_tokens, dependent: :destroy
   has_many :repositories, dependent: :destroy
   has_many :provider_credentials, dependent: :destroy

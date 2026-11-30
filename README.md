@@ -18,6 +18,8 @@ docker compose up -d
 
 The app listens on `http://localhost:3000` (change it with `PORT`). Set `FORCE_SSL=true` and `APP_HOST` when a reverse proxy terminates TLS in front of it.
 
+To enable Git over SSH, see the [optional OpenSSH service](docs/git-ssh-access.md#enable-ssh-in-docker-compose).
+
 ## Development
 
 Requirements: Ruby (see `.ruby-version`), PostgreSQL.

@@ -1,3 +1,5 @@
+require "shellwords"
+
 module RepositoriesHelper
   def repository_header_action_class
     "inline-flex h-[38px] items-center gap-2 rounded-full border border-line bg-field px-4 text-sm font-semibold whitespace-nowrap hover:bg-chip"
@@ -58,5 +60,15 @@ module RepositoriesHelper
 
   def repository_remote_url(repository)
     URI.join(root_url, "#{repository.user.username}/#{repository.slug}.git").to_s
+  end
+
+  def repository_ssh_url(repository)
+    host = Rails.configuration.x.ssh_host
+    return unless host
+
+    URI::Generic.build(
+      scheme: "ssh", userinfo: "git", host: host, port: Rails.configuration.x.ssh_port,
+      path: "/#{repository.user.username}/#{repository.slug}.git"
+    ).to_s
   end
 end

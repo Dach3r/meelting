@@ -65,6 +65,10 @@ class Repository
       git("for-each-ref", "--count=1", "--format=%(refname)").present?
     end
 
+    def ref_snapshot
+      git("for-each-ref", "--format=%(refname) %(objectname)")
+    end
+
     def hash_object(content)
       git("hash-object", "-w", "--stdin", stdin: content).strip
     end

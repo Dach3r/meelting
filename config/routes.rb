@@ -22,6 +22,7 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  resources :ssh_keys, path: "settings/ssh_keys", only: %i[index create destroy]
   resources :access_tokens, only: %i[index new create update destroy]
   resources :repositories, only: %i[new create]
   scope ":username/:repository_slug.git", module: :repositories, format: false,
@@ -62,7 +63,6 @@ Rails.application.routes.draw do
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false
       get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /issues|pull_requests|agents|actions|settings|runs|memory/ }
-      resource :push_token, only: :create, module: :repositories
       resources :branches, only: :create, module: :repositories
       get "branches/:branch_name", to: "repositories/sections#show", as: :branch, constraints: { branch_name: /.+/ }, defaults: { section: "code" }, format: false
     end

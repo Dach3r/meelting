@@ -5,7 +5,7 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 WORKDIR /rails
 
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl git libjemalloc2 libvips postgresql-client && \
+    apt-get install --no-install-recommends -y curl git libjemalloc2 libvips openssh-client postgresql-client && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 ENV RAILS_ENV="production" \
@@ -30,7 +30,7 @@ RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
-FROM base
+FROM base AS runtime
 
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
@@ -38,6 +38,18 @@ COPY --from=build /rails /rails
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
     chown -R rails:rails db log storage tmp
+FROM runtime AS ssh
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y openssh-server && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives /etc/ssh/ssh_host_* && \
+    usermod --login git --home /home/git --move-home rails && \
+    groupmod --new-name git rails && \
+    usermod --password '*' git && \
+    chown root:root /rails/bin/meelting-ssh && chmod 0755 /rails/bin/meelting-ssh
+ENTRYPOINT ["/rails/bin/ssh-entrypoint"]
+EXPOSE 2222
+
+FROM runtime AS web
 USER 1000:1000
 
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]

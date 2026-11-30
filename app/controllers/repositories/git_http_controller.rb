@@ -37,21 +37,12 @@ module Repositories
         return request_http_basic_authentication(REALM) unless @access_token
       end
 
-      @repository = owned_repository || public_repository
+      @repository = GitAccess.call(
+        username: params[:username], slug: params[:repository_slug], user: @access_token&.user, push: push?
+      )
       return if @repository
 
       @access_token ? head(:not_found) : request_http_basic_authentication(REALM)
-    end
-
-    def owned_repository
-      user = @access_token&.user
-      user.repositories.active.find_by(slug: params[:repository_slug]) if user&.username == params[:username]
-    end
-
-    def public_repository
-      return if push?
-
-      User.find_by(username: params[:username])&.repositories&.active&.visibility_public&.find_by(slug: params[:repository_slug])
     end
 
     def push?

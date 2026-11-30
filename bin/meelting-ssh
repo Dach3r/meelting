@@ -1,0 +1,27 @@
+#!/usr/local/bin/ruby
+require "json"
+
+ENV.update(JSON.parse(File.read("/run/meelting-ssh/environment.json")))
+ENV["PATH"] = "/usr/local/bin:/usr/bin:/bin"
+require_relative "../config/environment"
+
+Rails.logger.level = Logger::UNKNOWN
+
+mode, argument = ARGV
+case mode
+when "authorize"
+  exit 1 unless SshKey::FINGERPRINT.match?(argument)
+
+  key = SshKey.find_by(fingerprint: argument)
+  exit 1 unless key
+
+  puts %(restrict,command="/rails/bin/meelting-ssh dispatch #{key.id}" #{key.public_key})
+when "dispatch"
+  command = ENV["SSH_ORIGINAL_COMMAND"]
+  exit 0 if Repositories::SshCommand.call(key_id: argument, command: command, protocol: ENV["GIT_PROTOCOL"])
+
+  warn "Meelting: Git command or repository access denied." unless command.to_s.empty?
+  exit 1
+else
+  exit 1
+end

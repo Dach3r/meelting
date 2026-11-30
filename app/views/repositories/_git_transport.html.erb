@@ -1,0 +1,7 @@
+<label class="flex items-center gap-2 text-sm font-medium text-muted">
+  <%= t("repositories.transport.label") %>
+  <select data-git-transport-target="select" data-action="change->git-transport#select" class="rounded-lg border border-edge bg-field px-2 py-1 text-ink">
+    <option value="ssh">SSH</option>
+    <option value="https">HTTPS</option>
+  </select>
+</label>
