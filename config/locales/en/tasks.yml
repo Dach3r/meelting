@@ -13,6 +13,7 @@ en:
     comment_added: "Comment added."
     no_description: "No description."
     unassigned: "Unassigned"
+    create_hint: "It will be created as %{status}"
     sections:
       details: "Details"
       classification: "Classification"
