@@ -3,15 +3,19 @@ module Repositories
     include RepositoryScoped
 
     before_action :set_repository
-    before_action :require_repository_owner
+    before_action :require_repository_owner, only: %i[new create edit update]
+    before_action :require_public_repository, only: %i[index show]
     before_action :set_task, only: %i[show edit update]
 
     def index
       @tasks = @repository.tasks.includes(:assignee, :labels).merge(Task.filter(**filter_params)).ordered
-      load_form_options
+      @can_manage_tasks = repository_owner?
+      @agents = @can_manage_tasks ? @repository.user.agents.order(:name) : []
+      @labels = Label.joins(:tasks).where(tasks: { repository_id: @repository.id }).distinct.order(:name)
     end
 
     def show
+      @can_manage_tasks = repository_owner?
       @comment = @task.comments.new
     end
 
@@ -51,7 +55,16 @@ module Repositories
     end
 
     def require_repository_owner
+      unless authenticated?
+        request_authentication
+        return
+      end
+
       raise ActiveRecord::RecordNotFound unless @repository.user == Current.user
+    end
+
+    def require_public_repository
+      raise ActiveRecord::RecordNotFound unless repository_owner? || @repository.visibility_public?
     end
 
     def set_task

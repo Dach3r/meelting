@@ -53,13 +53,13 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Add an example.", task.comments.sole.body
   end
 
-  test "does not let a user manage another owner's public repository tasks" do
+  test "allows users to view another owner's public repository tasks" do
     sign_in_as users(:one)
     public_path = repository_tasks_path("alan", "notes")
 
     get public_path
 
-    assert_response :not_found
+    assert_response :success
   end
 
   test "hides private tasks when there is no session" do
