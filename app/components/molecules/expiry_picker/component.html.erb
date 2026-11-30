@@ -1,5 +1,8 @@
 <div class="grid min-w-0 gap-2" data-controller="expiry-picker" data-expiry-picker-template-value="<%= t("access_tokens.expiry.expires_on", date: "%{date}") %>" data-expiry-picker-never-value="<%= t("access_tokens.expiry.never_hint") %>" data-expiry-picker-locale-value="<%= I18n.locale %>">
-  <span id="expiry_picker_label" class="pl-1 text-base leading-[normal] font-semibold text-muted"><%= label %></span>
+  <div class="flex items-baseline justify-between gap-3">
+    <span id="expiry_picker_label" class="pl-1 text-base leading-[normal] font-semibold text-muted"><%= label %></span>
+    <p class="text-sm font-semibold text-lime-deep dark:text-lime" aria-live="polite" data-expiry-picker-target="hint"><%= hint %></p>
+  </div>
   <%= form.hidden_field attribute, value: value&.iso8601, data: { expiry_picker_target: "input" } %>
   <div role="group" aria-labelledby="expiry_picker_label" class="flex h-16 gap-0.5 rounded-full border border-line bg-field p-1">
     <% PRESETS.each do |days| %>
@@ -7,5 +10,4 @@
     <% end %>
     <button type="button" data-expiry-picker-target="option" data-days="" data-action="expiry-picker#pick" aria-pressed="<%= never_selected? %>" class="flex-1 cursor-pointer rounded-full text-[15px] font-semibold text-muted hover:text-ink aria-pressed:bg-selected aria-pressed:text-on-selected"><%= t("access_tokens.expiry.never") %></button>
   </div>
-  <p class="pl-1 text-sm text-muted" aria-live="polite" data-expiry-picker-target="hint"><%= hint %></p>
 </div>
