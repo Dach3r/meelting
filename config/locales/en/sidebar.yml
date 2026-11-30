@@ -3,6 +3,7 @@ en:
     menu: "Menu"
     label: "Workspace navigation"
     inbox: "Inbox"
+    agents: "Agents"
     inbox_pending:
       one: "1 pending item"
       other: "%{count} pending items"

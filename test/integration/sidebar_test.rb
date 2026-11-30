@@ -7,7 +7,7 @@ class SidebarTest < ActionDispatch::IntegrationTest
 
     assert_select "nav[aria-label='Navegación del espacio de trabajo']" do
       assert_select "a[href=?]", root_path
-      assert_select "a[href=?]", runs_path
+      assert_select "a[href=?]", agents_path
       assert_select "a[href=?]", user_path("ada")
     end
   end
@@ -37,14 +37,13 @@ class SidebarTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Navegación del espacio de trabajo']", count: 0
   end
 
-  test "preview shows inbox and run counters in development" do
+  test "preview shows inbox counter in development" do
     in_development do
       sign_in_as users(:one)
       get root_path(preview: "inbox")
     end
 
     assert_select "a[href=?] span[aria-label=?]", root_path, "3 elementos pendientes"
-    assert_select "a[href=?] [role=img][aria-label=?]", runs_path, "1 ejecución en curso"
   end
 
   test "preview no_repositories does not label real data as preview" do
