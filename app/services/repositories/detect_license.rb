@@ -35,6 +35,20 @@ module Repositories
       new(repository, sha).call
     end
 
+    def self.best_candidate(entries)
+      scored = entries.filter_map do |entry_|
+        next unless entry_.type == "blob"
+        score = Licensee::ProjectFiles::LicenseFile.name_score(entry_.name)
+        [entry_, score] if score.positive?
+      end
+      scored.min_by { |entry_, score_| [-score_, entry_.name] }&.first
+    end
+
+    def self.identify(file, content)
+      license = Licensee::ProjectFiles::LicenseFile.new(content, name: file.name).license
+      Result.new(key: license.key, path: file.name)
+    end
+
     def initialize(repository, sha)
       @repository = repository
       @sha = sha
@@ -52,19 +66,11 @@ module Repositories
     attr_reader :repository, :sha
 
     def detect(sha)
-      file = best_candidate(sha)
+      file = self.class.best_candidate(repository.git.ls_tree(sha))
       return unless file
 
       content = repository.git.cat_blob(file.sha)
-      { key: Licensee::ProjectFiles::LicenseFile.new(content, name: file.name).license.key, path: file.name }
-    end
-
-    def best_candidate(sha)
-      scored = repository.git.ls_tree(sha).select { |entry_| entry_.type == "blob" }.filter_map do |entry_|
-        score = Licensee::ProjectFiles::LicenseFile.name_score(entry_.name)
-        [entry_, score] if score.positive?
-      end
-      scored.min_by { |entry_, score_| [-score_, entry_.name] }&.first
+      self.class.identify(file, content).to_h
     end
   end
 end

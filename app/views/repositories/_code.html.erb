@@ -28,7 +28,5 @@
 
   <%= render Organisms::FileTable::Component.new(repository: repository, tree: tree) %>
 
-  <% if tree.readme %>
-    <%= render Molecules::ReadmeCard::Component.new(readme: tree.readme) %>
-  <% end %>
+  <%= render Molecules::RepositoryDocuments::Component.new(documents: tree.documents) %>
 <% end %>

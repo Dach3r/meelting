@@ -1,0 +1,24 @@
+<article id="readme" class="rounded-[14px] border border-line">
+  <% multiple = documents.many? %>
+  <div class="grid <%= documents.size == 3 ? "grid-cols-3" : "grid-cols-2" %>">
+    <% documents.each_with_index do |document, index| %>
+      <% id = "repository_document_#{document.kind}" %>
+      <div class="contents">
+        <% if multiple %>
+          <%= radio_button_tag "repository_document", document.kind, index.zero?, id: id, class: "peer sr-only" %>
+          <%= label_tag id, label(document), class: "row-start-1 flex cursor-pointer items-center justify-center break-words border-b-2 border-transparent px-3 py-3 text-center text-sm font-medium text-muted hover:bg-raised peer-checked:border-lime-deep peer-checked:bg-raised peer-checked:font-semibold peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-ring sm:px-4" %>
+        <% else %>
+          <h2 class="col-span-full rounded-t-[14px] bg-raised px-4 py-3 font-semibold"><%= label(document) %></h2>
+        <% end %>
+
+        <section aria-label="<%= label(document) %>" class="col-span-full min-w-0 border-t border-line <%= "row-start-2 hidden peer-checked:block" if multiple %>">
+          <% if document.html %>
+            <div class="markdown-body px-4 pt-7 pb-8 sm:px-8"><%= document.html %></div>
+          <% else %>
+            <div class="px-4 pt-7 pb-8 text-sm leading-[1.65] break-words whitespace-pre-wrap sm:px-8"><%= document.text %></div>
+          <% end %>
+        </section>
+      </div>
+    <% end %>
+  </div>
+</article>

@@ -1,12 +1,13 @@
 module Repositories
   # One directory of a branch for the Code view: its entries (folders first) with the last
-  # commit that touched each, the directory's last commit and commit count, and its README.
+  # commit that touched each, the directory's last commit and commit count, and its documentation.
   # Per-entry commits are cached by commit SHA, so a push invalidates them by changing the SHA.
   class ListTree
     README_PATTERN = /\Areadme(\.(md|markdown|txt))?\z/i
-    README_MAX_BYTES = 512.kilobytes
+    CONTRIBUTING_PATTERN = /\Acontributing(\.(md|markdown|txt))?\z/i
+    DOCUMENT_MAX_BYTES = 512.kilobytes
 
-    Result = Data.define(:ref, :sha, :path, :entries, :last_commit, :commit_count, :readme, :authors) do
+    Result = Data.define(:ref, :sha, :path, :entries, :last_commit, :commit_count, :documents, :authors) do
       def root?
         path.blank?
       end
@@ -16,7 +17,7 @@ module Repositories
         kind == :tree
       end
     end
-    Readme = Data.define(:name, :text, :html)
+    Document = Data.define(:kind, :name, :text, :html, :spdx_id)
 
     def self.call(repository, ref:, path: nil)
       new(repository, ref: ref, path: path).call
@@ -36,7 +37,7 @@ module Repositories
       last_commit = git.last_commit(sha, path)
       commits = [last_commit, *entries.map(&:commit)].compact
 
-      Result.new(ref, sha, path, entries, last_commit, cached(sha, :count, path) { git.commit_count(sha, path) }, readme(entries, raw), ResolveAuthors.call(commits))
+      Result.new(ref, sha, path, entries, last_commit, cached(sha, :count, path) { git.commit_count(sha, path) }, documents(raw), ResolveAuthors.call(commits))
     end
 
     private
@@ -54,15 +55,27 @@ module Repositories
       Entry.new(name, entry_path, kind, cached(sha, entry_path) { git.last_commit(sha, entry_path) })
     end
 
-    def readme(entries, raw)
-      entry = entries.find { |entry_| !entry_.tree? && entry_.name.match?(README_PATTERN) } or return
-      blob_sha = raw.find { |raw_| raw_.name.dup.force_encoding(Encoding::UTF_8) == entry.name }.sha
-      content = git.cat_blob(blob_sha)
-      return if content.bytesize > README_MAX_BYTES
+    def documents(raw)
+      files = raw.select { |entry_| %w[100644 100755].include?(entry_.mode) }.sort_by(&:name)
+      candidates = {
+        readme: files.find { |file_| file_.name.match?(README_PATTERN) },
+        contributing: files.find { |file_| file_.name.match?(CONTRIBUTING_PATTERN) },
+        license: DetectLicense.best_candidate(files)
+      }
+      candidates.filter_map { |kind_, file_| build_document(kind_, file_) if file_ }
+    end
 
-      blob = Repository::Blob.new(path: entry.path, bytes: content)
-      html = RenderMarkdown.call(blob.text, repository: repository, ref: ref, path: entry.path) if blob.kind == :markdown
-      Readme.new(entry.name, blob.text, html)
+    def build_document(kind, file)
+      content = git.cat_blob(file.sha)
+      return if content.bytesize > DOCUMENT_MAX_BYTES
+
+      file_path = [path.presence, file.name].compact.join("/")
+      blob = Repository::Blob.new(path: file_path, bytes: content)
+      return unless blob.text?
+
+      html = RenderMarkdown.call(blob.text, repository: repository, ref: ref, path: file_path) if blob.kind == :markdown
+      spdx_id = DetectLicense.identify(file, content).spdx_id if kind == :license
+      Document.new(kind, file.name, blob.text, html, spdx_id)
     end
 
     def cached(sha, *key, &)

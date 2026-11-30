@@ -183,3 +183,6 @@ es:
       parent: "Carpeta superior"
       ago: "hace %{time}"
       readme: "README"
+      contributing: "Contribución"
+      license: "Licencia"
+      identified_license: "Licencia %{license}"

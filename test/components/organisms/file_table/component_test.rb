@@ -7,7 +7,7 @@ class Organisms::FileTable::ComponentTest < ViewComponent::TestCase
       Repositories::ListTree::Entry.new(name: ".project", path: ".project", kind: :tree, commit: commit),
       Repositories::ListTree::Entry.new(name: "README.md", path: "README.md", kind: :blob, commit: commit)
     ]
-    tree = Repositories::ListTree::Result.new(ref: "feature", sha: "a" * 40, path: "", entries: entries, last_commit: commit, commit_count: 202, readme: nil, authors: { "ada@example.com" => "ada" })
+    tree = Repositories::ListTree::Result.new(ref: "feature", sha: "a" * 40, path: "", entries: entries, last_commit: commit, commit_count: 202, documents: [], authors: { "ada@example.com" => "ada" })
     node = render_inline(Organisms::FileTable::Component.new(repository: repositories(:meelting), tree: tree))
 
     assert_includes node.css("#last_commit").text, "ada"

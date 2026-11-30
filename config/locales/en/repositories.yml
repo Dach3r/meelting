@@ -183,3 +183,6 @@ en:
       parent: "Parent folder"
       ago: "%{time} ago"
       readme: "README"
+      contributing: "Contributing"
+      license: "License"
+      identified_license: "%{license} license"

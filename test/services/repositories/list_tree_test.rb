@@ -14,9 +14,11 @@ class Repositories::ListTreeTest < ActiveSupport::TestCase
       assert_equal "Initial commit", tree.entries.first.commit.subject
       assert_equal "Initial commit", tree.last_commit.subject
       assert_equal 1, tree.commit_count
-      assert_equal "README.md", tree.readme.name
-      assert_equal "# Meelting\n", tree.readme.text
-      assert_includes tree.readme.html, %(<h1 id="user-content-meelting">Meelting)
+      readme = tree.documents.sole
+      assert_equal :readme, readme.kind
+      assert_equal "README.md", readme.name
+      assert_equal "# Meelting\n", readme.text
+      assert_includes readme.html, %(<h1 id="user-content-meelting">Meelting)
       assert_equal "Test", tree.authors["test@example.com"]
     end
   end
@@ -30,7 +32,26 @@ class Repositories::ListTreeTest < ActiveSupport::TestCase
 
       assert_equal "app", tree.path
       assert_equal ["app/models"], tree.entries.map(&:path)
-      assert_nil tree.readme
+      assert_empty tree.documents
+    end
+  end
+
+  test "previews contribution and license files from the selected directory without a readme" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: {
+        "docs/contributing.MD" => "# How to help\n",
+        "docs/LICENSE" => Rails.root.join("LICENSE").read,
+        "docs/README.md/example.txt" => "A directory with a document name"
+      })
+
+      tree = Repositories::ListTree.call(repository, ref: "main", path: "docs")
+
+      assert_equal %i[contributing license], tree.documents.map(&:kind)
+      contributing, license = tree.documents
+      assert_includes contributing.html, "How to help"
+      assert_equal "AGPL-3.0", license.spdx_id
+      assert_nil license.html
     end
   end
 
