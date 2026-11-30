@@ -1,6 +1,6 @@
 <div class="@container min-w-0" data-controller="scope-picker" data-action="change->scope-picker#refresh" data-scope-picker-all-label-value="<%= t("access_tokens.picker.select_all") %>" data-scope-picker-none-label-value="<%= t("access_tokens.picker.clear_all") %>">
   <%= hidden_field_tag field_name, "", id: nil %>
-  <div class="grid h-[26rem] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-3xl border border-line bg-surface @2xl:grid-cols-[18rem_minmax(0,1fr)] @2xl:grid-rows-1">
+  <div class="grid h-[28rem] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-3xl border border-line bg-surface @2xl:grid-cols-[18rem_minmax(0,1fr)] @2xl:grid-rows-1">
     <div role="tablist" aria-label="<%= AccessToken.human_attribute_name(:scopes) %>" class="flex gap-1.5 overflow-auto border-b border-line bg-field/50 p-3 @2xl:flex-col @2xl:border-r @2xl:border-b-0" data-action="keydown->scope-picker#navigate">
       <% groups.each do |group| %>
         <button type="button" role="tab" id="<%= tab_id(group[:key]) %>" aria-controls="<%= panel_id(group[:key]) %>" aria-selected="false" tabindex="-1" data-scope-picker-target="tab" data-group="<%= group[:key] %>" data-action="scope-picker#select" class="flex min-w-48 cursor-pointer items-center gap-3 rounded-2xl border border-transparent px-3.5 py-3 text-left hover:bg-field aria-selected:border-line aria-selected:bg-field @2xl:min-w-0">

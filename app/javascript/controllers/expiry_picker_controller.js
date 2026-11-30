@@ -11,9 +11,11 @@ export default class extends Controller {
     if (days === "") {
       this.inputTarget.value = "";
       this.hintTarget.textContent = this.neverValue;
+      this.hintTarget.toggleAttribute("data-never", true);
       return;
     }
 
+    this.hintTarget.toggleAttribute("data-never", false);
     const date = new Date();
     date.setDate(date.getDate() + Number(days));
     this.inputTarget.value = date.toISOString();
