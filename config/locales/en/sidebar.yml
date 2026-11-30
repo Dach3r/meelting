@@ -4,6 +4,7 @@ en:
     label: "Workspace navigation"
     inbox: "Inbox"
     agents: "Agents"
+    repositories: "Repositories"
     inbox_pending:
       one: "1 pending item"
       other: "%{count} pending items"

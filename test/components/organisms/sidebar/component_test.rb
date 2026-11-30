@@ -54,10 +54,10 @@ class Organisms::Sidebar::ComponentTest < ViewComponent::TestCase
     assert_empty node.css("[id^=sidebar-repository-]")
   end
 
-  test "does not link my repositories in either mode" do
+  test "links my repositories in both modes" do
     node = render_inline(Organisms::Sidebar::Component.new(workspace: workspace, user: users(:one)))
 
-    assert_empty node.css("a[href='/#{users(:one).username}/repositories']")
+    assert_equal 2, node.css("a[href='/#{users(:one).username}/repositories']").size
   end
 
   test "shows only the brand and the width toggle to guests" do

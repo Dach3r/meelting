@@ -21,6 +21,7 @@
       <% end %>
     <% end %>
     <%= render Molecules::RailItem::Component.new(label: t("sidebar.agents"), href: agents_path, icon: :bot, current: current_page_in?(agents_path)) %>
+    <%= render Molecules::RailItem::Component.new(label: t("sidebar.repositories"), href: user_repositories_path(user.username), icon: :folder_git_2, current: current_page_in?(user_repositories_path(user.username))) %>
   </div>
   <% end %>
   <div class="mt-auto flex flex-col gap-1 pt-8">
@@ -52,6 +53,8 @@
     <% end %>
 
     <%= render Molecules::NavItem::Component.new(label: t("sidebar.agents"), href: agents_path, icon: :bot, current: current_page_in?(agents_path)) %>
+
+    <%= render Molecules::NavItem::Component.new(label: t("sidebar.repositories"), href: user_repositories_path(user.username), icon: :folder_git_2, current: current_page_in?(user_repositories_path(user.username))) %>
   </div>
   <% end %>
 
