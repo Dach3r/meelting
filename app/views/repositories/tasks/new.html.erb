@@ -3,5 +3,6 @@
 <% content_for :title, t("tasks.new") %>
 <%= render "repositories/tabs", current: :tasks %>
 <main class="w-full">
+  <h1 class="px-2 text-xl font-bold tracking-tight sm:px-3 sm:text-2xl"><%= t("tasks.new") %></h1>
   <%= render "form", task: @task %>
 </main>

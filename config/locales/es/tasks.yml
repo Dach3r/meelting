@@ -13,6 +13,14 @@ es:
     comment_added: "Comentario añadido."
     no_description: "Sin descripción."
     unassigned: "Sin asignar"
+    wizard:
+      previous: "Anterior"
+      next: "Siguiente"
+      steps_label: "Pasos de la tarea"
+      hints:
+        details: "Qué hay que hacer"
+        classification: "Estado, prioridad y etiquetas"
+        assignee: "Quién lo toma"
     sections:
       details: "Detalles"
       classification: "Clasificación"

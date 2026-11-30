@@ -13,6 +13,14 @@ en:
     comment_added: "Comment added."
     no_description: "No description."
     unassigned: "Unassigned"
+    wizard:
+      previous: "Back"
+      next: "Next"
+      steps_label: "Task steps"
+      hints:
+        details: "What needs doing"
+        classification: "Status, priority and labels"
+        assignee: "Who takes it"
     sections:
       details: "Details"
       classification: "Classification"

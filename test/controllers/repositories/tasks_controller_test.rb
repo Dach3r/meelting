@@ -7,6 +7,17 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     @path = repository_tasks_path("ada", "meelting")
   end
 
+  test "opens the details step when starting a task" do
+    get new_repository_task_path("ada", "meelting")
+
+    assert_response :success
+    assert_select 'form[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 3
+    assert_select 'form[data-controller="task-wizard"] section[data-task-wizard-target="step"]', count: 3
+    assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
+      assert_select 'input[name="task[title]"]'
+    end
+  end
+
   test "creates a task with status, priority, owner assignment and repository labels" do
     labels = %w[backend planning].map { |name_| @repository.labels.create!(name: name_) }
     assert_difference "Task.count", 1 do
@@ -39,6 +50,9 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
+    assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
+      assert_select 'select[name="task[assignee]"]'
+    end
   end
 
   test "adds comments to a task" do
