@@ -34,6 +34,11 @@ sudo bin/setup-native-ssh "$(id -un)" "$(ruby -rrbconfig -e 'print RbConfig.ruby
 sudo /usr/sbin/sshd -D -e -f /etc/meelting-ssh/sshd_config
 ```
 
+The second command starts the Meelting SSH listener in the foreground. Keep
+that terminal open while using Git over SSH; stopping the command stops the
+listener. With Cloudflare Tunnel on this Mac, the published SSH route should
+point to `ssh://localhost:2222`.
+
 Set the matching SSH endpoint in the checkout's `.env` file. Replace
 `your-os-user` with the output of `id -un`.
 
@@ -175,6 +180,45 @@ origin responds from the connector host with `curl -I http://127.0.0.1:4000`.
 
 If you get `Permission denied (publickey)`, check that the key SSH offers is
 registered in the Meelting account that has access to the repository.
+
+#### Troubleshoot `websocket: bad handshake`
+
+For local macOS where Rails and `cloudflared` run on the same Mac, the Cloudflare
+route `ssh://localhost:2222` points to the dedicated Meelting OpenSSH listener
+on that Mac. The listener uses port `2222`; `MEELTING_SSH_PORT=22` makes Rails
+advertise port `22` to Git clients using the Cloudflare proxy.
+
+Start the listener in a terminal on the Mac and leave it running:
+
+```sh
+sudo /usr/sbin/sshd -D -e -f /etc/meelting-ssh/sshd_config
+```
+
+In another terminal, verify the port and test local SSH authentication:
+
+```sh
+nc -vz 127.0.0.1 2222
+ssh -T -p 2222 notry34@localhost
+```
+
+If `nc` reports `Connection refused`, the listener is not running. Check its
+configuration, then start it again:
+
+```sh
+sudo /usr/sbin/sshd -t -f /etc/meelting-ssh/sshd_config
+sudo /usr/sbin/sshd -D -e -f /etc/meelting-ssh/sshd_config
+```
+
+Once local SSH authentication succeeds, retry through the Cloudflare hostname:
+
+```sh
+ssh -T notry34@ssh-meelting.treecker.com
+```
+
+If the local test succeeds but the proxied test still reports
+`websocket: bad handshake`, inspect the local `cloudflared` logs and the
+Cloudflare Access application's SSH settings; an enabled **Binding Cookie**
+can cause this handshake error.
 
 ## Contributing
 
