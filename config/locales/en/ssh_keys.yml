@@ -24,7 +24,6 @@ en:
       empty: "You have no SSH keys."
     new:
       title: "New SSH key"
-      description: "Add a public key to clone, fetch, and push over SSH with your account."
       add: "Add SSH key"
       cancel: "Cancel"
     create:

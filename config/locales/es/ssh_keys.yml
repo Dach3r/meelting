@@ -24,7 +24,6 @@ es:
       empty: "Aún no tienes claves SSH."
     new:
       title: "Nueva clave SSH"
-      description: "Agrega una clave pública para clonar, descargar y subir cambios por SSH con tu cuenta."
       add: "Agregar clave SSH"
       cancel: "Cancelar"
     create:
