@@ -7,7 +7,7 @@
     <% if @can_manage_tasks %><%= link_to t("tasks.edit"), edit_repository_task_path(@repository.user.username, @repository.slug, @task), class: "rounded-full border border-line px-4 py-2 text-sm font-semibold" %><% end %>
   </header>
   <section class="rounded-2xl border border-line bg-surface p-6">
-    <div class="mb-5 flex flex-wrap gap-2 text-sm"><span class="rounded-full bg-field px-3 py-1"><%= t("tasks.statuses.#{@task.status}") %></span><span class="rounded-full bg-field px-3 py-1"><%= t("tasks.priorities.#{@task.priority}") %></span><span class="rounded-full bg-field px-3 py-1"><%= @task.assignee&.try(:name) || @task.assignee&.try(:full_name) || t("tasks.unassigned") %></span><% @task.labels.each do |label| %><span class="rounded-full border border-line px-3 py-1"><%= label.name %></span><% end %></div>
+    <div class="mb-5 flex flex-wrap gap-2 text-sm"><span class="rounded-full bg-field px-3 py-1"><%= t("tasks.statuses.#{@task.status}") %></span><span class="rounded-full bg-field px-3 py-1"><%= t("tasks.priorities.#{@task.priority}") %></span><span class="rounded-full bg-field px-3 py-1"><%= @task.assignee&.try(:name) || @task.assignee&.try(:full_name) || t("tasks.unassigned") %></span><% @task.labels.each do |label| %><span class="rounded-full border border-line px-3 py-1"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span><% end %></div>
     <div class="prose prose-sm max-w-none whitespace-pre-wrap"><%= @task.description.presence || t("tasks.no_description") %></div>
   </section>
   <section id="comments" class="flex flex-col gap-4">

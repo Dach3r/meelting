@@ -59,7 +59,7 @@
             <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4 text-xs">
               <span class="rounded-full border border-line px-3 py-1.5 font-medium"><%= t("tasks.priorities.#{task.priority}") %></span>
               <span class="rounded-full bg-field px-3 py-1.5 text-muted"><%= task.assignee&.try(:name) || task.assignee&.try(:full_name) || t("tasks.unassigned") %></span>
-              <% task.labels.each do |label| %><span class="rounded-full border border-line px-3 py-1.5 text-muted"><%= label.name %></span><% end %>
+              <% task.labels.each do |label| %><span class="rounded-full border border-line px-3 py-1.5 text-muted"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span><% end %>
             </div>
           </li>
         <% end %>

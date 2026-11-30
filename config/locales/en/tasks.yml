@@ -21,6 +21,18 @@ en:
       assignee: "Assignee"
       labels: "Labels"
       no_labels: "No labels are defined for this repository yet."
+      select_label: "Select a label"
+      remove_label_aria: "Remove label %{label}"
+      no_matching_labels: "No matching labels."
+      all_labels_selected: "All labels are already selected."
+    label_names:
+      bug: "Bug"
+      wip: "Work in progress"
+      tech_debt: "Tech debt"
+      code_review: "Code review"
+      sprint: "Sprint"
+      qa_review: "QA review"
+      deploy: "Deploy"
     statuses:
       to_do: "To do"
       in_progress: "In progress"

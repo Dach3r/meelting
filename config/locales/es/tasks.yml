@@ -21,6 +21,18 @@ es:
       assignee: "Asignada a"
       labels: "Etiquetas"
       no_labels: "Este repositorio todavía no tiene etiquetas."
+      select_label: "Selecciona una etiqueta"
+      remove_label_aria: "Quitar etiqueta %{label}"
+      no_matching_labels: "No hay etiquetas que coincidan."
+      all_labels_selected: "Ya seleccionaste todas las etiquetas."
+    label_names:
+      bug: "Error"
+      wip: "En progreso"
+      tech_debt: "Deuda técnica"
+      code_review: "Revisión de código"
+      sprint: "Sprint"
+      qa_review: "Revisión de calidad"
+      deploy: "Lanzamiento"
     statuses:
       to_do: "Por hacer"
       in_progress: "En progreso"
