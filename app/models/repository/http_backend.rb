@@ -15,14 +15,15 @@ class Repository
     end
 
     def call(path, request:, remote_user: nil, &on_success)
+      lock = repository.git.acquire_lock if path == "/git-receive-pack" && repository.git_path.dirname.directory?
       stdin, stdout, process = Open3.popen2(cgi_env(path, request, remote_user), "git", "http-backend", unsetenv_others: true)
       [stdin, stdout].each(&:binmode)
       writer = Thread.new { copy_input(request.body, stdin) }
-      body = Body.new(stdout, writer, process, on_success)
+      body = Body.new(stdout, writer, process, lock, on_success)
       status, headers = read_headers(stdout)
       Response.new(status: status, headers: headers, body: body)
     rescue StandardError
-      body&.finish
+      body ? body.close : lock&.close
       raise
     end
 
@@ -69,10 +70,11 @@ class Repository
     end
 
     class Body
-      def initialize(stdout, writer, process, on_success)
+      def initialize(stdout, writer, process, lock, on_success)
         @stdout = stdout
         @writer = writer
         @process = process
+        @lock = lock
         @on_success = on_success
       end
 
@@ -81,16 +83,18 @@ class Repository
       rescue EOFError
         @complete = true
       ensure
-        finish
+        close
       end
 
-      def finish
+      def close
         return if @finished
 
         @finished = true
         @stdout.close unless @stdout.closed?
         @writer.join
         @on_success&.call if @process.value.success? && @complete
+      ensure
+        @lock&.close unless @lock&.closed?
       end
     end
   end

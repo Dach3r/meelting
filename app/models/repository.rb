@@ -25,20 +25,35 @@ class Repository < ApplicationRecord
     pushed_at || updated_at
   end
 
+  # Called while the receive-pack response holds the repository lock.
   def record_push
     bare_repository = git
-    bare_repository.with_lock do
-      reload
-      attributes = { pushed_at: Time.current }
-      unless bare_repository.branch?(default_branch)
-        branch = bare_repository.first_branch_name
-        if branch
-          bare_repository.point_head_to_branch(branch)
-          attributes[:default_branch] = branch
-        end
+    reload
+    attributes = { pushed_at: Time.current }
+    unless bare_repository.branch?(default_branch)
+      branch = bare_repository.first_branch_name
+      if branch
+        bare_repository.point_head_to_branch(branch)
+        attributes[:default_branch] = branch
       end
-      update_columns(attributes)
     end
+    update_columns(attributes)
+  end
+
+  def destroy_if_empty
+    FileUtils.mkdir_p(git_path.dirname)
+    git.with_lock do
+      reload
+      return false unless deletable?
+
+      destroy!
+      FileUtils.rm_rf(git_path)
+      true
+    end
+  end
+
+  def deletable?
+    !pushed? && !(git_path.directory? && git.has_refs?)
   end
 
   def pushed?

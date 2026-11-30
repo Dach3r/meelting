@@ -46,10 +46,23 @@ class Repository
     end
 
     def with_lock
-      File.open("#{path}.lock", File::RDWR | File::CREAT, 0o644) do |file_|
-        file_.flock(File::LOCK_EX)
-        yield
-      end
+      lock = acquire_lock
+      yield
+    ensure
+      lock&.close
+    end
+
+    def acquire_lock
+      lock = File.open("#{path}.lock", File::RDWR | File::CREAT, 0o644)
+      lock.flock(File::LOCK_EX)
+      lock
+    rescue StandardError
+      lock&.close
+      raise
+    end
+
+    def has_refs?
+      git("for-each-ref", "--count=1", "--format=%(refname)").present?
     end
 
     def hash_object(content)

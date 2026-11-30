@@ -13,8 +13,7 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
     ], node.css("[data-mode=new] li code").map(&:text)
     assert_equal [remote, "git branch -M main", "git push -u origin main"], node.css("[data-mode=existing] li code").map(&:text)
     assert_equal %w[01 02 03 04 05 06 07], node.css("[data-mode=new] li span").map(&:text)
-    assert_equal "/ada/repositories/meelting/push_token", node.css("form").first["action"]
-    assert_includes node.css("form button").text, "Generate token"
+    assert_equal "Generate token", node.at_css('form[action="/ada/repositories/meelting/push_token"] button').text
     assert_empty node.css("#push_token")
   end
 
@@ -39,7 +38,7 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
     assert_equal ["ada", token.plain_token], node.css("#push_token code").map(&:text)
     assert_includes node.css("#push_token").text, "credential helper"
     assert_equal "dialog", node.css("dialog#push_token").first["data-controller"]
-    assert_equal 2, node.css("form").size
+    assert_equal 1, node.css("#push_token form").size
     assert_equal %w[git_read git_write], node.css("#push_token input[type=checkbox][checked]").map { _1["value"] }
     assert_equal 3, node.css("#push_token input[type=checkbox]").size
     assert_equal "/access_tokens/#{token.id}", node.css("#push_token form").first["action"]

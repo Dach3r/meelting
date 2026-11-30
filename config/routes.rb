@@ -67,5 +67,6 @@ Rails.application.routes.draw do
       get "branches/:branch_name", to: "repositories/sections#show", as: :branch, constraints: { branch_name: /.+/ }, defaults: { section: "code" }, format: false
     end
     get "repositories/:repository_slug", to: "repositories/sections#show", as: :repository, defaults: { section: "code" }
+    delete "repositories/:repository_slug", to: "repositories#destroy"
   end
 end

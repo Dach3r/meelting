@@ -35,6 +35,9 @@ es:
     create:
       initial_commit: "Cambios iniciales"
       created: "Repositorio creado."
+    destroy:
+      deleted: "Repositorio eliminado."
+      initialized: "El repositorio ya recibió cambios."
     push_tokens:
       create:
         name: "Subida de cambios de %{repository}"
@@ -97,6 +100,8 @@ es:
       binary: "Este es un archivo binario y no se puede mostrar."
       too_large: "Este archivo es demasiado grande para mostrarlo."
     empty:
+      delete: "Eliminar repositorio"
+      delete_confirm: "¿Eliminar el repositorio «%{name}»? Esta acción es permanente."
       visitor: "Este repositorio aún no tiene código."
     clone_menu:
       trigger: "Clonar"

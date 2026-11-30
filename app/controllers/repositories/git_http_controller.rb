@@ -65,7 +65,7 @@ module Repositories
     def serve(path)
       repository = @repository
       backend = Repository::HttpBackend.new(repository).call(path, request: request, remote_user: @access_token&.user&.username) do
-        repository.record_push if push? && request.post?
+        repository.record_push if push? && request.post? && repository.git_path.directory?
       end
 
       response.headers.merge!(backend.headers)

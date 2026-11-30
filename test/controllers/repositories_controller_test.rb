@@ -59,6 +59,46 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
     assert_not repository.initialized?
   end
 
+  test "owner can delete an empty repository from the push guide" do
+    post repositories_path, params: valid_params(license_id: "")
+    repository = @user.repositories.find_by!(slug: "docs")
+    path = repository_path(@user.username, repository.slug)
+
+    get path
+    assert_select "form[data-turbo-confirm][action=?] button", path, "Eliminar repositorio"
+
+    assert_difference "Repository.count", -1 do
+      delete path
+    end
+    assert_response :see_other
+    assert_redirected_to user_repositories_path(@user.username)
+    assert_not repository.git_path.exist?
+  end
+
+  test "owner cannot delete a repository with a commit on another branch" do
+    repository = repositories(:meelting)
+    create_bare_repository(repository, branch: "other")
+    path = repository_path(@user.username, repository.slug)
+
+    get path
+    assert_select "form[data-turbo-confirm][action=?]", path, count: 0
+
+    assert_no_difference "Repository.count" do
+      delete path
+    end
+    assert_redirected_to path
+    assert repository.git.branch?("other")
+  end
+
+  test "another user cannot delete a repository" do
+    sign_in_as users(:two)
+
+    assert_no_difference "Repository.count" do
+      delete repository_path(@user.username, repositories(:meelting).slug)
+    end
+    assert_response :not_found
+  end
+
   test "new offers no license first and the selectable licenses in order" do
     License.sync_catalog
     get new_repository_path

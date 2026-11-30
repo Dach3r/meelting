@@ -1,7 +1,14 @@
 <div id="push_commands" class="flex w-full flex-col items-start gap-6" data-controller="push-guide">
-  <div role="group" aria-label="<%= t("repositories.push.mode_label") %>" class="inline-flex gap-1 rounded-full border border-line bg-raised p-1.5">
-    <% MODES.each do |mode| %>
-      <button type="button" aria-pressed="<%= mode == MODES.first %>" data-mode="<%= mode %>" data-push-guide-target="tab" data-action="push-guide#select" class="cursor-pointer rounded-full px-[22px] py-2.5 text-[15px] font-medium text-muted aria-pressed:bg-lime aria-pressed:text-on-lime"><%= t("repositories.push.modes.#{mode}") %></button>
+  <div class="flex w-full flex-wrap items-center justify-between gap-3">
+    <div role="group" aria-label="<%= t("repositories.push.mode_label") %>" class="inline-flex gap-1 rounded-full border border-line bg-raised p-1.5">
+      <% MODES.each do |mode| %>
+        <button type="button" aria-pressed="<%= mode == MODES.first %>" data-mode="<%= mode %>" data-push-guide-target="tab" data-action="push-guide#select" class="cursor-pointer rounded-full px-[22px] py-2.5 text-[15px] font-medium text-muted aria-pressed:bg-lime aria-pressed:text-on-lime"><%= t("repositories.push.modes.#{mode}") %></button>
+      <% end %>
+    </div>
+    <% if repository.deletable? %>
+      <%= button_to t("repositories.empty.delete"), repository_path(username, repository.slug), method: :delete,
+            form_class: "ml-auto", form: { data: { turbo_confirm: t("repositories.empty.delete_confirm", name: repository.name) } },
+            class: "cursor-pointer rounded-full border border-danger/30 px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger-soft" %>
     <% end %>
   </div>
   <div class="flex w-full flex-col items-start gap-3 rounded-xl border border-lime-deep/30 bg-lime/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-lime/30 dark:bg-lime/10">
