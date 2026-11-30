@@ -35,6 +35,7 @@
     <div class="min-w-0 flex-1">
       <% transport_urls.each do |transport, url| %>
         <div class="nb-field-shell" data-git-transport-target="panel" data-transport="<%= transport %>" <%= "hidden" if transport != transport_urls.keys.first %>>
+          <span class="nb-field-shell-icon"><%= render Atoms::Icon::Component.new(name: :link, class: "size-[18px]", "stroke-width": 2) %></span>
           <code class="min-w-0 flex-1 overflow-x-auto font-mono text-[15px] font-medium whitespace-nowrap text-ink select-all"><%= url %></code>
           <%= render Atoms::CopyButton::Component.new(text: url, label: t("repositories.clone_menu.copy"), copied: t("repositories.clone_menu.copied")) %>
         </div>
