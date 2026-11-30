@@ -70,14 +70,14 @@
   <% else %>
     <section class="grid min-h-[420px] flex-1 md:grid-cols-2" aria-labelledby="tasks-empty-title">
       <div class="flex flex-col items-start justify-center p-7 sm:p-10 lg:p-14 xl:p-16">
-        <span class="mb-8 grid size-16 place-items-center rounded-2xl border border-lime/25 bg-lime/10 text-lime-deep shadow-sm dark:text-lime" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" class="size-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.75h8a2 2 0 0 1 2 2v12.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6.75a2 2 0 0 1 2-2Z"/><path d="M9 4.75V3.5h6v1.25M9 10h6M9 14h6M9 18h3"/></svg>
+        <span class="mb-10 grid size-20 place-items-center rounded-3xl border border-lime/25 bg-lime/10 text-lime-deep shadow-sm dark:text-lime" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" class="size-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.75h8a2 2 0 0 1 2 2v12.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6.75a2 2 0 0 1 2-2Z"/><path d="M9 4.75V3.5h6v1.25M9 10h6M9 14h6M9 18h3"/></svg>
         </span>
-        <p class="text-xs font-bold uppercase tracking-[0.16em] text-lime-deep dark:text-lime">TAREAS DEL REPOSITORIO</p>
-        <h2 id="tasks-empty-title" class="mt-3 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl"><%= t("tasks.empty.title") %></h2>
-        <p class="mt-5 max-w-xl text-sm leading-6 text-muted sm:text-base sm:leading-7"><%= t("tasks.empty.body") %></p>
-        <%= link_to new_repository_task_path(@repository.user.username, @repository.slug), class: "mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-lime px-6 text-sm font-bold text-on-lime shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" do %>
-          <svg viewBox="0 0 20 20" fill="none" class="size-4" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <p class="text-sm font-bold uppercase tracking-[0.16em] text-lime-deep dark:text-lime">TAREAS DEL REPOSITORIO</p>
+        <h2 id="tasks-empty-title" class="mt-4 text-5xl font-semibold leading-tight tracking-tight sm:text-6xl"><%= t("tasks.empty.title") %></h2>
+        <p class="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8"><%= t("tasks.empty.body") %></p>
+        <%= link_to new_repository_task_path(@repository.user.username, @repository.slug), class: "mt-10 inline-flex h-14 items-center gap-2.5 rounded-full bg-lime px-8 text-base font-bold text-on-lime shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" do %>
+          <svg viewBox="0 0 20 20" fill="none" class="size-5" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <%= t("tasks.new") %>
         <% end %>
       </div>
