@@ -54,7 +54,6 @@
       </p>
       <% MODES.each do |mode| %>
         <div class="flex w-full flex-col gap-6" data-mode="<%= mode %>" data-push-guide-target="panel" <%= "hidden" unless mode == MODES.first %>>
-          <p class="text-[15px] text-muted"><%= t("repositories.push.lede.#{mode}") %></p>
           <ol class="flex flex-col gap-2.5">
             <% commands(mode, url).each_with_index do |command, index| %>
               <li class="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-4 rounded-xl border border-line bg-raised px-[18px] py-3.5" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.push.copied") %>">

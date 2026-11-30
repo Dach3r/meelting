@@ -45,9 +45,6 @@ en:
       modes:
         new: "New project"
         existing: "I already have a project"
-      lede:
-        new: "Copy each command separately and run them in order."
-        existing: "Your project already has commits: it is just three commands."
       first_commit: "first commit"
       credentials_usage: "When Git asks for credentials, enter your username and use the token as the password."
       copy: "Copy"

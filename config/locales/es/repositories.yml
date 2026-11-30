@@ -45,9 +45,6 @@ es:
       modes:
         new: "Proyecto nuevo"
         existing: "Ya tengo un proyecto"
-      lede:
-        new: "Copia cada comando por separado y ejecútalos en orden."
-        existing: "Si ya confirmaste cambios en tu proyecto, ejecuta estos tres comandos."
       first_commit: "Cambios iniciales"
       credentials_usage: "Cuando Git te pida las credenciales, usa tu nombre de usuario y el token como contraseña."
       copy: "Copiar"
