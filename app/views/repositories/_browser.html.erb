@@ -1,4 +1,5 @@
-<div id="code_browser" class="-m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)]" data-controller="file-tree">
+<% content_for :main_class, "flex w-full lg:p-0!" %>
+<div id="code_browser" class="-m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)] lg:contents" data-controller="file-tree">
   <%= render Organisms::FileTree::Component.new(repository: repository, ref: ref, refs: refs, nodes: nodes, owner: repository_owner?) %>
   <section class="flex min-w-0 flex-1 flex-col gap-5 self-start p-6 sm:px-8 sm:py-[26px]">
     <% if Repository::Git::SNAPSHOT_REF.match?(ref.to_s) %>

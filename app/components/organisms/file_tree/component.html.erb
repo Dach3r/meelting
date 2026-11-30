@@ -1,5 +1,5 @@
-<aside id="file_tree" class="hidden w-[300px] flex-none lg:w-[var(--file-tree-width,300px)] flex-col border-r border-line pb-[22px] lg:sticky lg:-top-9 lg:flex lg:h-[calc(100svh-124px)] lg:self-start lg:overflow-y-auto" data-controller="repository-file-filter" data-repository-file-filter-url-value="<%= paths_url %>" data-repository-file-filter-file-url-value="<%= file_url_template %>">
-  <%= render "repositories/file_filter_header", controller: "repository-file-filter" %>
+<aside id="file_tree" class="hidden w-[300px] flex-none lg:w-[var(--file-tree-width,300px)] flex-col border-r border-line pb-[22px] lg:sticky lg:top-0 lg:flex lg:h-[calc(100svh-124px)] lg:self-start lg:overflow-y-auto" data-controller="repository-file-filter" data-repository-file-filter-url-value="<%= paths_url %>" data-repository-file-filter-file-url-value="<%= file_url_template %>">
+  <%= render "repositories/file_filter_header", controller: "repository-file-filter", top_padding: "pt-[27px]" %>
 
   <nav class="mt-1 flex min-w-0 flex-col gap-px px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-controller="file-tree" data-repository-file-filter-target="tree">
     <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref) %>
@@ -16,4 +16,4 @@
     </li>
   </template>
 </aside>
-<div class="hidden w-1 flex-none cursor-col-resize self-start bg-transparent transition-colors hover:bg-line focus-visible:bg-line data-[dragging]:bg-line lg:sticky lg:-top-9 lg:-ml-0.5 lg:-mr-0.5 lg:z-20 lg:block lg:h-[calc(100svh-124px)]" role="separator" aria-orientation="vertical" aria-label="<%= t("repositories.file_tree.resize") %>" aria-valuemin="300" tabindex="0" data-controller="panel-resize" data-action="pointerdown->panel-resize#start pointermove->panel-resize#move pointerup->panel-resize#stop pointercancel->panel-resize#stop keydown->panel-resize#key dblclick->panel-resize#reset"></div>
+<div class="hidden w-1 flex-none cursor-col-resize self-start bg-transparent transition-colors hover:bg-line focus-visible:bg-line data-[dragging]:bg-line lg:sticky lg:top-0 lg:-ml-0.5 lg:-mr-0.5 lg:z-20 lg:block lg:h-[calc(100svh-124px)]" role="separator" aria-orientation="vertical" aria-label="<%= t("repositories.file_tree.resize") %>" aria-valuemin="300" tabindex="0" data-controller="panel-resize" data-action="pointerdown->panel-resize#start pointermove->panel-resize#move pointerup->panel-resize#stop pointercancel->panel-resize#stop keydown->panel-resize#key dblclick->panel-resize#reset"></div>

@@ -1,6 +1,6 @@
-<header class="sticky top-0 z-10 flex-none bg-surface px-3.5 pt-[22px] pb-3">
+<header class="sticky top-0 z-10 flex-none bg-surface px-3.5 pb-3 <%= local_assigns.fetch(:top_padding, "pt-[22px]") %>">
   <% label = t("repositories.file_tree.filter") %>
-  <strong class="pointer-events-none absolute top-[22px] left-3.5 text-xl leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
+  <strong class="pointer-events-none absolute left-3.5 text-xl leading-9 font-bold"><%= t("repositories.file_tree.title") %></strong>
   <details class="group/search">
     <summary aria-label="<%= label %>" title="<%= label %>" class="ml-auto grid size-9 cursor-pointer list-none place-items-center rounded-full border border-edge bg-field text-muted hover:text-ink focus-visible:border-ring group-open/search:border-ring [&::-webkit-details-marker]:hidden">
       <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px]", "stroke-width": 2) %>
