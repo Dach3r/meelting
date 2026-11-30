@@ -34,8 +34,8 @@
     <% end %>
     <div class="min-w-0 flex-1">
       <% transport_urls.each do |transport, url| %>
-        <div class="flex h-[46px] items-center rounded-xl border border-edge bg-field pr-1" data-git-transport-target="panel" data-transport="<%= transport %>" <%= "hidden" if transport != transport_urls.keys.first %>>
-          <code class="min-w-0 flex-1 overflow-x-auto px-3.5 font-mono text-sm whitespace-nowrap text-ink select-all"><%= url %></code>
+        <div class="nb-field-shell" data-git-transport-target="panel" data-transport="<%= transport %>" <%= "hidden" if transport != transport_urls.keys.first %>>
+          <code class="min-w-0 flex-1 overflow-x-auto font-mono text-[15px] font-medium whitespace-nowrap text-ink select-all"><%= url %></code>
           <%= render Atoms::CopyButton::Component.new(text: url, label: t("repositories.clone_menu.copy"), copied: t("repositories.clone_menu.copied")) %>
         </div>
       <% end %>
