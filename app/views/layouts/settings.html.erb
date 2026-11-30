@@ -1,7 +1,7 @@
 <% content_for :title, t("placeholders.settings.title") unless content_for?(:title) %>
 <% content_for :main_class, "flex w-full flex-col overflow-clip p-0! sm:p-0! lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden!" %>
 <% content_for :content do %>
-  <% settings_nav = Organisms::SettingsNav::Component.new(section: @section) %>
+  <% settings_nav = Organisms::SettingsNav::Component.new(section: @section, repository: @repository) %>
   <% current_section = settings_nav.current_section %>
   <header class="@container flex shrink-0 items-center gap-4 border-b border-line bg-raised px-6 py-6 sm:px-9 lg:col-start-2 lg:row-start-1 lg:bg-ink/[0.03] lg:px-8">
     <div class="flex min-h-11 min-w-0 flex-1 items-center gap-4">

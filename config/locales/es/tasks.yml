@@ -80,6 +80,9 @@ es:
     created: "Agente creado."
     deleted: "Agente eliminado."
   labels:
+    new: "Nueva etiqueta"
+    name: "Nombre"
+    cancel: "Cancelar"
     title: "Etiquetas del repositorio"
     description: "Administra las etiquetas disponibles para tareas y pull requests de este repositorio."
     back: "← Volver a tareas"

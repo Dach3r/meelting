@@ -1,0 +1,19 @@
+<% labels_path = repository_labels_path(@repository.user.username, @repository.slug) %>
+<%= form_with model: @label, url: labels_path, class: "flex flex-col gap-6" do |form| %>
+  <% if @label.errors.any? %>
+    <%= render Molecules::Notice::Component.new(tone: :alert, id: "error_explanation") do %>
+      <%= @label.errors.full_messages.to_sentence %>
+    <% end %>
+  <% end %>
+
+  <%= render Molecules::FormField::Component.new(form: form, attribute: :name, label: t("labels.name"), icon: :tag, maxlength: 40, pattern: "[a-z0-9]+(_[a-z0-9]+)*", placeholder: t("labels.name_placeholder"), autofocus: true) %>
+
+  <div class="grid gap-2 sm:grid-cols-2 [&>.nb-btn]:h-16">
+    <% if turbo_frame_request? %>
+      <button type="button" class="nb-btn bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="dialog#close"><%= t("labels.cancel") %></button>
+    <% else %>
+      <%= render Atoms::LinkButton::Component.new(href: labels_path, variant: :soft) do %><%= t("labels.cancel") %><% end %>
+    <% end %>
+    <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t("labels.add") %></button>
+  </div>
+<% end %>

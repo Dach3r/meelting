@@ -1,6 +1,7 @@
 en:
   settings:
     nav:
+      general: "General"
       label: "Settings navigation"
       preferences: "Preferences"
       profile: "My profile"

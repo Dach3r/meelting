@@ -80,6 +80,9 @@ en:
     created: "Agent created."
     deleted: "Agent deleted."
   labels:
+    new: "New label"
+    name: "Name"
+    cancel: "Cancel"
     title: "Repository labels"
     description: "Manage the labels available to tasks and pull requests in this repository."
     back: "← Back to tasks"

@@ -1,0 +1,11 @@
+<% content_for :title, t("labels.new") %>
+<%= render "repositories/tabs", current: :settings %>
+<% turbo_exempts_page_from_cache unless turbo_frame_request? %>
+
+<%= turbo_frame_tag "label_modal", target: ("_top" unless turbo_frame_request?) do %>
+  <%= render Molecules::Modal::Component.new(id: "label_dialog", title: t("labels.new"), data: { controller: "dialog", turbo_temporary: true }) do %>
+    <div class="p-6 sm:p-8">
+      <%= render "form" %>
+    </div>
+  <% end %>
+<% end %>

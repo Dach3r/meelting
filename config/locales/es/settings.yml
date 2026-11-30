@@ -1,6 +1,7 @@
 es:
   settings:
     nav:
+      general: "General"
       label: "Navegación de configuración"
       preferences: "Preferencias"
       profile: "Mi perfil"

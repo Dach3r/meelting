@@ -17,7 +17,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
   test "redirects repository sections and code references to the push guide before the first commit" do
     sign_in_as users(:one)
     home_path = repository_path("ada", "meelting")
-    paths = %w[agents actions settings runs memory].map do |section|
+    paths = %w[agents actions runs memory].map do |section|
       repository_section_path("ada", "meelting", section)
     end
     paths += [
@@ -36,6 +36,58 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#push_commands"
   end
 
+  test "repository settings links to labels before the first commit" do
+    sign_in_as users(:one)
+    settings_path = repository_section_path("ada", "meelting", "settings")
+    labels_path = repository_labels_path("ada", "meelting")
+
+    get settings_path
+
+    assert_response :success
+    assert_select "h1#settings-title", "General"
+    assert_select "a[aria-current=page][href=?]", settings_path
+    assert_select "a[href=?]", labels_path, text: "Etiquetas"
+
+    get labels_path
+
+    assert_response :success
+    assert_select "h1#settings-title", "Etiquetas"
+    assert_select "a[aria-current=page][href=?]", labels_path
+    assert_select "a[href=?]", settings_path
+    new_label_path = new_repository_label_path("ada", "meelting")
+    assert_select "header a[data-turbo-frame=label_modal][href=?]", new_label_path
+    assert_select "turbo-frame#label_modal"
+    assert_select "form[action=?]", labels_path, count: 0
+
+    get new_label_path
+
+    assert_response :success
+    assert_select "turbo-frame#label_modal[target=_top] dialog[data-controller=dialog]" do
+      assert_select "form[action=?]", labels_path
+      assert_select "a[href=?]", labels_path, text: "Cancelar"
+    end
+    assert_select "meta[name=turbo-cache-control][content=no-cache]"
+
+    headers = { "Turbo-Frame" => "label_modal" }
+    get new_label_path, headers: headers
+
+    assert_response :success
+    assert_select "turbo-frame#label_modal dialog[data-controller=dialog] form[action=?]", labels_path
+
+    post labels_path, params: { label: { name: "bad label" } }, headers: headers
+
+    assert_response :unprocessable_entity
+    assert_select "dialog#label_dialog #error_explanation"
+
+    post labels_path, params: { label: { name: "bug" } }, headers: headers
+
+    assert_response :see_other
+    assert_redirected_to labels_path
+    follow_redirect! headers: headers
+    assert_select "meta[name=turbo-visit-control][content=reload]"
+    assert_select "li h3", "Error"
+  end
+
   test "shows the phase that builds each section other than code" do
     with_git_root do
       create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
@@ -48,6 +100,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
         assert_select "p", "Disponible en la fase #{phase}."
         assert_select "#code_header", 0
         assert_select "nav[aria-label=?] a[aria-current=page]", "Secciones del repositorio", count: %w[runs memory].include?(section) ? 0 : 1
+        assert_select "nav[aria-label=?] li[role=presentation]", "Secciones del repositorio", count: 0
       end
     end
   end

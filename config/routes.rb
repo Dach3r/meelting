@@ -66,7 +66,7 @@ Rails.application.routes.draw do
       resources :tasks, only: %i[index new create edit update show], module: :repositories do
         resources :comments, only: :create, controller: "task_comments"
       end
-      resources :labels, only: %i[index create destroy], module: :repositories
+      resources :labels, only: %i[index new create destroy], module: :repositories
       resources :pull_requests, only: %i[index new create show], module: :repositories do
         resources :comments, only: :create, controller: "pull_request_comments"
         resource :merge, only: :create, controller: "pull_request_merges"

@@ -1,15 +1,38 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, t("labels.title") %>
-<%= render "repositories/tabs", current: :tasks %>
-<main class="mx-auto flex w-full max-w-4xl flex-col gap-6 py-6">
-  <header><%= link_to t("labels.back"), repository_tasks_path(@repository.user.username, @repository.slug), class: "text-sm text-muted hover:underline" %><h1 class="mt-3 text-3xl font-semibold"><%= t("labels.title") %></h1><p class="mt-2 text-muted"><%= t("labels.description") %></p></header>
-  <% if @label.errors.any? %><div role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-danger"><%= @label.errors.full_messages.to_sentence %></div><% end %>
-  <%= form_with model: @label, url: repository_labels_path(@repository.user.username, @repository.slug), class: "flex gap-3" do |form| %>
-    <%= form.text_field :name, required: true, maxlength: 40, pattern: "[a-z0-9]+(_[a-z0-9]+)*", placeholder: t("labels.name_placeholder"), class: "min-w-0 flex-1 rounded-xl border border-line bg-field px-4 py-3" %>
-    <%= form.submit t("labels.add"), class: "cursor-pointer rounded-xl bg-lime px-5 font-semibold text-on-lime" %>
+<%= render "repositories/tabs", current: :settings %>
+<% turbo_page_requires_reload if turbo_frame_request_id == "label_modal" %>
+<% content_for :settings_header_action do %>
+  <%= render Atoms::LinkButton::Component.new(href: new_repository_label_path(@repository.user.username, @repository.slug), variant: :primary, size: :md, class: "@max-lg:w-11 @max-lg:px-0", title: t("labels.new"), data: { turbo_frame: "label_modal" }) do %>
+    <%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %>
+    <span class="sr-only @lg:not-sr-only"><%= t("labels.new") %></span>
   <% end %>
-  <ul class="divide-y divide-line rounded-2xl border border-line bg-surface">
-    <% @labels.each do |label| %><li class="flex items-center justify-between gap-4 p-4"><span class="rounded-full border border-line px-3 py-1 text-sm"><%= label.name %></span><%= button_to t("labels.delete"), repository_label_path(@repository.user.username, @repository.slug, label), method: :delete, class: "text-sm font-semibold text-danger" %></li><% end %>
-    <% if @labels.empty? %><li class="p-5 text-sm text-muted"><%= t("labels.empty") %></li><% end %>
-  </ul>
-</main>
+<% end %>
+
+<%= turbo_frame_tag "label_modal" %>
+<section aria-labelledby="settings-title" class="@container w-full">
+  <div class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
+    <% if @labels.any? %>
+      <ul class="grid gap-3">
+        <% @labels.each do |label| %>
+          <li id="<%= dom_id(label) %>" class="grid min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center">
+            <div class="flex min-w-0 items-center gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-field text-muted">
+                <%= render Atoms::Icon::Component.new(name: :tag, class: "size-4") %>
+              </span>
+              <h3 class="min-w-0 font-semibold break-words"><%= t("tasks.label_names.#{label.name}", default: label.name) %></h3>
+            </div>
+            <div class="pl-12 @2xl:pl-0">
+              <%= button_to repository_label_path(@repository.user.username, @repository.slug, label), method: :delete, class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft" do %>
+                <%= render Atoms::Icon::Component.new(name: :trash_2, class: "size-4") %>
+                <%= t("labels.delete") %>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="rounded-2xl border border-dashed border-edge bg-surface p-5 text-sm text-muted"><%= t("labels.empty") %></p>
+    <% end %>
+  </div>
+</section>
