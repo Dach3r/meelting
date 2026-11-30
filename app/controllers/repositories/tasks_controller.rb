@@ -11,7 +11,7 @@ module Repositories
       @tasks = @repository.tasks.includes(:assignee, :labels).merge(Task.filter(**filter_params)).ordered
       @can_manage_tasks = repository_owner?
       @agents = @can_manage_tasks ? @repository.user.agents.order(:name) : []
-      @labels = Label.joins(:tasks).where(tasks: { repository_id: @repository.id }).distinct.order(:name)
+      @labels = @repository.labels.order(:name)
     end
 
     def show
@@ -94,7 +94,12 @@ module Repositories
 
     def save_labels
       names = params.dig(:task, :labels).to_s.split(",").map(&:strip).reject(&:blank?).uniq(&:downcase)
-      labels = names.map { |name_| Label.find_or_create_by!(name: name_) }
+      ids = Array(params.dig(:task, :label_ids)).reject(&:blank?).uniq
+      labels = @repository.labels.where(id: ids)
+      unless labels.size == ids.size
+        @task.errors.add(:labels, :invalid)
+        return false
+      end
       @task.labels = labels
     rescue ActiveRecord::RecordInvalid => error
       @task.errors.add(:base, error.record.errors.full_messages.to_sentence)
@@ -110,7 +115,7 @@ module Repositories
 
     def load_form_options
       @agents = @repository.user.agents.order(:name)
-      @labels = Label.joins(:tasks).where(tasks: { repository_id: @repository.id }).distinct.order(:name)
+      @labels = @repository.labels.order(:name)
     end
   end
 end

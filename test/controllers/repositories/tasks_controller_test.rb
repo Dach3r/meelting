@@ -7,11 +7,10 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     @path = repository_tasks_path("ada", "meelting")
   end
 
-  test "creates a task with status, priority, owner assignment and shared labels" do
+  test "creates a task with status, priority, owner assignment and repository labels" do
+    labels = %w[backend planning].map { |name_| @repository.labels.create!(name: name_) }
     assert_difference "Task.count", 1 do
-      assert_difference "Label.count", 2 do
-        post @path, params: { task: { title: " Ship Tasks ", description: "Create a usable task tracker", status: "to_do", priority: "urgent", assignee: "User:#{users(:one).id}", labels: "Backend, Planning" } }
-      end
+      post @path, params: { task: { title: " Ship Tasks ", description: "Create a usable task tracker", status: "to_do", priority: "urgent", assignee: "User:#{users(:one).id}", label_ids: labels.map(&:id) } }
     end
 
     task = @repository.tasks.order(:created_at).last
