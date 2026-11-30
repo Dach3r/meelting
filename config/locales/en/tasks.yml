@@ -13,6 +13,10 @@ en:
     comment_added: "Comment added."
     no_description: "No description."
     unassigned: "Unassigned"
+    sections:
+      details: "Details"
+      classification: "Classification"
+      assignee: "Assignee"
     fields:
       title: "Title"
       description: "Description"

@@ -13,6 +13,10 @@ es:
     comment_added: "Comentario añadido."
     no_description: "Sin descripción."
     unassigned: "Sin asignar"
+    sections:
+      details: "Detalles"
+      classification: "Clasificación"
+      assignee: "Responsable"
     fields:
       title: "Título"
       description: "Descripción"
