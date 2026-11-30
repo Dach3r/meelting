@@ -1,6 +1,6 @@
 class User < ApplicationRecord
   RESERVED_USERNAMES = %w[
-    access_tokens assets locale passwords profile provider_credentials rails registration repositories runs session settings theme username_availability
+    access_tokens agents assets locale passwords profile provider_credentials rails registration repositories runs session settings theme username_availability
   ].freeze
 
   has_secure_password
@@ -15,6 +15,8 @@ class User < ApplicationRecord
   has_many :ssh_keys, dependent: :destroy
   has_many :access_tokens, dependent: :destroy
   has_many :repositories, dependent: :destroy
+  has_many :agents, dependent: :destroy
+  has_many :task_comments, dependent: :destroy
   has_many :provider_credentials, dependent: :destroy
 
   normalizes :username, with: ->(username_) { username_.strip }

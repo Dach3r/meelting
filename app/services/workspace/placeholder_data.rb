@@ -1,5 +1,5 @@
 module Workspace
-  # Placeholder data for the navigation shell and the home, until issues, pull requests
+  # Placeholder data for the navigation shell and the home, until tasks, pull requests
   # and runs exist as models (Phases 2 and 3). Only reachable through ?preview in development.
   # Delete each part when its phase brings the real records.
   module PlaceholderData

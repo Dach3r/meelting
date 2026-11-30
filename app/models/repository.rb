@@ -4,6 +4,8 @@ class Repository < ApplicationRecord
   belongs_to :user
   belongs_to :license, optional: true
 
+  has_many :tasks, dependent: :destroy
+
   enum :visibility, { private: "private", public: "public" }, default: :private, prefix: true
 
   normalizes :name, :description, with: ->(text_) { text_.strip }

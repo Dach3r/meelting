@@ -4,7 +4,7 @@ en:
       title: "Home"
     preview_label: "Preview data"
     examples:
-      comments: "#14 Add issue comments"
+      comments: "#14 Add task comments"
       file_browser: "!9 File browser with syntax highlighting"
       clone_tokens: "#16 Scoped tokens for sandbox clone"
       merge_lock: "#18 Merge commit with per-repository lock"
@@ -33,7 +33,7 @@ en:
       empty:
         title: "Nothing needs you"
         body: "When an agent finishes, fails or opens a pull request, it shows up here."
-        action: "Assign an issue"
+        action: "Assign a task"
     in_progress:
       title: "In progress"
       view_all: "View all runs →"

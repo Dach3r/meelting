@@ -25,7 +25,7 @@ es:
       other: "%{username} no tiene repositorios públicos."
     contributions:
       title: "Contribuciones"
-      soon: "Pronto verás aquí tus confirmaciones, incidencias y solicitudes de cambios."
+      soon: "Pronto verás aquí tus confirmaciones, tareas y solicitudes de cambios."
       less: "Menos"
       more: "Más"
       days:

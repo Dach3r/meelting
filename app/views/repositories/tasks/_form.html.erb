@@ -1,0 +1,14 @@
+<%= form_with model: task, url: (task.persisted? ? repository_task_path(@repository.user.username, @repository.slug, task) : repository_tasks_path(@repository.user.username, @repository.slug)), class: "flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6" do |form| %>
+  <% if task.errors.any? %><div class="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger"><%= task.errors.full_messages.to_sentence %></div><% end %>
+  <label class="flex flex-col gap-2 text-sm font-medium"><%= t("tasks.fields.title") %><%= form.text_field :title, required: true, maxlength: 200, autofocus: true, class: "rounded-xl border border-line bg-field px-3 py-2.5" %></label>
+  <label class="flex flex-col gap-2 text-sm font-medium"><%= t("tasks.fields.description") %><%= form.text_area :description, rows: 7, class: "rounded-xl border border-line bg-field px-3 py-2.5" %></label>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="flex flex-col gap-2 text-sm font-medium"><%= t("tasks.fields.status") %><%= form.select :status, Task::STATUSES.map { |status_| [t("tasks.statuses.#{status_}"), status_] }, {}, class: "rounded-xl border border-line bg-field px-3 py-2.5" %></label>
+    <label class="flex flex-col gap-2 text-sm font-medium"><%= t("tasks.fields.priority") %><%= form.select :priority, Task::PRIORITIES.map { |priority_| [t("tasks.priorities.#{priority_}"), priority_] }, {}, class: "rounded-xl border border-line bg-field px-3 py-2.5" %></label>
+  </div>
+  <label class="flex flex-col gap-2 text-sm font-medium"><%= t("tasks.fields.assignee") %>
+    <%= select_tag "task[assignee]", options_for_select([[t("tasks.unassigned"), ""], [Current.user.full_name, "User:#{Current.user.id}"]] + @agents.map { |agent_| [agent_.name, "Agent:#{agent_.id}"] }, task.assignee && "#{task.assignee_type}:#{task.assignee_id}"), class: "rounded-xl border border-line bg-field px-3 py-2.5" %>
+  </label>
+  <label class="flex flex-col gap-2 text-sm font-medium"><%= t("tasks.fields.labels") %><%= text_field_tag "task[labels]", task.labels.map(&:name).join(", "), placeholder: t("tasks.fields.labels_hint"), class: "rounded-xl border border-line bg-field px-3 py-2.5" %></label>
+  <div class="flex justify-end gap-3"><%= link_to t("tasks.cancel"), repository_tasks_path(@repository.user.username, @repository.slug), class: "rounded-full border border-line px-4 py-2 text-sm font-semibold" %><%= form.submit task.persisted? ? t("tasks.save") : t("tasks.create"), class: "cursor-pointer rounded-full bg-lime px-5 py-2 text-sm font-semibold text-on-lime" %></div>
+<% end %>

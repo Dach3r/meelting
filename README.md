@@ -4,7 +4,7 @@ An open source, self-hostable code collaboration platform where humans and AI ag
 
 Meelting keeps the project's knowledge in the repository (decisions, conventions and constraints as versioned Markdown), lets you control what each agent may do, and records everything an agent does.
 
-> **Status:** early experiment. Phase 0 of the first milestone is in progress. Nothing here is stable yet. See [`docs/product.md`](docs/product.md) for the vision, decisions and roadmap.
+> **Status:** early experiment. Phase 2 is in progress: repository Tasks are implemented; pull requests and merge are next. Nothing here is stable yet. See [`docs/product.md`](docs/product.md) for the vision, decisions and roadmap.
 
 ## Run locally without Docker
 

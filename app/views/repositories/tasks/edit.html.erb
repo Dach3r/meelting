@@ -1,0 +1,7 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, t("tasks.edit") %>
+<%= render "repositories/tabs", current: :tasks %>
+<main class="mx-auto w-full max-w-3xl py-6">
+  <h1 class="mb-6 text-2xl font-semibold"><%= t("tasks.edit") %></h1>
+  <%= render "form", task: @task %>
+</main>

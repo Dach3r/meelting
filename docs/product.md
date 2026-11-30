@@ -36,7 +36,7 @@ The problem is not generating code. It is getting AI to understand the project, 
 
 ## Landscape and differentiation
 
-Multi-agent orchestration, agent identity and the issue-to-PR flow already exist on GitHub and GitLab. Meelting implements them because they are necessary, not because they differentiate it.
+Multi-agent orchestration, agent identity and the task-to-PR flow already exist on GitHub and GitLab. Meelting implements them because they are necessary, not because they differentiate it.
 
 | Platform | What it already offers | Conditions |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ What Meelting bets on, which neither offers today:
 | --- | --- |
 | Repository | A Git repository hosted by Meelting, stored as a bare repo on disk |
 | Agent | An AI participant with an identity and permissions. Either an external CLI agent (Claude Code, Codex) or, later, Meelting's own runtime |
-| Agent run | One execution of an agent on one task (for example, an issue), inside its own sandbox |
+| Agent run | One execution of an agent on one task, inside its own sandbox |
 | Run event | One step of a run (file read, edit, command, message), stored and streamed live to the UI |
 | Sandbox | A Docker container created for a single run and destroyed afterwards |
 | Approval gate | A point where a run stops until a human approves (in the first milestone: before opening the PR) |
@@ -80,11 +80,11 @@ Suggested core entities for the first milestone. This is a starting point, not a
 | User | Account and authentication |
 | AccessToken | Personal token for Git over HTTPS and API access |
 | Repository | Metadata for a hosted Git repository |
-| Issue | A task with title, description, state and comments |
+| Task | A unit of work in a repository, assigned to a person or agent, with status, priority, labels and comments |
 | PullRequest | A request to merge one branch into another in the same repository |
-| Comment | Discussion on an issue or pull request |
+| Comment | Discussion on a task or pull request |
 | Agent | An agent definition: kind, name, permissions |
-| AgentRun | One run of an agent on an issue: state, branch, sandbox, result, approval |
+| AgentRun | One run of an agent on a task: state, branch, sandbox, result, approval |
 | RunEvent | Ordered steps of a run |
 | ProviderCredential | A user's encrypted model API key (BYOK) |
 | Memory index tables | Derived index of `.project/` content; shape defined with the indexer |
@@ -116,8 +116,10 @@ Suggested core entities for the first milestone. This is a starting point, not a
 | BYOK key inside the sandbox | Not set | Environment variable vs a proxy that injects the key outside the container; see risks | Open |
 | App navigation | Workspace sidebar for Inbox and Runs; repository section menu for Code and repository-specific work; Settings in the account menu | Keeps global navigation available while repository sections stay with their repository | Decided |
 | Authenticated home | The home is the Inbox: things that need a decision, plus runs in progress. Nothing else | Notifications are out of scope, so the home is the only place a run waiting at the gate is seen; anything that is not a decision makes it harder to see | Decided |
-| Rejected run | The run stays in history as rejected and leaves the Inbox; its issue goes back to pending, ready to reassign. No automatic retry | Keeps the gate simple and inside the milestone; retry with feedback can come later | Decided |
+| Rejected run | The run stays in history as rejected and leaves the Inbox; its task remains available for reassignment. No automatic retry | Keeps the gate simple and inside the milestone; retry with feedback can come later | Decided |
 | Home placeholder data | The navigation shell and home are built before Phases 2–3 using placeholder data from one clearly labelled source; no models or migrations for future-phase entities | Lets the layout be built and reviewed early without creating schema ahead of its phase | Proposed |
+| Task workflow | Tasks have manually managed `to_do`, `in_progress`, `blocked` and `completed` statuses; priority is low, medium, high or urgent; assignments target the repository owner or one of their agents | Keeps task tracking independent from agent execution while supporting human and agent work | Decided |
+| Task labels | Labels are case-insensitive, reusable across repositories in the instance | Makes a shared vocabulary available without repository-specific setup | Decided |
 | Onboarding | No checklist; contextual empty states per feature, shipped with that feature's phase | A checklist couples the home to features that don't exist yet and is seen once in a single-user self-hosted product | Proposed |
 | Model keys | One `ProviderCredential` per user and provider; supports DeepSeek, Anthropic, OpenAI, Gemini, Grok and Kimi (string enum with a `CHECK`). The key is encrypted with Active Record Encryption, its keys read from environment variables; status is `unverified`, `valid` or `invalid` (`invalid` is reserved for a future re-check of stored keys and is not reachable yet) | DeepSeek is the first provider; env keys fit Docker Compose self-hosting. Losing the encryption keys makes stored model keys unrecoverable | Decided |
 | Model key validation | Synchronous on save with a cheap provider call (listing the selected provider’s models) and a short timeout, never while rendering a page. A rejected key is not saved; a timeout or network error saves it as `unverified`, and Settings offers to retry by saving it again | The user learns right away whether the key works, without a background job or a slow page | Decided |
@@ -151,12 +153,12 @@ SSH (later, Go)  ┄┄┄▶   Agent runs (Solid Queue jobs)  ─────�
 
 ### Agent run lifecycle (first milestone)
 
-1. A user assigns an issue to an agent.
+1. A user assigns a task to an agent.
 2. A Solid Queue job creates an AgentRun, starts a sandbox container, clones the repository and creates a new branch.
-3. The agent (OpenCode in headless mode, using the user's DeepSeek API key) works on the issue with `.project/` available as context.
+3. The agent (OpenCode in headless mode, using the user's DeepSeek API key) works on the task with `.project/` available as context.
 4. Every step is stored as a RunEvent and streamed to the UI with Turbo Streams.
 5. When the agent finishes, the run waits at the approval gate.
-6. On approval, Meelting pushes the branch and opens a pull request with a structured description. On rejection, the run is kept as rejected and its issue goes back to pending.
+6. On approval, Meelting pushes the branch and opens a pull request with a structured description. On rejection, the run is kept as rejected and its task remains available for reassignment.
 7. The sandbox is destroyed.
 
 A pull request opened by an agent includes: objective, summary of changes, files affected, decisions made, tests run and their results, risks identified, and proposed changes to `.project/`.
@@ -172,7 +174,7 @@ Proposed structure for v0:
   overview.md        what the system does and for whom
   architecture.md    modules, responsibilities and how they relate
   conventions.md     team rules and code conventions
-  known-issues.md    technical debt, risks and known constraints
+  known-problems.md  technical debt, risks and known constraints
   decisions/
     0001-<title>.md  context, decision, consequences and sources
 AGENTS.md            hand-written + generated block (summary and links to .project/)
@@ -181,7 +183,7 @@ CLAUDE.md            imports AGENTS.md, adds its own hand-written rules
 
 Rules:
 
-- **Traceability.** Every decision links to its sources: the issue, pull request or commit that produced it. A claim without a source is marked as such.
+- **Traceability.** Every decision links to its sources: the task, pull request or commit that produced it. A claim without a source is marked as such.
 - **Agents propose, humans approve.** An agent that learns something updates `.project/` in its own pull request, and the change goes through review like any other.
 - **Derived index.** A post-receive hook enqueues a job that re-indexes `.project/` in PostgreSQL. The index can be deleted and rebuilt from the repository at any time.
 - **Compatibility without integration.** `AGENTS.md` and `CLAUDE.md` let Claude Code, Codex and other agents read the memory even when they run outside Meelting.
@@ -208,17 +210,17 @@ Exactly two blocks, in this order.
 | --- | --- | --- | --- | --- |
 | Approve | A run is waiting at the approval gate | "Tests failed" | Review → run page | Approved or rejected |
 | Merge | An agent pull request is open | "Modifies .project/" or "Has conflicts" | Open → pull request | Merged or closed |
-| Failed | A run ended with an error (tests, sandbox timeout, agent CLI error) | — | View run → run page | Dismissed, or a new run starts on the same issue |
+| Failed | A run ended with an error (tests, sandbox timeout, agent CLI error) | — | View run → run page | Dismissed, or a new run starts on the same task |
 
 Details (diff size, cost, tests run, memory used) belong on the run and pull request pages, not on the row.
 
-**2. In progress.** Up to three running runs, each with its issue, elapsed time and last run event, updated live. A "View all" link goes to Runs when there are more.
+**2. In progress.** Up to three running runs, each with its task, elapsed time and last run event, updated live. A "View all" link goes to Runs when there are more.
 
 ### States
 
-- **Empty Inbox.** "Nothing needs you" with one action: "Assign an issue", which goes to the repository's open issues.
+- **Empty Inbox.** "Nothing needs you" with one action: "Assign a task", which goes to the repository's Tasks.
 - **First visit.** There is no setup checklist. Each missing piece shows up where it is needed: no repositories → the home shows "Create repository" instead of the Inbox; an empty repository → its page shows the push URL, commands and an inline "Generate token"; no model key → "Assign to agent" is disabled with a link to Settings. Each empty state ships in the phase of its feature.
-- **Configuration problem.** Phase 3 adds a banner above the Inbox when Docker is unreachable. A missing model key is handled where a user assigns an issue to an agent.
+- **Configuration problem.** Phase 3 adds a banner above the Inbox when Docker is unreachable. A missing model key is handled where a user assigns a task to an agent.
 
 ### Not on the home
 
@@ -230,22 +232,22 @@ Details (diff size, cost, tests run, memory used) belong on the run and pull req
 
 ### Placeholder data until Phases 2–3
 
-The shell and home are built before issues, pull requests and runs exist. Until each entity lands:
+The shell and home are built before tasks, pull requests and runs exist. Until each entity lands:
 
 - Placeholder data comes from `Workspace::PlaceholderData`, is available only through explicit development previews and is labelled in the UI as preview data.
-- No models, tables or migrations are created for Issue, PullRequest, AgentRun or RunEvent ahead of their phase.
+- No models, tables or migrations are created for PullRequest, AgentRun or RunEvent ahead of their phase. Tasks are implemented in Phase 2; agent identities are assignable, while agent execution remains Phase 3.
 - Each block switches to real data in the phase that introduces it, and its placeholder is deleted then. Repositories, tokens and model keys use real data as soon as they exist.
 
 ## First milestone: Meelting hosts itself
 
-The milestone is done when Meelting's own repository lives in Meelting and a real issue ends in a pull request generated by an agent and merged there. It is the shortest path to the success criterion, because from then on every improvement is developed inside the product.
+The milestone is done when Meelting's own repository lives in Meelting and a real task ends in a pull request generated by an agent and merged there. It is the shortest path to the success criterion, because from then on every improvement is developed inside the product.
 
 In scope:
 
 - Users, authentication and personal access tokens.
 - Repositories with push and clone over HTTPS, a file browser, commit history and diffs.
-- Minimal issues, and pull requests between branches of the same repository, with comments and merge.
-- One agent (OpenCode headless with DeepSeek) that takes an issue, works in a sandbox and opens an explained pull request.
+- Tasks, and pull requests between branches of the same repository, with comments and merge.
+- One agent (OpenCode headless with DeepSeek) that takes a task, works in a sandbox and opens an explained pull request.
 - Live agent activity and human approval before the pull request is opened.
 - Project Memory v0: `.project/` read by the agent at the start of every task.
 - The navigation sidebar and the Inbox home described above.
@@ -277,7 +279,7 @@ Done when: `docker compose up` starts the app from a clean checkout.
 
 Done when: Meelting's own repository can be pushed, cloned and browsed on a self-hosted Meelting instance.
 
-The hosting features are implemented. The remaining acceptance check is to run that workflow with Meelting's own repository on the target instance. The next implementation task is minimal Issues in Phase 2.
+The hosting features are implemented. The remaining acceptance check is to run that workflow with Meelting's own repository on the target instance. The next implementation task is Tasks in Phase 2.
 
 - [x] Navigation sidebar and Inbox home with placeholder data (see "Authenticated home and navigation")
 - [x] Create bare repositories on disk
@@ -286,18 +288,18 @@ The hosting features are implemented. The remaining acceptance check is to run t
 - [x] File browser with syntax highlighting, Markdown previews, file search, branch navigation, commit history, commit snapshots and per-commit diffs. See [repository commit navigation](repository-commit-navigation.md).
 - [x] Model key settings for the six supported providers with encrypted storage and validation on save
 
-### Phase 2 — Issues and pull requests
+### Phase 2 — Tasks and pull requests
 
 Done when: a pull request is merged without leaving Meelting.
 
-- [ ] Issues with title, description, state and comments
+- [x] Tasks with title, description, status, assignment to a person or agent, priority, shared labels and comments
 - [ ] Pull requests between branches of the same repository, with diff and general comments
 - [ ] Merge commit from the UI (`git merge-tree` + `git commit-tree`, per-repository lock)
-- [ ] Point the empty Inbox action to the repository's open Issues
+- [x] Point the empty Inbox action to the repository's Tasks
 
-### Phase 3 — First agent: issue to pull request
+### Phase 3 — First agent: task to pull request
 
-Done when: a real Meelting issue ends in a pull request generated by the agent and merged.
+Done when: a real Meelting task ends in a pull request generated by the agent and merged.
 
 - [ ] Decide sandbox network policy and how the BYOK key enters the sandbox (blocks the rest of the phase)
 - [ ] Docker sandbox per run: clones the repository into a new branch, no host secrets
@@ -344,7 +346,7 @@ Signals to measure from the first agent onward:
 
 | Signal | What it tells us |
 | --- | --- |
-| Share of issues assigned to an agent that end in a merged pull request | Whether the agent does useful work |
+| Share of tasks assigned to an agent that end in a merged pull request | Whether the agent does useful work |
 | Review and correction time per agent pull request | Whether delegating saves time or only moves it |
 | How often the agent follows or cites `.project/` | Whether memory changes the outcome |
 | AI cost per completed task | Whether the flow is sustainable with BYOK |
@@ -358,7 +360,7 @@ If David is still developing outside Meelting on the evaluation date, that is th
 | --- | --- |
 | Getting stuck rebuilding the forge and never reaching agents | Closed scope for the first milestone; everything outside "In scope" waits |
 | An agent runs arbitrary code inside the sandbox | One container per run, no host secrets, only the user's API key, CPU, memory and time limits; define the network policy before Phase 3 |
-| Prompt injection through issue text, comments or repository files makes the agent run harmful commands or leak the API key; the approval gate only covers opening the PR, not what runs in the sandbox | Treat issue and repo content as untrusted; limit sandbox egress; use a low-limit key; consider a key-injecting proxy (open decision) |
+| Prompt injection through task text, comments or repository files makes the agent run harmful commands or leak the API key; the approval gate only covers opening the PR, not what runs in the sandbox | Treat task and repo content as untrusted; limit sandbox egress; use a low-limit key; consider a key-injecting proxy (open decision) |
 | The public instance attracts abuse (mining, spam) and compute cost that BYOK does not cover | Launch it after the milestone, with controlled sign-up and per-user limits |
 | GitHub and GitLab close the memory gap before Meelting matures | In-repo memory stays useful even then, because any agent can read it |
 | Limited maintainer time (solo side project) with no fixed hours or evaluation date | Closed milestone scope; set an evaluation date once pace is known, otherwise the experiment is never judged |

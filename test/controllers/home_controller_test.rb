@@ -51,7 +51,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_select "h3", "No hay revisiones pendientes"
-    assert_select "a", "Asignar una incidencia"
+    assert_select "a", "Asignar una tarea"
     assert_select "section#in-progress", count: 0
     assert_select "[role=alert]", count: 0
   end

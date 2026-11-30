@@ -5,7 +5,7 @@ module Molecules
 
       TABS = [
         Tab.new(:code, :code),
-        Tab.new(:issues, :circle_dot),
+        Tab.new(:tasks, :circle_dot),
         Tab.new(:pull_requests, :git_pull_request),
         Tab.new(:agents, :bot),
         Tab.new(:actions, :circle_play)
@@ -23,7 +23,10 @@ module Molecules
 
       def href(tab)
         username = @repository.user.username
-        tab.key == :code ? helpers.repository_path(username, @repository.slug) : helpers.repository_section_path(username, @repository.slug, tab.key)
+        return helpers.repository_path(username, @repository.slug) if tab.key == :code
+        return helpers.repository_tasks_path(username, @repository.slug) if tab.key == :tasks
+
+        helpers.repository_section_path(username, @repository.slug, tab.key)
       end
 
       def link_classes(tab)

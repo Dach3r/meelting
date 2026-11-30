@@ -68,7 +68,7 @@ class Workspace::BuildTest < ActiveSupport::TestCase
     state = Workspace::Build.call(user: @user, scenario: :empty)
 
     assert_equal %w[meelting veta], state.repositories.map(&:slug)
-    assert_nil state.assign_issue_repository
+    assert_nil state.assign_task_repository
   end
 
   test "no repositories scenario forces the empty home without placeholder blocks" do

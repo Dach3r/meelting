@@ -36,7 +36,7 @@ Done on 2026-11-28: removed `Atoms::PillButton`, `Atoms::AgentAvatar`, `LinkButt
 
 ## Tell, Don't Ask
 
-1. **`home/show.html.erb`** asks `workspace.assign_issue_repository ? repository_section_path(...) : repositories_path` inline. The workspace or `InboxList` should hand over the resolved link.
+1. **`home/show.html.erb`** asks `workspace.assign_task_repository ? repository_tasks_path(...) : repositories_path` inline. The workspace or `InboxList` should hand over the resolved link.
 2. **`access_tokens/index.html.erb`** branches `revoked? / expired? / else`. An `AccessToken#status` (`:revoked`, `:expired`, `:active`) lets the view render it.
 3. **`Navigation::ExpansionsController#update`** validates the slug outside the model, reading `Repository::SLUG_FORMAT` and checking the length. That is a domain rule: something like `Repository.valid_slug?(slug)`.
 4. **`AccessToken.authenticate`** does `token&.scopes&.include?(scope)`. Prefer `token.allows?(scope)`.

@@ -25,7 +25,7 @@ en:
       other: "%{username} has no public repositories."
     contributions:
       title: "Contributions"
-      soon: "Your commits, issues and pull requests will show up here soon."
+      soon: "Your commits, tasks and pull requests will show up here soon."
       less: "Less"
       more: "More"
       days:

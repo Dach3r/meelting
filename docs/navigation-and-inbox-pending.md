@@ -10,7 +10,7 @@ All placeholder data lives in `app/services/workspace/placeholder_data.rb` and i
 
 | When | What to do |
 | --- | --- |
-| Phase 2 | Point the empty Inbox action to the repository's open Issues. |
+| Phase 2 | Point the empty Inbox action to the repository's Tasks. |
 | Phase 3 | Inbox "Approve", "Merge" and "Failed" items, "In progress" runs and the sidebar counters (Inbox badge, Runs dot) come from runs, updated live with Turbo Streams. Remove `ITEMS`, `RUNS` and the `items` and `runs` methods. |
 | Phase 3 | The model key only shows up when it is needed: "Assign to agent" is disabled with a link to Settings while there is none. No banner and no Settings dot for the model key until then. |
 | Phase 3 | The "Docker is not responding" banner, once the sandbox can detect it. |

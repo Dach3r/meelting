@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   resources :ssh_keys, only: %i[index new create destroy]
   resources :access_tokens, only: %i[index new create update destroy]
   resources :repositories, only: %i[new create]
+  resources :agents, only: %i[index new create destroy]
   scope ":username/:repository_slug.git", module: :repositories, format: false,
     constraints: { username: /[a-z][a-z0-9_]*/, repository_slug: /[a-z0-9][a-z0-9._-]*/ } do
     get "info/refs", to: "git_http#info_refs", as: :repository_git_info_refs
@@ -62,7 +63,10 @@ Rails.application.routes.draw do
       get "tree_nodes", to: "repositories/tree_nodes#index", as: :tree_nodes
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false
-      get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /issues|pull_requests|agents|actions|settings|runs|memory/ }
+      resources :tasks, only: %i[index new create edit update show], module: :repositories do
+        resources :comments, only: :create, controller: "task_comments"
+      end
+      get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /pull_requests|agents|actions|settings|runs|memory/ }
       resources :branches, only: :create, module: :repositories
       get "branches/:branch_name", to: "repositories/sections#show", as: :branch, constraints: { branch_name: /.+/ }, defaults: { section: "code" }, format: false
     end

@@ -1,0 +1,72 @@
+require "test_helper"
+
+class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    sign_in_as users(:one)
+    @repository = repositories(:meelting)
+    @path = repository_tasks_path("ada", "meelting")
+  end
+
+  test "creates a task with status, priority, owner assignment and shared labels" do
+    assert_difference "Task.count", 1 do
+      assert_difference "Label.count", 2 do
+        post @path, params: { task: { title: " Ship Tasks ", description: "Create a usable task tracker", status: "to_do", priority: "urgent", assignee: "User:#{users(:one).id}", labels: "Backend, Planning" } }
+      end
+    end
+
+    task = @repository.tasks.order(:created_at).last
+    assert_redirected_to repository_task_path("ada", "meelting", task)
+    assert_equal "Ship Tasks", task.title
+    assert_equal "urgent", task.priority
+    assert_equal users(:one), task.assignee
+    assert_equal %w[backend planning], task.labels.order(:name).pluck(:name)
+  end
+
+  test "assigns a task to an agent and filters the task list" do
+    agent = users(:one).agents.create!(name: "OpenCode")
+    task = @repository.tasks.create!(title: "Agent task", assignee: agent, priority: "high")
+
+    get @path, params: { priority: "high", assignee_id: agent.id }
+
+    assert_response :success
+    assert_select "a[href=?]", repository_task_path("ada", "meelting", task), "Agent task"
+  end
+
+  test "rejects agents owned by another user" do
+    agent = users(:two).agents.create!(name: "Other agent")
+
+    assert_no_difference "Task.count" do
+      post @path, params: { task: { title: "Invalid assignment", assignee: "Agent:#{agent.id}" } }
+    end
+
+    assert_response :unprocessable_entity
+  end
+
+  test "adds comments to a task" do
+    task = @repository.tasks.create!(title: "Document behavior")
+
+    assert_difference "TaskComment.count", 1 do
+      post repository_task_comments_path("ada", "meelting", task), params: { task_comment: { body: "  Add an example.  " } }
+    end
+
+    assert_redirected_to repository_task_path("ada", "meelting", task, anchor: "comments")
+    assert_equal "Add an example.", task.comments.sole.body
+  end
+
+  test "does not let a user manage another owner's public repository tasks" do
+    sign_in_as users(:one)
+    public_path = repository_tasks_path("alan", "notes")
+
+    get public_path
+
+    assert_response :not_found
+  end
+
+  test "hides private tasks when there is no session" do
+    sign_out
+
+    get @path
+
+    assert_response :not_found
+  end
+end

@@ -4,7 +4,7 @@ es:
       title: "Inicio"
     preview_label: "Datos de ejemplo"
     examples:
-      comments: "#14 Añadir comentarios a las incidencias"
+      comments: "#14 Añadir comentarios a las tareas"
       file_browser: "!9 Explorador de archivos con resaltado de sintaxis"
       clone_tokens: "#16 Tokens con permisos limitados para clonar en el entorno aislado"
       merge_lock: "#18 Confirmación de integración con bloqueo por repositorio"
@@ -33,7 +33,7 @@ es:
       empty:
         title: "No hay revisiones pendientes"
         body: "Cuando un agente termine, falle o abra una solicitud de cambios, aparecerá aquí."
-        action: "Asignar una incidencia"
+        action: "Asignar una tarea"
     in_progress:
       title: "En curso"
       view_all: "Ver todas las ejecuciones →"

@@ -27,10 +27,10 @@ class Organisms::InboxList::ComponentTest < ViewComponent::TestCase
   end
 
   test "renders the empty state with the assign link" do
-    list = render_inline(Organisms::InboxList::Component.new(items: [], preview: false, assign_href: "/ada/repositories/meelting/issues", repositories_href: "/ada/repositories"))
+    list = render_inline(Organisms::InboxList::Component.new(items: [], preview: false, assign_href: "/ada/repositories/meelting/tasks", repositories_href: "/ada/repositories"))
 
     assert_equal "Nothing needs you", list.css("h3").text
-    assert_equal "/ada/repositories/meelting/issues", list.css("a").first["href"]
-    assert_equal "Assign an issue", list.css("a").first.text.strip
+    assert_equal "/ada/repositories/meelting/tasks", list.css("a").first["href"]
+    assert_equal "Assign a task", list.css("a").first.text.strip
   end
 end

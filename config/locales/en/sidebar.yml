@@ -15,7 +15,7 @@ en:
     preview: "Preview data"
     sections:
       code: "Code"
-      issues: "Issues"
+      tasks: "Tasks"
       pull_requests: "Pull requests"
       agents: "Agents"
       actions: "Actions"

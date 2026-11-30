@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_203118) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -29,6 +29,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_203118) do
     t.index ["user_id"], name: "index_access_tokens_on_user_id"
   end
 
+  create_table "agents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.uuid "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_agents_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_agents_on_user_id"
+  end
+
   create_table "countries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "phone_code", null: false
@@ -36,6 +45,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_203118) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index "lower((name)::text)", name: "index_countries_on_lower_name", unique: true
+  end
+
+  create_table "labels", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_labels_on_lower_name", unique: true
   end
 
   create_table "languages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -109,6 +125,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_203118) do
     t.index ["user_id"], name: "index_ssh_keys_on_user_id"
   end
 
+  create_table "task_comments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.text "body", null: false
+    t.uuid "task_id", null: false
+    t.uuid "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id"], name: "index_task_comments_on_task_id"
+    t.index ["user_id"], name: "index_task_comments_on_user_id"
+  end
+
+  create_table "task_labels", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "task_id", null: false
+    t.uuid "label_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["label_id"], name: "index_task_labels_on_label_id"
+    t.index ["task_id", "label_id"], name: "index_task_labels_on_task_id_and_label_id", unique: true
+    t.index ["task_id"], name: "index_task_labels_on_task_id"
+  end
+
+  create_table "tasks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "title", null: false
+    t.string "status", default: "to_do", null: false
+    t.string "priority", default: "medium", null: false
+    t.text "description", default: "", null: false
+    t.string "assignee_type"
+    t.uuid "assignee_id"
+    t.uuid "repository_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assignee_type", "assignee_id"], name: "index_tasks_on_assignee"
+    t.index ["repository_id", "status"], name: "index_tasks_on_repository_id_and_status"
+    t.index ["repository_id"], name: "index_tasks_on_repository_id"
+    t.check_constraint "priority::text = ANY (ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying, 'urgent'::character varying]::text[])", name: "tasks_priority_check"
+    t.check_constraint "status::text = ANY (ARRAY['to_do'::character varying, 'in_progress'::character varying, 'blocked'::character varying, 'completed'::character varying]::text[])", name: "tasks_status_check"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "first_name", null: false
     t.string "last_name", null: false
@@ -134,11 +187,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_203118) do
   end
 
   add_foreign_key "access_tokens", "users"
+  add_foreign_key "agents", "users"
   add_foreign_key "provider_credentials", "users"
   add_foreign_key "repositories", "licenses"
   add_foreign_key "repositories", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "ssh_keys", "users"
+  add_foreign_key "task_comments", "tasks"
+  add_foreign_key "task_comments", "users"
+  add_foreign_key "task_labels", "labels"
+  add_foreign_key "task_labels", "tasks"
+  add_foreign_key "tasks", "repositories"
   add_foreign_key "users", "countries"
   add_foreign_key "users", "languages"
 end

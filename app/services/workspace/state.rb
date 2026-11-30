@@ -20,7 +20,7 @@ module Workspace
       problems.first
     end
 
-    def assign_issue_repository
+    def assign_task_repository
       repositories.find(&:real)
     end
   end

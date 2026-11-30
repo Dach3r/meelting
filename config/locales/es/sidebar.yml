@@ -15,7 +15,7 @@ es:
     preview: "Datos de ejemplo"
     sections:
       code: "Código"
-      issues: "Incidencias"
+      tasks: "Tareas"
       pull_requests: "Solicitudes de cambios"
       agents: "Agentes"
       actions: "Acciones"
