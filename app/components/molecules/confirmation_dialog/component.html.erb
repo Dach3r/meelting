@@ -1,6 +1,7 @@
 <div data-controller="confirmation-dialog" data-action="turbo:before-cache@document->confirmation-dialog#reset">
   <button type="button" class="<%= trigger_classes %>" aria-haspopup="dialog" aria-controls="<%= id %>" data-action="confirmation-dialog#open">
-    <%= trigger_label %>
+    <%= render Atoms::Icon::Component.new(name: trigger_icon, class: "size-4 shrink-0") if trigger_icon %>
+    <span><%= trigger_label %></span>
   </button>
   <dialog id="<%= id %>" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[28px] border border-line bg-surface p-6 text-ink backdrop:bg-forest/70"
       aria-labelledby="<%= id %>_title" aria-describedby="<%= id %>_message"

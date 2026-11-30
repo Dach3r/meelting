@@ -65,7 +65,9 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
     path = repository_path(@user.username, repository.slug)
 
     get path
-    assert_select "button[aria-controls=delete_repository]", "Eliminar repositorio"
+    assert_select "button[aria-controls=delete_repository]", "Eliminar repositorio" do
+      assert_select "svg[aria-hidden=true]"
+    end
     assert_select "dialog#delete_repository form[action=?]", path do
       assert_select "input[name=_method][value=delete]"
       assert_select "input[type=password][name=password][autocomplete=current-password][required]"
