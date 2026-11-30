@@ -14,7 +14,7 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
     assert_equal [remote, "git branch -M main", "git push -u origin main"], node.css("[data-mode=existing] li code").map(&:text)
     assert_equal %w[01 02 03 04 05 06 07], node.css("[data-mode=new] li span").map(&:text)
     assert_equal "account access token", node.at_css('a[href="/access_tokens"]').text
-    assert_empty node.css("select[data-git-transport-target]")
+    assert_empty node.css("button[data-git-transport-target=tab]")
   end
 
   test "starts on the new project tab and switches panels with the push-guide controller" do
@@ -35,12 +35,13 @@ class Molecules::PushCommands::ComponentTest < ViewComponent::TestCase
 
     node = render_inline(Molecules::PushCommands::Component.new(repository: @repository))
 
-    assert_equal %w[ssh https], node.css("select option").map { |option| option["value"] }
-    assert_includes node.at_css("[data-transport=ssh]").text, "git remote add origin ssh://git@git.example.com:2222/ada/meelting.git"
-    assert_includes node.at_css("[data-transport=ssh]").text, "git remote set-url origin ssh://git@git.example.com:2222/ada/meelting.git"
+    assert_equal %w[SSH HTTPS], node.css("button[data-git-transport-target=tab]").map(&:text)
+    assert_equal %w[true false], node.css("button[data-git-transport-target=tab]").map { _1["aria-pressed"] }
+    assert_equal "ssh://git@git.example.com:2222/ada/meelting.git", node.at_css("div[data-transport=ssh] code").text.strip
+    assert_includes node.css("[data-transport=ssh]").map(&:text).join, "git remote add origin ssh://git@git.example.com:2222/ada/meelting.git"
     assert node.at_css("[data-transport=ssh] a[href='/ssh_keys']")
     assert node.at_css("[data-transport=https][hidden] a[href='/access_tokens']")
-    assert_includes node.at_css("[data-transport=https]").text, "git_read and git_write"
+    assert_includes node.css("div[data-transport=https]").map(&:text).join, "git_read and git_write"
   ensure
     config.ssh_host, config.ssh_port = original
   end
