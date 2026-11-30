@@ -35,6 +35,7 @@ es:
     show:
       private_activity: "La actividad de este perfil es privada"
       popular: "Repositorios populares"
+      popular_empty_body: "Aquí aparecen los proyectos de este perfil que se han actualizado más recientemente. En «Ver todos» puedes consultar la lista completa de repositorios que tienes permiso para ver."
       all: "Ver todos"
     repositories:
       index:
@@ -42,10 +43,11 @@ es:
         search_placeholder: "Buscar un repositorio…"
         new: "Nuevo"
         first_repository_title: "Aún no tienes repositorios"
-        first_repository_body: "Aquí verás tus repositorios. Quienes visiten tu perfil solo verán los públicos."
+        first_repository_body: "Un repositorio es un espacio para guardar los archivos de un proyecto, como su código y documentación. Cuando crees uno, aparecerá aquí. Quienes visiten tu perfil solo podrán ver los repositorios públicos."
         first_repository_action: "Crear repositorio"
         no_match: "Ningún repositorio coincide con «%{query}»."
     stars:
       index:
         title: "Todavía no hay estrellas"
-        body: "Pronto podrás marcar repositorios con una estrella y verlos aquí."
+        body: "Marca con una estrella los repositorios que te interesen. Aparecerán aquí para que puedas encontrarlos fácilmente cuando quieras volver a consultarlos."
+        action: "Explorar"

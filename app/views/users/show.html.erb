@@ -6,7 +6,12 @@
     <% end %>
   </div>
   <% if @popular_repositories.empty? %>
-    <p class="border-t border-line pt-5 text-muted" id="no_repositories"><%= profile_owner? ? t("users.empty.own") : t("users.empty.other", username: @profile.username) %></p>
+    <%= render Molecules::EmptyState::Component.new(
+      id: "no_repositories", icon: :folder_plus,
+      title: profile_owner? ? t("users.empty.own") : t("users.empty.other", username: @profile.username),
+      body: t(".popular_empty_body"), action: t(".all"), action_icon: :arrow_right,
+      href: user_repositories_path(@profile.username)
+    ) %>
   <% else %>
     <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
       <% @popular_repositories.each do |repository| %>

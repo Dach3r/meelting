@@ -35,6 +35,7 @@ en:
     show:
       private_activity: "This profile’s activity is private"
       popular: "Popular repositories"
+      popular_empty_body: "This section shows the most recently updated projects on this profile. Choose “View all” to browse every repository you have access to."
       all: "View all"
     repositories:
       index:
@@ -42,10 +43,11 @@ en:
         search_placeholder: "Find a repository…"
         new: "New"
         first_repository_title: "You have no repositories yet"
-        first_repository_body: "Your repositories will appear here. Profile visitors will only see your public repositories."
+        first_repository_body: "A repository is a place to store a project’s files, such as its code and documentation. Once you create one, it will appear here. People who visit your profile can only see your public repositories."
         first_repository_action: "Create repository"
         no_match: "No repository matches “%{query}”."
     stars:
       index:
         title: "No stars yet"
-        body: "Soon you will be able to star repositories and see them here."
+        body: "Star the repositories you’re interested in. They’ll appear here so you can easily find them when you want to come back to them."
+        action: "Explore"

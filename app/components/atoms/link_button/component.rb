@@ -27,7 +27,10 @@ module Atoms
       end
 
       def call
-        link_to content, @href, class: class_names(BASE, VARIANTS.fetch(@variant), SIZES.fetch(@size), @extra_class), **@html_options
+        classes = class_names(BASE, VARIANTS.fetch(@variant), SIZES.fetch(@size), @extra_class)
+        return tag.a(content, class: classes, **@html_options) if @href.nil?
+
+        link_to content, @href, class: classes, **@html_options
       end
     end
   end

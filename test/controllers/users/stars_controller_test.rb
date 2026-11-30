@@ -6,6 +6,7 @@ class Users::StarsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#stars_empty h2", "No stars yet"
+    assert_select "#stars_empty a:not([href])", "Explore"
     assert_select "nav[aria-label='Profile sections'] a[aria-current=page]", text: "Stars"
   end
 end

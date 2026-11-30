@@ -1,0 +1,17 @@
+<section id="<%= @id %>" aria-labelledby="<%= @id %>_title" aria-describedby="<%= @id %>_description" class="rounded-[20px] border border-line bg-field p-5 sm:p-7">
+  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+    <div class="flex min-w-0 flex-[1_1_22rem] flex-col items-start gap-4 sm:flex-row sm:items-center">
+      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-lime/20 text-on-lime dark:text-lime" aria-hidden="true">
+        <%= render Atoms::Icon::Component.new(name: @icon, class: "size-6", "stroke-width": 1.75) %>
+      </span>
+      <div class="min-w-0">
+        <h2 id="<%= @id %>_title" class="text-xl leading-tight font-bold"><%= @title %></h2>
+        <p id="<%= @id %>_description" class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted"><%= @body %></p>
+      </div>
+    </div>
+    <%= render Atoms::LinkButton::Component.new(href: @href, variant: :accent, size: :md, class: "w-full sm:w-auto") do %>
+      <%= render Atoms::Icon::Component.new(name: @action_icon, class: "size-[18px] shrink-0") %>
+      <%= @action %>
+    <% end %>
+  </div>
+</section>

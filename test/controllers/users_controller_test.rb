@@ -36,7 +36,8 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   test "says when a user has no public repositories" do
     get user_path("ada")
 
-    assert_select "#no_repositories", "ada has no public repositories."
+    assert_select "#no_repositories h2", "ada has no public repositories."
+    assert_select "#no_repositories a[href=?]", user_repositories_path("ada"), text: "View all"
   end
 
   test "shows bio and country" do
