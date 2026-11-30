@@ -9,13 +9,17 @@ module GitTestHelper
     end
   end
 
-  def create_bare_repository(repository, files: {}, branch: repository.default_branch)
+  def create_bare_repository(repository, files: {}, symlinks: {}, branch: repository.default_branch)
     Dir.mktmpdir do |work_|
       git = ->(*args_) { system("git", "-C", work_, *args_, exception: true, out: File::NULL, err: File::NULL) }
       git.call("init", "-q", "-b", branch)
       files.each do |path_, content_|
         FileUtils.mkdir_p(File.dirname(File.join(work_, path_)))
         File.binwrite(File.join(work_, path_), content_)
+      end
+      symlinks.each do |path_, target_|
+        FileUtils.mkdir_p(File.dirname(File.join(work_, path_)))
+        File.symlink(target_, File.join(work_, path_))
       end
       git.call("add", "-A")
       git.call("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "--allow-empty", "-m", "Initial commit")

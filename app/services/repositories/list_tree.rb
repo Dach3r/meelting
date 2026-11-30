@@ -37,7 +37,7 @@ module Repositories
       last_commit = git.last_commit(sha, path)
       commits = [last_commit, *entries.map(&:commit)].compact
 
-      Result.new(ref, sha, path, entries, last_commit, cached(sha, :count, path) { git.commit_count(sha, path) }, documents(raw), ResolveAuthors.call(commits))
+      Result.new(ref, sha, path, entries, last_commit, cached(sha, :count, path) { git.commit_count(sha, path) }, documents(sha, raw), ResolveAuthors.call(commits))
     end
 
     private
@@ -55,8 +55,8 @@ module Repositories
       Entry.new(name, entry_path, kind, cached(sha, entry_path) { git.last_commit(sha, entry_path) })
     end
 
-    def documents(raw)
-      files = raw.select { |entry_| %w[100644 100755].include?(entry_.mode) }.sort_by(&:name)
+    def documents(sha, raw)
+      files = raw.select { |entry_| %w[100644 100755 120000].include?(entry_.mode) }.sort_by(&:name)
       candidates = {
         readme: files.find { |file_| file_.name.match?(README_PATTERN) },
         contributing: files.find { |file_| file_.name.match?(CONTRIBUTING_PATTERN) },
@@ -64,18 +64,25 @@ module Repositories
         agent: files.find { |file_| file_.name.casecmp?("AGENT.md") },
         claude: files.find { |file_| file_.name.casecmp?("CLAUDE.md") }
       }
-      candidates.filter_map { |kind_, file_| build_document(kind_, file_) if file_ }
+      candidates.filter_map { |kind_, file_| build_document(sha, kind_, file_) if file_ }
     end
 
-    def build_document(kind, file)
-      content = git.cat_blob(file.sha)
-      return if content.bytesize > DOCUMENT_MAX_BYTES
-
+    def build_document(sha, kind, file)
       file_path = [path.presence, file.name].compact.join("/")
+      content = if file.mode == "120000"
+        git.blob_at_following_symlinks(sha, file_path, max_bytes: DOCUMENT_MAX_BYTES)
+      else
+        git.cat_blob(file.sha)
+      end
+      return if content.nil? || content.bytesize > DOCUMENT_MAX_BYTES
+
       blob = Repository::Blob.new(path: file_path, bytes: content)
       return unless blob.text?
 
-      html = RenderMarkdown.call(blob.text, repository: repository, ref: ref, path: file_path) if blob.kind == :markdown
+      if blob.kind == :markdown
+        anchor_namespace = kind unless kind == :readme
+        html = RenderMarkdown.call(blob.text, repository: repository, ref: ref, path: file_path, anchor_namespace: anchor_namespace)
+      end
       spdx_id = DetectLicense.identify(file, content).spdx_id if kind == :license
       Document.new(kind, file.name, blob.text, html, spdx_id)
     end

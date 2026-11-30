@@ -3,7 +3,7 @@
     <div class="sticky top-0 z-10 grid rounded-t-[13px] border-b border-line bg-surface <%= grid_columns %>">
       <% documents.each_with_index do |document, index| %>
         <% id = "repository_document_#{document.kind}" %>
-        <%= label_tag id, nil, class: "relative flex cursor-pointer items-center justify-center wrap-anywhere border-b-2 border-transparent px-1.5 py-3 text-center text-sm font-medium text-muted first:rounded-tl-[13px] last:rounded-tr-[13px] hover:bg-raised has-checked:border-lime-deep has-checked:bg-raised has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring sm:px-4" do %>
+        <%= label_tag id, nil, class: "relative flex cursor-pointer items-center justify-center wrap-anywhere border-b-2 border-b-transparent not-last:border-r not-last:border-r-line px-1.5 py-3 text-center text-sm font-medium text-muted first:rounded-tl-[13px] last:rounded-tr-[13px] hover:bg-raised has-checked:border-b-lime-deep has-checked:bg-raised has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring sm:px-4" do %>
           <%= radio_button_tag "repository_document", document.kind, index.zero?, id: id, class: "sr-only top-1/2 left-1/2" %>
           <%= label(document) %>
         <% end %>

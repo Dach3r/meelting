@@ -55,6 +55,21 @@ class Repositories::ListTreeTest < ActiveSupport::TestCase
     end
   end
 
+  test "omits documents whose symlinks cannot resolve to a file within the commit" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, symlinks: {
+        "CLAUDE.md" => "../AGENT.md",
+        "AGENT.md" => "missing.md",
+        "README.md" => "README.md"
+      })
+
+      tree = Repositories::ListTree.call(repository, ref: "main")
+
+      assert_empty tree.documents
+    end
+  end
+
   test "maps commit authors to meelting usernames by email" do
     with_git_root do
       repository = repositories(:meelting)

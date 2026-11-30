@@ -58,10 +58,9 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
         "CONTRIBUTING.md" => "# How to help\n",
         "LICENSE" => Rails.root.join("LICENSE").read,
         "AGENT.md" => "# Agent instructions\n",
-        "CLAUDE.md" => "# Claude instructions\n",
         "app/models/user.rb" => "class User; end\n",
         ".project/overview.md" => "Overview\n"
-      })
+      }, symlinks: { "CLAUDE.md" => "AGENT.md" })
       sign_in_as users(:one)
 
       get repository_path("ada", "meelting")
@@ -89,8 +88,8 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#readme label[for=repository_document_readme] input[checked][value=readme]", count: 1
       assert_select "#readme label[for=repository_document_agent]", "AGENT.md"
       assert_select "#readme label[for=repository_document_claude]", "CLAUDE.md"
-      assert_select "#readme .markdown-body h1", "Agent instructions"
-      assert_select "#readme .markdown-body h1", "Claude instructions"
+      assert_select '#readme [data-document="agent"] .markdown-body h1#user-content-agent-agent-instructions', "Agent instructions"
+      assert_select '#readme [data-document="claude"] .markdown-body h1#user-content-claude-agent-instructions', "Agent instructions"
       assert_select "#readme label[for=repository_document_contributing]", "Contribución"
       assert_select "#readme label[for=repository_document_license]", "Licencia AGPL-3.0"
       assert_select "#readme .markdown-body h1", "Meelting"

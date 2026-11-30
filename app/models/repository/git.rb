@@ -207,6 +207,17 @@ class Repository
       cat_blob(sha)
     end
 
+    def blob_at_following_symlinks(commit, file_path, max_bytes:)
+      out, status = capture("cat-file", "--batch-check", "--follow-symlinks", "-z", stdin: "#{commit}:#{file_path}\0")
+      return unless status.success?
+
+      # Git reports dangling, circular and out-of-tree links without a blob ID.
+      match = out.match(/\A([0-9a-f]{40}|[0-9a-f]{64}) blob (\d+)\n\z/)
+      return unless match && match[2].to_i <= max_bytes
+
+      cat_blob(match[1])
+    end
+
     def commit_parent(sha)
       git("rev-list", "--parents", "-n", "1", sha).split[1]
     end

@@ -17,19 +17,20 @@ module Repositories
     ID_PREFIX = "user-content-".freeze
     SCHEME = /\A[a-z][a-z0-9+.-]*:/i
 
-    def self.call(text, repository:, ref:, path:)
-      new(text, repository:, ref:, path:).call
+    def self.call(text, repository:, ref:, path:, anchor_namespace: nil)
+      new(text, repository:, ref:, path:, anchor_namespace:).call
     end
 
-    def initialize(text, repository:, ref:, path:)
+    def initialize(text, repository:, ref:, path:, anchor_namespace: nil)
       @text = text
       @repository = repository
       @ref = ref
       @path = path
+      @anchor_namespace = anchor_namespace
     end
 
     def call
-      Rails.cache.fetch(["markdown", repository.id, ref, path, Digest::SHA256.hexdigest(text)]) do
+      Rails.cache.fetch(["markdown", repository.id, ref, path, anchor_namespace, Digest::SHA256.hexdigest(text)]) do
         html = Commonmarker.to_html(text, options: OPTIONS, plugins: { syntax_highlighter: nil })
         fragment = Nokogiri::HTML5.fragment(sanitizer.sanitize(html, tags: TAGS, attributes: ATTRIBUTES))
         fragment.css("input").each { |input_| input_["type"] == "checkbox" ? input_["disabled"] = "" : input_.remove }
@@ -43,7 +44,7 @@ module Repositories
 
     private
 
-    attr_reader :text, :repository, :ref, :path
+    attr_reader :text, :repository, :ref, :path, :anchor_namespace
 
     def sanitizer
       Rails::HTML::Sanitizer.best_supported_vendor.safe_list_sanitizer.new
@@ -79,13 +80,19 @@ module Repositories
     # Ids from the document are namespaced so they cannot collide with the page's own, and
     # in-page links follow them. Heading anchors and footnotes get classes back for styling.
     def prefix_ids(fragment)
-      fragment.css("[id]").each { |node_| node_["id"] = prefixed(node_["id"]) }
-      fragment.css("a[href^='#']").each { |link_| link_["href"] = "##{prefixed(link_["href"].delete_prefix("#"))}" if link_["href"].length > 1 }
+      fragment.css("[id]").each { |node_| node_["id"] = local_anchor_id(node_["id"]) }
+      fragment.css("a[href^='#']").each { |link_| link_["href"] = "##{local_anchor_id(link_["href"].delete_prefix("#"))}" if link_["href"].length > 1 }
       fragment.css("h1, h2, h3, h4, h5, h6").each do |heading_|
         anchor = heading_.element_children.last
         anchor["class"] = "heading-anchor" if anchor&.name == "a" && anchor.content.empty? && anchor["href"] == "##{heading_["id"]}"
       end
-      fragment.css("section").each { |section_| section_["class"] = "footnotes" if section_.at_css("> ol > li[id^='#{ID_PREFIX}fn-']") }
+      fragment.css("section").each { |section_| section_["class"] = "footnotes" if section_.at_css("> ol > li[id^='#{local_anchor_id("fn-")}']") }
+    end
+
+    def local_anchor_id(id)
+      return prefixed(id) unless anchor_namespace
+
+      "#{ID_PREFIX}#{anchor_namespace}-#{id.delete_prefix(ID_PREFIX)}"
     end
 
     def prefixed(id)
