@@ -181,6 +181,7 @@ es:
         other: "%{count} confirmaciones"
       breadcrumb: "Ruta"
       parent: "Carpeta superior"
+      just_now: "ahora"
       ago: "hace %{time}"
       readme: "README"
       contributing: "Contribución"

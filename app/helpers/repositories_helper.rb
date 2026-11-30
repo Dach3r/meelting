@@ -1,6 +1,13 @@
 require "shellwords"
 
 module RepositoriesHelper
+  def repository_commit_age(authored_at)
+    now = Time.current
+    return t("repositories.code.just_now") if authored_at > now - 1.minute
+
+    t("repositories.code.ago", time: distance_of_time_in_words(authored_at + 30.seconds, now))
+  end
+
   def repository_header_action_class
     "inline-flex h-[38px] items-center gap-2 rounded-full border border-line bg-field px-4 text-sm font-semibold whitespace-nowrap hover:bg-chip"
   end

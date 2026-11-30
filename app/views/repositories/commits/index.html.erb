@@ -33,7 +33,7 @@
               <%= link_to diff_path, class: "min-w-0 hover:underline" do %>
                 <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "truncate") %>
               <% end %>
-              <span class="text-[12.5px] text-muted"><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= t("repositories.code.ago", time: time_ago_in_words(commit.authored_at + 30.seconds)) %></time></span>
+              <span class="text-[12.5px] text-muted"><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= repository_commit_age(commit.authored_at) %></time></span>
             </div>
             <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted hover:underline" %>
             <%= link_to t("repositories.commit_diffs.show.browse"), snapshot_path, class: "text-xs font-medium text-muted hover:underline" %>

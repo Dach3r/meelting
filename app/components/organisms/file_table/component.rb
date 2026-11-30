@@ -25,7 +25,7 @@ module Organisms
       end
 
       def ago(commit)
-        t("repositories.code.ago", time: time_ago_in_words(commit.authored_at + 30.seconds))
+        helpers.repository_commit_age(commit.authored_at)
       end
 
       def parent_path

@@ -181,6 +181,7 @@ en:
         other: "%{count} commits"
       breadcrumb: "Path"
       parent: "Parent folder"
+      just_now: "just now"
       ago: "%{time} ago"
       readme: "README"
       contributing: "Contributing"
