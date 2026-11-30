@@ -21,7 +21,7 @@ module Molecules
       attr_reader :commit, :author, :count, :history_path, :diff_path, :variant
 
       def ago
-        t("repositories.code.ago", time: time_ago_in_words(commit.authored_at))
+        t("repositories.code.ago", time: time_ago_in_words(commit.authored_at + 30.seconds))
       end
     end
   end
