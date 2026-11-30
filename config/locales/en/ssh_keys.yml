@@ -18,6 +18,7 @@ en:
               taken: "is already registered"
   ssh_keys:
     index:
+      active: "Active keys"
       title: "SSH keys"
       new: "New SSH key"
       revoke: "Revoke"

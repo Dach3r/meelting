@@ -7,20 +7,41 @@
   <% end %>
 <% end %>
 
-<section aria-labelledby="settings-title" class="grid gap-6">
-  <% if @ssh_keys.any? %>
-    <ul class="divide-y divide-line rounded-2xl border border-line bg-raised">
-      <% @ssh_keys.each do |key| %>
-        <li class="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div class="min-w-0">
-            <p class="font-semibold break-all"><%= key.name %></p>
-            <code class="text-xs text-muted break-all"><%= key.fingerprint %></code>
-          </div>
-          <%= button_to t(".revoke"), ssh_key_path(key), method: :delete, class: "nb-btn cursor-pointer" %>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p class="text-sm text-muted"><%= t(".empty") %></p>
-  <% end %>
+<section aria-labelledby="settings-title" class="@container flex w-full flex-col gap-8">
+  <section aria-labelledby="active_ssh_keys_title" class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
+    <header class="flex items-center gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-lime-deep dark:text-lime">
+        <%= render Atoms::Icon::Component.new(name: :shield_check, class: "size-4") %>
+      </span>
+      <h2 id="active_ssh_keys_title" class="text-lg font-bold"><%= t(".active") %></h2>
+      <span class="rounded-full bg-chip px-2.5 py-0.5 text-xs font-semibold text-ink tabular-nums"><%= @ssh_keys.size %></span>
+    </header>
+
+    <% if @ssh_keys.any? %>
+      <ul class="mt-4 grid gap-3">
+        <% @ssh_keys.each do |key| %>
+          <li class="grid min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center">
+            <div class="flex min-w-0 items-start gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-field text-muted">
+                <%= render Atoms::Icon::Component.new(name: :key_round, class: "size-4") %>
+              </span>
+              <div class="grid min-w-0 gap-2">
+                <h3 class="font-semibold break-all"><%= key.name %></h3>
+                <code class="text-xs text-muted break-all"><%= key.fingerprint %></code>
+              </div>
+            </div>
+
+            <div class="pl-12 @2xl:pl-0">
+              <%= button_to ssh_key_path(key), method: :delete, class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft" do %>
+                <%= render Atoms::Icon::Component.new(name: :ban, class: "size-4") %>
+                <%= t(".revoke") %>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-4 rounded-2xl border border-dashed border-edge bg-surface p-5 text-sm text-muted"><%= t(".empty") %></p>
+    <% end %>
+  </section>
 </section>

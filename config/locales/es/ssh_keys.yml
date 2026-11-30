@@ -18,6 +18,7 @@ es:
               taken: "ya está registrada"
   ssh_keys:
     index:
+      active: "Claves activas"
       title: "Claves SSH"
       new: "Nueva clave SSH"
       revoke: "Revocar"
