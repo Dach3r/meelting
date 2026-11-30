@@ -47,11 +47,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
     t.index "lower((name)::text)", name: "index_countries_on_lower_name", unique: true
   end
 
-  create_table "labels", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name", null: false
+  create_table "labelings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "label_id", null: false
+    t.string "labelable_type", null: false
+    t.uuid "labelable_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "lower((name)::text)", name: "index_labels_on_lower_name", unique: true
+    t.index ["label_id"], name: "index_labelings_on_label_id"
+    t.index ["labelable_type", "labelable_id", "label_id"], name: "index_labelings_on_labelable_and_label", unique: true
+    t.index ["labelable_type", "labelable_id"], name: "index_labelings_on_labelable"
+  end
+
+  create_table "labels", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.uuid "repository_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "repository_id, lower((name)::text)", name: "index_labels_on_repository_and_lower_name", unique: true
+    t.index ["repository_id"], name: "index_labels_on_repository_id"
   end
 
   create_table "languages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -116,8 +129,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
 
   create_table "ssh_keys", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
-    t.text "public_key", null: false
     t.string "fingerprint", null: false
+    t.text "public_key", null: false
     t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -133,16 +146,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
     t.datetime "updated_at", null: false
     t.index ["task_id"], name: "index_task_comments_on_task_id"
     t.index ["user_id"], name: "index_task_comments_on_user_id"
-  end
-
-  create_table "task_labels", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "task_id", null: false
-    t.uuid "label_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["label_id"], name: "index_task_labels_on_label_id"
-    t.index ["task_id", "label_id"], name: "index_task_labels_on_task_id_and_label_id", unique: true
-    t.index ["task_id"], name: "index_task_labels_on_task_id"
   end
 
   create_table "tasks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -188,6 +191,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
 
   add_foreign_key "access_tokens", "users"
   add_foreign_key "agents", "users"
+  add_foreign_key "labelings", "labels"
+  add_foreign_key "labels", "repositories"
   add_foreign_key "provider_credentials", "users"
   add_foreign_key "repositories", "licenses"
   add_foreign_key "repositories", "users"
@@ -195,8 +200,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_010400) do
   add_foreign_key "ssh_keys", "users"
   add_foreign_key "task_comments", "tasks"
   add_foreign_key "task_comments", "users"
-  add_foreign_key "task_labels", "labels"
-  add_foreign_key "task_labels", "tasks"
   add_foreign_key "tasks", "repositories"
   add_foreign_key "users", "countries"
   add_foreign_key "users", "languages"

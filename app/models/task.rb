@@ -1,4 +1,5 @@
 class Task < ApplicationRecord
+  include Labelable
   STATUSES = %w[to_do in_progress blocked completed].freeze
   PRIORITIES = %w[low medium high urgent].freeze
 
@@ -6,9 +7,6 @@ class Task < ApplicationRecord
   belongs_to :assignee, polymorphic: true, optional: true
 
   has_many :comments, class_name: "TaskComment", dependent: :destroy
-  has_many :task_labels, dependent: :destroy
-  has_many :labels, through: :task_labels
-
   enum :status, STATUSES.index_with(&:itself), default: :to_do, validate: true
   enum :priority, PRIORITIES.index_with(&:itself), default: :medium, validate: true
 
@@ -24,7 +22,7 @@ class Task < ApplicationRecord
     scope = scope.where(status: status) if status.in?(STATUSES)
     scope = scope.where(priority: priority) if priority.in?(PRIORITIES)
     scope = scope.where(assignee_id: assignee_id) if assignee_id.present?
-    scope = scope.joins(:task_labels).where(task_labels: { label_id: label_id }) if label_id.present?
+    scope = scope.joins(:labelings).where(labelings: { label_id: label_id }) if label_id.present?
     scope
   end
 

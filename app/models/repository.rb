@@ -1,10 +1,14 @@
 class Repository < ApplicationRecord
   SLUG_FORMAT = /\A[a-z0-9][a-z0-9._-]*\z/
+  DEFAULT_LABEL_NAMES = %w[bug wip tech_debt code_review sprint qa_review deploy].freeze
 
   belongs_to :user
   belongs_to :license, optional: true
 
   has_many :tasks, dependent: :destroy
+  has_many :labels, dependent: :destroy
+
+  after_create :create_default_labels
 
   enum :visibility, { private: "private", public: "public" }, default: :private, prefix: true
 
@@ -83,6 +87,10 @@ class Repository < ApplicationRecord
   end
 
   private
+
+  def create_default_labels
+    DEFAULT_LABEL_NAMES.each { |label_name| labels.create!(name: label_name) }
+  end
 
   def assign_slug
     self.slug = name.to_s.parameterize.first(100).delete_suffix("-")

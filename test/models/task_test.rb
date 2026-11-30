@@ -16,9 +16,11 @@ class TaskTest < ActiveSupport::TestCase
     assert_includes task.errors.attribute_names, :assignee
   end
 
-  test "normalizes and globally reuses labels" do
-    label = Label.create!(name: "Backend")
+  test "normalizes and reuses labels within a repository" do
+    repository = repositories(:meelting)
+    label = repository.labels.create!(name: "Backend")
 
-    assert_equal label, Label.find_or_create_by!(name: " backend ")
+    assert_equal label, repository.labels.find_or_create_by!(name: " backend ")
+    assert_not_equal label, repositories(:public_notes).labels.create!(name: "backend")
   end
 end

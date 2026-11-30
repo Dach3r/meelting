@@ -1,8 +1,10 @@
 class Label < ApplicationRecord
-  has_many :task_labels, dependent: :destroy
-  has_many :tasks, through: :task_labels
+  belongs_to :repository
+
+  has_many :labelings, dependent: :destroy
 
   normalizes :name, with: ->(name_) { name_.strip.downcase }
 
-  validates :name, presence: true, length: { maximum: 40 }, uniqueness: { case_sensitive: false }
+  validates :name, presence: true, length: { maximum: 40 },
+    format: { with: /\A[a-z0-9]+(?:_[a-z0-9]+)*\z/ }, uniqueness: { scope: :repository_id, case_sensitive: false }
 end
