@@ -25,8 +25,8 @@ module Molecules
       end
 
       def confirm_classes
-        class_names("h-16 cursor-pointer rounded-full px-5 text-sm font-semibold disabled:opacity-50",
-          @destructive ? "bg-danger-soft text-danger hover:ring-1 hover:ring-danger" : "bg-lime text-on-lime hover:bg-lime/85")
+        class_names("nb-btn px-4 text-sm disabled:opacity-50",
+          @destructive ? "bg-danger-soft text-danger hover:border-danger" : "bg-lime text-on-lime hover:bg-lime/85")
       end
     end
   end

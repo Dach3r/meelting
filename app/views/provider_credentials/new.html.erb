@@ -4,11 +4,8 @@
 <% turbo_exempts_page_from_cache unless turbo_frame_request? %>
 
 <%= turbo_frame_tag "provider_credential_modal", target: (turbo_frame_request? ? nil : "_top") do %>
-  <dialog aria-labelledby="provider_credential_modal_title" data-controller="dialog" data-turbo-temporary class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[28px] border border-line bg-surface p-0 text-ink backdrop:bg-black/60">
-    <header class="rounded-t-[27px] border-b border-line bg-raised px-6 py-5 sm:px-8">
-      <h2 id="provider_credential_modal_title" class="text-xl font-bold tracking-tight"><%= title %></h2>
-    </header>
-
+  <%= render Molecules::Modal::Component.new(id: "provider_credential_dialog", title: title,
+        data: { controller: "dialog", turbo_temporary: true }) do %>
     <%= form_with model: @provider_credential, url: provider_credentials_path, method: :post, class: "flex w-full flex-col gap-6 p-6 sm:p-8" do |form| %>
       <%= form.hidden_field :provider %>
       <% if @provider_credential.errors.any? %>
@@ -28,5 +25,5 @@
         <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t(".submit") %></button>
       </div>
     <% end %>
-  </dialog>
+  <% end %>
 <% end %>

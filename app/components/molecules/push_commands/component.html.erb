@@ -17,7 +17,7 @@
             <%= fields namespace: :delete_repository, skip_default_ids: false do |form| %>
               <%= render Molecules::FormField::Component.new(form: form, attribute: :password,
                 label: t("repositories.empty.current_password"), icon: :lock, type: :password,
-                placeholder: t("auth.sessions.new.password_placeholder"), autocomplete: "current-password", maxlength: 72) %>
+                placeholder: t("auth.sessions.new.password_placeholder"), autocomplete: "current-password", maxlength: 72, autofocus: true) %>
             <% end %>
           <% end %>
         <% end %>
