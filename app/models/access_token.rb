@@ -1,6 +1,7 @@
 class AccessToken < ApplicationRecord
   PREFIX = "mlt_".freeze
-  SCOPES = %w[git_read git_write api].freeze
+  SCOPE_GROUPS = { "git" => %w[git_read git_write], "api" => %w[api] }.freeze
+  SCOPES = SCOPE_GROUPS.values.flatten.freeze
   LAST_USED_THROTTLE = 1.hour
   EXPIRY_WARNING = 7.days
 

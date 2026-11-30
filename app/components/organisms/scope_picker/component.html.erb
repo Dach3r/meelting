@@ -1,0 +1,33 @@
+<div class="@container min-w-0" data-controller="scope-picker" data-action="change->scope-picker#refresh" data-scope-picker-all-label-value="<%= t("access_tokens.picker.select_all") %>" data-scope-picker-none-label-value="<%= t("access_tokens.picker.clear_all") %>">
+  <%= hidden_field_tag field_name, "", id: nil %>
+  <div class="grid overflow-hidden rounded-3xl border border-line bg-surface @2xl:grid-cols-[18rem_minmax(0,1fr)]">
+    <div role="tablist" aria-label="<%= AccessToken.human_attribute_name(:scopes) %>" class="flex gap-1.5 overflow-x-auto border-b border-line bg-field/50 p-3 @2xl:flex-col @2xl:border-r @2xl:border-b-0" data-action="keydown->scope-picker#navigate">
+      <% groups.each do |group| %>
+        <button type="button" role="tab" id="<%= tab_id(group[:key]) %>" aria-controls="<%= panel_id(group[:key]) %>" aria-selected="false" tabindex="-1" data-scope-picker-target="tab" data-group="<%= group[:key] %>" data-action="scope-picker#select" class="flex min-w-48 cursor-pointer items-center gap-3 rounded-2xl border border-transparent px-3.5 py-3 text-left hover:bg-field aria-selected:border-line aria-selected:bg-field @2xl:min-w-0">
+          <span class="min-w-0 flex-1">
+            <span class="block font-semibold text-ink"><%= t("access_tokens.scope_groups.#{group[:key]}.label") %></span>
+            <span class="block truncate text-[13px] text-muted"><%= t("access_tokens.scope_groups.#{group[:key]}.description") %></span>
+          </span>
+          <span class="grid h-7 min-w-12 place-items-center rounded-full bg-chip px-2.5 text-[13px] font-bold text-muted data-[active=true]:bg-lime-soft data-[active=true]:text-lime-deep dark:data-[active=true]:bg-forest dark:data-[active=true]:text-lime" data-scope-picker-target="count" data-group="<%= group[:key] %>" data-active="<%= group[:selected].positive? %>"><%= group[:selected] %>/<%= group[:scopes].size %></span>
+        </button>
+      <% end %>
+    </div>
+
+    <div class="min-w-0">
+      <% groups.each do |group| %>
+        <div role="tabpanel" id="<%= panel_id(group[:key]) %>" aria-labelledby="<%= tab_id(group[:key]) %>" data-scope-picker-target="panel" data-group="<%= group[:key] %>">
+          <div class="flex items-center gap-3 border-b border-line px-6 py-4">
+            <h3 class="flex-1 text-lg font-semibold text-ink"><%= t("access_tokens.scope_groups.#{group[:key]}.label") %></h3>
+            <button type="button" data-scope-picker-target="toggle" data-group="<%= group[:key] %>" data-action="scope-picker#toggleAll" class="nb-chip cursor-pointer border-solid font-bold text-lime-deep dark:text-lime"><%= t("access_tokens.picker.select_all") %></button>
+          </div>
+          <% group[:scopes].each do |scope| %>
+            <label class="flex min-h-[4.25rem] cursor-pointer items-center gap-4 border-b border-line-soft px-6 py-3 last:border-b-0 hover:bg-field/60">
+              <%= check_box_tag field_name, scope, checked?(scope), id: scope_id(scope), class: "nb-checkbox shrink-0" %>
+              <span class="text-[15px] font-semibold text-ink"><%= t("access_tokens.scopes.#{scope}") %></span>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

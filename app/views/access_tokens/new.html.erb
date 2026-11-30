@@ -14,27 +14,12 @@
 
     <div class="grid items-start gap-6 @xl:grid-cols-2">
       <%= render Molecules::FormField::Component.new(form: form, attribute: :name, label: AccessToken.human_attribute_name(:name), icon: :tag, autofocus: true) %>
-
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :expires_at, label: AccessToken.human_attribute_name(:expires_at), icon: :calendar) do |field| %>
-        <% field.with_control do %>
-          <%= form.datetime_field :expires_at, autocomplete: "off", class: "nb-field-shell-input", aria: { describedby: "access_token_expires_hint" } %>
-        <% end %>
-        <% field.with_status do %>
-          <p id="access_token_expires_hint" class="pl-1 text-sm text-muted"><%= t(".expires_hint") %></p>
-        <% end %>
-      <% end %>
+      <%= render Molecules::ExpiryPicker::Component.new(form: form, attribute: :expires_at, label: AccessToken.human_attribute_name(:expires_at)) %>
     </div>
 
     <fieldset class="min-w-0">
       <legend class="mb-2 pl-1 text-base font-semibold text-muted"><%= AccessToken.human_attribute_name(:scopes) %></legend>
-      <div class="grid gap-3 @3xl:grid-cols-3">
-        <% AccessToken::SCOPES.each do |scope| %>
-          <label class="nb-choice h-auto min-h-16 px-4 py-3">
-            <%= check_box_tag "access_token[scopes][]", scope, @access_token.scopes.include?(scope), id: "access_token_scopes_#{scope}", class: "nb-checkbox shrink-0" %>
-            <span class="text-[15px]"><%= t("access_tokens.scopes.#{scope}") %></span>
-          </label>
-        <% end %>
-      </div>
+      <%= render Organisms::ScopePicker::Component.new(access_token: @access_token) %>
     </fieldset>
 
     <div class="grid gap-3 @sm:grid-flow-col @sm:justify-start">

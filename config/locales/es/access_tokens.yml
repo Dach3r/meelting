@@ -4,12 +4,30 @@ es:
       access_token:
         name: "Nombre"
         scopes: "Permisos"
-        expires_at: "Expira el"
+        expires_at: "Vencimiento"
   access_tokens:
     scopes:
       git_read: "Clonar y descargar por Git"
       git_write: "Subir cambios por Git"
       api: "Acceso a la API"
+    scope_groups:
+      git:
+        label: "Código"
+        description: "Clonar y subir por Git"
+      api:
+        label: "API"
+        description: "Acceso programático"
+    picker:
+      select_all: "Marcar todos"
+      clear_all: "Quitar todos"
+    expiry:
+      days:
+        one: "1 día"
+        other: "%{count} días"
+      one_year: "1 año"
+      never: "Nunca"
+      expires_on: "Vence el %{date}."
+      never_hint: "Este token no vence nunca."
     index:
       active: "Tokens activos"
       no_active: "No tienes tokens activos."
@@ -26,7 +44,6 @@ es:
       revoke: "Revocar"
     new:
       title: "Nuevo token de acceso"
-      expires_hint: "Déjalo vacío para un token que nunca expira."
       submit: "Crear token"
       cancel: "Cancelar"
     update:
