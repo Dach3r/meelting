@@ -1,0 +1,20 @@
+<section id="empty_repository" aria-labelledby="empty_repository_title" class="grid min-h-0 flex-1 overflow-hidden rounded-3xl border border-line bg-surface md:grid-cols-[1.2fr_0.8fr]">
+  <div class="flex flex-col justify-end gap-[18px] p-7 sm:p-12">
+    <p class="text-sm text-muted"><%= username %> / <%= repository.slug %></p>
+    <p id="empty_repository_title" class="text-3xl leading-[1.02] font-bold tracking-[-0.02em] text-balance sm:text-[52px]"><%= t("repositories.empty.visitor_html") %></p>
+  </div>
+  <div class="flex flex-col justify-center gap-3.5 border-t border-line bg-raised p-7 sm:p-10 md:border-t-0 md:border-l">
+    <div class="flex items-center gap-2.5 text-sm text-muted">
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-lime text-on-lime" aria-hidden="true">
+        <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-[18px]") %>
+      </span>
+      <span><%= t("repositories.empty.no_commits", branch: branch) %></span>
+    </div>
+    <div class="h-px bg-line"></div>
+    <div class="flex flex-col gap-2.5" aria-hidden="true">
+      <div class="h-3 w-[70%] rounded-md bg-chip"></div>
+      <div class="h-3 w-[46%] rounded-md bg-chip"></div>
+      <div class="h-3 w-[58%] rounded-md bg-chip"></div>
+    </div>
+  </div>
+</section>

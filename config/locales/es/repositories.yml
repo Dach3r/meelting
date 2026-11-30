@@ -94,7 +94,8 @@ es:
       delete: "Eliminar repositorio"
       delete_confirm: "Introduce tu contraseña actual para eliminar «%{name}» de forma permanente."
       current_password: "Contraseña actual"
-      visitor: "Este repositorio aún no tiene código."
+      visitor_html: "Este repositorio <span class=\"text-lime\">aún no tiene código.</span>"
+      no_commits: "%{branch} · sin confirmaciones"
     transport:
       label: "Transporte de Git"
       ssh_hint_html: "Agrega una clave pública en %{keys} para usar SSH."

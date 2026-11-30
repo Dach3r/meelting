@@ -94,7 +94,8 @@ en:
       delete: "Delete repository"
       delete_confirm: "Enter your current password to permanently delete “%{name}”."
       current_password: "Current password"
-      visitor: "This repository has no code yet."
+      visitor_html: "This repository has <span class=\"text-lime\">no code yet.</span>"
+      no_commits: "%{branch} · no commits"
     transport:
       label: "Git transport"
       ssh_hint_html: "Add a public key in %{keys} to use SSH."
