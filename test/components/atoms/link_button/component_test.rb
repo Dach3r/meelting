@@ -19,7 +19,7 @@ class Atoms::LinkButton::ComponentTest < ViewComponent::TestCase
   test "secondary variant is outlined" do
     link = render_inline(Atoms::LinkButton::Component.new(href: "/go", variant: :secondary)) { "Go" }.css("a")
 
-    assert_includes link.attr("class").value, "border-ink"
+    assert_includes link.attr("class").value, "border-line"
     assert_includes link.attr("class").value, "bg-surface"
   end
 
