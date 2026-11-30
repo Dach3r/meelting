@@ -35,7 +35,7 @@
         id: dom_id(token, :revoke), title: t("access_tokens.index.revoke"),
         message: t("access_tokens.index.revoke_confirm", name: token.name),
         trigger_label: t("access_tokens.index.revoke"), confirm_label: t("access_tokens.index.revoke"), trigger_icon: :ban,
-        url: access_token_path(token), method: :delete, destructive: true,
+        url: access_token_path(token), method: :delete, destructive: true, icon: :ban,
         trigger_class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft") %>
     <% end %>
   </div>

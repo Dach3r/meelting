@@ -11,7 +11,7 @@
             id: dom_id(agent, :delete), title: t("agents.delete"),
             message: t("agents.delete_confirm", name: agent.name),
             trigger_label: t("agents.delete"), confirm_label: t("agents.delete"),
-            url: agent_path(agent), method: :delete, destructive: true,
+            url: agent_path(agent), method: :delete, destructive: true, icon: :trash_2,
             trigger_class: "cursor-pointer text-sm text-danger") %>
         </li>
       <% end %>

@@ -1,8 +1,10 @@
 <%= tag.dialog id: id, "aria-labelledby": "#{id}_title",
       class: "m-auto w-[calc(100%-2rem)] max-w-lg rounded-[28px] border border-line bg-surface p-0 text-ink backdrop:bg-black/60",
       **html_options do %>
-  <header class="rounded-t-[27px] border-b border-line bg-raised px-6 py-5 sm:px-8">
-    <h2 id="<%= id %>_title" class="text-xl font-bold tracking-tight"><%= title %></h2>
-  </header>
+  <% unless headless %>
+    <header class="rounded-t-[27px] border-b border-line bg-raised px-6 py-5 sm:px-8">
+      <h2 id="<%= id %>_title" class="text-xl font-bold tracking-tight"><%= title %></h2>
+    </header>
+  <% end %>
   <%= content %>
 <% end %>

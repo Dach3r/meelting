@@ -23,7 +23,7 @@
             id: dom_id(credential, :delete), title: t("provider_credentials.actions.remove"),
             message: t("provider_credentials.actions.remove_confirm", provider: name),
             trigger_label: t("provider_credentials.actions.remove"), confirm_label: t("provider_credentials.actions.remove"),
-            url: provider_credential_path(credential), method: :delete, destructive: true,
+            url: provider_credential_path(credential), method: :delete, destructive: true, icon: :trash_2,
             trigger_class: "nb-btn h-10 bg-transparent px-3.5 text-sm text-danger hover:bg-danger-soft",
             trigger_describedby: "provider_name_#{provider}") %>
         <% end %>

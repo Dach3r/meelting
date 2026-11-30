@@ -11,7 +11,7 @@
           id: "delete_repository", title: t("repositories.empty.delete"),
           message: t("repositories.empty.delete_confirm", name: repository.name),
           trigger_label: t("repositories.empty.delete"), trigger_icon: :trash_2, confirm_label: t("repositories.empty.delete"),
-          url: repository_path(username, repository.slug), method: :delete, destructive: true
+          url: repository_path(username, repository.slug), method: :delete, destructive: true, icon: :trash_2
         ) do |dialog| %>
           <% dialog.with_fields do %>
             <%= fields namespace: :delete_repository, skip_default_ids: false do |form| %>

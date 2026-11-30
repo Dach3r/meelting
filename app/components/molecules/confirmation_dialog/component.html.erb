@@ -5,12 +5,23 @@
     <%= render Atoms::Icon::Component.new(name: trigger_icon, class: "size-4 shrink-0") if trigger_icon %>
     <span><%= trigger_label %></span>
   <% end %>
-  <%= render Molecules::Modal::Component.new(id: id, title: title, "aria-describedby": "#{id}_message",
+  <%= render Molecules::Modal::Component.new(id: id, title: title, headless: true, "aria-describedby": "#{id}_message",
         data: { confirmation_dialog_target: "dialog", action: "close->confirmation-dialog#clear" }) do %>
-    <%= form_with url: url, method: method, class: "flex w-full flex-col gap-6 p-6 sm:p-8", data: { confirmation_dialog_target: "form" } do %>
-      <p id="<%= id %>_message" class="text-sm leading-relaxed text-muted"><%= message %></p>
-      <%= fields if fields? %>
-      <div class="grid gap-2 sm:grid-cols-2 [&>.nb-btn]:h-16">
+    <%= form_with url: url, method: method, class: "flex w-full flex-col items-center gap-3 p-6 text-center sm:p-8", data: { confirmation_dialog_target: "form" } do %>
+      <div class="relative mb-1 grid size-36 place-items-center" aria-hidden="true">
+        <span class="absolute inset-0 rounded-full border <%= tone_classes[:ring] %> opacity-40"></span>
+        <span class="absolute inset-4 rounded-full border <%= tone_classes[:ring] %> opacity-70"></span>
+        <span class="absolute inset-8 rounded-full border <%= tone_classes[:ring] %> motion-safe:animate-ping"></span>
+        <span class="relative grid size-16 place-items-center rounded-full <%= tone_classes[:bg] %> <%= tone_classes[:text] %>">
+          <%= render Atoms::Icon::Component.new(name: icon_name, class: "size-8", "stroke-width": 1.75) %>
+        </span>
+      </div>
+      <h2 id="<%= id %>_title" class="text-xl font-bold tracking-tight text-balance"><%= title %></h2>
+      <p id="<%= id %>_message" class="text-sm leading-relaxed text-muted text-pretty"><%= message %></p>
+      <% if fields? %>
+        <div class="w-full text-left"><%= fields %></div>
+      <% end %>
+      <div class="mt-3 grid w-full gap-2 sm:grid-cols-2 [&>.nb-btn]:h-16">
         <button type="button" autofocus class="nb-btn bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="confirmation-dialog#cancel">
           <%= t("confirmation_dialog.cancel") %>
         </button>
