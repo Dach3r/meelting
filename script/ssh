@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+config=/etc/meelting-ssh/sshd_config
+sshd=/usr/sbin/sshd
+
+if [ ! -x "$sshd" ]; then
+  echo "OpenSSH server is required ($sshd)." >&2
+  exit 1
+fi
+
+if [ ! -f "$config" ]; then
+  echo "Set up Meelting SSH first with bin/setup-native-ssh (see README.md)." >&2
+  exit 1
+fi
+
+if [ "$(uname -s)" = Linux ] && [ ! -d /run/sshd ]; then
+  sudo /usr/bin/install -d -m 0755 -o root -g root /run/sshd
+fi
+
+exec sudo "$sshd" -D -e -f "$config"
