@@ -27,17 +27,25 @@ and the Tailwind watcher. Open <http://localhost:3000>. On subsequent runs, use
 ### Enable native Git over SSH
 
 Install the OpenSSH **server** on macOS or Linux. From the project directory, use
-the same OS user and Ruby installation that run Rails:
+the same OS user and Ruby installation that run Rails. Run this setup once per
+machine and repeat it if you move the checkout or change the Ruby executable:
 
 ```sh
 sudo bin/setup-native-ssh "$(id -un)" "$(ruby -rrbconfig -e 'print RbConfig.ruby')"
-sudo /usr/sbin/sshd -D -e -f /etc/meelting-ssh/sshd_config
 ```
 
-The second command starts the Meelting SSH listener in the foreground. Keep
-that terminal open while using Git over SSH; stopping the command stops the
-listener. With Cloudflare Tunnel on this Mac, the published SSH route should
-point to `ssh://localhost:2222`.
+From the project directory, start the local listener whenever you need Git over
+SSH:
+
+```sh
+script/ssh
+```
+
+The script uses `sudo` to start OpenSSH with
+`/etc/meelting-ssh/sshd_config`. It runs in the foreground and prints logs in
+the terminal. Keep that terminal open while using Git over SSH and press
+Ctrl+C to stop the listener. With Cloudflare Tunnel on this Mac, the
+published SSH route should point to `ssh://localhost:2222`.
 
 Set the matching SSH endpoint in the checkout's `.env` file. Replace
 `your-os-user` with the output of `id -un`.
@@ -191,7 +199,7 @@ advertise port `22` to Git clients using the Cloudflare proxy.
 Start the listener in a terminal on the Mac and leave it running:
 
 ```sh
-sudo /usr/sbin/sshd -D -e -f /etc/meelting-ssh/sshd_config
+script/ssh
 ```
 
 In another terminal, verify the port and test local SSH authentication:
@@ -206,7 +214,7 @@ configuration, then start it again:
 
 ```sh
 sudo /usr/sbin/sshd -t -f /etc/meelting-ssh/sshd_config
-sudo /usr/sbin/sshd -D -e -f /etc/meelting-ssh/sshd_config
+script/ssh
 ```
 
 Once local SSH authentication succeeds, retry through the Cloudflare hostname:
