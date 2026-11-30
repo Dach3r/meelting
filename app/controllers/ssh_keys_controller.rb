@@ -2,6 +2,7 @@ class SshKeysController < ApplicationController
   layout "settings"
 
   before_action { @section = "ssh_keys" }
+  before_action { @back_url = url_from(params[:back_url]) }
 
   def index
     @ssh_keys = Current.user.ssh_keys.order(created_at: :desc)
@@ -14,7 +15,7 @@ class SshKeysController < ApplicationController
   def create
     @ssh_key = Current.user.ssh_keys.new(params.expect(ssh_key: %i[name public_key]))
     if @ssh_key.save
-      redirect_to ssh_keys_path, notice: t(".added"), status: :see_other
+      redirect_to ssh_keys_path(back_url: @back_url), notice: t(".added"), status: :see_other
     else
       render_errors
     end

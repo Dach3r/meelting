@@ -23,6 +23,7 @@ es:
       new: "Nueva clave SSH"
       revoke: "Revocar"
       empty: "Aún no tienes claves SSH."
+      back: "Volver al repositorio"
     new:
       title: "Nueva clave SSH"
       add: "Agregar clave SSH"

@@ -2,6 +2,7 @@ class AccessTokensController < ApplicationController
   layout "settings", only: %i[index new create]
 
   before_action :load_settings_navigation, only: %i[index new create]
+  before_action { @back_url = url_from(params[:back_url]) }
 
   def index
     @access_tokens = Current.user.access_tokens.order(created_at: :desc)
@@ -17,7 +18,7 @@ class AccessTokensController < ApplicationController
 
     if @access_token.save
       flash[:plain_token] = @access_token.plain_token
-      redirect_to access_tokens_path
+      redirect_to access_tokens_path(back_url: @back_url)
     else
       render :new, status: :unprocessable_entity
     end

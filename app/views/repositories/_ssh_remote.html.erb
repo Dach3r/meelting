@@ -1,4 +1,4 @@
-<p class="text-sm text-muted"><%= t("repositories.transport.ssh_hint_html", keys: link_to(t("ssh_keys.index.title"), ssh_keys_path, class: "font-medium text-lime-deep hover:underline dark:text-lime")) %></p>
+<p class="text-sm text-muted"><%= t("repositories.transport.ssh_hint_html", keys: link_to(t("ssh_keys.index.title"), ssh_keys_path(back_url: back_url), class: "font-medium text-lime-deep hover:underline dark:text-lime")) %></p>
 <div class="grid gap-1 text-sm text-muted" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.push.copied") %>">
   <p><%= t("repositories.transport.existing_remote") %></p>
   <div class="flex items-center gap-2 rounded-xl border border-edge bg-field p-2">

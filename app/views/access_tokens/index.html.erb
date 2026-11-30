@@ -1,13 +1,18 @@
 <% content_for :title, t(".title") %>
 
 <% content_for :settings_header_action do %>
-  <%= render Atoms::LinkButton::Component.new(href: new_access_token_path, variant: :primary, size: :md, class: "@max-lg:w-11 @max-lg:px-0", title: t(".new")) do %>
+  <%= render Atoms::LinkButton::Component.new(href: new_access_token_path(back_url: @back_url), variant: :primary, size: :md, class: "@max-lg:w-11 @max-lg:px-0", title: t(".new")) do %>
     <%= render Atoms::Icon::Component.new(name: :plus, class: "size-[18px]", "stroke-width": 2) %>
     <span class="sr-only @lg:not-sr-only"><%= t(".new") %></span>
   <% end %>
 <% end %>
 
 <section aria-labelledby="settings-title" class="@container flex w-full flex-col gap-8">
+  <% if @back_url %>
+    <%= link_to @back_url, class: "inline-flex items-center gap-2 text-sm font-medium text-lime-deep hover:underline dark:text-lime" do %>
+      <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4") %><%= t("access_tokens.index.back") %>
+    <% end %>
+  <% end %>
   <% if @plain_token %>
     <div id="plain_token" class="rounded-2xl border border-edge bg-field p-4 text-ink">
       <p class="font-semibold"><%= t(".copy_now") %></p>

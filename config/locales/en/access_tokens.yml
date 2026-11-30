@@ -42,6 +42,7 @@ en:
       expired: "Expired"
       revoked: "Revoked"
       revoke: "Revoke"
+      back: "Back to repository"
     new:
       title: "New access token"
       submit: "Create token"

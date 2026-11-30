@@ -23,6 +23,7 @@ en:
       new: "New SSH key"
       revoke: "Revoke"
       empty: "You have no SSH keys."
+      back: "Back to repository"
     new:
       title: "New SSH key"
       add: "Add SSH key"
