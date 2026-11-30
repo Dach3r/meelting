@@ -70,7 +70,9 @@ class RepositoriesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "dialog#delete_repository form[action=?]", path do
       assert_select "input[name=_method][value=delete]"
-      assert_select "input[type=password][name=password][autocomplete=current-password][required]"
+      assert_select "label[for=delete_repository_password]", "Contraseña actual"
+      assert_select ".nb-field-shell .nb-field-shell-icon svg"
+      assert_select "input#delete_repository_password[type=password][name=password][autocomplete=current-password][placeholder=?][required]", "Tu contraseña"
       assert_select "button[type=submit]", "Eliminar repositorio"
     end
 

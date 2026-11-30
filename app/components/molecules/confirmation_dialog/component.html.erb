@@ -11,7 +11,7 @@
     <%= form_with url: url, method: method, class: "mt-5", data: { confirmation_dialog_target: "form" } do %>
       <%= fields if fields? %>
       <div class="mt-5 flex flex-wrap justify-end gap-2">
-        <button type="button" class="h-11 cursor-pointer rounded-full border border-line px-5 text-sm font-semibold text-ink hover:bg-raised" autofocus data-action="confirmation-dialog#cancel">
+        <button type="button" class="h-16 cursor-pointer rounded-full border border-line px-5 text-sm font-semibold text-ink hover:bg-raised" autofocus data-action="confirmation-dialog#cancel">
           <%= t("confirmation_dialog.cancel") %>
         </button>
         <button type="submit" class="<%= confirm_classes %>"><%= confirm_label %></button>

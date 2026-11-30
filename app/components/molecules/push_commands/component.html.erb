@@ -14,10 +14,11 @@
           url: repository_path(username, repository.slug), method: :delete, destructive: true
         ) do |dialog| %>
           <% dialog.with_fields do %>
-            <%= label_tag :delete_repository_password, t("repositories.empty.current_password"), class: "mb-1.5 block text-sm font-semibold" %>
-            <div class="nb-field-shell">
-              <%= password_field_tag :password, nil, id: "delete_repository_password", required: true, autocomplete: "current-password", class: "nb-field-shell-input" %>
-            </div>
+            <%= fields namespace: :delete_repository, skip_default_ids: false do |form| %>
+              <%= render Molecules::FormField::Component.new(form: form, attribute: :password,
+                label: t("repositories.empty.current_password"), icon: :lock, type: :password,
+                placeholder: t("auth.sessions.new.password_placeholder"), autocomplete: "current-password", maxlength: 72) %>
+            <% end %>
           <% end %>
         <% end %>
       </div>
