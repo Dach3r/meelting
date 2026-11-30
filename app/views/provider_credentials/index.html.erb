@@ -19,7 +19,13 @@
         <% action = if credential.nil? then :add elsif credential.status_unverified? then :retry else :replace end %>
         <%= render Atoms::LinkButton::Component.new(href: new_provider_credential_path(provider: provider), variant: :soft, size: :sm, data: { turbo_frame: "provider_credential_modal" }, "aria-describedby": "provider_name_#{provider}") do %><%= t("provider_credentials.actions.#{action}") %><% end %>
         <% if credential %>
-          <%= button_to t("provider_credentials.actions.remove"), provider_credential_path(credential), method: :delete, "aria-describedby": "provider_name_#{provider}", class: "nb-btn h-10 bg-transparent px-3.5 text-sm text-danger hover:bg-danger-soft" %>
+          <%= render Molecules::ConfirmationDialog::Component.new(
+            id: dom_id(credential, :delete), title: t("provider_credentials.actions.remove"),
+            message: t("provider_credentials.actions.remove_confirm", provider: name),
+            trigger_label: t("provider_credentials.actions.remove"), confirm_label: t("provider_credentials.actions.remove"),
+            url: provider_credential_path(credential), method: :delete, destructive: true,
+            trigger_class: "nb-btn h-10 bg-transparent px-3.5 text-sm text-danger hover:bg-danger-soft",
+            trigger_describedby: "provider_name_#{provider}") %>
         <% end %>
       </div>
     </div>

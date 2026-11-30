@@ -1,5 +1,6 @@
 <% name = t("provider_credentials.providers.#{@provider_credential.provider}") %>
-<% title = t(".title", provider: name) %>
+<% replacing = @provider_credential.persisted? %>
+<% title = t(replacing ? ".replace_title" : ".title", provider: name) %>
 <% content_for :title, title %>
 <% turbo_exempts_page_from_cache unless turbo_frame_request? %>
 
@@ -14,6 +15,10 @@
         <% end %>
       <% end %>
 
+      <% if replacing %>
+        <p class="text-sm leading-relaxed text-muted"><%= t(".replace_message", provider: name) %></p>
+      <% end %>
+
       <%= render Molecules::FormField::Component.new(form: form, attribute: :api_key, label: t(".api_key"), icon: :key_round, type: :password, value: nil, autofocus: true) %>
 
       <div class="grid gap-2 sm:grid-cols-2 [&>.nb-btn]:h-16">
@@ -22,7 +27,7 @@
         <% else %>
           <%= render Atoms::LinkButton::Component.new(href: provider_credentials_path, variant: :soft, data: { turbo_frame: "_top" }) do %><%= t(".cancel") %><% end %>
         <% end %>
-        <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t(".submit") %></button>
+        <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t(replacing ? ".replace_submit" : ".submit") %></button>
       </div>
     <% end %>
   <% end %>

@@ -37,10 +37,12 @@
             </div>
 
             <div class="pl-12 @2xl:pl-0">
-              <%= button_to ssh_key_path(key), method: :delete, class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft" do %>
-                <%= render Atoms::Icon::Component.new(name: :ban, class: "size-4") %>
-                <%= t(".revoke") %>
-              <% end %>
+              <%= render Molecules::ConfirmationDialog::Component.new(
+                id: dom_id(key, :revoke), title: t(".revoke"),
+                message: t(".revoke_confirm", name: key.name),
+                trigger_label: t(".revoke"), confirm_label: t(".revoke"), trigger_icon: :ban,
+                url: ssh_key_path(key), method: :delete, destructive: true,
+                trigger_class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft") %>
             </div>
           </li>
         <% end %>

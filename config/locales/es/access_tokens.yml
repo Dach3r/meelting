@@ -42,6 +42,7 @@ es:
       expired: "Expirado"
       revoked: "Revocado"
       revoke: "Revocar"
+      revoke_confirm: "¿Quieres revocar el token «%{name}»? Dejará de funcionar de inmediato."
       back: "Volver al repositorio"
     new:
       title: "Nuevo token de acceso"

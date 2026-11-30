@@ -22,6 +22,7 @@ es:
       title: "Claves SSH"
       new: "Nueva clave SSH"
       revoke: "Revocar"
+      revoke_confirm: "¿Quieres revocar el acceso de la clave SSH «%{name}»?"
       empty: "Aún no tienes claves SSH."
       back: "Volver al repositorio"
     new:

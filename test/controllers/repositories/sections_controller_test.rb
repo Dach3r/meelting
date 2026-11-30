@@ -86,6 +86,17 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect! headers: headers
     assert_select "meta[name=turbo-visit-control][content=reload]"
     assert_select "li h3", "Error"
+    label = repositories(:meelting).labels.find_by!(name: "bug")
+    delete_path = repository_label_path("ada", "meelting", label)
+    assert_select "button[type=button][aria-controls=?]", "delete_label_#{label.id}", text: "Eliminar"
+    assert_select "dialog#delete_label_#{label.id}" do
+      assert_select "p", "¿Quieres eliminar la etiqueta «Error» de este repositorio?"
+      assert_select "button[type=button][autofocus]", "Cancelar"
+      assert_select "form[action=?]", delete_path do
+        assert_select "input[name=_method][value=delete]"
+        assert_select "button[type=submit]", "Eliminar"
+      end
+    end
   end
 
   test "shows the phase that builds each section other than code" do

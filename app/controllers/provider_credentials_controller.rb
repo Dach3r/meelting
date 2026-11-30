@@ -14,7 +14,7 @@ class ProviderCredentialsController < ApplicationController
     provider = params[:provider]
     return head :not_found unless ProviderCredential.providers.key?(provider)
 
-    @provider_credential = Current.user.provider_credentials.new(provider: provider)
+    @provider_credential = Current.user.provider_credentials.find_or_initialize_by(provider: provider)
   end
 
   def create

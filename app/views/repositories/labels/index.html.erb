@@ -15,18 +15,21 @@
     <% if @labels.any? %>
       <ul class="grid gap-3">
         <% @labels.each do |label| %>
+          <% label_name = t("tasks.label_names.#{label.name}", default: label.name) %>
           <li id="<%= dom_id(label) %>" class="grid min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center">
             <div class="flex min-w-0 items-center gap-3">
               <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-field text-muted">
                 <%= render Atoms::Icon::Component.new(name: :tag, class: "size-4") %>
               </span>
-              <h3 class="min-w-0 font-semibold break-words"><%= t("tasks.label_names.#{label.name}", default: label.name) %></h3>
+              <h3 class="min-w-0 font-semibold break-words"><%= label_name %></h3>
             </div>
             <div class="pl-12 @2xl:pl-0">
-              <%= button_to repository_label_path(@repository.user.username, @repository.slug, label), method: :delete, class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft" do %>
-                <%= render Atoms::Icon::Component.new(name: :trash_2, class: "size-4") %>
-                <%= t("labels.delete") %>
-              <% end %>
+              <%= render Molecules::ConfirmationDialog::Component.new(
+                id: dom_id(label, :delete), title: t("labels.delete"),
+                message: t("labels.delete_confirm", name: label_name),
+                trigger_label: t("labels.delete"), confirm_label: t("labels.delete"), trigger_icon: :trash_2,
+                url: repository_label_path(@repository.user.username, @repository.slug, label), method: :delete, destructive: true,
+                trigger_class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft") %>
             </div>
           </li>
         <% end %>

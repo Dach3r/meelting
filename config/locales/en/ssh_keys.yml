@@ -22,6 +22,7 @@ en:
       title: "SSH keys"
       new: "New SSH key"
       revoke: "Revoke"
+      revoke_confirm: "Revoke access for the SSH key “%{name}”?"
       empty: "You have no SSH keys."
       back: "Back to repository"
     new:

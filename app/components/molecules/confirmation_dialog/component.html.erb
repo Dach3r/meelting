@@ -1,15 +1,17 @@
 <div data-controller="confirmation-dialog" data-action="turbo:before-cache@document->confirmation-dialog#reset">
-  <button type="button" class="<%= trigger_classes %>" aria-haspopup="dialog" aria-controls="<%= id %>" data-action="confirmation-dialog#open">
+  <%= tag.button type: "button", class: trigger_classes,
+        aria: { haspopup: "dialog", controls: id, describedby: trigger_describedby },
+        data: { action: "confirmation-dialog#open" } do %>
     <%= render Atoms::Icon::Component.new(name: trigger_icon, class: "size-4 shrink-0") if trigger_icon %>
     <span><%= trigger_label %></span>
-  </button>
+  <% end %>
   <%= render Molecules::Modal::Component.new(id: id, title: title, "aria-describedby": "#{id}_message",
         data: { confirmation_dialog_target: "dialog", action: "close->confirmation-dialog#clear" }) do %>
     <%= form_with url: url, method: method, class: "flex w-full flex-col gap-6 p-6 sm:p-8", data: { confirmation_dialog_target: "form" } do %>
       <p id="<%= id %>_message" class="text-sm leading-relaxed text-muted"><%= message %></p>
       <%= fields if fields? %>
       <div class="grid gap-2 sm:grid-cols-2 [&>.nb-btn]:h-16">
-        <button type="button" class="nb-btn bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="confirmation-dialog#cancel">
+        <button type="button" autofocus class="nb-btn bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="confirmation-dialog#cancel">
           <%= t("confirmation_dialog.cancel") %>
         </button>
         <button type="submit" class="<%= confirm_classes %>"><%= confirm_label %></button>
