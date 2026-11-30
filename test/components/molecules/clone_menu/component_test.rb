@@ -24,7 +24,7 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
     node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting), owner: true))
 
     assert_equal "missing", node.css("#clone_token_notice").attr("data-state").value
-    assert_equal "/access_tokens/new", node.css("#clone_token_notice a").attr("href").value
+    assert_equal "/access_tokens/new?back_url=%2Fada%2Frepositories%2Fmeelting%3Ftransport%3Dhttps", node.css("#clone_token_notice a").attr("href").value
   end
 
   test "warns when the git token expires soon" do
@@ -40,7 +40,7 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
     node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:public_notes)))
 
     assert_empty node.css("#clone_token_notice")
-    assert_empty node.css("a[href='/access_tokens']")
+    assert_empty node.css("a[href^='/access_tokens']")
     assert_equal "http://test.host/alan/notes.git", node.css("code").text
   end
 
@@ -56,7 +56,7 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
       assert_equal %w[ssh https], node.css("select option").map { |option| option["value"] }
       assert_equal "ssh://rails@git.example.com:2022/ada/meelting.git", node.at_css("[data-transport=ssh] code").text
       assert_includes node.at_css("[data-transport=ssh]").text, "git remote set-url origin ssh://rails@git.example.com:2022/ada/meelting.git"
-      assert_equal "Claves SSH", node.at_css("a[href='/ssh_keys']").text
+      assert_equal "Claves SSH", node.at_css("a[href='/ssh_keys?back_url=%2Fada%2Frepositories%2Fmeelting%3Ftransport%3Dssh']").text
       assert_equal "http://test.host/ada/meelting.git", node.at_css("[data-transport=https][hidden] code").text
     end
   ensure

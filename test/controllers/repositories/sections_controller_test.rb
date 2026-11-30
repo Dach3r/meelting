@@ -11,7 +11,7 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#push_commands button[data-mode=existing][aria-pressed=false]", "Ya tengo un proyecto"
     assert_select "#push_commands [data-mode=existing][hidden] li", 3
     assert_select "#push_commands code", /git remote add origin http:\/\/www.example.com\/ada\/meelting.git/
-    assert_select "#push_commands a[href=?]", access_tokens_path, "token de acceso de cuenta"
+    assert_select "#push_commands a[href=?]", access_tokens_path(back_url: repository_path("ada", "meelting", transport: :https)), "token de acceso de cuenta"
   end
 
   test "redirects repository sections and code references to the push guide before the first commit" do
