@@ -11,12 +11,12 @@
       <h2 class="break-words text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= branch.name %></h2>
     </div>
     <div class="flex flex-wrap gap-2">
-      <%= link_to repository_branch_path(username, @repository.slug, branch.name), class: "#{repository_header_action_class} border-transparent bg-lime text-on-lime" do %>
+      <%= link_to repository_branch_code_path(@repository, branch.name), class: "#{repository_header_action_class} border-transparent bg-lime text-on-lime" do %>
         <%= render Atoms::Icon::Component.new(name: :code, class: "size-4", "stroke-width": 2) %>
         <%= t("repositories.branches.detail.view_code") %>
       <% end %>
-      <% if repository_owner? && branch.compared? %>
-        <%= link_to new_repository_pull_request_path(username, @repository.slug, diff: "#{branch.name}...#{@repository.default_branch}"), class: repository_header_action_class do %>
+      <% if branch.compared? %>
+        <%= link_to repository_branch_comparison_path(@repository, source: branch.name, target: @repository.default_branch), class: repository_header_action_class do %>
           <%= render Atoms::Icon::Component.new(name: :git_compare, class: "size-4", "stroke-width": 2) %>
           <%= t("repositories.branches.detail.compare", branch: @repository.default_branch) %>
         <% end %>

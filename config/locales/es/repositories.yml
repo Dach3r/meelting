@@ -171,6 +171,13 @@ es:
       create:
         option_html: "Crear %{name}"
     branches:
+      compare:
+        title: "Comparar ramas"
+        submit: "Comparar"
+        need_branches: "Sube o crea otra rama para poder comparar ramas."
+        unknown_branch: "Selecciona dos ramas que existan en este repositorio."
+        unrelated_branches: "Estas ramas no tienen un historial en común."
+        empty: "La rama de origen no tiene cambios de archivos para mostrar."
       statuses:
         default: "Predeterminada"
         active: "Activa"

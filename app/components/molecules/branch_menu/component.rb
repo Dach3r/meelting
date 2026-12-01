@@ -32,7 +32,7 @@ module Molecules
       end
 
       def ref_path(ref)
-        @destinations.fetch(ref.name) { helpers.repository_branch_path(repository.user.username, repository.slug, ref.name) }
+        @destinations.fetch(ref.name) { helpers.repository_branch_code_path(repository, ref.name) }
       end
 
       # The selected ref first, the rest by latest commit.

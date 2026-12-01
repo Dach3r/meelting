@@ -171,6 +171,13 @@ en:
       create:
         option_html: "Create %{name}"
     branches:
+      compare:
+        title: "Compare branches"
+        submit: "Compare"
+        need_branches: "Push or create another branch to compare branches."
+        unknown_branch: "Select two branches that exist in this repository."
+        unrelated_branches: "These branches have no common history."
+        empty: "The source branch has no file changes to show."
       statuses:
         default: "Default"
         active: "Active"

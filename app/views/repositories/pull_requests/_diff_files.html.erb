@@ -2,7 +2,7 @@
   <% if diff.truncated %>
     <p role="status" class="text-sm text-muted"><%= t("repositories.commit_diffs.show.truncated") %></p>
   <% elsif diff.files.empty? %>
-    <p class="text-sm text-muted"><%= t("repositories.commit_diffs.show.empty") %></p>
+    <p class="text-sm text-muted"><%= local_assigns.fetch(:empty_message) { t("repositories.commit_diffs.show.empty") } %></p>
   <% end %>
   <% diff.files.each do |file| %>
     <details id="<%= file.anchor_id %>" open class="min-w-0 scroll-mt-4 rounded-2xl border border-line bg-surface">

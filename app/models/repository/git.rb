@@ -4,6 +4,7 @@ class Repository
   class Git
     Error = Class.new(StandardError)
     Entry = Data.define(:mode, :type, :sha, :name)
+    Comparison = Data.define(:base, :target, :source)
     Identity = Data.define(:name, :email)
     Commit = Data.define(:sha, :author_name, :author_email, :authored_at, :subject, :parents) do
       def initialize(sha:, author_name:, author_email:, authored_at:, subject:, parents: [])
@@ -190,6 +191,15 @@ class Repository
       return unless capture("check-ref-format", ref, git_dir: false)[1].success?
 
       exact_ref(ref)
+    end
+
+    def compare_branches(target:, source:)
+      compare_commits(target: branch_commit(target), source: branch_commit(source))
+    end
+
+    def compare_commits(target:, source:)
+      base = merge_base(target, source) if target && source
+      Comparison.new(base, target, source) if base
     end
 
     def merge_base(target, source)

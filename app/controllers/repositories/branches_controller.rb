@@ -10,12 +10,37 @@ module Repositories
       load_branch_details
     end
 
+    def compare
+      @repository = find_repository
+
+      if params[:source_branch].is_a?(String) && params[:target_branch].is_a?(String)
+        return redirect_to helpers.repository_branch_comparison_path(@repository,
+          source: params[:source_branch], target: params[:target_branch])
+      end
+
+      @branches = @repository.initialized? ? @repository.git.refs.reject(&:tag?).map(&:name) : []
+      return if request.query_string.empty?
+
+      @source, @target = comparison_pair
+      unless @branches.include?(@source) && @branches.include?(@target)
+        @comparison_error = :unknown_branch
+        return
+      end
+
+      comparison = @repository.git.compare_branches(target: @target, source: @source)
+      if comparison
+        @diff = @repository.git.diff_between(comparison.base, comparison.source)
+      else
+        @comparison_error = :unrelated_branches
+      end
+    end
+
     def create
       @repository = find_owned_repository
       result = Repositories::CreateBranch.call(@repository, name: branch_params[:name], from: branch_params[:from])
 
       if result.success?
-        redirect_to repository_branch_path(@repository.user.username, @repository.slug, result.name), status: :see_other
+        redirect_to helpers.repository_branch_code_path(@repository, result.name), status: :see_other
       else
         message = t(".#{result.error}", name: result.name)
         respond_to do |format|
@@ -26,6 +51,13 @@ module Repositories
     end
 
     private
+
+    def comparison_pair
+      source, target = request.query_string.split("...", 2)
+      [source, target].map { |name| URI.decode_uri_component(name) if name }
+    rescue ArgumentError
+      []
+    end
 
     def load_branch_details
       @authors = {}

@@ -39,6 +39,21 @@ module RepositoriesHelper
     "inline-flex h-[38px] items-center gap-2 rounded-full border border-line bg-field px-4 text-sm font-semibold whitespace-nowrap hover:bg-chip"
   end
 
+  def repository_branch_code_path(repository, branch)
+    if branch == "compare"
+      repository_code_path(repository, ref: branch)
+    else
+      repository_branch_path(repository.user.username, repository.slug, branch)
+    end
+  end
+
+  def repository_branch_comparison_path(repository, source: nil, target: nil)
+    path = compare_repository_branches_path(repository.user.username, repository.slug)
+    return path unless source && target
+
+    "#{path}?#{URI.encode_www_form_component(source)}...#{URI.encode_www_form_component(target)}"
+  end
+
   def repository_code_path(repository, ref:, path: nil)
     if path.blank?
       return repository_revision_path(repository, ref, :repository_path, :repository_commit_snapshot_path)

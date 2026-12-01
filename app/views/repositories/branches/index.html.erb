@@ -16,6 +16,10 @@
         <header class="flex min-h-9 items-center gap-2 px-5 pt-4">
           <h1 class="flex min-h-9 items-center text-[17px] font-bold leading-tight"><%= t("repositories.branch_menu.title") %></h1>
           <span class="text-sm font-medium text-muted tabular-nums"><%= @branches.size %></span>
+          <% if @branches.size > 1 %>
+            <%= link_to t("repositories.branches.compare.title"), repository_branch_comparison_path(@repository),
+              class: "#{repository_header_action_class} ml-auto" %>
+          <% end %>
         </header>
         <label class="mx-5 mb-1 flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-field px-3 text-muted focus-within:border-ring">
           <%= render Atoms::Icon::Component.new(name: :search, class: "size-4 shrink-0") %>

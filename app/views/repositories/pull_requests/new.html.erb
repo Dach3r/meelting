@@ -44,28 +44,8 @@
                 <div class="flex min-w-0 flex-col gap-4"
                      data-controller="pull-request-branches"
                      data-pull-request-branches-url-value="<%= branch_check_repository_pull_requests_path(@repository.user.username, @repository.slug) %>">
-                  <div class="grid min-w-0 items-end gap-3 rounded-3xl border border-line bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-                    <% %i[target_branch source_branch].each do |attribute| %>
-                      <% if attribute == :source_branch %>
-                        <span class="flex -rotate-90 flex-col items-center justify-center justify-self-center text-muted sm:h-16 sm:rotate-0">
-                          <%= render Atoms::Icon::Component.new(name: :arrow_left) %>
-                          <%= render Atoms::Icon::Component.new(name: :ellipsis, class: "size-4") %>
-                        </span>
-                      <% end %>
-                      <div class="flex min-w-0 flex-col gap-2">
-                        <%= form.label attribute, class: "pl-1 text-base leading-[normal] font-semibold text-muted" %>
-                        <div class="nb-field-shell">
-                          <span class="nb-field-shell-icon">
-                            <%= render Atoms::Icon::Component.new(name: attribute == :target_branch ? :git_compare : :git_branch, class: "size-[18px]", "stroke-width": 2) %>
-                          </span>
-                          <%= form.select attribute, @branches, { include_blank: true }, required: true, class: "nb-field-shell-input",
-                              data: { action: "change->pull-request-branches#check", pull_request_branches_target: attribute == :source_branch ? "source" : "destination" },
-                              aria: { describedby: "pull_request_branch_check" } %>
-                          <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "pointer-events-none size-4 shrink-0 text-muted") %>
-                        </div>
-                      </div>
-                    <% end %>
-                  </div>
+                  <%= render Molecules::BranchSelector::Component.new(form: form, branches: @branches,
+                    source: @pull_request.source_branch, target: @pull_request.target_branch, live_check: true) %>
                   <%= render "branch_check", pull_request: @pull_request, checked: @checked %>
                 </div>
               <% when :details %>

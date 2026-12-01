@@ -30,9 +30,47 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
 
       assert_select 'article[data-name="main"]', text: /Predeterminada/
       assert_select 'article[data-name="feat/menu"]', text: /Activa/
-      assert_select 'article[data-name="feat/menu"] a[href*="pull_requests/new"]', text: /Comparar con main/
-      assert_select 'article[data-name="main"] a[href*="pull_requests/new"]', count: 0
+      assert_select 'article[data-name="feat/menu"] a[href*="branches/compare?"]', text: /Comparar con main/
+      assert_select 'article[data-name="main"] a[href*="branches/compare?"]', count: 0
     end
+  end
+
+  test "compares public branches at a shareable URL without creating a pull request" do
+    with_git_root do
+      repository = repositories(:public_notes)
+      create_bare_repository(repository, files: { "README.md" => "# Notes\n" })
+      repository.git.create_ref("refs/heads/feat/menu+docs", repository.head_sha)
+      push_commit(repository, branch: "feat/menu+docs", files: { "menu.txt" => "Menu\n" }, message: "Add menu")
+      path = compare_repository_branches_path("alan", "notes")
+      comparison_path = "#{path}?feat%2Fmenu%2Bdocs...main"
+
+      assert_no_difference "PullRequest.count" do
+        get path, params: { source_branch: "feat/menu+docs", target_branch: "main" }
+        assert_redirected_to comparison_path
+        follow_redirect!
+      end
+
+      assert_response :success
+      assert_select 'form[method="get"] select[name="source_branch"] option[selected]', "feat/menu+docs"
+      assert_select 'form[method="get"] select[name="target_branch"] option[selected]', "main"
+      assert_select "#changes summary", "menu.txt"
+      assert_select "#changes [data-diff-line=addition] code", "+Menu"
+      assert_select 'form[method="post"][action*="pull_requests"]', count: 0
+
+      get "#{path}?main...feat/menu+docs"
+      assert_response :success
+      assert_select "#changes p", "The source branch has no file changes to show."
+
+      get "#{path}?missing...main"
+      assert_response :success
+      assert_select '[role="status"]', "Select two branches that exist in this repository."
+    end
+  end
+
+  test "branch comparison respects private repository visibility" do
+    get "#{compare_repository_branches_path("ada", "meelting")}?feature...main"
+
+    assert_response :not_found
   end
 
   test "shows all pull requests created from a branch with their status" do
@@ -85,6 +123,24 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#branch_menu summary", %r{feat/menu\.v2}
+    end
+  end
+
+  test "keeps the code accessible for a branch named compare" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
+      sign_in_as users(:one)
+
+      post repository_branches_path("ada", "meelting"), params: { branch: { name: "compare", from: "main" } }
+
+      assert_redirected_to repository_path("ada", "meelting", ref: "compare")
+      follow_redirect!
+      assert_response :success
+      assert_select "#branch_menu summary", /compare/
+
+      get compare_repository_branches_path("ada", "meelting")
+      assert_response :success
+      assert_select "h1", "Comparar ramas"
     end
   end
 

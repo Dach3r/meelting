@@ -1,6 +1,4 @@
 class PullRequest < ApplicationRecord
-  Comparison = Data.define(:base, :target, :source)
-
   belongs_to :user
   belongs_to :repository
 
@@ -15,13 +13,12 @@ class PullRequest < ApplicationRecord
 
   def comparison(merge_commit: nil)
     git = repository.git
-    target, source = if merge_commit
-      git.commit_parents(merge_commit)
+    if merge_commit
+      target, source = git.commit_parents(merge_commit)
+      git.compare_commits(target: target, source: source)
     else
-      [git.branch_commit(target_branch), git.branch_commit(source_branch)]
+      git.compare_branches(target: target_branch, source: source_branch)
     end
-    base = git.merge_base(target, source) if target && source
-    Comparison.new(base, target, source) if base
   end
 
   def status(merged_ids)

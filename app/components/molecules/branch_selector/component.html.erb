@@ -1,0 +1,21 @@
+<div class="grid min-w-0 items-end gap-3 rounded-3xl border border-line bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+  <% %i[target_branch source_branch].each do |attribute| %>
+    <% if attribute == :source_branch %>
+      <span class="flex -rotate-90 flex-col items-center justify-center justify-self-center text-muted sm:h-16 sm:rotate-0">
+        <%= render Atoms::Icon::Component.new(name: :arrow_left) %>
+        <%= render Atoms::Icon::Component.new(name: :ellipsis, class: "size-4") %>
+      </span>
+    <% end %>
+    <div class="flex min-w-0 flex-col gap-2">
+      <%= @form.label attribute, t("activerecord.attributes.pull_request.#{attribute}"), class: "pl-1 text-base leading-[normal] font-semibold text-muted" %>
+      <div class="nb-field-shell">
+        <span class="nb-field-shell-icon">
+          <%= render Atoms::Icon::Component.new(name: attribute == :target_branch ? :git_compare : :git_branch, class: "size-[18px]", "stroke-width": 2) %>
+        </span>
+        <%= @form.select attribute, @branches, { include_blank: true, selected: @selection.fetch(attribute) },
+          required: true, class: "nb-field-shell-input", **check_attributes(attribute) %>
+        <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "pointer-events-none size-4 shrink-0 text-muted") %>
+      </div>
+    </div>
+  <% end %>
+</div>
