@@ -171,7 +171,22 @@ es:
       create:
         option_html: "Crear %{name}"
     branches:
+      statuses:
+        default: "Predeterminada"
+        active: "Activa"
+        merged: "Fusionada"
+        stale: "Inactiva"
+      detail:
+        view_code: "Ver código"
+        compare: "Comparar con %{branch}"
+        ahead: "Por delante"
+        behind: "Por detrás"
+        author: "Autor"
+        updated: "Actualizada"
+        only_here: "Solo en esta rama"
+        last_commit: "Último commit"
       index:
+        filter: "Filtrar ramas"
         empty: "Este repositorio aún no tiene ramas."
       create:
         invalid: "«%{name}» no es un nombre de rama válido."

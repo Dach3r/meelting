@@ -171,7 +171,22 @@ en:
       create:
         option_html: "Create %{name}"
     branches:
+      statuses:
+        default: "Default"
+        active: "Active"
+        merged: "Merged"
+        stale: "Inactive"
+      detail:
+        view_code: "View code"
+        compare: "Compare with %{branch}"
+        ahead: "Ahead"
+        behind: "Behind"
+        author: "Author"
+        updated: "Updated"
+        only_here: "Only on this branch"
+        last_commit: "Latest commit"
       index:
+        filter: "Filter branches"
         empty: "This repository has no branches yet."
       create:
         invalid: "“%{name}” is not a valid branch name."

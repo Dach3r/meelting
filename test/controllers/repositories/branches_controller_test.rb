@@ -13,7 +13,25 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
       get "/alan/repositories/notes/branches/"
 
       assert_response :success
-      assert_select 'a[href="/alan/repositories/notes/branches/main"]', text: "main"
+      assert_select 'button[data-name="main"]', text: /main/
+      assert_select 'article[data-name="main"] h2', text: "main"
+      assert_select 'article[data-name="main"] a[href="/alan/repositories/notes/branches/main"]', text: /View code/
+    end
+  end
+
+  test "the owner sees each branch with its status and a compare link" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
+      sign_in_as users(:one)
+      post repository_branches_path("ada", "meelting"), params: { branch: { name: "feat/menu", from: "main" } }
+
+      get repository_branches_path("ada", "meelting")
+
+      assert_select 'article[data-name="main"]', text: /Predeterminada/
+      assert_select 'article[data-name="feat/menu"]', text: /Activa/
+      assert_select 'article[data-name="feat/menu"] a[href*="pull_requests/new"]', text: /Comparar con main/
+      assert_select 'article[data-name="main"] a[href*="pull_requests/new"]', count: 0
     end
   end
 

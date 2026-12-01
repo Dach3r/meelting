@@ -3,19 +3,45 @@
 <%= render "repositories/tabs", current: :code %>
 
 <section class="flex w-full flex-col gap-5 py-6">
-  <h1 class="text-2xl font-semibold"><%= t("repositories.branch_menu.title") %></h1>
   <% if @branches.empty? %>
+    <h1 class="text-2xl font-semibold"><%= t("repositories.branch_menu.title") %></h1>
     <p class="text-sm text-muted"><%= t("repositories.branches.index.empty") %></p>
   <% else %>
-    <ul class="overflow-hidden rounded-[14px] border border-line">
-      <% @branches.each do |branch| %>
-        <li class="border-t border-line-soft first:border-t-0">
-          <%= link_to repository_branch_path(@repository.user.username, @repository.slug, branch.name), class: "flex items-center gap-2.5 px-5 py-3 text-sm font-medium hover:bg-raised" do %>
-            <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-4 flex-none text-muted", "stroke-width": 2) %>
-            <span class="min-w-0 break-all"><%= branch.name %></span>
+    <div data-controller="branch-list" class="flex flex-col gap-5">
+      <div class="flex flex-wrap items-center gap-3.5">
+        <h1 class="text-2xl font-semibold"><%= t("repositories.branch_menu.title") %></h1>
+        <span class="text-sm font-medium text-faint tabular-nums"><%= @branches.size %></span>
+        <label class="ml-auto flex h-9 w-full items-center gap-2 rounded-full border border-line bg-field pr-3.5 pl-3 text-muted focus-within:border-ring sm:w-64">
+          <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
+          <input type="text" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" spellcheck="false"
+                 aria-label="<%= t("repositories.branches.index.filter") %>" placeholder="<%= t("repositories.branches.index.filter") %>"
+                 data-branch-list-target="input" data-action="input->branch-list#filter">
+        </label>
+      </div>
+
+      <div class="grid items-start gap-5 lg:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
+        <div class="flex flex-col gap-1" role="listbox" aria-label="<%= t("repositories.branch_menu.title") %>">
+          <% @branches.each do |branch| %>
+            <% status = repository_branch_status(branch, @branch_pull_requests[branch.name]) %>
+            <button type="button" role="option" class="flex w-full cursor-pointer flex-col gap-0.5 rounded-xl border border-transparent px-3 py-2.5 text-left hover:bg-raised aria-selected:border-line aria-selected:bg-chip"
+                    data-branch-list-target="item" data-name="<%= branch.name %>" data-action="branch-list#choose">
+              <span class="flex items-center justify-between gap-2">
+                <span class="flex min-w-0 items-center gap-2 text-sm font-medium">
+                  <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-4 flex-none text-muted", "stroke-width": 2) %>
+                  <span class="min-w-0 break-all"><%= branch.name %></span>
+                </span>
+                <%= render "repositories/branches/status_dot", status: status %>
+              </span>
+              <span class="pl-6 text-xs text-faint"><%= repository_short_age(branch.commit.authored_at) %> · <%= @authors[branch.commit.author_email] %></span>
+            </button>
           <% end %>
-        </li>
-      <% end %>
-    </ul>
+          <p hidden class="px-3 py-2.5 text-sm text-muted" data-branch-list-target="empty"><%= t("repositories.branch_menu.empty.branch") %></p>
+        </div>
+
+        <% @branches.each do |branch| %>
+          <%= render "repositories/branches/detail", branch: branch, entry: @branch_pull_requests[branch.name] %>
+        <% end %>
+      </div>
+    </div>
   <% end %>
 </section>

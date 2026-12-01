@@ -6,7 +6,8 @@ module Repositories
 
     def index
       @repository = find_repository
-      @branches = @repository.initialized? ? @repository.git.refs.reject(&:tag?) : []
+      @branches = @repository.initialized? ? Repositories::ListRefs.call(@repository).reject(&:tag?) : []
+      load_branch_details
     end
 
     def create
@@ -25,6 +26,24 @@ module Repositories
     end
 
     private
+
+    def load_branch_details
+      @authors = {}
+      @branch_pull_requests = {}
+      return if @branches.empty?
+
+      @authors = Repositories::ResolveAuthors.call(@branches.flat_map { |branch_| [branch_.commit, *branch_.exclusive] })
+      @branch_pull_requests = latest_pull_requests_by_branch
+    end
+
+    def latest_pull_requests_by_branch
+      merged_ids = @repository.git.merged_pull_request_ids
+      pull_requests = @repository.pull_requests.order(:created_at, :id).to_a
+      numbers = pull_requests.each.with_index(1).to_h { |pull_request_, number_| [pull_request_.id, number_] }
+      pull_requests.reverse.uniq(&:source_branch).to_h do |pull_request_|
+        [pull_request_.source_branch, { pull_request: pull_request_, number: numbers.fetch(pull_request_.id), status: pull_request_.status(merged_ids) }]
+      end
+    end
 
     def find_owned_repository
       raise ActiveRecord::RecordNotFound unless params[:username] == Current.user.username

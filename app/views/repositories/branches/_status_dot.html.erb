@@ -1,0 +1,2 @@
+<% tones = { default: "bg-lime", active: "bg-info", merged: "bg-forest-soft", stale: "bg-warn" } %>
+<i class="size-2 flex-none rounded-full <%= tones.fetch(status) %>" title="<%= t("repositories.branches.statuses.#{status}") %>"></i>

@@ -1,0 +1,62 @@
+<% status = repository_branch_status(branch, entry) %>
+<% tones = { default: "bg-lime text-on-lime", active: "bg-info-soft text-info", merged: "bg-chip text-muted", stale: "bg-warn/15 text-warn" } %>
+<% username = @repository.user.username %>
+<% commits = branch.exclusive.presence || [branch.commit] %>
+<article hidden class="flex min-w-0 flex-col gap-5 rounded-[18px] border border-line p-6" data-branch-list-target="panel" data-name="<%= branch.name %>">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex min-w-0 flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold <%= tones.fetch(status) %>"><%= t("repositories.branches.statuses.#{status}") %></span>
+        <% if entry %>
+          <%= link_to repository_pull_request_path(username, @repository.slug, entry[:pull_request]), class: "inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink" do %>
+            <%= render Atoms::Icon::Component.new(name: :git_pull_request, class: "size-3.5", "stroke-width": 2) %>
+            <span class="tabular-nums">#<%= entry[:number] %></span>
+          <% end %>
+        <% end %>
+      </div>
+      <h2 class="text-[22px] font-semibold break-all"><%= branch.name %></h2>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to repository_branch_path(username, @repository.slug, branch.name), class: "#{repository_header_action_class} border-transparent bg-lime text-on-lime" do %>
+        <%= render Atoms::Icon::Component.new(name: :code, class: "size-4", "stroke-width": 2) %>
+        <%= t("repositories.branches.detail.view_code") %>
+      <% end %>
+      <% if repository_owner? && branch.compared? %>
+        <%= link_to new_repository_pull_request_path(username, @repository.slug, diff: "#{branch.name}...#{@repository.default_branch}"), class: repository_header_action_class do %>
+          <%= render Atoms::Icon::Component.new(name: :git_compare, class: "size-4", "stroke-width": 2) %>
+          <%= t("repositories.branches.detail.compare", branch: @repository.default_branch) %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <dl class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
+    <% facts = [
+         [t("repositories.branches.detail.ahead"), branch.compared? ? "↑ #{branch.ahead}" : "—"],
+         [t("repositories.branches.detail.behind"), branch.compared? ? "↓ #{branch.behind}" : "—"],
+         [t("repositories.branches.detail.author"), @authors[branch.commit.author_email]],
+         [t("repositories.branches.detail.updated"), repository_short_age(branch.commit.authored_at)]
+       ] %>
+    <% facts.each do |label, value| %>
+      <div class="rounded-xl bg-field px-3.5 py-3">
+        <dt class="mb-1 text-[11.5px] font-semibold tracking-wider text-faint uppercase"><%= label %></dt>
+        <dd class="font-semibold tabular-nums"><%= value %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <div class="flex flex-col gap-2">
+    <h3 class="text-xs font-semibold tracking-wider text-muted uppercase">
+      <%= t(branch.exclusive.any? ? "repositories.branches.detail.only_here" : "repositories.branches.detail.last_commit", branch: @repository.default_branch) %>
+    </h3>
+    <ul class="overflow-hidden rounded-xl border border-line">
+      <% commits.each do |commit| %>
+        <li class="flex items-center gap-3 border-t border-line-soft px-3.5 py-2.5 first:border-t-0">
+          <%= render Atoms::Icon::Component.new(name: :git_commit_horizontal, class: "size-4 flex-none text-faint", "stroke-width": 2) %>
+          <span class="min-w-0 flex-1 truncate text-sm" title="<%= commit.subject %>"><%= commit.subject %></span>
+          <span class="font-mono text-xs text-faint"><%= commit.short_sha %></span>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</article>

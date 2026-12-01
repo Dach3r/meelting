@@ -21,6 +21,20 @@ module RepositoriesHelper
     t("repositories.branch_menu.updated", time: duration)
   end
 
+  BRANCH_STALE_AFTER = 30.days
+
+  def repository_branch_status(ref, pull_request_entry)
+    if ref.default
+      :default
+    elsif pull_request_entry&.fetch(:status) == :merged
+      :merged
+    elsif ref.commit.authored_at < BRANCH_STALE_AFTER.ago
+      :stale
+    else
+      :active
+    end
+  end
+
   def repository_header_action_class
     "inline-flex h-[38px] items-center gap-2 rounded-full border border-line bg-field px-4 text-sm font-semibold whitespace-nowrap hover:bg-chip"
   end
