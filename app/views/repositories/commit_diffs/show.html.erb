@@ -21,9 +21,9 @@
       <h1 class="text-xl font-bold"><%= t(".title") %></h1>
       <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 font-mono text-xs") do %><%= @commit.short_sha %><% end %>
       <%= render "repositories/merge_badge" if @commit.merge? %>
-      <%= render Atoms::CopyButton::Component.new(text: @commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied"), id: "copy_sha") %>
     <% end %>
     <% actions = capture do %>
+      <%= render Atoms::CopyButton::Component.new(text: @commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied"), id: "copy_sha") %>
       <% if @merged_pull_request %>
         <%= render "repositories/pull_requests/revert_action", repository: @repository, pull_request: @merged_pull_request, revert_commit: @revert_commit, from: "commit" %>
       <% elsif @revert_commit || @revert_branch %>
