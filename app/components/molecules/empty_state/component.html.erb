@@ -9,9 +9,11 @@
         <p id="<%= @id %>_description" class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted"><%= @body %></p>
       </div>
     </div>
-    <%= render Atoms::LinkButton::Component.new(href: @href, variant: :accent, size: :md, class: "w-full sm:w-auto") do %>
-      <%= render Atoms::Icon::Component.new(name: @action_icon, class: "size-[18px] shrink-0") %>
-      <%= @action %>
+    <% if @action.present? %>
+      <%= render Atoms::LinkButton::Component.new(href: @href, variant: :accent, size: :md, class: "w-full sm:w-auto") do %>
+        <%= render Atoms::Icon::Component.new(name: @action_icon, class: "size-[18px] shrink-0") if @action_icon %>
+        <%= @action %>
+      <% end %>
     <% end %>
   </div>
 </section>

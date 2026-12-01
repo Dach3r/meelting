@@ -1,7 +1,7 @@
 module Molecules
   module EmptyState
     class Component < ViewComponent::Base
-      def initialize(id:, icon:, title:, body:, action:, action_icon:, href:)
+      def initialize(id:, icon:, title:, body:, action: nil, action_icon: nil, href: nil)
         @id = id
         @icon = icon
         @title = title
