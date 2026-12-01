@@ -26,7 +26,8 @@
 
         <div class="min-h-0 overflow-y-auto border-t border-line max-[859px]:max-h-[38dvh]" role="listbox" aria-label="<%= t("repositories.branch_menu.title") %>">
           <% @branches.each_with_index do |branch, index| %>
-            <% status = repository_branch_status(branch, @branch_pull_requests[branch.name]) %>
+            <% pull_requests = @branch_pull_requests.fetch(branch.name, []) %>
+            <% status = repository_branch_status(branch, pull_requests.first) %>
             <button type="button" role="option" aria-selected="<%= index.zero? %>"
                     class="flex w-full cursor-pointer items-start gap-3.5 border-b border-line px-5 py-4 text-left hover:bg-ink/[0.04] aria-selected:bg-lime/20 dark:aria-selected:bg-lime/12"
                     data-branch-list-target="item" data-name="<%= branch.name %>" data-action="branch-list#choose">
@@ -35,6 +36,12 @@
                 <span class="block truncate text-[17px] font-bold leading-[1.35]" title="<%= branch.name %>"><%= branch.name %></span>
                 <span class="mt-2 block text-sm text-muted"><%= repository_short_age(branch.commit.authored_at) %> · <%= @authors[branch.commit.author_email] %></span>
               </span>
+              <% if pull_requests.any? %>
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-field px-2 py-0.5 text-xs font-semibold text-muted">
+                  <%= render Atoms::Icon::Component.new(name: :git_pull_request, class: "size-3.5") %>
+                  <%= t("repositories.branches.index.pull_request_count", count: pull_requests.size) %>
+                </span>
+              <% end %>
               <span class="mt-2 shrink-0"><%= render "repositories/branches/status_dot", status: status %></span>
             </button>
           <% end %>
@@ -44,7 +51,7 @@
 
       <div class="min-h-0 min-w-0 overflow-y-auto bg-surface">
         <% @branches.each_with_index do |branch, index| %>
-          <%= render "repositories/branches/detail", branch: branch, entry: @branch_pull_requests[branch.name], selected: index.zero? %>
+          <%= render "repositories/branches/detail", branch: branch, pull_requests: @branch_pull_requests.fetch(branch.name, []), selected: index.zero? %>
         <% end %>
       </div>
     </div>

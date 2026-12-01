@@ -177,6 +177,7 @@ en:
         merged: "Merged"
         stale: "Inactive"
       detail:
+        pull_requests: "Pull requests"
         view_code: "View code"
         compare: "Compare with %{branch}"
         ahead: "Ahead"
@@ -186,6 +187,9 @@ en:
         only_here: "Only on this branch"
         last_commit: "Latest commit"
       index:
+        pull_request_count:
+          one: "%{count} PR"
+          other: "%{count} PRs"
         filter: "Filter branches"
         empty: "This repository has no branches yet."
       create:

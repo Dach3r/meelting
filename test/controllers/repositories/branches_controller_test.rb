@@ -35,6 +35,29 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows all pull requests created from a branch with their status" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
+      sign_in_as users(:one)
+      repository.git.create_ref("refs/heads/feat/menu", repository.head_sha)
+      push_commit(repository, branch: "feat/menu", files: { "menu.txt" => "Menu\n" }, message: "Add menu")
+      attributes = { user: users(:one), source_branch: "feat/menu", target_branch: "main" }
+      closed = repository.pull_requests.create!(**attributes, title: "Old menu", closed_at: Time.current)
+      open = repository.pull_requests.create!(**attributes, title: "New menu")
+
+      get repository_branches_path("ada", "meelting")
+
+      assert_response :success
+      assert_select 'button[data-name="feat/menu"]', text: /2 PRs/
+      assert_select 'button[data-name="main"]', text: /PR/, count: 0
+      assert_select 'article[data-name="feat/menu"]' do
+        assert_select "a[href=?]", repository_pull_request_path("ada", "meelting", closed), text: /#1.*Old menu.*Cerrado/m
+        assert_select "a[href=?]", repository_pull_request_path("ada", "meelting", open), text: /#2.*New menu.*Abierto/m
+      end
+    end
+  end
+
   test "the branch list respects private repository visibility" do
     get repository_branches_path("ada", "meelting")
 

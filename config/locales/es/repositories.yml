@@ -177,6 +177,7 @@ es:
         merged: "Fusionada"
         stale: "Inactiva"
       detail:
+        pull_requests: "Solicitudes de cambios"
         view_code: "Ver código"
         compare: "Comparar con %{branch}"
         ahead: "Por delante"
@@ -186,6 +187,9 @@ es:
         only_here: "Solo en esta rama"
         last_commit: "Último commit"
       index:
+        pull_request_count:
+          one: "%{count} PR"
+          other: "%{count} PRs"
         filter: "Filtrar ramas"
         empty: "Este repositorio aún no tiene ramas."
       create:

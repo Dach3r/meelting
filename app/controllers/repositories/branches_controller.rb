@@ -33,16 +33,14 @@ module Repositories
       return if @branches.empty?
 
       @authors = Repositories::ResolveAuthors.call(@branches.flat_map { |branch_| [branch_.commit, *branch_.exclusive] })
-      @branch_pull_requests = latest_pull_requests_by_branch
+      @branch_pull_requests = pull_requests_by_branch
     end
 
-    def latest_pull_requests_by_branch
+    def pull_requests_by_branch
       merged_ids = @repository.git.merged_pull_request_ids
-      pull_requests = @repository.pull_requests.order(:created_at, :id).to_a
-      numbers = pull_requests.each.with_index(1).to_h { |pull_request_, number_| [pull_request_.id, number_] }
-      pull_requests.reverse.uniq(&:source_branch).to_h do |pull_request_|
-        [pull_request_.source_branch, { pull_request: pull_request_, number: numbers.fetch(pull_request_.id), status: pull_request_.status(merged_ids) }]
-      end
+      @repository.pull_requests.order(:created_at, :id).each.with_index(1).map do |pull_request, number|
+        { pull_request: pull_request, number: number, status: pull_request.status(merged_ids) }
+      end.reverse.group_by { |entry| entry.fetch(:pull_request).source_branch }
     end
 
     def find_owned_repository
