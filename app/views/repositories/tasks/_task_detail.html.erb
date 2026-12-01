@@ -11,7 +11,7 @@
         id: dom_id(task, :cancel), title: t("tasks.cancel_task"), message: t("tasks.cancel_confirm"),
         trigger_label: t("tasks.cancel_task"), confirm_label: t("tasks.cancel_task"),
         url: cancel_repository_task_path(@repository.user.username, @repository.slug, task),
-        method: :patch, tone: :warning
+        method: :patch, destructive: true
       ) %>
     <% end %>
   </div>

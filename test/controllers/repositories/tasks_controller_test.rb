@@ -85,7 +85,14 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     cancel_path = cancel_repository_task_path("ada", "meelting", task)
 
     get repository_task_path("ada", "meelting", task)
-    assert_select "form[action=?]", cancel_path
+    dialog_id = ActionView::RecordIdentifier.dom_id(task, :cancel)
+    assert_select "button[type=button].text-danger[aria-controls=?][data-action='confirmation-dialog#open']", dialog_id
+    assert_select "dialog[id=?]", dialog_id do
+      assert_select "form[action=?]", cancel_path do
+        assert_select "input[name=_method][value=patch]"
+        assert_select "button[type=submit].text-danger"
+      end
+    end
 
     patch cancel_path, params: { task: { title: "Unexpected change" } }
     assert_response :see_other
