@@ -10,9 +10,15 @@
     method: :post, tone: :warning, trigger_icon: :undo_2, trigger_class: repository_header_action_class
   ) do |dialog| %>
     <% dialog.with_fields do %>
-      <%= label_tag :branch, t("activerecord.attributes.pull_request.target_branch"), class: "text-sm font-semibold" %>
-      <%= select_tag :branch, options_for_select(@revert_branches, @revert_branch),
-        class: "mt-1 w-full rounded-lg border border-line bg-field px-3 py-2 text-ink" %>
+      <%= fields do |form| %>
+        <%= render Molecules::FormField::Component.new(form: form, attribute: :branch,
+          label: t("activerecord.attributes.pull_request.target_branch"), icon: :git_branch) do |field| %>
+          <% field.with_control do %>
+            <%= form.select :branch, @revert_branches, { selected: @revert_branch },
+              { id: "branch", class: "nb-field-shell-input appearance-auto" } %>
+          <% end %>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>
