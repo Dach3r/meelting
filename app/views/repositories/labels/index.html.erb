@@ -28,8 +28,7 @@
                 id: dom_id(label, :delete), title: t("labels.delete"),
                 message: t("labels.delete_confirm", name: label_name),
                 trigger_label: t("labels.delete"), confirm_label: t("labels.delete"), trigger_icon: :trash_2,
-                url: repository_label_path(@repository.user.username, @repository.slug, label), method: :delete, destructive: true, icon: :trash_2,
-                trigger_class: "nb-btn h-10 bg-surface px-3.5 text-sm text-danger hover:bg-danger-soft") %>
+                url: repository_label_path(@repository.user.username, @repository.slug, label), method: :delete, destructive: true, icon: :trash_2) %>
             </div>
           </li>
         <% end %>
