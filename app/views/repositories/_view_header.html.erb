@@ -1,4 +1,4 @@
-<%= tag.header id: id, class: "flex flex-col gap-2" do %>
+<%= tag.header id: id, class: class_names("flex flex-col gap-2", local_assigns[:class]), data: local_assigns[:data] do %>
   <div class="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
     <div class="flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-x-3 gap-y-2">
       <%= context %>

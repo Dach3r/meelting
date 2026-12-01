@@ -28,7 +28,7 @@
       <p class="break-words text-sm text-muted"><%= repository.description %></p>
     <% end %>
   <% end %>
-  <%= render "repositories/view_header", id: "code_header", context: context, actions: actions, detail: detail %>
+  <%= render "repositories/view_header", id: "code_header", context: context, actions: actions, detail: detail, class: "lg:sticky lg:top-0 lg:z-20 lg:-m-3 lg:border-b lg:border-line lg:bg-surface lg:p-3", data: { repository_header_target: "header" } %>
 
   <%= render Organisms::FileTable::Component.new(repository: repository, tree: tree) %>
 
