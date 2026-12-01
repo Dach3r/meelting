@@ -47,6 +47,7 @@ Rails.application.routes.draw do
     scope "repositories/:repository_slug/commits/:commit_id", as: :repository_commit, constraints: { commit_id: /[0-9a-f]{40}|[0-9a-f]{64}/ }, format: false do
       get "/", to: "repositories/sections#show", defaults: { section: "code" }, as: :snapshot
       get "diff", to: "repositories/commit_diffs#show", as: :diff
+      post "revert", to: "repositories/commit_reverts#create", as: :revert
       get "tree/*path", to: "repositories/trees#show", as: :tree
       get "blob/*path", to: "repositories/blobs#show", as: :blob
       get "raw/*path", to: "repositories/raws#show", as: :raw

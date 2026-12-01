@@ -3,6 +3,47 @@ require "test_helper"
 class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:one) }
 
+  test "reverts an external merge from its diff on the selected branch" do
+    with_git_root do
+      repository = repositories(:meelting)
+      repository.update!(visibility: :public)
+      create_bare_repository(repository, files: { "README.md" => "Old docs\n" })
+      git = repository.git
+      initial = repository.head_sha
+      git.create_ref("refs/heads/feature", initial)
+      push_commit(repository, branch: "feature", files: { "README.md" => "New docs\n" }, message: "Update docs")
+      source = git.branch_commit("feature")
+      identity = Repository::Git::Identity.new(name: "Test", email: "test@example.com")
+      merge = git.commit_tree(git.commit_tree_sha(source), message: "Merge feature", author: identity,
+        committer: identity, parents: [initial, source])
+      git.create_ref("refs/heads/release", merge)
+
+      path = repository_commit_revert_path("ada", "meelting", merge)
+      diff = repository_commit_diff_path("ada", "meelting", merge)
+      get diff
+      assert_select "dialog form[action=?] select[name=branch] option", path, count: 1
+      assert_select "option[value=release][selected]", text: "release"
+
+      sign_in_as users(:two)
+      post path, params: { branch: "release" }
+      assert_response :not_found
+      assert_equal merge, git.branch_commit("release")
+      sign_in_as users(:one)
+      post path, params: { branch: repository.default_branch }
+      assert_equal I18n.t("pull_requests.revert_results.unavailable", locale: :es), flash[:alert]
+      assert_equal initial, repository.head_sha
+
+      post path, params: { branch: "release" }
+      assert_redirected_to diff
+      assert_equal I18n.t("pull_requests.revert_results.reverted", locale: :es), flash[:notice]
+      revert = git.branch_commit("release")
+      assert_equal [merge], git.commit_parents(revert)
+      assert_equal "Old docs\n", git.blob_at(revert, "README.md")
+      follow_redirect!
+      assert_select "a", text: "Ver revert #{revert.first(7)}"
+    end
+  end
+
   test "links to the diff and shows the changes made by the selected commit" do
     with_git_root do
       repository = repositories(:meelting)

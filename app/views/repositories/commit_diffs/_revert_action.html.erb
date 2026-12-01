@@ -1,0 +1,18 @@
+<% if @revert_commit %>
+  <%= link_to t("pull_requests.view_revert", sha: @revert_commit.first(7)),
+    repository_changes_path(@repository, @revert_commit), class: repository_header_action_class %>
+<% else %>
+  <%= render Molecules::ConfirmationDialog::Component.new(
+    id: "revert_merge", title: t("pull_requests.revert"),
+    message: t("repositories.commit_diffs.show.revert_confirm"),
+    trigger_label: t("pull_requests.revert"), confirm_label: t("pull_requests.revert"),
+    url: repository_commit_revert_path(@repository.user.username, @repository.slug, @sha),
+    method: :post, tone: :warning, trigger_icon: :undo_2, trigger_class: repository_header_action_class
+  ) do |dialog| %>
+    <% dialog.with_fields do %>
+      <%= label_tag :branch, t("activerecord.attributes.pull_request.target_branch"), class: "text-sm font-semibold" %>
+      <%= select_tag :branch, options_for_select(@revert_branches, @revert_branch),
+        class: "mt-1 w-full rounded-lg border border-line bg-field px-3 py-2 text-ink" %>
+    <% end %>
+  <% end %>
+<% end %>

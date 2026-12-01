@@ -11,7 +11,7 @@ module Repositories
       @git = @repository.git
       @commit = @git.last_commit(@sha)
       @diff = @git.commit_diff(@sha)
-      load_pull_request_merge if @commit.merge?
+      load_merge_revert if @commit.merge?
       back_url = params[:back_url]
       @back_url = back_url if back_url.is_a?(String) && %r{\A/(?!/)[^\\\x00-\x20\x7f]*\z}.match?(back_url)
       load_file_action if params[:mode].present?
@@ -19,12 +19,18 @@ module Repositories
 
     private
 
-    def load_pull_request_merge
+    def load_merge_revert
       id = @git.pull_request_id_for_merge(@sha)
-      return unless id
+      if id
+        @merged_pull_request = @repository.pull_requests.find_by(id: id)
+        @revert_commit = @git.pull_request_revert_commit(id) if @merged_pull_request
+      else
+        @revert_commit = @git.revert_commit(@git.commit_revert_ref(@sha))
+        return if @revert_commit || !repository_owner?
 
-      @merged_pull_request = @repository.pull_requests.find_by(id: id)
-      @revert_commit = @git.pull_request_revert_commit(id) if @merged_pull_request
+        @revert_branches = @git.branches_containing(@sha)
+        @revert_branch = @repository.default_branch.presence_in(@revert_branches) || @revert_branches.first
+      end
     end
 
     def load_file_action

@@ -134,14 +134,30 @@ class Repository
     end
 
     def pull_request_revert_commit(id)
-      exact_ref("#{PULL_REQUEST_REVERT_REFS}#{id}")
+      revert_commit(pull_request_revert_ref(id))
     end
 
-    def publish_pull_request_revert(pull_request, target, commit)
-      target_ref = "#{REF_PREFIXES.fetch(:branch)}#{pull_request.target_branch}"
+    def pull_request_revert_ref(id)
+      "#{PULL_REQUEST_REVERT_REFS}#{id}"
+    end
+
+    def commit_revert_ref(sha)
+      "#{PULL_REQUEST_REVERT_REFS}commits/#{sha}"
+    end
+
+    def revert_commit(ref)
+      exact_ref(ref)
+    end
+
+    def branches_containing(commit)
+      git("for-each-ref", "--contains=#{commit}", "--format=%(refname:strip=2)", REF_PREFIXES.fetch(:branch)).lines.map(&:chomp)
+    end
+
+    def publish_revert(branch, target, commit, record_ref:)
+      target_ref = "#{REF_PREFIXES.fetch(:branch)}#{branch}"
       commands = [
         "update #{target_ref} #{commit} #{target}",
-        "create #{PULL_REQUEST_REVERT_REFS}#{pull_request.id} #{commit}"
+        "create #{record_ref} #{commit}"
       ]
       git("update-ref", "--stdin", stdin: commands.join("\n") + "\n")
     end

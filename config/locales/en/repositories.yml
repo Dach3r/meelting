@@ -116,6 +116,7 @@ en:
         tar_gz: "tar.gz"
     commit_diffs:
       show:
+        revert_confirm: "Choose a target branch. A new commit will undo this merge's changes on that branch."
         back: "Back"
         files:
           one: "1 changed file"

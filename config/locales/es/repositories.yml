@@ -116,6 +116,7 @@ es:
         tar_gz: "tar.gz"
     commit_diffs:
       show:
+        revert_confirm: "Elige la rama destino. Se creará un commit para deshacer los cambios de este merge en esa rama."
         back: "Volver"
         files:
           one: "1 archivo modificado"
