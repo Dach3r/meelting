@@ -1,9 +1,6 @@
 require "open3"
 
 class Repository
-  # Serves one Smart HTTP request by running `git http-backend` as a CGI process. The response
-  # body streams the process output and reaps the process once it has been read. The process
-  # gets only PATH from the app environment, so no host secrets reach git.
   class HttpBackend
     SERVICES = %w[git-upload-pack git-receive-pack].freeze
     CHUNK_SIZE = 64.kilobytes

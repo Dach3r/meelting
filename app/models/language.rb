@@ -3,7 +3,7 @@ class Language < ApplicationRecord
 
   def self.for_locale(locale)
     name = NAMES_BY_LOCALE[locale.to_s]
-    find_by(name: name, active: true) if name
+    find_by(name: name, active: true) if name.present?
   end
 
   def locale

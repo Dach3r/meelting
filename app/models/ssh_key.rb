@@ -10,8 +10,8 @@ class SshKey < ApplicationRecord
   normalizes :name, with: ->(name) { name.strip }
 
   validates :name, presence: true, length: { maximum: 100 }
-  validate :identify_public_key, if: -> { new_record? || will_save_change_to_public_key? }
   validates :fingerprint, uniqueness: true, allow_nil: true
+  validate :identify_public_key, if: -> { new_record? || will_save_change_to_public_key? }
 
   private
 

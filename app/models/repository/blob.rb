@@ -1,19 +1,18 @@
 require "csv"
 
 class Repository
-  # One file at a commit, classified by how the blob view should present it.
   class Blob
-    MAX_TEXT_BYTES = 1.megabyte
-    SNIFF_BYTES = 8.kilobytes
     TABLE_MAX_ROWS = 1_000
+    SNIFF_BYTES = 8.kilobytes
+    MAX_TEXT_BYTES = 1.megabyte
+    TABLE_SEPARATORS = { ".csv" => ",", ".tsv" => "\t" }.freeze
+    MARKDOWN_EXTENSIONS = %w[.md .markdown .mdown .mkd].freeze
     MEDIA_TYPES = {
       image: %w[image/png image/jpeg image/gif image/webp image/avif image/svg+xml image/bmp image/x-icon image/vnd.microsoft.icon],
       pdf: %w[application/pdf],
       video: %w[video/mp4 video/webm video/ogg video/quicktime],
       audio: %w[audio/mpeg audio/ogg audio/wav audio/x-wav audio/flac audio/x-flac audio/webm audio/mp4]
     }.freeze
-    TABLE_SEPARATORS = { ".csv" => ",", ".tsv" => "\t" }.freeze
-    MARKDOWN_EXTENSIONS = %w[.md .markdown .mdown .mkd].freeze
 
     Table = Data.define(:rows, :truncated)
 
@@ -100,7 +99,6 @@ class Repository
       :text
     end
 
-    # Same heuristic as git: a NUL byte near the start means binary.
     def binary?
       bytes.byteslice(0, SNIFF_BYTES).include?("\0")
     end

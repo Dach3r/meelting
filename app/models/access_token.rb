@@ -13,6 +13,7 @@ class AccessToken < ApplicationRecord
 
   validates :name, presence: true
   validates :token_digest, presence: true, uniqueness: true
+
   validate :scopes_are_known
 
   scope :active, -> { where(revoked_at: nil).where("expires_at IS NULL OR expires_at > ?", Time.current) }

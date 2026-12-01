@@ -1,8 +1,6 @@
 require "open3"
 
 class Repository
-  # Thin wrapper over the git CLI for one bare repository. Arguments are always passed
-  # as an array, never through a shell.
   class Git
     Error = Class.new(StandardError)
     Entry = Data.define(:mode, :type, :sha, :name)
@@ -20,13 +18,11 @@ class Repository
         sha.first(7)
       end
 
-      # [gitmoji, type, description] of a Conventional Commits subject.
       def subject_parts
         match = subject.match(CONVENTIONAL_SUBJECT)
         match ? [match[:gitmoji], match[:type], match[:description]] : [nil, nil, subject]
       end
     end
-    CONVENTIONAL_SUBJECT = /\A(?:(?<gitmoji>[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}\u{200D}]+|:[a-z0-9_+-]+:)\s+)?(?<type>[a-z]+(?:\([^)]*\))?!?:)\s+(?<description>.+)\z/
 
     Ref = Data.define(:name, :kind, :commit) do
       def tag?
@@ -34,6 +30,7 @@ class Repository
       end
     end
 
+    CONVENTIONAL_SUBJECT = /\A(?:(?<gitmoji>[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}\u{200D}]+|:[a-z0-9_+-]+:)\s+)?(?<type>[a-z]+(?:\([^)]*\))?!?:)\s+(?<description>.+)\z/
     COMMIT_FORMAT = %w[%H %an %ae %at %P %s].join("%x00")
     SNAPSHOT_PREFIX = "commit:".freeze
     SNAPSHOT_REF = /\Acommit:([0-9a-f]{40}|[0-9a-f]{64})\z/
@@ -239,7 +236,6 @@ class Repository
       git("ls-tree", "-r", "-z", "--name-only", commit).split("\0")
     end
 
-    # Branches and tags with the commit each points to; annotated tags are peeled.
     def refs
       fields = REF_FIELDS.map { |field_| "%(if)%(*objectname)%(then)%(*#{field_})%(else)%(#{field_})%(end)" }
       out = git("for-each-ref", "--format=#{["%(refname)", *fields].join("%00")}", *REF_PREFIXES.values)
@@ -273,7 +269,6 @@ class Repository
       end
     end
 
-    # [authored_at, author_name] for every commit reachable from commit since the given time.
     def authored_since(commit, time)
       out = git("log", "--since=#{time.iso8601}", "--format=%at%x00%an", commit)
       out.force_encoding(Encoding::UTF_8).scrub.split("\n").map do |line_|
@@ -301,7 +296,6 @@ class Repository
       out, status = capture("cat-file", "--batch-check", "--follow-symlinks", "-z", stdin: "#{commit}:#{file_path}\0")
       return unless status.success?
 
-      # Git reports dangling, circular and out-of-tree links without a blob ID.
       match = out.match(/\A([0-9a-f]{40}|[0-9a-f]{64}) blob (\d+)\n\z/)
       return unless match && match[2].to_i <= max_bytes
 
@@ -346,6 +340,7 @@ class Repository
         while (chunk = stdout_.read(ARCHIVE_CHUNK_SIZE))
           yield chunk
         end
+
         raise Error, "git archive failed" unless process_.value.success?
       end
     end

@@ -1,14 +1,16 @@
 class PullRequest < ApplicationRecord
   Comparison = Data.define(:base, :target, :source)
 
-  belongs_to :repository
   belongs_to :user
+  belongs_to :repository
+
   has_many :comments, -> { order(:created_at, :id) }, class_name: "PullRequestComment", dependent: :destroy
 
   normalizes :title, :description, with: ->(text_) { text_.strip }
 
   validates :title, presence: true, length: { maximum: 255 }, except_on: :branch_check
   validates :source_branch, :target_branch, presence: true
+
   validate :branches_can_be_compared, on: %i[create branch_check]
 
   def comparison(merge_commit: nil)
