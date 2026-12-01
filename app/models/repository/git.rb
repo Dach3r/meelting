@@ -7,7 +7,15 @@ class Repository
     Error = Class.new(StandardError)
     Entry = Data.define(:mode, :type, :sha, :name)
     Identity = Data.define(:name, :email)
-    Commit = Data.define(:sha, :author_name, :author_email, :authored_at, :subject) do
+    Commit = Data.define(:sha, :author_name, :author_email, :authored_at, :subject, :parents) do
+      def initialize(sha:, author_name:, author_email:, authored_at:, subject:, parents: [])
+        super
+      end
+
+      def merge?
+        parents.size > 1
+      end
+
       def short_sha
         sha.first(7)
       end
@@ -26,12 +34,13 @@ class Repository
       end
     end
 
-    COMMIT_FORMAT = %w[%H %an %ae %at %s].join("%x00")
+    COMMIT_FORMAT = %w[%H %an %ae %at %P %s].join("%x00")
     SNAPSHOT_PREFIX = "commit:".freeze
     SNAPSHOT_REF = /\Acommit:([0-9a-f]{40}|[0-9a-f]{64})\z/
     REF_PREFIXES = { branch: "refs/heads/", tag: "refs/tags/" }.freeze
-    REF_FIELDS = %w[objectname authorname authoremail authordate:unix subject].freeze
+    REF_FIELDS = %w[objectname authorname authoremail authordate:unix parent subject].freeze
     PULL_REQUEST_REFS = "refs/meelting/pull-requests/".freeze
+    PULL_REQUEST_REVERT_REFS = "#{PULL_REQUEST_REFS}reverts/".freeze
     DIFF_MAX_BYTES = 512.kilobytes
     ARCHIVE_FORMATS = %w[zip tar.gz].freeze
     ARCHIVE_CHUNK_SIZE = 64.kilobytes
@@ -112,11 +121,33 @@ class Repository
     end
 
     def merged_pull_request_ids
-      git("for-each-ref", "--format=%(refname:strip=3)", PULL_REQUEST_REFS).split.to_set
+      git("for-each-ref", "--format=%(refname:strip=3)", PULL_REQUEST_REFS).split.reject { |ref| ref.include?("/") }.to_set
     end
 
     def pull_request_merge_commit(id)
       exact_ref("#{PULL_REQUEST_REFS}#{id}")
+    end
+
+    def pull_request_id_for_merge(commit)
+      git("for-each-ref", "--points-at=#{commit}", "--format=%(refname:strip=3)", PULL_REQUEST_REFS)
+        .split.find { |ref| !ref.include?("/") }
+    end
+
+    def pull_request_revert_commit(id)
+      exact_ref("#{PULL_REQUEST_REVERT_REFS}#{id}")
+    end
+
+    def publish_pull_request_revert(pull_request, target, commit)
+      target_ref = "#{REF_PREFIXES.fetch(:branch)}#{pull_request.target_branch}"
+      commands = [
+        "update #{target_ref} #{commit} #{target}",
+        "create #{PULL_REQUEST_REVERT_REFS}#{pull_request.id} #{commit}"
+      ]
+      git("update-ref", "--stdin", stdin: commands.join("\n") + "\n")
+    end
+
+    def commit_tree_sha(commit)
+      git("rev-parse", "#{commit}^{tree}").strip
     end
 
     def merge_tree(target, source)
@@ -197,11 +228,11 @@ class Repository
       fields = REF_FIELDS.map { |field_| "%(if)%(*objectname)%(then)%(*#{field_})%(else)%(#{field_})%(end)" }
       out = git("for-each-ref", "--format=#{["%(refname)", *fields].join("%00")}", *REF_PREFIXES.values)
       out.force_encoding(Encoding::UTF_8).scrub.split("\n").filter_map do |line_|
-        refname, sha, name, email, time, subject = line_.split("\0", 6)
+        refname, sha, name, email, time, parents, subject = line_.split("\0", 7)
         next if time.blank?
 
         kind, prefix = REF_PREFIXES.find { |_, prefix_| refname.start_with?(prefix_) }
-        Ref.new(refname.delete_prefix(prefix), kind, Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s))
+        Ref.new(refname.delete_prefix(prefix), kind, Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s, parents.split))
       end
     end
 
@@ -221,8 +252,8 @@ class Repository
     def log(range, limit:, file_path: nil, skip: 0)
       out = git("log", "-n", limit.to_s, "--skip=#{skip}", "--format=#{COMMIT_FORMAT}", range, "--", *file_path.presence)
       out.force_encoding(Encoding::UTF_8).scrub.split("\n").map do |line_|
-        sha, name, email, time, subject = line_.split("\0", 5)
-        Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s)
+        sha, name, email, time, parents, subject = line_.split("\0", 6)
+        Commit.new(sha, name, email, Time.zone.at(time.to_i), subject.to_s, parents.split)
       end
     end
 

@@ -201,6 +201,68 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "only the owner can revert a merge and the revert preserves subsequent changes" do
+    with_branches do |repository|
+      repository.update!(visibility: :public)
+      pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
+      sign_in_as users(:one)
+      merge = merge_docs(repository, pull_request)
+      path = repository_pull_request_revert_path("ada", "meelting", pull_request)
+      commit_path = repository_commit_diff_path("ada", "meelting", merge)
+
+      get repository_commits_path("ada", "meelting")
+      assert_select "[data-commit] span", text: "Merge", count: 1
+      assert_select "[data-commit=?] span", merge, text: "Merge"
+      get repository_pull_request_path("ada", "meelting", pull_request)
+      assert_select "dialog form[action=?]", path
+
+      sign_in_as users(:two)
+      get commit_path
+      assert_select "button", text: "Revertir merge", count: 0
+      post path
+      assert_response :not_found
+      assert_equal merge, repository.head_sha
+
+      sign_in_as users(:one)
+      get commit_path
+      assert_select "dialog form[action=?]", "#{path}?from=commit"
+      push_commit(repository, files: { "later.txt" => "Later\n" }, message: "Advance main")
+      target = repository.head_sha
+      post path, params: { from: "commit" }
+      assert_redirected_to commit_path
+      assert_equal I18n.t("pull_requests.revert_results.reverted", locale: :es), flash[:notice]
+
+      revert = repository.head_sha
+      assert_equal [target], repository.git.commit_parents(revert)
+      assert_equal "Old docs\n", repository.git.blob_at(revert, "README.md")
+      assert_equal "Target-only change\n", repository.git.blob_at(revert, "notes.txt")
+      assert_equal "Later\n", repository.git.blob_at(revert, "later.txt")
+      assert_equal merge, repository.git.pull_request_merge_commit(pull_request.id)
+      assert_equal revert, repository.git.pull_request_revert_commit(pull_request.id)
+      follow_redirect!
+      assert_select "a", text: "Ver revert #{revert.first(7)}"
+
+      post path
+      assert_equal I18n.t("pull_requests.revert_results.already_reverted", locale: :es), flash[:alert]
+      assert_equal revert, repository.head_sha
+    end
+  end
+
+  test "a conflicting revert leaves the target branch and revert record intact" do
+    with_branches do |repository|
+      pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
+      sign_in_as users(:one)
+      merge_docs(repository, pull_request)
+      push_commit(repository, files: { "README.md" => "Later docs\n" }, message: "Change docs again")
+      target = repository.head_sha
+
+      post repository_pull_request_revert_path("ada", "meelting", pull_request)
+      assert_equal I18n.t("pull_requests.revert_results.conflict", locale: :es), flash[:alert]
+      assert_equal target, repository.head_sha
+      assert_nil repository.git.pull_request_revert_commit(pull_request.id)
+    end
+  end
+
   test "requires another review after a push and leaves conflicting branches intact" do
     with_branches do |repository|
       pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
@@ -278,6 +340,13 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def merge_docs(repository, pull_request)
+    post repository_pull_request_merge_path("ada", "meelting", pull_request),
+      params: { merge: { source: repository.commit_for("feature/docs"), target: repository.head_sha } }
+    assert_equal I18n.t("pull_requests.merge_results.merged", locale: :es), flash[:notice]
+    repository.head_sha
+  end
 
   def attributes
     { title: "Update docs", source_branch: "feature/docs", target_branch: "main" }

@@ -1,0 +1,12 @@
+<% if revert_commit %>
+  <%= link_to t("pull_requests.view_revert", sha: revert_commit.first(7)),
+    repository_changes_path(repository, revert_commit), class: repository_header_action_class %>
+<% elsif repository_owner? %>
+  <%= render Molecules::ConfirmationDialog::Component.new(
+    id: dom_id(pull_request, :revert), title: t("pull_requests.revert"),
+    message: t("pull_requests.revert_confirm", branch: pull_request.target_branch),
+    trigger_label: t("pull_requests.revert"), confirm_label: t("pull_requests.revert"),
+    url: repository_pull_request_revert_path(repository.user.username, repository.slug, pull_request, from: from),
+    method: :post, tone: :warning, trigger_icon: :undo_2, trigger_class: repository_header_action_class
+  ) %>
+<% end %>

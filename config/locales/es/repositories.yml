@@ -67,6 +67,7 @@ es:
         heading: "Historial"
         day: "Cambios confirmados el %{date}"
         copy_sha: "Copiar SHA"
+        merge: "Merge"
         copied: "Copiado"
         pagination: "Páginas del historial"
         newer: "Más recientes"

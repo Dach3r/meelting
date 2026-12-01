@@ -67,6 +67,7 @@ en:
         heading: "History"
         day: "Commits on %{date}"
         copy_sha: "Copy SHA"
+        merge: "Merge"
         copied: "Copied"
         pagination: "History pages"
         newer: "Newer"

@@ -25,6 +25,7 @@ module Repositories
     end
 
     def show
+      @revert_commit = @repository.git.pull_request_revert_commit(@pull_request.id) if @merge_commit
       @comments = @pull_request.comments.includes(:user).to_a
       @participants = ([@pull_request.user] + @comments.map(&:user)).uniq
       @comments_count = @comments.size

@@ -13,6 +13,16 @@ en:
             source_branch:
               invalid_comparison: must have commits to contribute to the target branch and share its history
   pull_requests:
+    revert: Revert merge
+    revert_confirm: "This creates a commit on %{branch} to undo the changes from this merge."
+    view_revert: "View revert %{sha}"
+    revert_results:
+      reverted: Merge reverted.
+      already_reverted: This merge has already been reverted.
+      unavailable: The merge must be in the target branch history.
+      conflict: The revert would cause conflicts. The target branch is unchanged.
+      no_changes: The revert produces no changes on the target branch.
+      failed: The revert could not be completed.
     title: Pull requests
     new: New pull request
     filters:

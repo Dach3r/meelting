@@ -11,12 +11,21 @@ module Repositories
       @git = @repository.git
       @commit = @git.last_commit(@sha)
       @diff = @git.commit_diff(@sha)
+      load_pull_request_merge if @commit.merge?
       back_url = params[:back_url]
       @back_url = back_url if back_url.is_a?(String) && %r{\A/(?!/)[^\\\x00-\x20\x7f]*\z}.match?(back_url)
       load_file_action if params[:mode].present?
     end
 
     private
+
+    def load_pull_request_merge
+      id = @git.pull_request_id_for_merge(@sha)
+      return unless id
+
+      @merged_pull_request = @repository.pull_requests.find_by(id: id)
+      @revert_commit = @git.pull_request_revert_commit(id) if @merged_pull_request
+    end
 
     def load_file_action
       index = params[:file].to_s

@@ -75,6 +75,7 @@ Rails.application.routes.draw do
         patch :close, on: :member
         resources :comments, only: :create, controller: "pull_request_comments"
         resource :merge, only: :create, controller: "pull_request_merges"
+        resource :revert, only: :create, controller: "pull_request_reverts"
       end
       get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /agents|actions|settings|runs|memory/ }
       resources :branches, only: %i[index create], module: :repositories

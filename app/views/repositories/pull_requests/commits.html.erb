@@ -18,9 +18,12 @@
             <% diff_path = repository_changes_path(@repository, commit.sha) %>
             <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-raised" data-commit="<%= commit.sha %>">
               <div class="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
-                <%= link_to diff_path, class: "min-w-0 font-semibold hover:underline" do %>
-                  <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "break-words") %>
-                <% end %>
+                <div class="flex min-w-0 items-center gap-2">
+                  <%= render "repositories/merge_badge" if commit.merge? %>
+                  <%= link_to diff_path, class: "min-w-0 font-semibold hover:underline" do %>
+                    <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "break-words") %>
+                  <% end %>
+                </div>
                 <div class="flex items-center gap-2 text-xs text-muted">
                   <%= render Atoms::Avatar::Component.new(name: author) %>
                   <span><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= repository_commit_age(commit.authored_at) %></time></span>

@@ -30,9 +30,12 @@
           <li class="flex items-center gap-3 border-t border-line-soft px-5 py-3 first:border-t-0 hover:bg-raised" data-commit="<%= commit.sha %>">
             <span class="grid size-6 flex-none place-items-center rounded-full bg-lime text-[11px] font-bold text-on-lime" aria-hidden="true"><%= author.first.upcase %></span>
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <%= link_to diff_path, class: "min-w-0 hover:underline" do %>
-                <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "truncate") %>
-              <% end %>
+              <div class="flex min-w-0 items-center gap-2">
+                <%= render "repositories/merge_badge" if commit.merge? %>
+                <%= link_to diff_path, class: "min-w-0 truncate hover:underline" do %>
+                  <%= render Molecules::CommitSubject::Component.new(commit: commit) %>
+                <% end %>
+              </div>
               <span class="text-[12.5px] text-muted"><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= repository_commit_age(commit.authored_at) %></time></span>
             </div>
             <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted hover:underline" %>

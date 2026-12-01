@@ -13,6 +13,16 @@ es:
             source_branch:
               invalid_comparison: debe aportar confirmaciones a la rama de destino y compartir su historial
   pull_requests:
+    revert: Revertir merge
+    revert_confirm: "Se creará un commit en la rama %{branch} para deshacer los cambios de este merge."
+    view_revert: "Ver revert %{sha}"
+    revert_results:
+      reverted: Merge revertido.
+      already_reverted: Este merge ya se revirtió.
+      unavailable: El merge debe estar en el historial de la rama de destino.
+      conflict: El revert generaría conflictos. La rama de destino sigue intacta.
+      no_changes: El revert no genera cambios en la rama de destino.
+      failed: No se pudo completar el revert.
     title: Pull requests
     new: Nuevo pull request
     filters:
