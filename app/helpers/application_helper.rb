@@ -12,6 +12,10 @@ module ApplicationHelper
     Current.user.theme if Current.user && !Current.user.theme_system?
   end
 
+  def zoom_preference
+    Current.user&.zoom
+  end
+
   def format_duration(seconds)
     minutes, secs = seconds.divmod(60)
     "#{minutes}m #{format("%02d", secs)}s"

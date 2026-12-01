@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_170100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_181457) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -205,12 +205,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_170100) do
     t.uuid "country_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "zoom", default: "100", null: false
     t.index ["country_id"], name: "index_users_on_country_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["language_id"], name: "index_users_on_language_id"
     t.index ["username"], name: "index_users_on_username", unique: true
     t.check_constraint "profile_visibility::text = ANY (ARRAY['public'::character varying, 'private'::character varying]::text[])", name: "users_profile_visibility_check"
     t.check_constraint "theme::text = ANY (ARRAY['system'::character varying, 'light'::character varying, 'dark'::character varying]::text[])", name: "users_theme_check"
+    t.check_constraint "zoom::text = ANY (ARRAY['80'::character varying, '90'::character varying, '100'::character varying, '110'::character varying, '120'::character varying]::text[])", name: "users_zoom_check"
   end
 
   add_foreign_key "access_tokens", "users"

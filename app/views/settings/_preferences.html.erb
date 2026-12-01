@@ -29,6 +29,23 @@
     <% end %>
   </section>
 
+  <section id="zoom" aria-labelledby="zoom_label" class="rounded-3xl border border-line bg-raised p-4 @lg:p-6">
+    <header class="mb-5 flex items-center gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted">
+        <%= render Atoms::Icon::Component.new(name: :zoom_in, class: "size-4") %>
+      </span>
+      <h2 id="zoom_label" class="text-lg font-bold"><%= t("settings.preferences.zoom") %></h2>
+    </header>
+
+    <%= form_with url: zoom_path, method: :patch, class: "grid grid-cols-3 gap-2 @lg:grid-cols-5", role: "group", aria: { labelledby: "zoom_label" }, data: { controller: "zoom" } do %>
+      <% User.zooms.each_key do |zoom| %>
+        <%= button_tag name: :zoom, value: zoom, aria: { pressed: Current.user.zoom == zoom }, data: { action: "zoom#apply" }, class: "preference-option flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold" do %>
+          <span><%= zoom %>%</span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+
   <section id="locale" aria-labelledby="locale_label" class="flex flex-col gap-4 rounded-3xl border border-line bg-raised p-4 @2xl:flex-row @2xl:items-center @2xl:justify-between @lg:p-6">
     <header class="flex items-center gap-3">
       <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted">

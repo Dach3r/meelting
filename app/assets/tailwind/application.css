@@ -366,6 +366,22 @@
     color: var(--color-ink);
   }
 
+  html[data-zoom="80"] {
+    font-size: 80%;
+  }
+
+  html[data-zoom="90"] {
+    font-size: 90%;
+  }
+
+  html[data-zoom="110"] {
+    font-size: 110%;
+  }
+
+  html[data-zoom="120"] {
+    font-size: 120%;
+  }
+
   pre {
     font-variant-ligatures: none;
   }

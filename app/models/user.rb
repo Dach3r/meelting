@@ -5,6 +5,7 @@ class User < ApplicationRecord
 
   enum :theme, { system: "system", light: "light", dark: "dark" }, default: :system, prefix: true, validate: true
   enum :profile_visibility, { public: "public", private: "private" }, default: :public, prefix: true, validate: true
+  enum :zoom, { "80" => "80", "90" => "90", "100" => "100", "110" => "110", "120" => "120" }, default: "100", prefix: true, validate: true
 
   belongs_to :language
   belongs_to :country, optional: true
