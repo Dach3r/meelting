@@ -6,15 +6,31 @@
      :details
    end %>
 
-<%= form_with model: task, url: (task.persisted? ? repository_task_path(@repository.user.username, @repository.slug, task) : repository_tasks_path(@repository.user.username, @repository.slug)), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture" } do |form| %>
+<%= form_with model: task, url: repository_tasks_path(@repository.user.username, @repository.slug), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture" } do |form| %>
   <% if task.errors.any? %>
     <div class="mt-7 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" role="alert">
       <ul><% task.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
     </div>
   <% end %>
 
+  <% actions = capture do %>
+    <div class="grid gap-3 sm:grid-flow-col sm:justify-start">
+      <div hidden data-task-wizard-target="previousButton">
+        <button type="button" class="nb-btn h-16 w-full bg-forest px-6 text-[17px] text-on-forest hover:bg-forest-active" data-action="task-wizard#previous"><%= t("tasks.wizard.previous") %></button>
+      </div>
+      <div hidden data-task-wizard-target="nextButton">
+        <button type="button" class="nb-btn h-16 w-full bg-lime px-6 text-[17px] text-on-lime hover:bg-lime/85" data-action="task-wizard#next"><%= t("tasks.wizard.next") %></button>
+      </div>
+      <div data-task-wizard-target="submit">
+        <%= render Atoms::SubmitButton::Component.new do %><%= t("tasks.create") %><% end %>
+      </div>
+      <% cancel_path = repository_tasks_path(@repository.user.username, @repository.slug) %>
+      <%= link_to t("tasks.cancel"), cancel_path, class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring" %>
+    </div>
+  <% end %>
+
   <div class="grid gap-6 px-2 sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:gap-8 sm:px-3">
-    <nav aria-label="<%= t("tasks.wizard.steps_label") %>" class="sm:self-start sm:pt-2">
+    <nav aria-label="<%= t("tasks.wizard.steps_label") %>" class="<%= class_names("sm:self-start sm:pt-2", "hidden sm:block" => task.new_record?) %>">
       <ol class="flex flex-wrap gap-3 sm:flex-col sm:gap-0">
         <% %i[details classification assignee].each_with_index do |step, index| %>
           <li class="relative sm:pb-8 sm:last:pb-0">
@@ -33,25 +49,36 @@
       </ol>
     </nav>
 
-    <div class="grid min-w-0 gap-4">
-    <%= tag.section class: "grid min-w-0 gap-5 rounded-3xl border border-line bg-surface p-6", hidden: active_step != :details, aria: { labelledby: "task-step-details" }, data: { task_wizard_target: "step" } do %>
-      <h2 id="task-step-details" tabindex="-1" class="text-lg font-semibold text-ink focus:outline-none"><%= t("tasks.sections.details") %></h2>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :title, label: t("tasks.fields.title"), icon: :type, maxlength: 200) %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :description, label: t("tasks.fields.description"), icon: :align_left, type: :text_area, required: false, rows: 5) %>
+    <% step_class = "grid min-w-0 gap-5" %>
+    <% heading_class = class_names("text-lg font-semibold text-ink focus:outline-none", "sm:sr-only" => task.new_record?) %>
+    <div class="grid min-w-0 content-start gap-4">
+    <%= tag.section class: step_class, hidden: active_step != :details, aria: { labelledby: "task-step-details" }, data: { task_wizard_target: "step" } do %>
+      <h2 id="task-step-details" tabindex="-1" class="<%= heading_class %>"><%= t("tasks.wizard.step_heading", current: 1, total: 3, step: t("tasks.sections.details")) %></h2>
+      <% title_options = task.new_record? ? { pattern: '.*\S.*', data: { task_wizard_target: "title", action: "input->task-wizard#refreshTitleError" } } : {} %>
+      <%= render Molecules::FormField::Component.new(form: form, attribute: :title, label: t("tasks.fields.title"), icon: :type, maxlength: 200, autofocus: task.new_record? && active_step == :details, **title_options) do |field| %>
+        <% if task.new_record? %>
+          <% field.with_label_aside do %><span class="text-sm text-muted"><%= t("tasks.fields.required") %></span><% end %>
+        <% end %>
+      <% end %>
+      <%= render Molecules::FormField::Component.new(form: form, attribute: :description, label: t("tasks.fields.description"), icon: :align_left, type: :text_area, required: false, rows: 8) do |field| %>
+        <% if task.new_record? %>
+          <% field.with_label_aside do %><span class="text-sm text-muted"><%= t("tasks.fields.optional") %></span><% end %>
+        <% end %>
+      <% end %>
     <% end %>
 
-    <%= tag.section class: "grid min-w-0 gap-5 rounded-3xl border border-line bg-surface p-6", hidden: active_step != :classification, aria: { labelledby: "task-step-classification" }, data: { task_wizard_target: "step" } do %>
-      <h2 id="task-step-classification" tabindex="-1" class="text-lg font-semibold text-ink focus:outline-none"><%= t("tasks.sections.classification") %></h2>
+    <%= tag.section class: step_class, hidden: active_step != :classification, aria: { labelledby: "task-step-classification" }, data: { task_wizard_target: "step" } do %>
+      <h2 id="task-step-classification" tabindex="-1" class="<%= heading_class %>"><%= t("tasks.wizard.step_heading", current: 2, total: 3, step: t("tasks.sections.classification")) %></h2>
       <div class="grid gap-5 md:grid-cols-2">
           <%= render Molecules::FormField::Component.new(form: form, attribute: :status, label: t("tasks.fields.status"), icon: :circle_dot) do |field| %>
             <% field.with_control do %>
-              <%= form.select :status, Task::STATUSES.map { |status_| [t("tasks.statuses.#{status_}"), status_] }, {}, class: "nb-field-shell-input appearance-auto" %>
+              <%= form.select :status, Task::INITIAL_STATUSES.map { |status_| [t("tasks.statuses.#{status_}"), status_] }, {}, required: true, class: "nb-field-shell-input appearance-auto" %>
             <% end %>
           <% end %>
 
           <%= render Molecules::FormField::Component.new(form: form, attribute: :priority, label: t("tasks.fields.priority"), icon: :flag) do |field| %>
             <% field.with_control do %>
-              <%= form.select :priority, Task::PRIORITIES.map { |priority_| [t("tasks.priorities.#{priority_}"), priority_] }, {}, class: "nb-field-shell-input appearance-auto" %>
+              <%= form.select :priority, Task::PRIORITIES.map { |priority_| [t("tasks.priorities.#{priority_}"), priority_] }, {}, required: true, class: "nb-field-shell-input appearance-auto" %>
             <% end %>
           <% end %>
         </div>
@@ -99,27 +126,16 @@
         </div>
     <% end %>
 
-    <%= tag.section class: "grid min-w-0 gap-5 rounded-3xl border border-line bg-surface p-6", hidden: active_step != :assignee, aria: { labelledby: "task-step-assignee" }, data: { task_wizard_target: "step" } do %>
-      <h2 id="task-step-assignee" tabindex="-1" class="text-lg font-semibold text-ink focus:outline-none"><%= t("tasks.sections.assignee") %></h2>
+    <%= tag.section class: step_class, hidden: active_step != :assignee, aria: { labelledby: "task-step-assignee" }, data: { task_wizard_target: "step" } do %>
+      <h2 id="task-step-assignee" tabindex="-1" class="<%= heading_class %>"><%= t("tasks.wizard.step_heading", current: 3, total: 3, step: t("tasks.sections.assignee")) %></h2>
       <%= render Molecules::FormField::Component.new(form: form, attribute: :assignee, label: t("tasks.fields.assignee"), icon: :user_round) do |field| %>
         <% field.with_control do %>
           <%= select_tag "task[assignee]", options_for_select([[t("tasks.unassigned"), ""], [Current.user.full_name, "User:#{Current.user.id}"]] + @agents.map { |agent_| [agent_.name, "Agent:#{agent_.id}"] }, task.assignee && "#{task.assignee_type}:#{task.assignee_id}"), id: "task_assignee", class: "nb-field-shell-input appearance-auto" %>
         <% end %>
       <% end %>
     <% end %>
+      <%= actions %>
     </div>
   </div>
 
-  <div class="grid gap-3 px-2 sm:grid-flow-col sm:justify-start sm:px-3">
-    <div hidden data-task-wizard-target="previousButton">
-      <button type="button" class="nb-btn h-16 w-full bg-forest px-6 text-[17px] text-on-forest hover:bg-forest-active" data-action="task-wizard#previous"><%= t("tasks.wizard.previous") %></button>
-    </div>
-    <div hidden data-task-wizard-target="nextButton">
-      <button type="button" class="nb-btn h-16 w-full bg-lime px-6 text-[17px] text-on-lime hover:bg-lime/85" data-action="task-wizard#next"><%= t("tasks.wizard.next") %></button>
-    </div>
-    <div data-task-wizard-target="submit">
-      <%= render Atoms::SubmitButton::Component.new do %><%= task.persisted? ? t("tasks.save") : t("tasks.create") %><% end %>
-    </div>
-    <%= render Atoms::LinkButton::Component.new(href: repository_tasks_path(@repository.user.username, @repository.slug), size: :block) do %><%= t("tasks.cancel") %><% end %>
-  </div>
 <% end %>

@@ -63,7 +63,8 @@ Rails.application.routes.draw do
       get "tree_nodes", to: "repositories/tree_nodes#index", as: :tree_nodes
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false
-      resources :tasks, only: %i[index new create edit update show], module: :repositories do
+      resources :tasks, only: %i[index new create show], module: :repositories do
+        patch :cancel, on: :member
         resources :comments, only: :create, controller: "task_comments"
       end
       resources :labels, only: %i[index new create destroy], module: :repositories

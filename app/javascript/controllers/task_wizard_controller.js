@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["step", "railItem", "previousButton", "nextButton", "submit"]
+  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title"]
 
   connect() {
     this.update()
@@ -52,7 +52,19 @@ export default class extends Controller {
     if (event.target !== field) return
 
     const index = this.stepTargets.indexOf(field.closest("[data-task-wizard-target='step']"))
-    if (index >= 0) this.openStep(index)
+    if (index >= 0 && index !== this.activeIndex) this.openStep(index)
+
+    if (this.hasTitleTarget && field === this.titleTarget) {
+      event.preventDefault()
+      field.setAttribute("aria-invalid", "true")
+      field.focus()
+    }
+  }
+
+  refreshTitleError() {
+    if (!this.titleTarget.validity.valid) return
+
+    this.titleTarget.removeAttribute("aria-invalid")
   }
 
   get activeIndex() {

@@ -221,6 +221,7 @@
 
   .nb-field:user-invalid,
   .nb-field-shell:has(.nb-field-shell-input:user-invalid),
+  .nb-field-shell:has(.nb-field-shell-input[aria-invalid="true"]),
   .nb-field-shell:has(.nb-field-shell-input[data-availability="unavailable"]) {
     border-color: var(--color-danger);
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-danger) 18%, transparent);
@@ -331,6 +332,18 @@
 @utility auth-halftone {
   background-color: color-mix(in srgb, var(--color-lime) 13%, transparent);
   mask: url("/auth-halftone.svg") left bottom / 1280px 800px no-repeat;
+}
+
+@layer utilities {
+  :is(input, select, textarea)[required]:not(.nb-field-shell-input):focus {
+    border-color: var(--color-ring);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-ring) 18%, transparent);
+  }
+
+  :is(input, select, textarea)[required]:not(.nb-field-shell-input):user-invalid {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-danger) 18%, transparent);
+  }
 }
 
 @layer base {

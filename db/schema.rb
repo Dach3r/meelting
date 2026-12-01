@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_154014) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -185,7 +185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_154014) do
     t.index ["repository_id", "status"], name: "index_tasks_on_repository_id_and_status"
     t.index ["repository_id"], name: "index_tasks_on_repository_id"
     t.check_constraint "priority::text = ANY (ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying, 'urgent'::character varying]::text[])", name: "tasks_priority_check"
-    t.check_constraint "status::text = ANY (ARRAY['to_do'::character varying, 'in_progress'::character varying, 'blocked'::character varying, 'completed'::character varying]::text[])", name: "tasks_status_check"
+    t.check_constraint "status::text = ANY (ARRAY['to_do'::character varying, 'in_progress'::character varying, 'blocked'::character varying, 'completed'::character varying, 'canceled'::character varying]::text[])", name: "tasks_status_check"
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

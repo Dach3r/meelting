@@ -1,6 +1,7 @@
 class Task < ApplicationRecord
   include Labelable
-  STATUSES = %w[to_do in_progress blocked completed].freeze
+  INITIAL_STATUSES = %w[to_do in_progress blocked completed].freeze
+  STATUSES = (INITIAL_STATUSES + %w[canceled]).freeze
   PRIORITIES = %w[low medium high urgent].freeze
 
   belongs_to :repository
@@ -13,9 +14,10 @@ class Task < ApplicationRecord
   normalizes :title, with: ->(title_) { title_.strip }
 
   validates :title, presence: true, length: { maximum: 200 }
+  validates :status, exclusion: { in: %w[canceled] }, on: :create
   validate :assignee_belongs_to_repository_owner
 
-  scope :ordered, -> { order(Arel.sql("CASE tasks.status WHEN 'to_do' THEN 0 WHEN 'in_progress' THEN 1 WHEN 'blocked' THEN 2 ELSE 3 END"), Arel.sql("CASE tasks.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END"), created_at: :desc) }
+  scope :ordered, -> { order(Arel.sql("CASE tasks.status WHEN 'to_do' THEN 0 WHEN 'in_progress' THEN 1 WHEN 'blocked' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END"), Arel.sql("CASE tasks.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END"), created_at: :desc) }
 
   def self.filter(status: nil, priority: nil, assignee_id: nil, label_id: nil)
     scope = all

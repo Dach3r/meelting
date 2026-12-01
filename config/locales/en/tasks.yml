@@ -2,6 +2,10 @@ en:
   tasks:
     title: "Tasks"
     ago: "%{time} ago"
+    selection:
+      title_html: "Select %{accent}"
+      title_accent: "a task"
+      body: "Choose a task from the list to see its details."
     detail:
       status: "Status"
       priority: "Priority"
@@ -10,13 +14,12 @@ en:
       created: "Created"
       no_labels: "No labels"
     new: "New task"
-    edit: "Edit task"
     create: "Create task"
-    save: "Save changes"
     cancel: "Cancel"
-    back: "← All tasks"
+    cancel_task: "Cancel task"
+    cancel_confirm: "Cancel this task? Its details and comments will remain visible."
     created: "Task created."
-    updated: "Task updated."
+    canceled: "Task canceled."
     comment_added: "Comment added."
     no_description: "No description."
     unassigned: "Unassigned"
@@ -24,6 +27,7 @@ en:
       previous: "Back"
       next: "Next"
       steps_label: "Task steps"
+      step_heading: "Step %{current} of %{total} · %{step}"
       hints:
         details: "What needs doing"
         classification: "Status, priority and labels"
@@ -33,6 +37,8 @@ en:
       classification: "Classification"
       assignee: "Assignee"
     fields:
+      required: "Required"
+      optional: "Optional"
       title: "Title"
       description: "Description"
       status: "Status"
@@ -57,6 +63,7 @@ en:
       in_progress: "In progress"
       blocked: "Blocked"
       completed: "Completed"
+      canceled: "Canceled"
     priorities:
       low: "Low"
       medium: "Medium"
@@ -73,10 +80,10 @@ en:
       body: "Create a task to organize work in this repository."
     comments:
       title: "Comments"
+      none: "No comments yet."
       add: "Add a comment"
       submit: "Comment"
   agents:
-      none: "No comments yet."
     title: "Agents"
     manage: "Manage agents"
     description: "Define agents that can receive tasks. Task execution will arrive in a later phase."

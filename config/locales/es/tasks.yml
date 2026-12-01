@@ -2,6 +2,10 @@ es:
   tasks:
     title: "Tareas"
     ago: "hace %{time}"
+    selection:
+      title_html: "Selecciona %{accent}"
+      title_accent: "una tarea"
+      body: "Elige una tarea de la lista para ver sus detalles."
     detail:
       status: "Estado"
       priority: "Prioridad"
@@ -10,13 +14,12 @@ es:
       created: "Creada"
       no_labels: "Sin etiquetas"
     new: "Nueva tarea"
-    edit: "Editar tarea"
     create: "Crear tarea"
-    save: "Guardar cambios"
     cancel: "Cancelar"
-    back: "← Todas las tareas"
+    cancel_task: "Cancelar tarea"
+    cancel_confirm: "¿Cancelar esta tarea? Sus detalles y comentarios seguirán visibles."
     created: "Tarea creada."
-    updated: "Tarea actualizada."
+    canceled: "Tarea cancelada."
     comment_added: "Comentario añadido."
     no_description: "Sin descripción."
     unassigned: "Sin asignar"
@@ -24,6 +27,7 @@ es:
       previous: "Anterior"
       next: "Siguiente"
       steps_label: "Pasos de la tarea"
+      step_heading: "Paso %{current} de %{total} · %{step}"
       hints:
         details: "Qué hay que hacer"
         classification: "Estado, prioridad y etiquetas"
@@ -33,6 +37,8 @@ es:
       classification: "Clasificación"
       assignee: "Responsable"
     fields:
+      required: "Obligatorio"
+      optional: "Opcional"
       title: "Título"
       description: "Descripción"
       status: "Estado"
@@ -57,6 +63,7 @@ es:
       in_progress: "En progreso"
       blocked: "Bloqueada"
       completed: "Completada"
+      canceled: "Cancelada"
     priorities:
       low: "Baja"
       medium: "Media"
@@ -73,10 +80,10 @@ es:
       body: "Crea una tarea para organizar el trabajo de este repositorio."
     comments:
       title: "Comentarios"
+      none: "Aún no hay comentarios."
       add: "Añadir un comentario"
       submit: "Comentar"
   agents:
-      none: "Aún no hay comentarios."
     title: "Agentes"
     manage: "Gestionar agentes"
     description: "Define los agentes que podrán recibir tareas. La ejecución de tareas llegará en una fase posterior."

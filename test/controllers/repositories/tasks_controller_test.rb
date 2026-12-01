@@ -25,11 +25,18 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     end
 
     task = @repository.tasks.order(:created_at).last
+    assert_response :see_other
     assert_redirected_to repository_task_path("ada", "meelting", task)
     assert_equal "Ship Tasks", task.title
     assert_equal "urgent", task.priority
     assert_equal users(:one), task.assignee
     assert_equal %w[backend planning], task.labels.order(:name).pluck(:name)
+
+    follow_redirect!
+
+    assert_response :success
+    assert_select "h1", "Ship Tasks"
+    assert_select "#comments h2 span", "0"
   end
 
   test "assigns a task to an agent and filters the task list" do
@@ -39,7 +46,65 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     get @path, params: { priority: "high", assignee_id: agent.id }
 
     assert_response :success
-    assert_select "a[href=?]", repository_task_path("ada", "meelting", task), "Agent task"
+    assert_select "nav a[href=?]", repository_task_path("ada", "meelting", task, priority: "high", assignee_id: agent.id)
+  end
+
+  test "shows a prompt until a task is selected" do
+    first = @repository.tasks.create!(title: "First task", priority: "urgent")
+    second = @repository.tasks.create!(title: "Second task", priority: "low", description: "Second body")
+    second.comments.create!(user: users(:one), body: "Looks good")
+
+    get @path
+    assert_response :success
+    assert_select "h1#tasks-select-title"
+    assert_select "article h1", count: 0
+    assert_select "nav a[aria-current=true]", count: 0
+    assert_select "nav a[href=?]", repository_task_path("ada", "meelting", first)
+    assert_select "nav a[href=?]", repository_task_path("ada", "meelting", second)
+
+    get repository_task_path("ada", "meelting", second)
+    assert_response :success
+    assert_select "#tasks-select-title", count: 0
+    assert_select "nav a[aria-current=true]", count: 1 do
+      assert_select "b", second.title
+    end
+    assert_select "article h1", second.title
+    assert_select "article", text: /Second body.*Looks good/m
+    assert_select "article form[action=?]", repository_task_comments_path("ada", "meelting", second)
+  end
+
+  test "returns not found for an unknown task id" do
+    get repository_task_path("ada", "meelting", SecureRandom.uuid)
+
+    assert_response :not_found
+  end
+
+  test "cancels a task without changing its details or removing its comments" do
+    task = @repository.tasks.create!(title: "Document behavior", status: :in_progress)
+    task.comments.create!(user: users(:one), body: "Keep this context")
+    cancel_path = cancel_repository_task_path("ada", "meelting", task)
+
+    get repository_task_path("ada", "meelting", task)
+    assert_select "form[action=?]", cancel_path
+
+    patch cancel_path, params: { task: { title: "Unexpected change" } }
+    assert_response :see_other
+    assert task.reload.canceled?
+    assert_equal "Document behavior", task.title
+
+    follow_redirect!
+    assert_response :success
+    assert_select "form[action=?]", cancel_path, count: 0
+    assert_select "#comments article", text: /Keep this context/
+  end
+
+  test "rejects cancellation by a user who does not own the repository" do
+    task = repositories(:public_notes).tasks.create!(title: "Another owner's task")
+
+    patch cancel_repository_task_path("alan", "notes", task)
+
+    assert_response :not_found
+    assert task.reload.to_do?
   end
 
   test "rejects agents owned by another user" do
@@ -48,33 +113,6 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference "Task.count" do
       post @path, params: { task: { title: "Invalid assignment", assignee: "Agent:#{agent.id}" } }
     end
-
-  test "shows the selected task detail beside the list and defaults to the first task" do
-    first = @repository.tasks.create!(title: "First task", priority: "urgent")
-    second = @repository.tasks.create!(title: "Second task", priority: "low", description: "Second body")
-    second.comments.create!(user: users(:one), body: "Looks good")
-
-    get @path
-    assert_select "article h2", first.title
-
-    get @path, params: { selected: second.id }
-    assert_response :success
-    assert_select "nav a[aria-current=true]", count: 1 do
-      assert_select "b", second.title
-    end
-    assert_select "article h2", second.title
-    assert_select "article", text: /Second body.*Looks good/m
-    assert_select "article form[action=?]", repository_task_comments_path("ada", "meelting", second)
-  end
-
-  test "falls back to the first task when the selected one is unknown" do
-    task = @repository.tasks.create!(title: "Mine")
-
-    get @path, params: { selected: SecureRandom.uuid }
-
-    assert_response :success
-    assert_select "article h2", task.title
-  end
 
     assert_response :unprocessable_entity
     assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
@@ -91,6 +129,13 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to repository_task_path("ada", "meelting", task, anchor: "comments")
     assert_equal "Add an example.", task.comments.sole.body
+
+    follow_redirect!
+
+    assert_response :success
+    assert_select "#comments article", count: 1 do
+      assert_select "small", text: /#{Regexp.escape(users(:one).full_name)}/
+    end
   end
 
   test "allows users to view another owner's public repository tasks" do

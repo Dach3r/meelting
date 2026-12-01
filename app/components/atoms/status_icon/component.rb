@@ -5,7 +5,8 @@ module Atoms
         "to_do" => "text-faint",
         "in_progress" => "text-info",
         "blocked" => "text-danger",
-        "completed" => "text-lime"
+        "completed" => "text-lime",
+        "canceled" => "text-faint"
       }.freeze
 
       def initialize(status:, size: 16, **html_options)
