@@ -1,14 +1,14 @@
 <%= link_to repository_tasks_path(@repository.user.username, @repository.slug, selected: task.id), "aria-current": (selected ? "true" : nil),
-      class: class_names("flex w-full items-start gap-3 border-b border-line px-4 py-3.5 text-left hover:bg-ink/[0.04]", "bg-lime/20 dark:bg-lime/12": selected) do %>
-  <%= render Atoms::StatusIcon::Component.new(status: task.status) %>
+      class: class_names("flex w-full items-start gap-3.5 border-b border-line px-5 py-4 text-left hover:bg-ink/[0.04]", "bg-lime/20 dark:bg-lime/12": selected) do %>
+  <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 20) %>
   <span class="min-w-0 flex-1">
-    <b class="block font-semibold leading-[1.35]"><%= task.title %></b>
-    <small class="mt-1.5 flex items-center gap-2.5 text-xs text-muted">
+    <b class="block text-[17px] font-bold leading-[1.35]"><%= task.title %></b>
+    <small class="mt-2 flex items-center gap-2.5 text-sm text-muted">
       <%= render Atoms::PriorityBars::Component.new(priority: task.priority) %>
       <span><%= t("tasks.priorities.#{task.priority}") %></span>
       <span>·</span>
       <span><%= t("tasks.ago", time: time_ago_in_words(task.created_at)) %></span>
     </small>
   </span>
-  <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 22) %>
+  <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 28) %>
 <% end %>
