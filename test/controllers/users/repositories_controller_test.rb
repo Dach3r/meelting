@@ -81,5 +81,10 @@ class Users::RepositoriesControllerTest < ActionDispatch::IntegrationTest
     get user_repositories_path("alan")
 
     assert_select "##{dom_id(repositories(:public_notes))}", count: 0
+    assert_select "turbo-frame#repository_results section#no_repositories" do
+      assert_select "h2", "alan has no public repositories."
+      assert_select "a", count: 0
+    end
+    assert_select "input[type=search][name=q]", count: 0
   end
 end

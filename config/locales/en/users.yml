@@ -43,8 +43,9 @@ en:
         search_placeholder: "Find a repository…"
         new: "New"
         first_repository_title: "You have no repositories yet"
-        first_repository_body: "A repository is a place to store a project’s files, such as its code and documentation. Once you create one, it will appear here. People who visit your profile can only see your public repositories."
+        first_repository_body: "A repository is where you keep your project’s files, including its code and documentation. Create your first repository and it’ll appear here. Visitors to your profile can only see your public repositories."
         first_repository_action: "Create repository"
+        public_empty_body: "Any repositories this user makes public will appear here."
         no_match: "No repository matches “%{query}”."
     stars:
       index:

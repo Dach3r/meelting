@@ -45,6 +45,7 @@ es:
         first_repository_title: "Aún no tienes repositorios"
         first_repository_body: "Un repositorio es un espacio para guardar los archivos de un proyecto, como su código y documentación. Cuando crees uno, aparecerá aquí. Quienes visiten tu perfil solo podrán ver los repositorios públicos."
         first_repository_action: "Crear repositorio"
+        public_empty_body: "Los repositorios públicos aparecerán aquí."
         no_match: "Ningún repositorio coincide con «%{query}»."
     stars:
       index:

@@ -1,9 +1,16 @@
-<% if profile_owner? && @profile_counts.empty? %>
+<% if @profile_counts.empty? %>
   <%= turbo_frame_tag "repository_results", target: "_top" do %>
-    <%= render Molecules::EmptyState::Component.new(
-      id: "no_repositories", icon: :folder_plus, title: t(".first_repository_title"),
-      body: t(".first_repository_body"), action: t(".first_repository_action"), action_icon: :plus, href: new_repository_path
-    ) %>
+    <% if profile_owner? %>
+      <%= render Molecules::EmptyState::Component.new(
+        id: "no_repositories", icon: :folder_plus, title: t(".first_repository_title"),
+        body: t(".first_repository_body"), action: t(".first_repository_action"), action_icon: :plus, href: new_repository_path
+      ) %>
+    <% else %>
+      <%= render Molecules::EmptyState::Component.new(
+        id: "no_repositories", icon: :folder_git_2, title: t("users.empty.other", username: @profile.username),
+        body: t(".public_empty_body")
+      ) %>
+    <% end %>
   <% end %>
 <% else %>
   <div class="flex flex-col gap-5">
@@ -23,7 +30,7 @@
     <%= turbo_frame_tag "repository_results", target: "_top", aria: { live: "polite" } do %>
       <% if @repositories.empty? %>
         <p class="border-t border-line pt-6 text-muted" id="no_repositories">
-          <% if @query.present? %><%= t(".no_match", query: @query) %><% else %><%= t("users.empty.other", username: @profile.username) %><% end %>
+          <%= t(".no_match", query: @query) %>
         </p>
       <% else %>
         <ul class="m-0 flex list-none flex-col border-t border-line p-0">
