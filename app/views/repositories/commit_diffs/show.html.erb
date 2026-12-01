@@ -1,19 +1,22 @@
 <% content_for :app_shell, "1" %>
 <%= render "repositories/tabs", current: :code %>
+<% content_for :main_class, "flex w-full lg:overflow-hidden! lg:p-0!" %>
 <% content_for :title, t(".title") %>
 
-<div class="-m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 flex-col self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)] lg:flex-row" data-controller="diff-files">
+<div class="-m-6 flex min-h-[calc(100%+3rem)] min-w-0 flex-1 flex-col self-start sm:-m-9 sm:min-h-[calc(100%+4.5rem)] lg:contents" data-controller="diff-files">
   <% if @diff.files.any? %>
-    <aside class="min-w-0 flex-none border-b border-line bg-surface pb-[22px] lg:sticky lg:-top-9 lg:h-[calc(100svh-124px)] lg:w-[300px] lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
+    <aside class="min-w-0 flex-none border-b border-line bg-surface pb-[22px] lg:flex lg:min-h-0 lg:w-[var(--file-tree-width,300px)] lg:flex-col lg:self-stretch lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-b-0">
       <%= render "repositories/file_filter_header", controller: "diff-files" %>
       <nav aria-label="<%= t(".files", count: @diff.files.size) %>" class="mt-1 max-h-64 overflow-y-auto px-3.5 lg:max-h-none lg:overflow-visible">
         <%= render "file_tree", node: @diff.file_tree %>
       </nav>
       <p hidden data-diff-files-target="empty" class="px-4 py-2 text-xs text-muted"><%= t("repositories.file_tree.no_matches") %></p>
     </aside>
+    <%= render "repositories/file_tree_resize" %>
   <% end %>
 
-  <section class="flex min-w-0 flex-1 flex-col gap-5 p-6 sm:px-8 sm:py-[26px]">
+  <section class="flex min-w-0 flex-1 flex-col self-start p-6 sm:px-8 sm:py-[26px] lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:overscroll-contain lg:py-0">
+    <div class="contents lg:flex lg:shrink-0 lg:flex-col lg:gap-5 lg:py-[26px]">
     <% context = capture do %>
       <%= link_to (@back_url || repository_history_path(@repository, ref: @repository.default_branch)), class: "grid size-[38px] shrink-0 place-items-center rounded-full text-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring", title: t(".back"), aria: { label: t(".back") } do %>
         <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4", "aria-hidden": true) %>
@@ -98,5 +101,6 @@
         </div>
       </article>
     <% end %>
+    </div>
   </section>
 </div>
