@@ -8,13 +8,7 @@
   <%= render Molecules::Modal::Component.new(id: id, title: title, headless: true, "aria-describedby": "#{id}_message",
         data: { confirmation_dialog_target: "dialog", action: "close->confirmation-dialog#clear" }) do %>
     <%= form_with url: url, method: method, class: "flex w-full flex-col items-center gap-3 p-6 text-center sm:p-8", data: { confirmation_dialog_target: "form" } do %>
-      <div class="relative mb-1 grid size-36 place-items-center" aria-hidden="true">
-        <span class="absolute inset-0 rounded-full border <%= tone_classes[:ring] %> opacity-40"></span>
-        <span class="absolute inset-4 rounded-full border <%= tone_classes[:ring] %> opacity-70"></span>
-        <span class="relative grid size-16 place-items-center rounded-full <%= tone_classes[:bg] %> <%= tone_classes[:text] %>">
-          <%= render Atoms::Icon::Component.new(name: icon_name, class: "size-8", "stroke-width": 1.75) %>
-        </span>
-      </div>
+      <%= render "shared/dialog_icon", icon_name: icon_name, ring_class: tone_classes[:ring], background_class: tone_classes[:bg], text_class: tone_classes[:text] %>
       <h2 id="<%= id %>_title" class="text-2xl font-bold tracking-tight text-balance"><%= title %></h2>
       <p id="<%= id %>_message" class="text-base leading-relaxed text-muted text-pretty"><%= message %></p>
       <% if fields? %>

@@ -1,0 +1,13 @@
+<%# locals: (id:, heading:, icon:, title_key:, accent:, body:, href:, action: nil) %>
+<section id="<%= id %>" class="flex flex-1 flex-col items-center justify-center gap-[22px] px-5 py-10 text-center">
+  <div class="mb-2 flex aspect-square w-full max-w-[260px] items-center justify-center rounded-full border-[1.5px] border-dashed border-cream-line" aria-hidden="true">
+    <div class="flex aspect-square w-[70%] items-center justify-center rounded-full border-[1.5px] border-dashed border-forest-soft">
+      <span class="flex aspect-square w-[58%] items-center justify-center rounded-[29%] bg-lime text-on-lime shadow-[0_0_80px_color-mix(in_srgb,var(--color-lime)_60%,transparent)]"><%= render Atoms::Icon::Component.new(name: icon, class: "size-[42%]", "stroke-width": 1.6) %></span>
+    </div>
+  </div>
+  <%= tag.public_send(heading, class: "text-[clamp(1.875rem,5vw,2.75rem)] font-extrabold leading-[1.1] tracking-[-0.025em]") do %><%= t(title_key, accent: tag.span(accent, class: "box-decoration-clone rounded-[10px] bg-lime px-[0.15em] text-on-lime")) %><% end %>
+  <p class="max-w-[460px] text-lg leading-relaxed text-forest-active dark:text-forest-soft"><%= body %></p>
+  <% if href %>
+    <%= render Atoms::LinkButton::Component.new(href: href, variant: :primary, size: :xl, class: "mt-1.5 border-on-forest/60") do %><%= action %><% end %>
+  <% end %>
+</section>
