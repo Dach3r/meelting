@@ -1,4 +1,4 @@
-<article class="flex min-w-0 flex-col gap-5 bg-field px-7 py-[26px]">
+<article class="flex min-h-0 min-w-0 flex-col overflow-y-auto gap-5 bg-field px-7 py-[26px]">
   <div>
     <span class="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-xl bg-surface px-2.5 text-xs font-semibold">
       <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 13) %><%= t("tasks.statuses.#{task.status}") %>

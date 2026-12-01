@@ -1,12 +1,12 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, t("tasks.title") %>
-<% content_for :main_class, "flex w-full p-0! sm:p-0!" unless @tasks.any? %>
+<% content_for :main_class, "flex w-full flex-col overflow-hidden p-0! sm:p-0!" %>
 <%= render "repositories/tabs", current: :tasks %>
 
-<main class="flex min-h-full w-full flex-col py-2 sm:py-4 <%= @tasks.any? ? 'gap-5' : 'gap-0 py-0! sm:py-0!' %>">
+<main class="flex min-h-0 w-full flex-1 flex-col">
   <% if @tasks.any? %>
-  <div class="grid min-h-[520px] grid-cols-1 overflow-hidden rounded-[22px] border border-line min-[860px]:grid-cols-[minmax(280px,380px)_minmax(0,1fr)]">
-    <nav aria-label="<%= t("tasks.title") %>" class="border-b border-line bg-surface min-[860px]:border-b-0 min-[860px]:border-r">
+  <div class="grid min-h-0 flex-1 grid-cols-1 min-[860px]:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] min-[860px]:grid-rows-[minmax(0,1fr)]">
+    <nav aria-label="<%= t("tasks.title") %>" class="min-h-0 overflow-y-auto border-b border-line bg-surface min-[860px]:border-b-0 min-[860px]:border-r">
       <% @tasks.each do |task| %>
         <%= render "repositories/tasks/task_item", task: task, selected: task == @selected_task %>
       <% end %>
