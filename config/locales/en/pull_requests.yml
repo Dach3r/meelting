@@ -37,6 +37,17 @@ en:
     branches_valid: The source branch has commits to propose to the target branch.
     branch_direction: "%{source} → %{target}"
     changes: Changes
+    summary_html: "%{author} wants to merge into %{target} from %{source}"
+    opened_by: "%{author} opened this pull request"
+    event_closed: Pull request closed
+    closed_notice: This pull request is closed. Merging is disabled.
+    tabs:
+      conversation: Conversation
+      changes: Changes
+    sidebar:
+      assignees: Assignee
+      branches: Branches
+      participants: Participants
     comparison_unavailable: The branches are unavailable or no longer share a Git history.
     comment_added: Comment added.
     merge: Merge pull request

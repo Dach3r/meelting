@@ -199,6 +199,25 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows the conversation with tab counts, participants and the closed notice" do
+    with_branches do |repository|
+      repository.update!(visibility: :public)
+      pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
+      pull_request.update!(closed_at: Time.current)
+      pull_request.comments.create!(user: users(:two), body: "Looks good")
+      sign_in_as users(:one)
+
+      get repository_pull_request_path("ada", "meelting", pull_request)
+      assert_response :success
+      assert_select "h1", "Update docs"
+      assert_select "a[href='#comments'] span", "1"
+      assert_select "a[href='#changes'] span", "1"
+      assert_select "#comments article", count: 2
+      assert_select "aside section", count: 3
+      assert_select "p", I18n.t("pull_requests.closed_notice", locale: :es)
+    end
+  end
+
   test "filters pull requests by status and counts each status" do
     with_branches do |repository|
       sign_in_as users(:one)

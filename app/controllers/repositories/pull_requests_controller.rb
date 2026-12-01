@@ -29,6 +29,7 @@ module Repositories
       @comparison = @pull_request.comparison(merge_commit: @merge_commit)
       @diff = @repository.git.diff_between(@comparison.base, @comparison.source) if @comparison
       @comments = @pull_request.comments.includes(:user)
+      @participants = ([@pull_request.user] + @comments.map(&:user)).uniq
     end
 
     def close

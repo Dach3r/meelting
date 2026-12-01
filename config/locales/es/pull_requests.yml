@@ -37,6 +37,17 @@ es:
     branches_valid: La rama de origen tiene commits para proponer a la rama de destino.
     branch_direction: "%{source} → %{target}"
     changes: Cambios
+    summary_html: "%{author} quiere fusionar en %{target} desde %{source}"
+    opened_by: "%{author} abrió este pull request"
+    event_closed: Pull request cerrado
+    closed_notice: Este pull request está cerrado. La fusión está deshabilitada.
+    tabs:
+      conversation: Conversación
+      changes: Cambios
+    sidebar:
+      assignees: Asignado
+      branches: Ramas
+      participants: Participantes
     comparison_unavailable: Las ramas no están disponibles o ya no comparten un historial de Git.
     comment_added: Comentario añadido.
     merge: Fusionar pull request
