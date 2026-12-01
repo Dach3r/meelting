@@ -15,6 +15,12 @@ es:
   pull_requests:
     title: Pull requests
     new: Nuevo pull request
+    filters:
+      all: Todos
+      open: Abiertos
+      merged: Fusionados
+      closed: Cerrados
+      empty: No hay pull requests con este filtro.
     open: Abrir pull request
     back: Volver a pull requests
     steps:

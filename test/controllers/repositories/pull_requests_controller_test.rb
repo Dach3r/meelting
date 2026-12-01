@@ -199,6 +199,27 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "filters pull requests by status and counts each status" do
+    with_branches do |repository|
+      sign_in_as users(:one)
+      repository.pull_requests.create!(attributes.merge(user: users(:one)))
+      repository.pull_requests.create!(attributes.merge(title: "Closed docs", user: users(:one))).update!(closed_at: Time.current)
+
+      get repository_pull_requests_path("ada", "meelting")
+      assert_select "nav a[aria-current=page] span", "2"
+      assert_select "#pull_requests > li", count: 2
+
+      get repository_pull_requests_path("ada", "meelting", status: "closed")
+      assert_select "nav a[aria-current=page] span", "1"
+      assert_select "#pull_requests > li", count: 1
+      assert_select "#pull_requests a", "Closed docs"
+
+      get repository_pull_requests_path("ada", "meelting", status: "merged")
+      assert_select "#pull_requests", count: 0
+      assert_select "p", I18n.t("pull_requests.filters.empty", locale: :es)
+    end
+  end
+
   private
 
   def attributes

@@ -2,6 +2,8 @@ module Repositories
   class PullRequestsController < ApplicationController
     include RepositoryScoped
 
+    FILTERS = %w[open merged closed].freeze
+
     before_action :set_repository
     before_action :require_repository_access
     before_action :require_repository_owner, only: %i[new create branch_check close]
@@ -10,7 +12,15 @@ module Repositories
 
     def index
       @merged_ids = @repository.git.merged_pull_request_ids
-      @pull_requests = @repository.pull_requests.order(created_at: :desc, id: :desc)
+      @pull_requests = @repository.pull_requests.order(created_at: :desc, id: :desc).to_a
+      counts = @pull_requests.map { |pull_request| pull_request.status(@merged_ids) }.tally
+      @filter_counts = { "all" => @pull_requests.size }.merge(FILTERS.index_with { |filter| counts.fetch(filter.to_sym, 0) })
+      @filter = params[:status].presence_in(FILTERS)
+      @filtered_pull_requests = if @filter
+        @pull_requests.select { |pull_request| pull_request.status(@merged_ids) == @filter.to_sym }
+      else
+        @pull_requests
+      end
     end
 
     def show

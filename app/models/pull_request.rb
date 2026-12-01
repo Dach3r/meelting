@@ -22,6 +22,16 @@ class PullRequest < ApplicationRecord
     Comparison.new(base, target, source) if base
   end
 
+  def status(merged_ids)
+    if merged_ids.include?(id)
+      :merged
+    elsif closed_at?
+      :closed
+    else
+      :open
+    end
+  end
+
   private
 
   def branches_can_be_compared

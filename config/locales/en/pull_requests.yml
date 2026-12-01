@@ -15,6 +15,12 @@ en:
   pull_requests:
     title: Pull requests
     new: New pull request
+    filters:
+      all: All
+      open: Open
+      merged: Merged
+      closed: Closed
+      empty: No pull requests match this filter.
     open: Open pull request
     back: Back to pull requests
     steps:

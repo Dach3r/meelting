@@ -12,7 +12,7 @@
     href: owner ? new_repository_pull_request_path(@repository.user.username, @repository.slug) : nil,
     action: t("pull_requests.new") %>
 <% else %>
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-5 py-6">
+  <div class="flex w-full flex-col gap-5 py-6">
     <header class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-2xl font-semibold"><%= t("pull_requests.title") %></h1>
       <% if repository_owner? %>
@@ -21,16 +21,30 @@
         <% end %>
       <% end %>
     </header>
-    <ul class="divide-y divide-line rounded-2xl border border-line bg-surface">
-      <% @pull_requests.each do |pull_request| %>
-        <li class="p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <%= link_to pull_request.title, repository_pull_request_path(@repository.user.username, @repository.slug, pull_request), class: "break-words font-semibold hover:underline" %>
-            <%= render "status", merged: @merged_ids.include?(pull_request.id), closed: pull_request.closed_at? %>
-          </div>
-          <%= render "branches", pull_request: pull_request %>
-        </li>
+    <nav class="flex flex-wrap gap-2" aria-label="<%= t("pull_requests.title") %>">
+      <% %w[all open merged closed].each do |filter| %>
+        <% path = filter == "all" ? repository_pull_requests_path(@repository.user.username, @repository.slug) : repository_pull_requests_path(@repository.user.username, @repository.slug, status: filter) %>
+        <% active = filter == "all" ? @filter.nil? : @filter == filter %>
+        <%= link_to path, class: "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold #{active ? "border-lime bg-lime text-on-lime" : "border-line text-muted hover:text-current"}", "aria-current": (active ? "page" : nil) do %>
+          <%= t("pull_requests.filters.#{filter}") %>
+          <span class="tabular-nums"><%= @filter_counts[filter] %></span>
+        <% end %>
       <% end %>
-    </ul>
+    </nav>
+    <% if @filtered_pull_requests.empty? %>
+      <p class="rounded-2xl border border-line bg-surface p-6 text-center text-muted"><%= t("pull_requests.filters.empty") %></p>
+    <% else %>
+      <ul id="pull_requests" class="divide-y divide-line rounded-2xl border border-line bg-surface">
+        <% @filtered_pull_requests.each do |pull_request| %>
+          <li class="p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <%= link_to pull_request.title, repository_pull_request_path(@repository.user.username, @repository.slug, pull_request), class: "break-words font-semibold hover:underline" %>
+              <%= render "status", merged: @merged_ids.include?(pull_request.id), closed: pull_request.closed_at? %>
+            </div>
+            <%= render "branches", pull_request: pull_request %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
   </div>
 <% end %>
