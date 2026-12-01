@@ -637,6 +637,11 @@
   }
 }
 
+.repository-documents > [data-stuck],
+.repository-documents > [data-stuck] > label {
+  border-radius: 0;
+}
+
 .repository-documents > [data-document] {
   display: none;
 }

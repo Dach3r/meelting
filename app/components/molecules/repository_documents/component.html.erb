@@ -1,6 +1,8 @@
 <article id="readme" class="repository-documents rounded-[14px] border border-line">
   <% if documents.many? %>
-    <div class="sticky top-0 z-10 grid rounded-t-[13px] border-b border-line bg-surface <%= grid_columns %>">
+    <div data-controller="repository-document-tabs"
+         data-action="scroll@window->repository-document-tabs#update:capture:passive resize@window->repository-document-tabs#update"
+         class="sticky top-0 z-10 grid rounded-t-[13px] border-b border-line bg-surface <%= grid_columns %>">
       <% documents.each_with_index do |document, index| %>
         <% id = "repository_document_#{document.kind}" %>
         <%= label_tag id, nil, class: "relative flex cursor-pointer items-center justify-center wrap-anywhere border-b-2 border-b-transparent not-last:border-r not-last:border-r-line px-1.5 py-3 text-center text-sm font-medium text-muted first:rounded-tl-[13px] last:rounded-tr-[13px] hover:bg-raised has-checked:border-b-lime-deep has-checked:bg-raised has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring sm:px-4" do %>
