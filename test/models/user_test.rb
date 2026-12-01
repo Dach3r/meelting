@@ -117,6 +117,30 @@ class UserTest < ActiveSupport::TestCase
     assert_includes user.errors[:username], "This username is not available"
   end
 
+  test "rejects blocked usernames during availability checks" do
+    message = I18n.t("activerecord.errors.models.user.attributes.username.exclusion")
+
+    [" admin ", "sysadmin", "password", "contraseña", "contrasena", "hacker", "soporte", "customer_support", "soporte_tecnico"].each do |username|
+      assert_includes User.username_errors(username), message
+    end
+
+    assert_empty User.username_errors("grace_admin")
+  end
+
+  test "rejects changing a username to a blocked name" do
+    user = users(:one)
+
+    assert_not user.update(username: "root")
+    assert user.errors.of_kind?(:username, :exclusion)
+  end
+
+  test "allows profile updates for existing users with a newly blocked username" do
+    user = users(:one)
+    user.update_column(:username, "hacker")
+
+    assert user.update(bio: "Updated bio")
+  end
+
   test "limits bio and stores blanks as nil" do
     user = users(:one)
     user.bio = "  "

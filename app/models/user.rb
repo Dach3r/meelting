@@ -1,7 +1,5 @@
 class User < ApplicationRecord
-  RESERVED_USERNAMES = %w[
-    access_tokens agents assets locale passwords profile provider_credentials rails registration repositories runs session settings theme username_availability
-  ].freeze
+  BLOCKED_USERNAMES = File.readlines(Rails.root.join("config/blocked_usernames.txt"), chomp: true, encoding: "UTF-8").to_set.freeze
 
   has_secure_password
 
@@ -28,7 +26,8 @@ class User < ApplicationRecord
   validates :first_name, :last_name, presence: true
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :username, presence: true, uniqueness: true, length: { in: 3..39 }, format: { with: /\A[a-z][a-z0-9_]*\z/ }, exclusion: { in: RESERVED_USERNAMES }
+  validates :username, presence: true, uniqueness: true, length: { in: 3..39 }, format: { with: /\A[a-z][a-z0-9_]*\z/ }
+  validates :username, exclusion: { in: BLOCKED_USERNAMES }, if: :will_save_change_to_username?
   validates :bio, length: { maximum: 160 }
   validates :time_zone, inclusion: { in: ->(_user) { TZInfo::Timezone.all_identifiers } }, allow_nil: true
   validates :country, presence: true, if: :country_id?
