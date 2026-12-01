@@ -1,5 +1,5 @@
 <%= link_to repository_tasks_path(@repository.user.username, @repository.slug, selected: task.id), "aria-current": (selected ? "true" : nil),
-      class: class_names("flex w-full items-start gap-3 border-b border-line px-4 py-3.5 text-left hover:bg-field", "bg-lime/20 shadow-[inset_3px_0_0_var(--color-lime)] dark:bg-lime/12": selected) do %>
+      class: class_names("flex w-full items-start gap-3 border-b border-line px-4 py-3.5 text-left hover:bg-surface", "bg-lime/20 shadow-[inset_3px_0_0_var(--color-lime)] dark:bg-lime/12": selected) do %>
   <%= render Atoms::StatusIcon::Component.new(status: task.status) %>
   <span class="min-w-0 flex-1">
     <b class="block font-semibold leading-[1.35]"><%= task.title %></b>

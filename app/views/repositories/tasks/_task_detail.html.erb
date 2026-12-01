@@ -1,6 +1,6 @@
-<article class="flex min-h-0 min-w-0 flex-col overflow-y-auto gap-5 bg-field px-7 py-[26px]">
+<article class="flex min-h-0 min-w-0 flex-col overflow-y-auto gap-5 bg-surface px-7 py-[26px]">
   <div>
-    <span class="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-xl bg-surface px-2.5 text-xs font-semibold">
+    <span class="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-xl bg-field px-2.5 text-xs font-semibold">
       <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 13) %><%= t("tasks.statuses.#{task.status}") %>
     </span>
   </div>
@@ -31,14 +31,14 @@
     <% task.comments.each do |comment| %>
       <div class="flex gap-3">
         <%= render Atoms::AssigneeAvatar::Component.new(assignee: comment.user, size: 28) %>
-        <div class="flex-1 rounded-[14px] border border-line bg-surface px-3.5 py-2.5 text-[13px]"><small class="mb-0.5 block text-faint"><%= comment.user.full_name %> · <%= t("tasks.ago", time: time_ago_in_words(comment.created_at)) %></small><span class="whitespace-pre-wrap"><%= comment.body %></span></div>
+        <div class="flex-1 rounded-[14px] border border-line bg-field px-3.5 py-2.5 text-[13px]"><small class="mb-0.5 block text-faint"><%= comment.user.full_name %> · <%= t("tasks.ago", time: time_ago_in_words(comment.created_at)) %></small><span class="whitespace-pre-wrap"><%= comment.body %></span></div>
       </div>
     <% end %>
   <% else %>
     <span class="text-[13px] text-muted"><%= t("tasks.comments.none") %></span>
   <% end %>
   <% if @can_manage_tasks %>
-    <%= form_with model: TaskComment.new, url: repository_task_comments_path(@repository.user.username, @repository.slug, task), class: "flex h-[42px] items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-2" do |form| %>
+    <%= form_with model: TaskComment.new, url: repository_task_comments_path(@repository.user.username, @repository.slug, task), class: "flex h-[42px] items-center gap-2 rounded-full border border-line bg-field pl-4 pr-2" do |form| %>
       <%= form.text_field :body, required: true, maxlength: 10_000, placeholder: t("tasks.comments.add"), "aria-label": t("tasks.comments.add"), class: "min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint" %>
       <%= form.submit t("tasks.comments.submit"), class: "inline-flex h-[30px] cursor-pointer items-center whitespace-nowrap rounded-full border border-lime bg-lime px-3 text-xs font-bold text-on-lime hover:brightness-95" %>
     <% end %>
