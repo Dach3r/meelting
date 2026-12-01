@@ -143,7 +143,7 @@
       </section>
     </div>
 
-    <aside class="flex min-w-0 flex-col divide-y divide-line md:w-72 md:shrink-0">
+    <aside class="flex w-full min-w-0 flex-col divide-y divide-line md:w-72 md:shrink-0">
       <section class="flex flex-col gap-3 py-5 first:pt-0">
         <h2 class="text-sm font-medium text-muted"><%= t("pull_requests.sidebar.assignees") %></h2>
         <div class="flex items-center gap-2 text-sm">
@@ -159,7 +159,7 @@
         <h2 class="text-sm font-medium text-muted"><%= t("pull_requests.sidebar.participants") %></h2>
         <div class="flex flex-wrap gap-2">
           <% @participants.each do |participant| %>
-            <%= render Atoms::Avatar::Component.new(name: participant.full_name) %>
+            <%= render Atoms::Avatar::Component.new(name: participant.full_name, label: "@#{participant.username}") %>
           <% end %>
         </div>
       </section>

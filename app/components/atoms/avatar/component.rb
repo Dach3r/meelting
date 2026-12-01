@@ -6,14 +6,15 @@ module Atoms
     class Component < ViewComponent::Base
       COLORS = %w[bg-lime bg-info-soft bg-warn bg-forest-soft bg-danger-bright].freeze
 
-      def initialize(name:, **html_options)
+      def initialize(name:, label: name, **html_options)
         @name = name.to_s
+        @label = label.to_s
         @html_options = html_options
       end
 
       def call
         tag.span initials, **@html_options, class: class_names("inline-grid size-5 flex-none place-items-center rounded-full text-[9px] font-bold text-on-lime", color, @html_options[:class]),
-                           role: "img", "aria-label": @name, title: @name
+                           role: "img", "aria-label": @label, title: @label
       end
 
       private
