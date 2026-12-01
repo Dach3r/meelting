@@ -8,9 +8,9 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
 
       get repository_path("alan", "notes")
 
-      assert_select 'a[href="/alan/repositories/notes/branches/"]', text: "1 branch"
+      assert_select 'a[href="/alan/repositories/notes/branches"]', text: "1 branch"
 
-      get "/alan/repositories/notes/branches/"
+      get "/alan/repositories/notes/branches"
 
       assert_response :success
       assert_select 'button[data-name="main"]', text: /main/

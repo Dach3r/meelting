@@ -6,7 +6,7 @@
       <%= render Atoms::Chip::Component.new(class: "h-6 gap-1.5 px-2.5 text-xs") do %>
         <%= render Atoms::Icon::Component.new(name: repository.visibility_public? ? :globe : :lock, class: "size-3.5", "stroke-width": 2) %><%= t("repositories.visibilities.#{repository.visibility}") %>
       <% end %>
-      <%= link_to repository_branches_path(repository.user.username, repository.slug, trailing_slash: true), class: "inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-muted hover:text-lime-deep dark:hover:text-lime" do %>
+      <%= link_to repository_branches_path(repository.user.username, repository.slug), class: "inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-muted hover:text-lime-deep dark:hover:text-lime" do %>
         <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-4 flex-none", "stroke-width": 2) %>
         <%= t("repositories.branch_menu.count", count: refs.count { |ref| !ref.tag? }) %>
       <% end %>
