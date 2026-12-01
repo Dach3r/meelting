@@ -1,9 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title"]
+  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title", "review"]
 
   connect() {
+    const initialStep = this.stepTargets.find((step) => step.dataset.active === "true")
+    if (initialStep) this.stepTargets.forEach((step) => { step.hidden = step !== initialStep })
     this.update()
   }
 
@@ -18,6 +20,13 @@ export default class extends Controller {
       if (state === "active") item.setAttribute("aria-current", "step")
       else item.removeAttribute("aria-current")
     })
+
+    if (lastStep && this.hasReviewTarget) {
+      this.reviewTarget.querySelectorAll("[data-task-wizard-review]").forEach((value) => {
+        value.textContent = this.element.querySelector(`#${value.dataset.taskWizardReview}`).value
+      })
+      this.reviewTarget.hidden = false
+    }
 
     this.previousButtonTarget.hidden = index <= 0
     this.nextButtonTarget.hidden = index < 0 || lastStep

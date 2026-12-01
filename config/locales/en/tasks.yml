@@ -1,6 +1,8 @@
 en:
   tasks:
     title: "Tasks"
+    search: "Search tasks"
+    no_matches: "No tasks match your search or filters."
     ago: "%{time} ago"
     selection:
       title_html: "Select %{accent}"
@@ -70,6 +72,7 @@ en:
       high: "High"
       urgent: "Urgent"
     filters:
+      status_label: "Filter by status"
       all_statuses: "All statuses"
       all_priorities: "All priorities"
       all_assignees: "All assignees"

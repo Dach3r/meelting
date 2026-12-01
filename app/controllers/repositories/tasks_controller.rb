@@ -12,8 +12,8 @@ module Repositories
 
     def show
       @task = @repository.tasks.includes(:assignee, :labels, comments: :user).find(params[:id])
-      load_task_list
       @selected_task = @task
+      load_task_list
       render :index
     end
 
@@ -42,7 +42,11 @@ module Repositories
 
     def load_task_list
       @task_filters = filter_params
-      @tasks = @repository.tasks.includes(:assignee, :labels).merge(Task.filter(**@task_filters)).ordered
+      matching_tasks = @repository.tasks.merge(Task.filter(**@task_filters.except(:status)))
+      @task_status_counts = matching_tasks.group(:status).count
+      @tasks = matching_tasks.includes(:assignee, :labels).ordered
+      @tasks = @tasks.where(status: @task_filters[:status]) if @task_filters[:status]
+      @has_tasks = @selected_task.present? || @tasks.load.any? || (@task_filters.any? && @repository.tasks.exists?)
       @can_manage_tasks = repository_owner?
     end
 
@@ -68,7 +72,11 @@ module Repositories
     end
 
     def filter_params
-      params.permit(:status, :priority, :assignee_id, :label_id).to_h.symbolize_keys
+      filters = params.permit(:status, :priority, :assignee_id, :label_id, :q).to_h.symbolize_keys
+      filters.delete(:status) unless filters[:status].in?(Task::STATUSES)
+      query = filters.delete(:q).to_s.strip.presence
+      filters[:q] = query if query
+      filters
     end
 
     def assign_task_assignee

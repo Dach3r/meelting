@@ -73,6 +73,61 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "article form[action=?]", repository_task_comments_path("ada", "meelting", second)
   end
 
+  test "searches task titles in a Turbo Frame while preserving filters and selection" do
+    task = @repository.tasks.create!(title: "Verify 100% completion", priority: :high)
+    other = @repository.tasks.create!(title: "Verify completion", priority: :high)
+    @repository.tasks.create!(title: "Verify 100% progress", priority: :low)
+    task_path = repository_task_path("ada", "meelting", task)
+    frame = { "Turbo-Frame" => "task_results" }
+
+    get task_path, params: { priority: "high" }
+    assert_select "form[action=?][data-turbo-frame=task_results]", task_path do
+      assert_select "input[name=priority][value=high]"
+      assert_select "input[name=q][data-action='input->live-search#schedule']"
+    end
+
+    get task_path, params: { priority: "high", q: "  VERIFY 100%  " }, headers: frame
+    assert_response :success
+    assert_select "turbo-frame#task_results[target=_top]" do
+      assert_select "nav[aria-label=?] a", I18n.t("tasks.title", locale: :es), count: 1
+      assert_select "nav a[href=?][aria-current=true]", repository_task_path("ada", "meelting", task, priority: "high", q: "VERIFY 100%")
+    end
+
+    get @path, params: { priority: "high", q: "missing" }, headers: frame
+    assert_response :success
+    assert_select "turbo-frame#task_results p", I18n.t("tasks.no_matches", locale: :es)
+
+    get task_path, params: { priority: "high", q: "" }, headers: frame
+    assert_response :success
+    assert_select "turbo-frame#task_results nav[aria-label=?] a", I18n.t("tasks.title", locale: :es), count: 2
+    assert_select "turbo-frame#task_results a[href=?]", repository_task_path("ada", "meelting", other, priority: "high")
+  end
+
+  test "shows creation and status controls and updates status counts for the search" do
+    pending = @repository.tasks.create!(title: "Verify workflow", status: :to_do)
+    @repository.tasks.create!(title: "Verify deployment", status: :completed)
+    @repository.tasks.create!(title: "Write docs", status: :to_do)
+    new_path = new_repository_task_path("ada", "meelting")
+    filter_label = I18n.t("tasks.filters.status_label", locale: :es)
+
+    get @path
+    assert_response :success
+    assert_select "aside header h2", I18n.t("tasks.title", locale: :es)
+    assert_select "aside header a[href=?]", new_path
+    assert_select "summary[aria-label=?]", filter_label
+
+    get @path, params: { q: "Verify", status: "to_do" }, headers: { "Turbo-Frame" => "task_results" }
+    assert_response :success
+    assert_select "nav[aria-label=?]", filter_label do
+      assert_select "a[aria-current=page][href=?] span.tabular-nums", repository_tasks_path("ada", "meelting", q: "Verify", status: "to_do"), text: "1"
+      assert_select "a[href=?] span.tabular-nums", repository_tasks_path("ada", "meelting", q: "Verify"), text: "2"
+      assert_select "a[href=?] span.tabular-nums", repository_tasks_path("ada", "meelting", q: "Verify", status: "completed"), text: "1"
+    end
+    assert_select "nav[aria-label=?] a", I18n.t("tasks.title", locale: :es), count: 1 do
+      assert_select "b", pending.title
+    end
+  end
+
   test "returns not found for an unknown task id" do
     get repository_task_path("ada", "meelting", SecureRandom.uuid)
 

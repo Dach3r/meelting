@@ -1,6 +1,8 @@
 es:
   tasks:
     title: "Tareas"
+    search: "Buscar tareas"
+    no_matches: "No hay tareas que coincidan con la búsqueda o los filtros."
     ago: "hace %{time}"
     selection:
       title_html: "Selecciona %{accent}"
@@ -70,6 +72,7 @@ es:
       high: "Alta"
       urgent: "Urgente"
     filters:
+      status_label: "Filtrar por estado"
       all_statuses: "Todos los estados"
       all_priorities: "Todas las prioridades"
       all_assignees: "Todas las asignaciones"
@@ -100,7 +103,7 @@ es:
     name: "Nombre"
     cancel: "Cancelar"
     title: "Etiquetas del repositorio"
-    description: "Administra las etiquetas disponibles para tareas y pull requests de este repositorio."
+    description: "Administra las etiquetas disponibles para tareas y solicitudes de cambios de este repositorio."
     back: "← Volver a tareas"
     manage: "Administrar etiquetas"
     name_placeholder: "nombre_en_snake_case"

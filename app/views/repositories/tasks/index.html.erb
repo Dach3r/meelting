@@ -4,29 +4,13 @@
 <%= render "repositories/tabs", current: :tasks %>
 
 <main class="flex min-h-0 w-full flex-1 flex-col">
-  <% if @selected_task || @tasks.any? %>
+  <% if @has_tasks %>
     <div class="grid min-h-0 flex-1 grid-cols-1 min-[860px]:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] min-[860px]:grid-rows-[minmax(0,1fr)]">
-      <nav aria-label="<%= t("tasks.title") %>" class="min-h-0 overflow-y-auto border-b border-line bg-raised lg:bg-ink/[0.03] min-[860px]:border-b-0 min-[860px]:border-r">
-        <% @tasks.each do |task| %>
-          <%= render "repositories/tasks/task_item", task: task, selected: task == @selected_task %>
-        <% end %>
-      </nav>
+      <%= render "repositories/tasks/list" %>
       <% if @selected_task %>
         <%= render "repositories/tasks/task_detail", task: @selected_task %>
       <% else %>
-        <section class="flex min-h-0 flex-col items-center justify-center-safe gap-[22px] overflow-y-auto bg-surface px-5 py-10 text-center" aria-labelledby="tasks-select-title">
-          <div class="mb-2 flex aspect-square w-full max-w-[clamp(9rem,22vw,15rem)] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-cream-line" aria-hidden="true">
-            <div class="flex aspect-square w-[70%] items-center justify-center rounded-full border-[1.5px] border-dashed border-forest-soft">
-              <span class="flex aspect-square w-[58%] items-center justify-center rounded-[29%] bg-lime text-on-lime shadow-[0_0_80px_color-mix(in_srgb,var(--color-lime)_60%,transparent)]">
-                <%= render Atoms::Icon::Component.new(name: :clipboard_list, class: "size-[45%]", "stroke-width": 1.6) %>
-              </span>
-            </div>
-          </div>
-          <h1 id="tasks-select-title" class="text-balance text-[clamp(1.875rem,4vw,2.75rem)] font-extrabold leading-[1.2] tracking-[-0.025em]">
-            <%= t("tasks.selection.title_html", accent: tag.span(t("tasks.selection.title_accent"), class: "box-decoration-clone rounded-[10px] bg-lime px-[0.15em] text-on-lime")) %>
-          </h1>
-          <p class="max-w-[460px] text-pretty text-base leading-relaxed text-muted sm:text-lg"><%= t("tasks.selection.body") %></p>
-        </section>
+        <%= render "repositories/list_selection", title_id: "tasks-select-title", icon: :clipboard_list, translation: "tasks.selection" %>
       <% end %>
     </div>
   <% else %>
