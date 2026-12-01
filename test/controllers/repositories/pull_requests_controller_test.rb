@@ -165,6 +165,8 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       assert_equal I18n.t("pull_requests.merge_results.merged", locale: :es), flash[:notice]
       merged = repository.head_sha
       assert_equal [review[:target], review[:source]], repository.git.commit_parents(merged)
+      message = IO.popen(["git", "--git-dir=#{repository.git_path}", "show", "-s", "--format=%B", merged], &:read)
+      assert_equal "Merge pull request ##{pull_request.id} from ada/feature/docs\n\nUpdate docs", message.strip
       assert_equal "New docs\n", repository.git.blob_at(merged, "README.md")
       assert_equal "Target-only change\n", repository.git.blob_at(merged, "notes.txt")
       assert_equal merged, repository.git.pull_request_merge_commit(pull_request.id)
