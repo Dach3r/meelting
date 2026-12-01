@@ -8,6 +8,7 @@
   --color-forest-active: #3d434a;
   --color-forest-muted: #5b6159;
   --color-forest-soft: #afb4ab;
+  --color-faint: #848b82;
   --color-lime: #9fc866;
   --color-lime-soft: #eaf2dc;
   --color-lime-deep: #4a7123;
@@ -66,6 +67,7 @@
       --color-forest-active: #3d434a;
       --color-forest-muted: #82878d;
       --color-forest-soft: #afb5bc;
+      --color-faint: #6e747b;
       --color-lime: #a3cf68;
       --color-lime-soft: #c1e790;
       --color-lime-deep: #6b8d38;

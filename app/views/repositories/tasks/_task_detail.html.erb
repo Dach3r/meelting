@@ -1,0 +1,46 @@
+<article class="flex min-w-0 flex-col gap-5 bg-field px-7 py-[26px]">
+  <div>
+    <span class="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-xl bg-surface px-2.5 text-xs font-semibold">
+      <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 13) %><%= t("tasks.statuses.#{task.status}") %>
+    </span>
+  </div>
+  <h2 class="text-[22px] font-semibold leading-[1.25] tracking-[-0.015em]"><%= link_to task.title, repository_task_path(@repository.user.username, @repository.slug, task), class: "hover:underline" %></h2>
+  <p class="max-w-[62ch] text-sm leading-[1.65] text-muted"><%= task.description.presence || t("tasks.no_description") %></p>
+  <div class="h-px bg-line"></div>
+  <dl class="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-[13px]">
+    <dt class="text-faint"><%= t("tasks.detail.status") %></dt>
+    <dd class="flex flex-wrap items-center gap-2"><%= t("tasks.statuses.#{task.status}") %></dd>
+    <dt class="text-faint"><%= t("tasks.detail.priority") %></dt>
+    <dd class="flex flex-wrap items-center gap-2"><span class="inline-flex items-center gap-[7px] text-xs font-medium"><%= render Atoms::PriorityBars::Component.new(priority: task.priority) %><%= t("tasks.priorities.#{task.priority}") %></span></dd>
+    <dt class="text-faint"><%= t("tasks.detail.assignee") %></dt>
+    <dd class="flex flex-wrap items-center gap-2"><%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 22) %><%= task.assignee&.try(:name) || task.assignee&.try(:full_name) || t("tasks.unassigned") %></dd>
+    <dt class="text-faint"><%= t("tasks.detail.labels") %></dt>
+    <dd class="flex flex-wrap items-center gap-2">
+      <% if task.labels.any? %>
+        <% task.labels.each do |label| %><span class="inline-flex h-[22px] items-center whitespace-nowrap rounded-[11px] border border-transparent bg-field px-[9px] text-[11px] font-medium text-muted"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span><% end %>
+      <% else %>
+        <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
+      <% end %>
+    </dd>
+    <dt class="text-faint"><%= t("tasks.detail.created") %></dt>
+    <dd class="flex flex-wrap items-center gap-2"><%= t("tasks.ago", time: time_ago_in_words(task.created_at)) %></dd>
+  </dl>
+  <div class="h-px bg-line"></div>
+  <div class="flex items-center gap-2 font-semibold"><%= t("tasks.comments.title") %> <span class="inline-grid h-[22px] min-w-[22px] place-items-center rounded-[11px] border border-line bg-field px-[7px] text-[11px] font-semibold text-muted"><%= task.comments.size %></span></div>
+  <% if task.comments.any? %>
+    <% task.comments.each do |comment| %>
+      <div class="flex gap-3">
+        <%= render Atoms::AssigneeAvatar::Component.new(assignee: comment.user, size: 28) %>
+        <div class="flex-1 rounded-[14px] border border-line bg-surface px-3.5 py-2.5 text-[13px]"><small class="mb-0.5 block text-faint"><%= comment.user.full_name %> · <%= t("tasks.ago", time: time_ago_in_words(comment.created_at)) %></small><span class="whitespace-pre-wrap"><%= comment.body %></span></div>
+      </div>
+    <% end %>
+  <% else %>
+    <span class="text-[13px] text-muted"><%= t("tasks.comments.none") %></span>
+  <% end %>
+  <% if @can_manage_tasks %>
+    <%= form_with model: TaskComment.new, url: repository_task_comments_path(@repository.user.username, @repository.slug, task), class: "flex h-[42px] items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-2" do |form| %>
+      <%= form.text_field :body, required: true, maxlength: 10_000, placeholder: t("tasks.comments.add"), "aria-label": t("tasks.comments.add"), class: "min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint" %>
+      <%= form.submit t("tasks.comments.submit"), class: "inline-flex h-[30px] cursor-pointer items-center whitespace-nowrap rounded-full border border-lime bg-lime px-3 text-xs font-bold text-on-lime hover:brightness-95" %>
+    <% end %>
+  <% end %>
+</article>

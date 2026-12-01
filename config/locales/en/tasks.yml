@@ -1,7 +1,15 @@
 en:
   tasks:
     title: "Tasks"
-    subtitle: "Work tracked in this repository."
+    subtitle: "Select a task to see its details."
+    ago: "%{time} ago"
+    detail:
+      status: "Status"
+      priority: "Priority"
+      assignee: "Assignee"
+      labels: "Labels"
+      created: "Created"
+      no_labels: "No labels"
     new: "New task"
     edit: "Edit task"
     create: "Create task"
@@ -69,6 +77,7 @@ en:
       add: "Add a comment"
       submit: "Comment"
   agents:
+      none: "No comments yet."
     title: "Agents"
     manage: "Manage agents"
     description: "Define agents that can receive tasks. Task execution will arrive in a later phase."

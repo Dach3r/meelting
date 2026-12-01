@@ -1,7 +1,15 @@
 es:
   tasks:
     title: "Tareas"
-    subtitle: "Trabajo pendiente de este repositorio."
+    subtitle: "Selecciona una tarea para ver su detalle."
+    ago: "hace %{time}"
+    detail:
+      status: "Estado"
+      priority: "Prioridad"
+      assignee: "Asignada a"
+      labels: "Etiquetas"
+      created: "Creada"
+      no_labels: "Sin etiquetas"
     new: "Nueva tarea"
     edit: "Editar tarea"
     create: "Crear tarea"
@@ -69,6 +77,7 @@ es:
       add: "Añadir un comentario"
       submit: "Comentar"
   agents:
+      none: "Aún no hay comentarios."
     title: "Agentes"
     manage: "Gestionar agentes"
     description: "Define los agentes que podrán recibir tareas. La ejecución de tareas llegará en una fase posterior."

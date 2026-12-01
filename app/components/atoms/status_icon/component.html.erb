@@ -1,0 +1,15 @@
+<svg viewBox="0 0 16 16" width="<%= size %>" height="<%= size %>" role="img" aria-label="<%= label %>" class="<%= classes %>">
+  <% case status %>
+  <% when "to_do" %>
+    <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/>
+  <% when "in_progress" %>
+    <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M8 4.5a3.5 3.5 0 0 1 0 7z" fill="currentColor"/>
+  <% when "blocked" %>
+    <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M5.2 8h5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  <% when "completed" %>
+    <circle cx="8" cy="8" r="7" fill="currentColor"/>
+    <path d="m5.2 8.2 1.9 1.9 3.7-3.9" fill="none" stroke="var(--color-on-lime)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <% end %>
+</svg>

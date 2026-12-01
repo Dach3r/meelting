@@ -49,6 +49,33 @@ class Repositories::TasksControllerTest < ActionDispatch::IntegrationTest
       post @path, params: { task: { title: "Invalid assignment", assignee: "Agent:#{agent.id}" } }
     end
 
+  test "shows the selected task detail beside the list and defaults to the first task" do
+    first = @repository.tasks.create!(title: "First task", priority: "urgent")
+    second = @repository.tasks.create!(title: "Second task", priority: "low", description: "Second body")
+    second.comments.create!(user: users(:one), body: "Looks good")
+
+    get @path
+    assert_select "article h2", first.title
+
+    get @path, params: { selected: second.id }
+    assert_response :success
+    assert_select "nav a[aria-current=true]", count: 1 do
+      assert_select "b", second.title
+    end
+    assert_select "article h2", second.title
+    assert_select "article", text: /Second body.*Looks good/m
+    assert_select "article form[action=?]", repository_task_comments_path("ada", "meelting", second)
+  end
+
+  test "falls back to the first task when the selected one is unknown" do
+    task = @repository.tasks.create!(title: "Mine")
+
+    get @path, params: { selected: SecureRandom.uuid }
+
+    assert_response :success
+    assert_select "article h2", task.title
+  end
+
     assert_response :unprocessable_entity
     assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
       assert_select 'select[name="task[assignee]"]'

@@ -12,6 +12,8 @@ module Repositories
       @can_manage_tasks = repository_owner?
       @agents = @can_manage_tasks ? @repository.user.agents.order(:name) : []
       @labels = @repository.labels.order(:name)
+      @selected_task = @tasks.detect { |task_| task_.id == params[:selected].to_s } || @tasks.first
+      ActiveRecord::Associations::Preloader.new(records: [@selected_task], associations: { comments: :user }).call if @selected_task
     end
 
     def show
