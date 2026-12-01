@@ -11,7 +11,7 @@
   </div>
 </header>
 
-<nav class="mx-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-line text-sm sm:mx-10"aria-label="<%= t("pull_requests.title") %>">
+<nav class="<%= class_names("flex flex-wrap gap-x-6 gap-y-2 border-b border-line text-sm", "px-5 sm:px-10" => current_tab == :changes, "mx-5 sm:mx-10" => current_tab != :changes) %>" aria-label="<%= t("pull_requests.title") %>">
   <% tabs = {
     conversation: [repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, **@list_params), @comments_count, :message_circle],
     commits: [commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, **@list_params), @commits_count, :git_commit_horizontal],
