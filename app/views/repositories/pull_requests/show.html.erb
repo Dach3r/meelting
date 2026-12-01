@@ -1,116 +1,95 @@
 <% author = @pull_request.user.full_name %>
 <%= render layout: "repositories/pull_requests/detail", locals: { current_tab: :conversation } do %>
-  <div class="flex min-w-0 flex-wrap items-start gap-8">
-    <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
-      <section id="comments" class="flex flex-col gap-4">
-        <article class="flex min-w-0 gap-3">
-          <%= render Atoms::Avatar::Component.new(name: author) %>
-          <div class="min-w-0 flex-1 rounded-2xl border border-line bg-surface">
-            <header class="flex flex-wrap justify-between gap-2 rounded-t-2xl border-b border-line bg-raised px-4 py-3 text-sm">
-              <span><%= t("pull_requests.opened_by", author: author) %></span>
-              <time datetime="<%= @pull_request.created_at.iso8601 %>" class="text-muted"><%= l(@pull_request.created_at, format: :short) %></time>
-            </header>
-            <% if @pull_request.description.present? %>
-              <p class="whitespace-pre-wrap break-words p-4 text-sm"><%= @pull_request.description %></p>
-            <% end %>
-          </div>
-        </article>
-
-        <% @comments.each do |comment| %>
-          <article class="flex min-w-0 gap-3">
-            <%= render Atoms::Avatar::Component.new(name: comment.user.full_name) %>
-            <div class="min-w-0 flex-1 rounded-2xl border border-line bg-surface">
-              <header class="flex flex-wrap justify-between gap-2 rounded-t-2xl border-b border-line bg-raised px-4 py-3 text-sm">
-                <strong><%= comment.user.full_name %></strong>
-                <time datetime="<%= comment.created_at.iso8601 %>" class="text-muted"><%= l(comment.created_at, format: :short) %></time>
-              </header>
-              <p class="whitespace-pre-wrap break-words p-4 text-sm"><%= comment.body %></p>
-            </div>
-          </article>
+  <p class="max-w-[62ch] whitespace-pre-wrap break-words text-base leading-[1.65] text-muted"><%= @pull_request.description.presence || t("pull_requests.no_description") %></p>
+  <div class="h-px bg-line"></div>
+  <aside class="flex flex-col gap-4">
+    <section class="grid grid-cols-[minmax(5rem,140px)_minmax(0,1fr)] items-center gap-4 text-[15px]">
+      <h2 class="text-faint"><%= t("pull_requests.sidebar.author") %></h2>
+      <div class="flex min-w-0 items-center gap-2">
+        <%= render Atoms::AssigneeAvatar::Component.new(assignee: @pull_request.user, size: 28) %>
+        <span class="break-words"><%= author %></span>
+      </div>
+    </section>
+    <section class="grid grid-cols-[minmax(5rem,140px)_minmax(0,1fr)] items-center gap-4 text-[15px]">
+      <h2 class="text-faint"><%= t("pull_requests.sidebar.participants") %></h2>
+      <div class="flex flex-wrap gap-2">
+        <% @participants.each do |participant| %>
+          <%= render Atoms::Avatar::Component.new(name: participant.full_name, label: "@#{participant.username}") %>
         <% end %>
-
-        <% if @pull_request.closed_at? && !@merge_commit %>
-          <p class="flex flex-wrap items-center gap-2 text-sm text-muted">
-            <%= render Atoms::Icon::Component.new(name: :x, class: "size-4", "aria-hidden": true) %>
-            <%= t("pull_requests.event_closed") %>
-            <time datetime="<%= @pull_request.closed_at.iso8601 %>"><%= l(@pull_request.closed_at, format: :short) %></time>
-          </p>
-        <% end %>
-
-        <% if repository_owner? %>
-          <%= form_with model: PullRequestComment.new, url: repository_pull_request_comments_path(@repository.user.username, @repository.slug, @pull_request), class: "flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5" do |form| %>
-            <%= form.label :body, t("tasks.comments.add"), class: "text-sm font-semibold" %>
-            <%= form.text_area :body, required: true, maxlength: 10_000, rows: 4, class: "rounded-xl border border-line bg-field px-3 py-2" %>
-            <%= render Atoms::SubmitButton::Component.new do %><%= t("tasks.comments.submit") %><% end %>
-          <% end %>
-        <% end %>
-      </section>
-
-      <% if @pull_request.closed_at? && !@merge_commit %>
-        <div class="flex items-start gap-3 rounded-xl border border-line bg-raised px-4 py-3">
-          <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
-            <%= render Atoms::Icon::Component.new(name: :x, class: "size-4", "aria-hidden": true) %>
-          </span>
-          <div class="min-w-0">
-            <p class="text-sm font-semibold text-foreground"><%= t("pull_requests.statuses.closed") %></p>
-            <p class="text-sm text-muted"><%= t("pull_requests.closed_notice") %></p>
-          </div>
+      </div>
+    </section>
+    <section class="grid grid-cols-[minmax(5rem,140px)_minmax(0,1fr)] items-center gap-4 text-[15px]">
+      <h2 class="text-faint"><%= t("tasks.detail.created") %></h2>
+      <time datetime="<%= @pull_request.created_at.iso8601 %>"><%= t("tasks.ago", time: time_ago_in_words(@pull_request.created_at)) %></time>
+    </section>
+  </aside>
+  <div class="h-px bg-line"></div>
+  <section id="comments" class="flex flex-col gap-6">
+    <h2 class="flex items-center gap-2 text-[17px] font-bold"><%= t("tasks.comments.title") %> <span class="inline-grid h-6 min-w-6 place-items-center rounded-full border border-line bg-field px-2 text-xs font-semibold text-muted"><%= @comments_count %></span></h2>
+    <% @comments.each do |comment| %>
+      <article class="flex min-w-0 gap-3">
+        <%= render Atoms::AssigneeAvatar::Component.new(assignee: comment.user, size: 32) %>
+        <div class="min-w-0 flex-1 rounded-[14px] border border-line bg-field px-4 py-3 text-[15px]">
+          <small class="mb-0.5 block text-faint"><%= comment.user.full_name %> · <%= t("tasks.ago", time: time_ago_in_words(comment.created_at)) %></small>
+          <p class="whitespace-pre-wrap break-words"><%= comment.body %></p>
         </div>
-      <% elsif @merge_commit || repository_owner? %>
-        <section class="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5">
-          <% if @merge_commit %>
-            <% if repository_owner? %>
-              <button type="button" disabled class="nb-btn pull-request-merged h-16 cursor-default px-6 text-[17px]">
-                <%= render Atoms::Icon::Component.new(name: :check, class: "size-5", "aria-hidden": true) %>
-                <%= t("pull_requests.statuses.merged") %>
-              </button>
-            <% end %>
-            <%= link_to t("pull_requests.view_merge", sha: @merge_commit.first(7)),
-              repository_changes_path(@repository, @merge_commit),
-              class: "text-sm font-semibold text-lime-deep hover:underline dark:text-lime" %>
-            <%= render "revert_action", repository: @repository, pull_request: @pull_request, revert_commit: @revert_commit, from: nil %>
-          <% else %>
-            <% if @comparison && @comparison.source == @comparison.base %>
-              <p class="text-sm text-muted"><%= t("pull_requests.merge_results.no_changes") %></p>
-            <% elsif @comparison %>
-              <%= form_with url: repository_pull_request_merge_path(@repository.user.username, @repository.slug, @pull_request), scope: :merge, class: "self-start" do |form| %>
-                <%= form.hidden_field :source, value: @comparison.source %>
-                <%= form.hidden_field :target, value: @comparison.target %>
-                <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.merge") %><% end %>
-              <% end %>
-            <% end %>
-            <%= render Molecules::ConfirmationDialog::Component.new(
-              id: dom_id(@pull_request, :close), title: t("pull_requests.close"), message: t("pull_requests.close_confirm"),
-              trigger_label: t("pull_requests.close"), confirm_label: t("pull_requests.close"),
-              url: close_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request),
-              method: :patch, destructive: true,
-              trigger_class: "nb-btn h-16 bg-surface px-6 text-[17px] text-danger hover:bg-danger-soft"
-            ) %>
-          <% end %>
-        </section>
+      </article>
+    <% end %>
+    <% if @comments.empty? %>
+      <p class="text-[15px] text-muted"><%= t("tasks.comments.none") %></p>
+    <% end %>
+    <% if repository_owner? %>
+      <%= form_with model: PullRequestComment.new, url: repository_pull_request_comments_path(@repository.user.username, @repository.slug, @pull_request, **@list_params), class: "flex h-12 items-center gap-2 rounded-full border border-line bg-field pl-5 pr-2" do |form| %>
+        <%= form.text_field :body, required: true, maxlength: 10_000, placeholder: t("tasks.comments.add"), aria: { label: t("tasks.comments.add") }, class: "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint" %>
+        <%= form.submit t("tasks.comments.submit"), class: "inline-flex h-9 cursor-pointer items-center whitespace-nowrap rounded-full border border-lime bg-lime px-4 text-sm font-bold text-on-lime hover:brightness-95" %>
       <% end %>
-    </div>
+    <% end %>
+  </section>
 
-    <aside class="flex w-full min-w-0 flex-col divide-y divide-line md:w-72 md:shrink-0">
-      <section class="flex flex-col gap-3 py-5 first:pt-0">
-        <h2 class="text-sm font-medium text-muted"><%= t("pull_requests.sidebar.assignees") %></h2>
-        <div class="flex items-center gap-2 text-sm">
-          <%= render Atoms::Avatar::Component.new(name: author) %>
-          <span><%= author %></span>
-        </div>
-      </section>
-      <section class="flex flex-col gap-3 py-5">
-        <h2 class="text-sm font-medium text-muted"><%= t("pull_requests.sidebar.branches") %></h2>
-        <%= render "branches", pull_request: @pull_request %>
-      </section>
-      <section class="flex flex-col gap-3 py-5">
-        <h2 class="text-sm font-medium text-muted"><%= t("pull_requests.sidebar.participants") %></h2>
-        <div class="flex flex-wrap gap-2">
-          <% @participants.each do |participant| %>
-            <%= render Atoms::Avatar::Component.new(name: participant.full_name, label: "@#{participant.username}") %>
+  <% if @pull_request.closed_at? && !@merge_commit %>
+    <div class="flex items-start gap-3 rounded-xl border border-line bg-raised px-4 py-3">
+      <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
+        <%= render Atoms::Icon::Component.new(name: :x, class: "size-4", "aria-hidden": true) %>
+      </span>
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-foreground"><%= t("pull_requests.statuses.closed") %></p>
+        <p class="text-sm text-muted"><%= t("pull_requests.closed_notice") %></p>
+        <time class="text-sm text-muted" datetime="<%= @pull_request.closed_at.iso8601 %>"><%= l(@pull_request.closed_at, format: :short) %></time>
+      </div>
+    </div>
+  <% elsif @merge_commit || repository_owner? %>
+    <section class="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5">
+      <% if @merge_commit %>
+        <% if repository_owner? %>
+          <button type="button" disabled class="nb-btn pull-request-merged h-16 cursor-default px-6 text-[17px]">
+            <%= render Atoms::Icon::Component.new(name: :check, class: "size-5", "aria-hidden": true) %>
+            <%= t("pull_requests.statuses.merged") %>
+          </button>
+        <% end %>
+        <%= link_to t("pull_requests.view_merge", sha: @merge_commit.first(7)),
+          repository_changes_path(@repository, @merge_commit),
+          class: "text-sm font-semibold text-lime-deep hover:underline dark:text-lime" %>
+        <%= render "revert_action", repository: @repository, pull_request: @pull_request, revert_commit: @revert_commit, from: nil %>
+      <% else %>
+        <% if @comparison && @comparison.source == @comparison.base %>
+          <p class="text-sm text-muted"><%= t("pull_requests.merge_results.no_changes") %></p>
+        <% elsif @merge_issue %>
+          <p class="text-sm text-danger"><%= t("pull_requests.merge_results.#{@merge_issue}") %></p>
+        <% elsif @comparison %>
+          <%= form_with url: repository_pull_request_merge_path(@repository.user.username, @repository.slug, @pull_request), scope: :merge, class: "self-start" do |form| %>
+            <%= form.hidden_field :source, value: @comparison.source %>
+            <%= form.hidden_field :target, value: @comparison.target %>
+            <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.merge") %><% end %>
           <% end %>
-        </div>
-      </section>
-    </aside>
-  </div>
+        <% end %>
+        <%= render Molecules::ConfirmationDialog::Component.new(
+          id: dom_id(@pull_request, :close), title: t("pull_requests.close"), message: t("pull_requests.close_confirm"),
+          trigger_label: t("pull_requests.close"), confirm_label: t("pull_requests.close"),
+          url: close_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request),
+          method: :patch, destructive: true,
+          trigger_class: "nb-btn h-16 bg-surface px-6 text-[17px] text-danger hover:bg-danger-soft"
+        ) %>
+      <% end %>
+    </section>
+  <% end %>
 <% end %>

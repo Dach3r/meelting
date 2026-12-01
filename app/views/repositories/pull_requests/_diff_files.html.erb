@@ -1,0 +1,21 @@
+<% if diff %>
+  <% if diff.truncated %>
+    <p role="status" class="text-sm text-muted"><%= t("repositories.commit_diffs.show.truncated") %></p>
+  <% elsif diff.files.empty? %>
+    <p class="text-sm text-muted"><%= t("repositories.commit_diffs.show.empty") %></p>
+  <% end %>
+  <% diff.files.each do |file| %>
+    <details id="<%= file.anchor_id %>" open class="min-w-0 scroll-mt-4 rounded-2xl border border-line bg-surface">
+      <summary class="cursor-pointer break-all rounded-t-2xl bg-raised px-4 py-3 font-mono text-sm font-semibold">
+        <%= "#{file.previous_path} → " if file.previous_path %><%= file.path %>
+      </summary>
+      <% if file.lines.any? %>
+        <%= render "repositories/commit_diffs/patch", file: file, lines: file.lines %>
+      <% else %>
+        <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t("repositories.commit_diffs.show.patch_unavailable") %></p>
+      <% end %>
+    </details>
+  <% end %>
+<% else %>
+  <p class="text-sm text-muted"><%= t("pull_requests.comparison_unavailable") %></p>
+<% end %>

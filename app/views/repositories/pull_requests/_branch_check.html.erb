@@ -6,6 +6,23 @@
       <% errors.each do |error| %><li><%= error.full_message %></li><% end %>
     </ul>
   <% elsif checked %>
-    <p class="text-sm text-muted"><%= t("pull_requests.branches_valid") %></p>
+    <div class="flex flex-col items-start gap-2">
+      <p class="text-sm text-muted"><%= t("pull_requests.branches_valid") %></p>
+      <% if @merge_issue == :conflict %>
+        <p class="text-sm text-danger"><%= t("pull_requests.preview_conflict") %></p>
+      <% elsif @merge_issue %>
+        <p class="text-sm text-danger"><%= t("pull_requests.merge_results.#{@merge_issue}") %></p>
+      <% end %>
+      <% if @preview_diff %>
+        <section id="changes" class="flex w-full min-w-0 flex-col gap-3" aria-label="<%= t("pull_requests.changes") %>">
+          <%= render "diff_files", diff: @preview_diff %>
+        </section>
+      <% else %>
+        <%= link_to t("pull_requests.preview_changes"),
+          new_repository_pull_request_path(@repository.user.username, @repository.slug, diff: "#{pull_request.source_branch}...#{pull_request.target_branch}"),
+          class: "text-sm font-semibold text-lime-deep hover:underline dark:text-lime",
+          data: { turbo_action: "advance", turbo_prefetch: false } %>
+      <% end %>
+    </div>
   <% end %>
 <% end %>

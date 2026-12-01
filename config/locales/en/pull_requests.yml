@@ -25,7 +25,15 @@ en:
       failed: The revert could not be completed.
     title: Pull requests
     new: New pull request
+    selection:
+      title_html: "Select a %{accent}"
+      title_accent: pull request
+      body: Choose a pull request to see its conversation, commits, and changes.
+    steps_label: Steps to open a pull request
+    no_description: No description provided.
+    search: Search pull requests
     filters:
+      label: Filter by status
       all: All
       open: Open
       merged: Merged
@@ -45,6 +53,8 @@ en:
       visitor_body: Pull requests opened in this repository will appear here.
     need_branches: Push or create another branch to open a pull request.
     branches_valid: The source branch has commits to propose to the target branch.
+    preview_changes: View changes
+    preview_conflict: You can open the pull request, but you must resolve all conflicts before merging it.
     branch_direction: "%{source} → %{target}"
     changes: Changes
     summary_html: "%{author} wants to merge into %{target} from %{source}"
@@ -57,6 +67,7 @@ en:
       conversation: Conversation
       changes: Changes
     sidebar:
+      author: Author
       assignees: Assignee
       branches: Branches
       participants: Participants

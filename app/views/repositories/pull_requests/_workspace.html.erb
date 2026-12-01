@@ -1,0 +1,27 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, @pull_request&.title || t("pull_requests.title") %>
+<%= render "repositories/tabs", current: :pull_requests %>
+
+<% content_for :main_class, "flex w-full flex-col overflow-hidden! p-0! sm:p-0!" %>
+
+<div class="flex min-h-0 w-full flex-1 flex-col overflow-y-auto min-[860px]:overflow-hidden">
+  <% if @pull_requests.empty? && !@pull_request %>
+    <% owner = repository_owner? %>
+    <%= render "shared/illustrated_empty_state",
+      id: "no_pull_requests", heading: :h1, icon: :git_pull_request,
+      title_key: owner ? "pull_requests.empty.owner_title_html" : "pull_requests.empty.visitor_title_html",
+      accent: t("pull_requests.empty.title_accent"),
+      body: t(owner ? "pull_requests.empty.owner_body" : "pull_requests.empty.visitor_body"),
+      href: owner ? new_repository_pull_request_path(@repository.user.username, @repository.slug) : nil,
+      action: t("pull_requests.new") %>
+  <% else %>
+    <div class="grid min-h-0 flex-1 grid-cols-1 min-[860px]:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] min-[860px]:grid-rows-[minmax(0,1fr)]">
+      <%= render "repositories/pull_requests/list" %>
+      <% if @pull_request %>
+        <%= yield %>
+      <% else %>
+        <%= render "repositories/list_selection", title_id: "pull-requests-select-title", icon: :git_pull_request, translation: "pull_requests.selection" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

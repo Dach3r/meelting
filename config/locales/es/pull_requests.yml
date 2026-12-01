@@ -23,58 +23,69 @@ es:
       conflict: El revert generaría conflictos. La rama de destino sigue intacta.
       no_changes: El revert no genera cambios en la rama de destino.
       failed: No se pudo completar el revert.
-    title: Pull requests
-    new: Nuevo pull request
+    title: Solicitudes de cambios
+    new: Nueva solicitud de cambios
+    selection:
+      title_html: "Selecciona una %{accent}"
+      title_accent: solicitud de cambios
+      body: Elige una solicitud para ver la conversación, los commits y los cambios.
+    steps_label: Pasos para abrir una solicitud de cambios
+    no_description: Sin descripción.
+    search: Buscar solicitudes
     filters:
+      label: Filtrar por estado
       all: Todos
       open: Abiertos
       merged: Fusionados
       closed: Cerrados
-      empty: No hay pull requests con este filtro.
-    open: Abrir pull request
-    back: Volver a pull requests
+      empty: No hay solicitudes de cambios con este filtro.
+    open: Abrir solicitud de cambios
+    back: Volver a solicitudes de cambios
     steps:
       branches: Ramas
       details: Detalles
       open: Abrir
     empty:
-      owner_title_html: "Abre tu primer %{accent}"
-      visitor_title_html: "Aún no hay ningún %{accent}"
-      title_accent: "pull request"
+      owner_title_html: "Abre tu primera %{accent}"
+      visitor_title_html: "Aún no hay ninguna %{accent}"
+      title_accent: "solicitud de cambios"
       owner_body: "Propón cambios de una rama para que se revisen antes de fusionarlos."
-      visitor_body: Los pull requests abiertos en este repositorio aparecerán aquí.
-    need_branches: Sube o crea otra rama para abrir un pull request.
+      visitor_body: Las solicitudes de cambios abiertas en este repositorio aparecerán aquí.
+    need_branches: Sube o crea otra rama para abrir una solicitud de cambios.
     branches_valid: La rama de origen tiene commits para proponer a la rama de destino.
+    preview_changes: Ver cambios
+    preview_conflict: Puedes abrir la solicitud, pero tendrás que resolver todos los conflictos antes de fusionarla.
     branch_direction: "%{source} → %{target}"
     changes: Cambios
     summary_html: "%{author} quiere fusionar en %{target} desde %{source}"
-    opened_by: "%{author} abrió este pull request"
-    event_closed: Pull request cerrado
+    opened_by: "%{author} abrió esta solicitud de cambios"
+    event_closed: Solicitud de cambios cerrada
     closed_notice: Esta solicitud ya no está activa.
-    commits_empty: Este pull request no tiene commits para aportar.
+    commits_empty: Esta solicitud de cambios no tiene commits para aportar.
     tabs:
       commits: Commits
       conversation: Conversación
       changes: Cambios
     sidebar:
+      author: Autor
       assignees: Asignado
       branches: Ramas
       participants: Participantes
     comparison_unavailable: Las ramas no están disponibles o ya no comparten un historial de Git.
     comment_added: Comentario añadido.
-    merge: Fusionar pull request
-    close: Cerrar pull request
-    close_confirm: ¿Seguro que quieres cerrar este pull request?
-    closed: Pull request cerrado.
+    merge: Fusionar solicitud de cambios
+    close: Cerrar solicitud de cambios
+    close_confirm: ¿Seguro que quieres cerrar esta solicitud de cambios?
+    closed: Solicitud de cambios cerrada.
     view_merge: "Ver commit de fusión %{sha}"
     statuses:
       open: Abierto
       merged: Fusionado
       closed: Cerrado
     merge_results:
-      closed: Este pull request está cerrado.
-      merged: Pull request fusionado.
-      already_merged: Este pull request ya se fusionó.
+      closed: Esta solicitud de cambios está cerrada.
+      merged: Solicitud de cambios fusionada.
+      already_merged: Esta solicitud de cambios ya se fusionó.
       unavailable: Ambas ramas deben existir y compartir un historial de Git para fusionarlas.
       stale: Una rama cambió desde que abriste la página. Revisa los cambios actuales y vuelve a intentarlo.
       no_changes: La rama de destino ya contiene los commits de origen.

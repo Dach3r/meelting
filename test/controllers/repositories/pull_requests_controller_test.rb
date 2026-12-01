@@ -33,7 +33,7 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
 
       get repository_pull_requests_path("ada", "meelting")
       assert_select "a[aria-current=page][href=?]", repository_pull_requests_path("ada", "meelting")
-      assert_select "a[href=?]", repository_pull_request_path("ada", "meelting", pull_request), "Update docs"
+      assert_select "#pull_requests a[href=?] b", repository_pull_request_path("ada", "meelting", pull_request), "Update docs"
     end
   end
 
@@ -67,6 +67,18 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
         get path, params: { source_branch: "feature/docs", target_branch: "main" }, headers: headers
         assert_response :success
         assert_select "turbo-frame#pull_request_branch_check p", I18n.t("pull_requests.branches_valid", locale: :es)
+
+        preview_path = new_repository_pull_request_path("ada", "meelting", diff: "feature/docs...main")
+        assert_select "turbo-frame#pull_request_branch_check a[href=?][data-turbo-action=advance]", preview_path, "Ver cambios"
+
+        get preview_path, headers: headers
+        assert_response :success
+        assert_select "turbo-frame#pull_request_branch_check #changes [data-diff-line=addition] code", "+New docs"
+        assert_select "turbo-frame#pull_request_branch_check #changes summary", { text: "notes.txt", count: 0 }
+
+        get preview_path
+        assert_select "select[name='pull_request[source_branch]'] option[selected][value='feature/docs']"
+        assert_select "select[name='pull_request[target_branch]'] option[selected][value='main']"
 
         get path, params: { source_branch: "main", target_branch: "main" }, headers: headers
         assert_response :success
@@ -130,8 +142,8 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
 
       sign_in_as users(:one)
       get repository_pull_request_path("ada", "meelting", pull_request)
-      assert_select "button[type=button][data-action='confirmation-dialog#open'][aria-haspopup=dialog]", text: "Cerrar pull request"
-      assert_select "dialog form[action=?] button[type=submit]", close_path, text: "Cerrar pull request"
+      assert_select "button[type=button][data-action='confirmation-dialog#open'][aria-haspopup=dialog]", text: "Cerrar solicitud de cambios"
+      assert_select "dialog form[action=?] button[type=submit]", close_path, text: "Cerrar solicitud de cambios"
 
       patch close_path
       assert_response :see_other
@@ -263,6 +275,34 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "warns about conflicts before creation and enables merging after resolution" do
+    with_branches do |repository|
+      sign_in_as users(:one)
+      push_commit(repository, files: { "README.md" => "Conflicting docs\n" }, message: "Change docs on main")
+
+      conflict = I18n.t("pull_requests.merge_results.conflict", locale: :es)
+      get branch_check_repository_pull_requests_path("ada", "meelting"),
+        params: attributes.slice(:source_branch, :target_branch),
+        headers: { "Turbo-Frame" => "pull_request_branch_check" }
+      assert_select "turbo-frame#pull_request_branch_check p", I18n.t("pull_requests.preview_conflict", locale: :es)
+      assert_select "turbo-frame#pull_request_branch_check a", "Ver cambios"
+
+      assert_difference "repository.pull_requests.count", 1 do
+        post repository_pull_requests_path("ada", "meelting"), params: { pull_request: attributes }
+      end
+      assert_response :see_other
+      pull_request = repository.pull_requests.sole
+      merge_path = repository_pull_request_merge_path("ada", "meelting", pull_request)
+      follow_redirect!
+      assert_select "p", conflict
+      assert_select "form[action=?]", merge_path, count: 0
+
+      push_commit(repository, branch: "feature/docs", files: { "README.md" => "Conflicting docs\n" }, message: "Resolve docs conflict")
+      get repository_pull_request_path("ada", "meelting", pull_request)
+      assert_select "form[action=?]", merge_path
+    end
+  end
+
   test "requires another review after a push and leaves conflicting branches intact" do
     with_branches do |repository|
       pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
@@ -299,7 +339,7 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       assert_select "h1", "Update docs"
       assert_select "a[href=?][aria-current=page] span", conversation_path, "1"
       assert_select "a[href=?] span", changes_path, "1"
-      assert_select "#comments article", count: 2
+      assert_select "#comments article", count: 1
       assert_select "aside section", count: 3
       assert_select "p", I18n.t("pull_requests.closed_notice", locale: :es)
       assert_select "#changes", count: 0
@@ -321,8 +361,8 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
   test "filters pull requests by status and counts each status" do
     with_branches do |repository|
       sign_in_as users(:one)
-      repository.pull_requests.create!(attributes.merge(user: users(:one)))
-      repository.pull_requests.create!(attributes.merge(title: "Closed docs", user: users(:one))).update!(closed_at: Time.current)
+      repository.pull_requests.create!(attributes.merge(user: users(:one), created_at: 1.day.ago))
+      closed = repository.pull_requests.create!(attributes.merge(title: "Closed docs", user: users(:one), closed_at: Time.current))
 
       get repository_pull_requests_path("ada", "meelting")
       assert_select "nav a[aria-current=page] span", "2"
@@ -331,11 +371,47 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       get repository_pull_requests_path("ada", "meelting", status: "closed")
       assert_select "nav a[aria-current=page] span", "1"
       assert_select "#pull_requests > li", count: 1
-      assert_select "#pull_requests a", "Closed docs"
+      selected_path = repository_pull_request_path("ada", "meelting", closed, status: "closed")
+      assert_select "#pull_requests a[href=?]", selected_path do
+        assert_select "b.truncate[title='Closed docs']", "Closed docs"
+        assert_select "span", "#2"
+        assert_select "time[datetime=?]", closed.created_at.iso8601
+      end
+      get selected_path
+      assert_response :success
+      assert_select "#pull_requests a[href=?][aria-current=true]", selected_path
+      assert_select "h1", "Closed docs"
+      assert_select "a[href=?]", changes_repository_pull_request_path("ada", "meelting", closed, status: "closed")
+
+      get repository_pull_requests_path("ada", "meelting", q: "  CLOSED  ")
+      assert_select "input[type=search][name=q][value=CLOSED]"
+      assert_select "nav a[aria-current=page] span", "1"
+      assert_select "#pull_requests > li", count: 1
+      assert_select "#pull_requests a[href=?] b", repository_pull_request_path("ada", "meelting", closed, q: "CLOSED"), "Closed docs"
 
       get repository_pull_requests_path("ada", "meelting", status: "merged")
       assert_select "#pull_requests", count: 0
       assert_select "p", I18n.t("pull_requests.filters.empty", locale: :es)
+
+      frame = { "Turbo-Frame" => "pull_request_results" }
+      index_path = repository_pull_requests_path("ada", "meelting")
+      assert_select "form[action=?][data-turbo-frame=pull_request_results]", index_path do
+        assert_select "input[name=q][data-action='input->live-search#schedule']"
+      end
+
+      get index_path, params: { status: "closed", q: "Update" }, headers: frame
+      assert_response :success
+      assert_select "turbo-frame#pull_request_results[target=_top]" do
+        assert_select "form[role=search]", count: 0
+        assert_select "#pull_requests", count: 0
+        assert_select "nav a[aria-current=page] span", "0"
+        assert_select "p", I18n.t("pull_requests.filters.empty", locale: :es)
+      end
+
+      get selected_path, params: { q: "" }, headers: frame
+      assert_response :success
+      assert_select "turbo-frame#pull_request_results #pull_requests > li", count: 1
+      assert_select "turbo-frame#pull_request_results #pull_requests a[href=?][aria-current=true]", selected_path
     end
   end
 

@@ -1,39 +1,19 @@
 <%= render layout: "repositories/pull_requests/detail", locals: { current_tab: :changes } do %>
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col xl:flex-row">
     <% if @diff&.files&.any? %>
-      <aside id="file_tree" class="min-w-0 flex-none border-b border-line pb-[22px] lg:w-[var(--file-tree-width,300px)] lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-b-0">
+      <aside id="file_tree" class="min-w-0 flex-none border-b border-line pb-[22px] xl:w-[var(--file-tree-width,300px)] xl:overflow-y-auto xl:overscroll-contain xl:border-r xl:border-b-0">
         <%= render "repositories/file_filter_header", controller: "diff-files", top_padding: "pt-[27px]" %>
-        <nav aria-label="<%= t("repositories.file_tree.label") %>" class="mt-1 max-h-64 overflow-y-auto px-3.5 lg:max-h-none lg:overflow-visible">
+        <nav aria-label="<%= t("repositories.file_tree.label") %>" class="mt-1 max-h-64 overflow-y-auto px-3.5 xl:max-h-none xl:overflow-visible">
           <%= render "repositories/commit_diffs/file_tree", node: @diff.file_tree %>
         </nav>
         <p hidden role="status" data-diff-files-target="empty" class="px-4 py-2 text-xs text-muted"><%= t("repositories.file_tree.no_matches") %></p>
       </aside>
-      <%= render "repositories/file_tree_resize" %>
+      <%= render "repositories/file_tree_resize", visibility_class: "xl:block" %>
     <% end %>
 
-    <div class="min-h-0 min-w-0 flex-1 pb-6 pt-6 lg:overflow-y-auto lg:overscroll-contain lg:px-8">
+    <div class="min-h-0 min-w-0 flex-1 px-5 py-6 sm:px-10 xl:overflow-y-auto xl:overscroll-contain">
       <section id="changes" class="flex min-w-0 flex-col gap-3" aria-label="<%= t("pull_requests.changes") %>">
-        <% if @diff %>
-          <% if @diff.truncated %>
-            <p role="status" class="text-sm text-muted"><%= t("repositories.commit_diffs.show.truncated") %></p>
-          <% elsif @diff.files.empty? %>
-            <p class="text-sm text-muted"><%= t("repositories.commit_diffs.show.empty") %></p>
-          <% end %>
-          <% @diff.files.each do |file| %>
-            <details id="<%= file.anchor_id %>" open class="min-w-0 scroll-mt-4 rounded-2xl border border-line bg-surface">
-              <summary class="cursor-pointer break-all rounded-t-2xl bg-raised px-4 py-3 font-mono text-sm font-semibold">
-                <%= "#{file.previous_path} → " if file.previous_path %><%= file.path %>
-              </summary>
-              <% if file.lines.any? %>
-                <%= render "repositories/commit_diffs/patch", file: file, lines: file.lines %>
-              <% else %>
-                <p class="border-t border-line px-4 py-3 text-sm text-muted"><%= t("repositories.commit_diffs.show.patch_unavailable") %></p>
-              <% end %>
-            </details>
-          <% end %>
-        <% else %>
-          <p class="text-sm text-muted"><%= t("pull_requests.comparison_unavailable") %></p>
-        <% end %>
+        <%= render "diff_files", diff: @diff %>
       </section>
     </div>
   </div>

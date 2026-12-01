@@ -1,0 +1,66 @@
+<aside class="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_minmax(0,1fr)] gap-x-2 gap-y-3 border-b border-line bg-raised lg:bg-ink/[0.03] min-[860px]:border-b-0 min-[860px]:border-r">
+  <header class="col-span-2 flex items-center justify-between gap-3 px-5 pt-4">
+    <h2 class="flex min-h-9 min-w-0 items-center text-[17px] font-bold leading-tight"><%= t("pull_requests.title") %></h2>
+    <% if repository_owner? %>
+      <%= link_to new_repository_pull_request_path(@repository.user.username, @repository.slug), class: "grid size-9 shrink-0 place-items-center rounded-full bg-lime text-on-lime hover:brightness-95", aria: { label: t("pull_requests.new") }, title: t("pull_requests.new") do %>
+        <%= render Atoms::Icon::Component.new(name: :plus, class: "size-5") %>
+      <% end %>
+    <% end %>
+  </header>
+  <%= form_with url: request.path, method: :get, role: "search",
+    data: { turbo_frame: "pull_request_results", turbo_action: "replace", controller: "live-search", action: "submit->live-search#cancel" },
+    class: "mb-1 ml-5 flex h-10 min-w-0 items-center gap-2 rounded-full border border-line bg-field px-3 focus-within:border-ring" do |form| %>
+    <%= form.hidden_field :page, value: params[:page] if action_name == "commits" && params[:page].present? %>
+    <%= form.hidden_field :status, value: @filter if @filter %>
+    <%= form.button type: :submit, class: "grid shrink-0 cursor-pointer place-items-center text-muted hover:text-ink", aria: { label: t("pull_requests.search") } do %>
+      <%= render Atoms::Icon::Component.new(name: :search, class: "size-4") %>
+    <% end %>
+    <%= form.search_field :q, value: @search, placeholder: t("pull_requests.search"), aria: { label: t("pull_requests.search") }, autocomplete: "off", data: { action: "input->live-search#schedule" }, class: "w-full min-w-0 bg-transparent text-sm outline-none" %>
+  <% end %>
+  <%= turbo_frame_tag "pull_request_results", target: "_top", class: "contents" do %>
+    <details class="relative z-10 mr-5" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
+      <summary class="<%= class_names("grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-field hover:bg-chip [&::-webkit-details-marker]:hidden", @filter ? "text-lime-deep dark:text-lime" : "text-ink") %>" aria-label="<%= t("pull_requests.filters.label") %>" title="<%= t("pull_requests.filters.label") %>">
+        <%= render Atoms::Icon::Component.new(name: :list_filter, class: "size-5") %>
+      </summary>
+      <nav class="absolute right-0 top-full mt-2 grid w-56 gap-0.5 rounded-2xl border border-line bg-field p-2 shadow-xl" aria-label="<%= t("pull_requests.filters.label") %>">
+        <% { "all" => [:list, "text-muted"], "open" => [:circle_dot, "text-lime-deep dark:text-lime"], "merged" => [:check, "text-violet-600 dark:text-violet-300"], "closed" => [:x, "text-danger"] }.each do |filter, (icon, tone)| %>
+          <% status = (filter unless filter == "all") %>
+          <% active = @filter == status %>
+          <%= link_to repository_pull_requests_path(@repository.user.username, @repository.slug, **{ status: status, q: @search }.compact),
+                class: "grid grid-cols-[1rem_minmax(0,1fr)_auto_1rem] items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-semibold hover:bg-chip focus-visible:bg-chip", aria: { current: ("page" if active) } do %>
+            <%= render Atoms::Icon::Component.new(name: icon, class: "size-4 #{tone}") %>
+            <%= t("pull_requests.filters.#{filter}") %>
+            <span class="tabular-nums text-muted"><%= @filter_counts[filter] %></span>
+            <% if active %>
+              <%= render Atoms::Icon::Component.new(name: :check, class: "size-4 text-lime-deep dark:text-lime") %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </nav>
+    </details>
+    <div aria-live="polite" class="col-span-2 min-h-0 overflow-y-auto max-[859px]:max-h-[38dvh]">
+      <% if @filtered_pull_requests.empty? %>
+        <p class="border-t border-line px-5 py-4 text-sm text-muted"><%= t("pull_requests.filters.empty") %></p>
+      <% else %>
+        <ul id="pull_requests" class="divide-y divide-line border-y border-line">
+          <% @filtered_pull_requests.each do |pull_request| %>
+            <% selected = pull_request == @pull_request %>
+            <% status = pull_request.status(@merged_ids) %>
+            <li>
+              <%= link_to repository_pull_request_path(@repository.user.username, @repository.slug, pull_request, **@list_params),
+                    aria: { current: ("true" if selected) },
+                    class: class_names("flex w-full min-w-0 flex-col gap-2 px-5 py-4 text-left", selected ? "bg-lime/20 dark:bg-lime/12" : "hover:bg-ink/[0.04]") do %>
+                <b class="block truncate text-[17px] font-bold leading-[1.35]" title="<%= pull_request.title %>"><%= pull_request.title %></b>
+                <span class="flex flex-wrap items-center gap-2 text-sm text-muted">
+                  <%= render "repositories/pull_requests/status", merged: status == :merged, closed: status == :closed %>
+                  <span class="tabular-nums">#<%= @pull_request_numbers.fetch(pull_request.id) %></span>
+                  <time class="ml-auto whitespace-nowrap" datetime="<%= pull_request.created_at.iso8601 %>"><%= repository_short_age(pull_request.created_at) %></time>
+                </span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+</aside>

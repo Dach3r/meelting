@@ -44,12 +44,12 @@
   <% if @commit_page > 1 || @more_commits %>
     <nav class="flex items-center justify-between gap-3 text-sm font-semibold" aria-label="<%= t("repositories.commits.index.pagination") %>">
       <% if @commit_page > 1 %>
-        <%= link_to t("repositories.commits.index.newer"), commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, page: @commit_page - 1), class: "rounded-full border border-line bg-field px-4 py-2 hover:bg-chip" %>
+        <%= link_to t("repositories.commits.index.newer"), commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, **@list_params, page: @commit_page - 1), class: "rounded-full border border-line bg-field px-4 py-2 hover:bg-chip" %>
       <% else %>
         <span></span>
       <% end %>
       <% if @more_commits %>
-        <%= link_to t("repositories.commits.index.older"), commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, page: @commit_page + 1), class: "rounded-full border border-line bg-field px-4 py-2 hover:bg-chip" %>
+        <%= link_to t("repositories.commits.index.older"), commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, **@list_params, page: @commit_page + 1), class: "rounded-full border border-line bg-field px-4 py-2 hover:bg-chip" %>
       <% end %>
     </nav>
   <% end %>

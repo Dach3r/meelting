@@ -1,15 +1,14 @@
-<% content_for :main_class, "flex w-full max-lg:pt-4! sm:max-lg:pt-5! lg:overflow-hidden! lg:p-0!" %>
-
-<div class="flex w-full min-w-0 flex-col" data-controller="<%= "diff-files" if current_tab == :changes %>">
-  <div class="flex shrink-0 flex-col gap-6 bg-surface pt-4 lg:px-8 lg:pt-5">
-    <%= render "header", author: @pull_request.user.full_name, current_tab: current_tab %>
-  </div>
-
-  <% if current_tab == :changes %>
-    <%= yield %>
-  <% else %>
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-6 py-6 lg:overflow-y-auto lg:overscroll-contain lg:px-8">
-      <%= yield %>
+<%= render layout: "repositories/pull_requests/workspace" do %>
+  <article class="<%= class_names("flex min-h-0 min-w-0 flex-col bg-surface min-[860px]:overflow-y-auto", "xl:overflow-hidden" => current_tab == :changes) %>" data-controller="<%= "diff-files" if current_tab == :changes %>">
+    <div class="flex shrink-0 flex-col gap-6 pt-7 sm:pt-9">
+      <%= render "header", author: @pull_request.user.full_name, current_tab: current_tab %>
     </div>
-  <% end %>
-</div>
+    <% if current_tab == :changes %>
+      <%= yield %>
+    <% else %>
+      <div class="flex min-w-0 flex-col gap-6 px-5 py-6 sm:px-10">
+        <%= yield %>
+      </div>
+    <% end %>
+  </article>
+<% end %>
