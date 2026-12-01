@@ -32,6 +32,26 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows an empty state with the new pull request action to the owner" do
+    with_branches do
+      sign_in_as users(:one)
+
+      get repository_pull_requests_path("ada", "meelting")
+      assert_select "#no_pull_requests a[href=?]", new_repository_pull_request_path("ada", "meelting")
+    end
+  end
+
+  test "shows an empty state without actions to other users" do
+    with_branches do |repository|
+      repository.update!(visibility: :public)
+      sign_in_as users(:two)
+
+      get repository_pull_requests_path("ada", "meelting")
+      assert_select "#no_pull_requests"
+      assert_select "#no_pull_requests a", count: 0
+    end
+  end
+
   test "rejects identical branches, missing branches and revision expressions" do
     with_branches do |repository|
       sign_in_as users(:one)

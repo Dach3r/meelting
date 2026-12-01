@@ -17,7 +17,10 @@ es:
     new: Nuevo pull request
     open: Abrir pull request
     back: Volver a pull requests
-    empty: Todavía no hay pull requests.
+    empty:
+      title: Todavía no hay pull requests
+      owner_body: Un pull request propone fusionar los cambios de una rama en otra para revisarlos antes. Abre el primero y aparecerá aquí.
+      visitor_body: Los pull requests abiertos en este repositorio aparecerán aquí.
     need_branches: Sube o crea otra rama para abrir un pull request.
     branch_direction: "%{source} → %{target}"
     changes: Cambios

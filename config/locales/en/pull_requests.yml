@@ -17,7 +17,10 @@ en:
     new: New pull request
     open: Open pull request
     back: Back to pull requests
-    empty: No pull requests yet.
+    empty:
+      title: No pull requests yet
+      owner_body: A pull request proposes merging the changes from one branch into another so they can be reviewed first. Open the first one and it will appear here.
+      visitor_body: Pull requests opened in this repository will appear here.
     need_branches: Push or create another branch to open a pull request.
     branch_direction: "%{source} → %{target}"
     changes: Changes

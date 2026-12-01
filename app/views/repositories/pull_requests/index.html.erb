@@ -5,14 +5,25 @@
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-5 py-6">
   <header class="flex flex-wrap items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold"><%= t("pull_requests.title") %></h1>
-    <% if repository_owner? %>
+    <% if repository_owner? && @pull_requests.any? %>
       <%= render Atoms::LinkButton::Component.new(href: new_repository_pull_request_path(@repository.user.username, @repository.slug), variant: :accent) do %>
         <%= t("pull_requests.new") %>
       <% end %>
     <% end %>
   </header>
   <% if @pull_requests.empty? %>
-    <p class="rounded-2xl border border-line bg-surface p-6 text-sm text-muted"><%= t("pull_requests.empty") %></p>
+    <% if repository_owner? %>
+      <%= render Molecules::EmptyState::Component.new(
+        id: "no_pull_requests", icon: :git_pull_request, title: t("pull_requests.empty.title"),
+        body: t("pull_requests.empty.owner_body"), action: t("pull_requests.new"), action_icon: :plus,
+        href: new_repository_pull_request_path(@repository.user.username, @repository.slug)
+      ) %>
+    <% else %>
+      <%= render Molecules::EmptyState::Component.new(
+        id: "no_pull_requests", icon: :git_pull_request, title: t("pull_requests.empty.title"),
+        body: t("pull_requests.empty.visitor_body")
+      ) %>
+    <% end %>
   <% else %>
     <ul class="divide-y divide-line rounded-2xl border border-line bg-surface">
       <% @pull_requests.each do |pull_request| %>
