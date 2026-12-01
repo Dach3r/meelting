@@ -1,7 +1,6 @@
 en:
   tasks:
     title: "Tasks"
-    subtitle: "Select a task to see its details."
     ago: "%{time} ago"
     detail:
       status: "Status"

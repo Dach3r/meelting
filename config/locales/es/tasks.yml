@@ -1,7 +1,6 @@
 es:
   tasks:
     title: "Tareas"
-    subtitle: "Selecciona una tarea para ver su detalle."
     ago: "hace %{time}"
     detail:
       status: "Estado"

@@ -5,20 +5,6 @@
 
 <main class="flex min-h-full w-full flex-col py-2 sm:py-4 <%= @tasks.any? ? 'gap-5' : 'gap-0 py-0! sm:py-0!' %>">
   <% if @tasks.any? %>
-  <header class="flex flex-wrap items-end justify-between gap-5">
-    <div class="min-w-0">
-      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-lime-deep dark:text-lime"><%= @repository.name %></p>
-      <h1 class="text-balance text-[28px] font-semibold leading-[1.15] tracking-[-0.02em]"><%= t("tasks.title") %></h1>
-      <p class="mt-1.5 text-sm text-muted"><%= t("tasks.subtitle") %></p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-      <% if @can_manage_tasks %>
-        <%= link_to t("agents.manage"), agents_path, class: "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-line px-4 text-[13px] font-semibold hover:bg-field" %>
-      <% end %>
-      <%= link_to t("tasks.new"), new_repository_task_path(@repository.user.username, @repository.slug), class: "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-lime bg-lime px-4 text-[13px] font-bold text-on-lime hover:brightness-95" %>
-    </div>
-  </header>
-
   <div class="grid min-h-[520px] grid-cols-1 overflow-hidden rounded-[22px] border border-line min-[860px]:grid-cols-[minmax(280px,380px)_minmax(0,1fr)]">
     <nav aria-label="<%= t("tasks.title") %>" class="border-b border-line bg-surface min-[860px]:border-b-0 min-[860px]:border-r">
       <% @tasks.each do |task| %>
