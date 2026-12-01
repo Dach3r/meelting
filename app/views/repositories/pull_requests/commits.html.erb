@@ -1,0 +1,53 @@
+<%= render layout: "repositories/pull_requests/detail", locals: { current_tab: :commits } do %>
+  <div id="pull_request_commits" class="flex flex-col gap-5">
+    <% if @commits.empty? %>
+      <p class="rounded-2xl border border-line bg-surface p-5 text-sm text-muted">
+        <%= t(@comparison ? "pull_requests.commits_empty" : "pull_requests.comparison_unavailable") %>
+      </p>
+    <% end %>
+
+    <% @commits.group_by { |commit| commit.authored_at.to_date }.each do |day, commits| %>
+      <section class="flex flex-col gap-2.5">
+        <h2 class="flex items-center gap-2 text-xs font-semibold text-muted">
+          <%= render Atoms::Icon::Component.new(name: :git_commit_horizontal, class: "size-4", "aria-hidden": true) %>
+          <%= t("repositories.commits.index.day", date: l(day, format: :day)) %>
+        </h2>
+        <ol class="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
+          <% commits.each do |commit| %>
+            <% author = @commit_authors.fetch(commit.author_email, commit.author_name) %>
+            <% diff_path = repository_changes_path(@repository, commit.sha) %>
+            <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-raised" data-commit="<%= commit.sha %>">
+              <div class="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
+                <%= link_to diff_path, class: "min-w-0 font-semibold hover:underline" do %>
+                  <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "break-words") %>
+                <% end %>
+                <div class="flex items-center gap-2 text-xs text-muted">
+                  <%= render Atoms::Avatar::Component.new(name: author) %>
+                  <span><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= repository_commit_age(commit.authored_at) %></time></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted hover:underline" %>
+                <%= render Atoms::CopyButton::Component.new(text: commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied")) %>
+                <%= link_to t("repositories.commit_diffs.show.browse"), repository_snapshot_path(@repository, commit, path: nil, kind: :tree), class: "text-xs font-medium text-muted hover:underline" %>
+              </div>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+  </div>
+
+  <% if @commit_page > 1 || @more_commits %>
+    <nav class="flex items-center justify-between gap-3 text-sm font-semibold" aria-label="<%= t("repositories.commits.index.pagination") %>">
+      <% if @commit_page > 1 %>
+        <%= link_to t("repositories.commits.index.newer"), commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, page: @commit_page - 1), class: "rounded-full border border-line bg-field px-4 py-2 hover:bg-chip" %>
+      <% else %>
+        <span></span>
+      <% end %>
+      <% if @more_commits %>
+        <%= link_to t("repositories.commits.index.older"), commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request, page: @commit_page + 1), class: "rounded-full border border-line bg-field px-4 py-2 hover:bg-chip" %>
+      <% end %>
+    </nav>
+  <% end %>
+<% end %>

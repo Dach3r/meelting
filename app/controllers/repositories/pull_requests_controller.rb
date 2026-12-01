@@ -7,9 +7,9 @@ module Repositories
     before_action :set_repository
     before_action :require_repository_access
     before_action :require_repository_owner, only: %i[new create branch_check close]
-    before_action :require_initialized_repository, except: %i[show changes close]
+    before_action :require_initialized_repository, except: %i[show commits changes close]
     before_action :load_branches, only: %i[new create]
-    before_action :load_comparison, only: %i[show changes]
+    before_action :load_comparison, only: %i[show commits changes]
 
     def index
       @merged_ids = @repository.git.merged_pull_request_ids
@@ -28,6 +28,19 @@ module Repositories
       @comments = @pull_request.comments.includes(:user).to_a
       @participants = ([@pull_request.user] + @comments.map(&:user)).uniq
       @comments_count = @comments.size
+    end
+
+    def commits
+      @comments_count = @pull_request.comments.count
+      last_page = [@commits_count.ceildiv(ListCommits::PER_PAGE), 1].max
+      @commit_page = params[:page].to_i.clamp(1, last_page)
+      @commits = if @commit_range
+        @repository.git.log(@commit_range, limit: ListCommits::PER_PAGE, skip: (@commit_page - 1) * ListCommits::PER_PAGE)
+      else
+        []
+      end
+      @commit_authors = ResolveAuthors.call(@commits)
+      @more_commits = @commit_page < last_page
     end
 
     def changes
@@ -95,7 +108,12 @@ module Repositories
       @pull_request = @repository.pull_requests.find(params[:id])
       @merge_commit = @repository.git.pull_request_merge_commit(@pull_request.id)
       @comparison = @pull_request.comparison(merge_commit: @merge_commit)
-      @diff = @repository.git.diff_between(@comparison.base, @comparison.source) if @comparison
+      @commits_count = 0
+      return unless @comparison
+
+      @commit_range = "#{@comparison.target}..#{@comparison.source}"
+      @commits_count = @repository.git.commit_count(@commit_range)
+      @diff = @repository.git.diff_between(@comparison.base, @comparison.source)
     end
 
     def pull_request_params

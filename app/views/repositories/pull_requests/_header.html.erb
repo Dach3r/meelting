@@ -15,18 +15,20 @@
   </div>
 </header>
 
-<nav class="flex gap-6 border-b border-line text-sm lg:-mx-8 lg:px-8" aria-label="<%= t("pull_requests.title") %>">
+<nav class="flex flex-wrap gap-x-6 gap-y-2 border-b border-line text-sm lg:-mx-8 lg:px-8" aria-label="<%= t("pull_requests.title") %>">
   <% tabs = {
-    conversation: [repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @comments_count],
-    changes: [changes_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @diff&.files&.size || 0]
+    conversation: [repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @comments_count, :message_circle],
+    commits: [commits_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @commits_count, :git_commit_horizontal],
+    changes: [changes_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @diff&.files&.size || 0, :file_text]
   } %>
-  <% tabs.each do |tab, (path, count)| %>
+  <% tabs.each do |tab, (path, count, icon)| %>
     <% active = tab == current_tab %>
     <%= link_to path, aria: { current: ("page" if active) }, class: class_names(
       "-mb-px flex items-center gap-2 border-b-2 px-1 pb-3",
       "border-lime font-semibold" => active,
       "border-transparent text-muted hover:text-foreground" => !active
     ) do %>
+      <%= render Atoms::Icon::Component.new(name: icon, class: "size-4 shrink-0") %>
       <%= t("pull_requests.tabs.#{tab}") %>
       <span class="rounded-full bg-field px-2 text-xs"><%= count %></span>
     <% end %>

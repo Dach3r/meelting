@@ -104,6 +104,9 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       get repository_pull_request_path("ada", "meelting", pull_request)
       assert_response :not_found
 
+      get commits_repository_pull_request_path("ada", "meelting", pull_request)
+      assert_response :not_found
+
       assert_no_difference "PullRequestComment.count" do
         post repository_pull_request_comments_path("ada", "meelting", pull_request),
           params: { pull_request_comment: { body: "Comment" } }
@@ -186,6 +189,15 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       get changes_repository_pull_request_path("ada", "meelting", pull_request)
       assert_response :success
       assert_select "[data-diff-line=addition] code", "+New docs"
+
+      push_commit(repository, files: { "later.txt" => "Later\n" }, message: "Advance main")
+      commits_path = commits_repository_pull_request_path("ada", "meelting", pull_request)
+      get commits_path
+      assert_response :success
+      assert_select "a[href=?][aria-current=page] span", commits_path, "1"
+      assert_select "#pull_request_commits li", count: 1
+      assert_select "#pull_request_commits li[data-commit=?] a[href=?]",
+        review[:source], repository_commit_diff_path("ada", "meelting", review[:source], back_url: commits_path), text: "Update docs"
     end
   end
 

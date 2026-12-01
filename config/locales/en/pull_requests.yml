@@ -41,7 +41,9 @@ en:
     opened_by: "%{author} opened this pull request"
     event_closed: Pull request closed
     closed_notice: This request is no longer active.
+    commits_empty: This pull request has no commits to contribute.
     tabs:
+      commits: Commits
       conversation: Conversation
       changes: Changes
     sidebar:
