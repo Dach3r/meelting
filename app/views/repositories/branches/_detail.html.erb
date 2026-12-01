@@ -16,7 +16,7 @@
         <%= t("repositories.branches.detail.view_code") %>
       <% end %>
       <% if branch.compared? %>
-        <%= link_to repository_branch_comparison_path(@repository, source: branch.name, target: @repository.default_branch), class: repository_header_action_class do %>
+        <%= link_to repository_branch_comparison_path(@repository, source: branch.name, target: @repository.default_branch, back_url: request.fullpath), class: repository_header_action_class do %>
           <%= render Atoms::Icon::Component.new(name: :git_compare, class: "size-4", "stroke-width": 2) %>
           <%= t("repositories.branches.detail.compare", branch: @repository.default_branch) %>
         <% end %>

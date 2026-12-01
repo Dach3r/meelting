@@ -44,8 +44,10 @@
                 <div class="flex min-w-0 flex-col gap-4"
                      data-controller="pull-request-branches"
                      data-pull-request-branches-url-value="<%= branch_check_repository_pull_requests_path(@repository.user.username, @repository.slug) %>">
-                  <%= render Molecules::BranchSelector::Component.new(form: form, branches: @branches,
-                    source: @pull_request.source_branch, target: @pull_request.target_branch, live_check: true) %>
+                  <div class="rounded-3xl border border-line bg-surface p-5">
+                    <%= render Molecules::BranchSelector::Component.new(form: form, branches: @branches,
+                      source: @pull_request.source_branch, target: @pull_request.target_branch, live_check: true) %>
+                  </div>
                   <%= render "branch_check", pull_request: @pull_request, checked: @checked %>
                 </div>
               <% when :details %>

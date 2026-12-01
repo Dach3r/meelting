@@ -173,6 +173,7 @@ es:
     branches:
       compare:
         title: "Comparar ramas"
+        back: "Volver"
         submit: "Comparar"
         need_branches: "Sube o crea otra rama para poder comparar ramas."
         unknown_branch: "Selecciona dos ramas que existan en este repositorio."

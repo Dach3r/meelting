@@ -47,11 +47,12 @@ module RepositoriesHelper
     end
   end
 
-  def repository_branch_comparison_path(repository, source: nil, target: nil)
+  def repository_branch_comparison_path(repository, source: nil, target: nil, back_url: nil)
     path = compare_repository_branches_path(repository.user.username, repository.slug)
-    return path unless source && target
-
-    "#{path}?#{URI.encode_www_form_component(source)}...#{URI.encode_www_form_component(target)}"
+    query = []
+    query << "#{URI.encode_www_form_component(source)}...#{URI.encode_www_form_component(target)}" if source && target
+    query << { back_url: back_url }.to_query if back_url
+    query.empty? ? path : "#{path}?#{query.join("&")}"
   end
 
   def repository_code_path(repository, ref:, path: nil)

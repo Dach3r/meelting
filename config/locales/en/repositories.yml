@@ -173,6 +173,7 @@ en:
     branches:
       compare:
         title: "Compare branches"
+        back: "Back"
         submit: "Compare"
         need_branches: "Push or create another branch to compare branches."
         unknown_branch: "Select two branches that exist in this repository."

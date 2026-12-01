@@ -12,16 +12,18 @@ module Repositories
 
     def compare
       @repository = find_repository
+      back_url = params[:back_url]
+      @back_url = back_url if back_url.is_a?(String) && %r{\A/(?!/)[^\\\x00-\x20\x7f]*\z}.match?(back_url)
 
       if params[:source_branch].is_a?(String) && params[:target_branch].is_a?(String)
         return redirect_to helpers.repository_branch_comparison_path(@repository,
-          source: params[:source_branch], target: params[:target_branch])
+          source: params[:source_branch], target: params[:target_branch], back_url: @back_url)
       end
 
       @branches = @repository.initialized? ? @repository.git.refs.reject(&:tag?).map(&:name) : []
-      return if request.query_string.empty?
-
       @source, @target = comparison_pair
+      return unless @source || @target
+
       unless @branches.include?(@source) && @branches.include?(@target)
         @comparison_error = :unknown_branch
         return
@@ -53,8 +55,10 @@ module Repositories
     private
 
     def comparison_pair
-      source, target = request.query_string.split("...", 2)
-      [source, target].map { |name| URI.decode_uri_component(name) if name }
+      pair = request.query_string.split("&").find { |entry| !entry.include?("=") }
+      return [] unless pair
+
+      pair.split("...", 2).map { |name| URI.decode_uri_component(name) }
     rescue ArgumentError
       []
     end

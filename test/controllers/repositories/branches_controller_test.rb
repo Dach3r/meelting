@@ -61,6 +61,24 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "#changes p", "The source branch has no file changes to show."
 
+      back_url = repository_branches_path("alan", "notes", ref: "main")
+      back_query = { back_url: back_url }.to_query
+      get "#{path}?#{back_query}"
+      assert_response :success
+      assert_select "a[href=?]", back_url, "Back"
+      assert_select "input[name=back_url][value=?]", back_url
+      assert_select "#changes", count: 0
+
+      get path, params: { source_branch: "feat/menu+docs", target_branch: "main", back_url: back_url }
+      assert_redirected_to "#{comparison_path}&#{back_query}"
+      follow_redirect!
+      assert_select "a[href=?]", back_url, "Back"
+      assert_select "#changes summary", "menu.txt"
+
+      get "#{comparison_path}&#{{ back_url: "//example.com" }.to_query}"
+      assert_select "a[href=?]", repository_branches_path("alan", "notes"), "Back"
+      assert_select "input[name=back_url]", count: 0
+
       get "#{path}?missing...main"
       assert_response :success
       assert_select '[role="status"]', "Select two branches that exist in this repository."
