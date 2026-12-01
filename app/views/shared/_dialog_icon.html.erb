@@ -1,0 +1,7 @@
+<div class="relative mb-1 grid size-36 place-items-center" aria-hidden="true">
+  <span class="absolute inset-0 rounded-full border <%= ring_class %> opacity-40"></span>
+  <span class="absolute inset-4 rounded-full border <%= ring_class %> opacity-70"></span>
+  <span class="relative grid size-16 place-items-center rounded-full <%= background_class %> <%= text_class %>">
+    <%= render Atoms::Icon::Component.new(name: icon_name, class: "size-8", "stroke-width": 1.75) %>
+  </span>
+</div>

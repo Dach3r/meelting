@@ -13,7 +13,7 @@ class SettingsController < ApplicationController
       if @section == "preferences"
         redirect_to settings_section_path("preferences", anchor: "time_zone"), notice: t(".time_zone_updated"), status: :see_other
       else
-        redirect_to settings_path(anchor: "profile"), notice: t(".updated"), status: :see_other
+        redirect_to settings_path(anchor: "profile"), flash: { profile_updated: t(".updated") }, status: :see_other
       end
     else
       render :show, status: :unprocessable_entity

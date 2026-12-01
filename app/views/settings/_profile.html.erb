@@ -50,3 +50,17 @@
     </div>
   <% end %>
 </section>
+
+<% if (message = flash[:profile_updated]).present? %>
+  <%= render Molecules::Modal::Component.new(id: "profile_updated", title: message, headless: true,
+        data: { controller: "status-dialog", turbo_temporary: true, action: "close->status-dialog#dismiss" }) do %>
+    <div class="flex flex-col items-center gap-3 p-6 text-center sm:p-8">
+      <%= render "shared/dialog_icon", icon_name: :circle_check, ring_class: "border-ring/30", background_class: "bg-lime/20", text_class: "text-ring" %>
+      <h2 id="profile_updated_title" tabindex="-1" autofocus class="text-2xl font-bold tracking-tight text-balance outline-none"><%= message %></h2>
+      <div class="mt-3 h-1.5 w-full max-w-48 overflow-hidden rounded-full bg-field" aria-hidden="true">
+        <div class="h-full w-full origin-left rounded-full bg-lime" data-status-dialog-target="progress"></div>
+      </div>
+    </div>
+  <% end %>
+  <noscript data-turbo-temporary><p role="status"><%= message %></p></noscript>
+<% end %>

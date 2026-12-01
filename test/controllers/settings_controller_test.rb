@@ -120,6 +120,16 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Poetical science", @user.bio
     assert_equal countries(:colombia), @user.country
     assert_equal "ada", @user.username
+
+    follow_redirect!
+    assert_select "dialog#profile_updated[data-controller='status-dialog'][data-turbo-temporary] h2",
+      I18n.t("settings.update.updated", locale: :es)
+    assert_select "dialog#profile_updated [data-status-dialog-target='progress']"
+    assert_select "dialog#profile_updated button", count: 0
+    assert_select "#flash_toasts", count: 0
+
+    get settings_path
+    assert_select "dialog#profile_updated", count: 0
   end
 
   test "update with invalid data re-renders the form" do
@@ -128,6 +138,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "#error_explanation li", 2
+    assert_select "dialog#profile_updated", count: 0
   end
 
   test "private profiles keep public repositories visible and hide personal details and activity" do
