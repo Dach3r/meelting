@@ -76,7 +76,7 @@ Rails.application.routes.draw do
         resource :merge, only: :create, controller: "pull_request_merges"
       end
       get ":section", to: "repositories/sections#show", as: :section, constraints: { section: /agents|actions|settings|runs|memory/ }
-      resources :branches, only: :create, module: :repositories
+      resources :branches, only: %i[index create], module: :repositories
       get "branches/:branch_name", to: "repositories/sections#show", as: :branch, constraints: { branch_name: /.+/ }, defaults: { section: "code" }, format: false
     end
     get "repositories/:repository_slug", to: "repositories/sections#show", as: :repository, defaults: { section: "code" }

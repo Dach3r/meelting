@@ -169,6 +169,8 @@ en:
       create:
         option_html: "Create %{name}"
     branches:
+      index:
+        empty: "This repository has no branches yet."
       create:
         invalid: "“%{name}” is not a valid branch name."
         taken: "A branch named “%{name}” already exists."

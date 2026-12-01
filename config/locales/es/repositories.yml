@@ -169,6 +169,8 @@ es:
       create:
         option_html: "Crear %{name}"
     branches:
+      index:
+        empty: "Este repositorio aún no tiene ramas."
       create:
         invalid: "«%{name}» no es un nombre de rama válido."
         taken: "Ya existe una rama llamada «%{name}»."

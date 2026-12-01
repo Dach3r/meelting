@@ -1,6 +1,28 @@
 require "test_helper"
 
 class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
+  test "the counter opens the public branch list" do
+    with_git_root do
+      repository = repositories(:public_notes)
+      create_bare_repository(repository, files: { "README.md" => "# Notes\n" })
+
+      get repository_path("alan", "notes")
+
+      assert_select 'a[href="/alan/repositories/notes/branches/"]', text: "1 branch"
+
+      get "/alan/repositories/notes/branches/"
+
+      assert_response :success
+      assert_select 'a[href="/alan/repositories/notes/branches/main"]', text: "main"
+    end
+  end
+
+  test "the branch list respects private repository visibility" do
+    get repository_branches_path("ada", "meelting")
+
+    assert_response :not_found
+  end
+
   test "requires authentication" do
     post repository_branches_path("ada", "meelting"), params: { branch: { name: "feature", from: "main" } }
 

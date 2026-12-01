@@ -1,5 +1,14 @@
 module Repositories
   class BranchesController < ApplicationController
+    include RepositoryScoped
+
+    before_action :require_authentication, only: :create
+
+    def index
+      @repository = find_repository
+      @branches = @repository.initialized? ? @repository.git.refs.reject(&:tag?) : []
+    end
+
     def create
       @repository = find_owned_repository
       result = Repositories::CreateBranch.call(@repository, name: branch_params[:name], from: branch_params[:from])
