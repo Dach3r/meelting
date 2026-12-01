@@ -1,10 +1,4 @@
-<% content_for :main_class, "flex w-full max-lg:pt-4! sm:max-lg:pt-5! lg:overflow-hidden! lg:p-0!" %>
-
-<div class="flex w-full min-w-0 flex-col" data-controller="diff-files">
-  <div class="flex shrink-0 flex-col gap-6 bg-surface pt-4 lg:px-8 lg:pt-5">
-    <%= render "header", author: @pull_request.user.full_name, current_tab: :changes %>
-  </div>
-
+<%= render layout: "repositories/pull_requests/detail", locals: { current_tab: :changes } do %>
   <div class="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
     <% if @diff&.files&.any? %>
       <aside id="file_tree" class="min-w-0 flex-none border-b border-line pb-[22px] lg:w-[var(--file-tree-width,300px)] lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-b-0">
@@ -18,8 +12,7 @@
     <% end %>
 
     <div class="min-h-0 min-w-0 flex-1 pb-6 pt-6 lg:overflow-y-auto lg:overscroll-contain lg:px-8">
-      <section id="changes" class="flex min-w-0 flex-col gap-3">
-        <h2 class="text-lg font-semibold"><%= t("pull_requests.changes") %></h2>
+      <section id="changes" class="flex min-w-0 flex-col gap-3" aria-label="<%= t("pull_requests.changes") %>">
         <% if @diff %>
           <% if @diff.truncated %>
             <p role="status" class="text-sm text-muted"><%= t("repositories.commit_diffs.show.truncated") %></p>
@@ -44,4 +37,4 @@
       </section>
     </div>
   </div>
-</div>
+<% end %>

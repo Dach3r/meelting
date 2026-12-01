@@ -1,9 +1,5 @@
 <% author = @pull_request.user.full_name %>
-<% content_for :main_class, "flex w-full pt-4! sm:pt-5!" %>
-
-<div class="flex w-full min-w-0 flex-col gap-6 pb-6">
-  <%= render "header", author: author, current_tab: :conversation %>
-
+<%= render layout: "repositories/pull_requests/detail", locals: { current_tab: :conversation } do %>
   <div class="flex min-w-0 flex-wrap items-start gap-8">
     <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
       <section id="comments" class="flex flex-col gap-4">
@@ -116,4 +112,4 @@
       </section>
     </aside>
   </div>
-</div>
+<% end %>

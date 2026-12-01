@@ -15,7 +15,7 @@
   </div>
 </header>
 
-<nav class="<%= class_names("flex gap-6 border-b border-line text-sm", "lg:-mx-8 lg:px-8" => current_tab == :changes) %>" aria-label="<%= t("pull_requests.title") %>">
+<nav class="flex gap-6 border-b border-line text-sm lg:-mx-8 lg:px-8" aria-label="<%= t("pull_requests.title") %>">
   <% tabs = {
     conversation: [repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @comments_count],
     changes: [changes_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @diff&.files&.size || 0]
