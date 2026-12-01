@@ -8,6 +8,19 @@ module RepositoriesHelper
     t("repositories.code.ago", time: distance_of_time_in_words(authored_at + 30.seconds, now))
   end
 
+  def repository_short_age(time)
+    seconds = Time.current - time
+    scope = "repositories.branch_menu.short_ago"
+    duration = case seconds
+    when ...1.hour then t("#{scope}.minutes", count: [(seconds / 1.minute).floor, 1].max)
+    when ...1.day then t("#{scope}.hours", count: (seconds / 1.hour).floor)
+    when ...30.days then t("#{scope}.days", count: (seconds / 1.day).floor)
+    when ...365.days then t("#{scope}.months", count: (seconds / 30.days).floor)
+    else t("#{scope}.years", count: (seconds / 365.days).floor)
+    end
+    t("repositories.branch_menu.updated", time: duration)
+  end
+
   def repository_header_action_class
     "inline-flex h-[38px] items-center gap-2 rounded-full border border-line bg-field px-4 text-sm font-semibold whitespace-nowrap hover:bg-chip"
   end

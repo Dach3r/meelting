@@ -42,18 +42,7 @@ module Molecules
       end
 
       def updated(ref)
-        t("repositories.branch_menu.updated", time: short_ago(ref.commit.authored_at))
-      end
-
-      def short_ago(time)
-        seconds = Time.current - time
-        scope = "repositories.branch_menu.short_ago"
-        if seconds < 1.hour then t("#{scope}.minutes", count: [(seconds / 1.minute).floor, 1].max)
-        elsif seconds < 1.day then t("#{scope}.hours", count: (seconds / 1.hour).floor)
-        elsif seconds < 30.days then t("#{scope}.days", count: (seconds / 1.day).floor)
-        elsif seconds < 365.days then t("#{scope}.months", count: (seconds / 30.days).floor)
-        else t("#{scope}.years", count: (seconds / 365.days).floor)
-        end
+        helpers.repository_short_age(ref.commit.authored_at)
       end
 
       def row_classes(ref)
