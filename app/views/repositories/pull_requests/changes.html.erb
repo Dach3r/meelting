@@ -1,14 +1,7 @@
 <%= render layout: "repositories/pull_requests/detail", locals: { current_tab: :changes } do %>
   <div class="flex min-h-0 min-w-0 flex-1 flex-col xl:flex-row">
     <% if @diff&.files&.any? %>
-      <aside id="file_tree" class="min-w-0 flex-none border-b border-line pb-[22px] xl:w-[var(--file-tree-width,300px)] xl:overflow-y-auto xl:overscroll-contain xl:border-r xl:border-b-0">
-        <%= render "repositories/file_filter_header", controller: "diff-files", top_padding: "pt-[27px]" %>
-        <nav aria-label="<%= t("repositories.file_tree.label") %>" class="mt-1 max-h-64 overflow-y-auto px-3.5 xl:max-h-none xl:overflow-visible">
-          <%= render "repositories/commit_diffs/file_tree", node: @diff.file_tree %>
-        </nav>
-        <p hidden role="status" data-diff-files-target="empty" class="px-4 py-2 text-xs text-muted"><%= t("repositories.file_tree.no_matches") %></p>
-      </aside>
-      <%= render "repositories/file_tree_resize", visibility_class: "xl:block" %>
+      <%= render Organisms::FileTree::Component.new(nodes: @diff.file_tree, layout: :pull_request) %>
     <% end %>
 
     <div class="min-h-0 min-w-0 flex-1 px-5 py-6 sm:px-10 xl:overflow-y-auto xl:overscroll-contain">

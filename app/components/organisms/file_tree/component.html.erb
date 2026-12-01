@@ -1,19 +1,36 @@
-<aside id="file_tree" class="hidden w-[300px] flex-none lg:w-[var(--file-tree-width,300px)] flex-col border-r border-line pb-[22px] lg:flex lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:overscroll-contain" data-controller="repository-file-filter" data-repository-file-filter-url-value="<%= paths_url %>" data-repository-file-filter-file-url-value="<%= file_url_template %>">
-  <%= render "repositories/file_filter_header", controller: "repository-file-filter", top_padding: "pt-[27px]" %>
+<%= tag.aside(**panel_attributes) do %>
+  <header class="sticky top-0 z-10 grid flex-none grid-cols-1 border-b border-line bg-surface py-3 <%= CONTENT_PADDING %>">
+    <% label = t("repositories.file_tree.filter") %>
+    <strong class="pointer-events-none z-10 col-start-1 row-start-1 min-w-0 self-start truncate pr-12 text-xl leading-9 font-bold <%= 'lg:leading-[38px]' if browser? %>"><%= t("repositories.file_tree.title") %></strong>
+    <details class="group/search col-start-1 row-start-1 min-w-0">
+      <summary aria-label="<%= label %>" title="<%= label %>" class="ml-auto grid size-9 cursor-pointer list-none place-items-center rounded-full border border-edge bg-field text-muted hover:text-ink focus-visible:border-ring group-open/search:border-ring [&::-webkit-details-marker]:hidden <%= 'lg:size-[38px]' if browser? %>">
+        <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px]", "stroke-width": 2) %>
+      </summary>
+      <input type="search" aria-label="<%= label %>" placeholder="<%= label %>" autocomplete="off" class="mt-2 w-full rounded-full border border-line bg-field px-3 py-2 text-sm" data-<%= filter_controller %>-target="input" data-action="input-><%= filter_controller %>#filter">
+    </details>
+  </header>
 
-  <nav class="mt-1 flex min-w-0 flex-col gap-px px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-controller="file-tree" data-repository-file-filter-target="tree">
-    <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref) %>
-  </nav>
-  <ul hidden class="mt-1 px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-repository-file-filter-target="results"></ul>
-  <p hidden role="status" class="px-4 py-2 text-xs text-muted" data-repository-file-filter-target="empty"><%= t("repositories.file_tree.no_matches") %></p>
-  <p hidden role="status" class="px-4 py-2 text-xs text-muted" data-repository-file-filter-target="error"><%= t("repositories.file_tree.filter_error") %></p>
-  <template data-repository-file-filter-target="result">
-    <li>
-      <a class="flex h-8 min-w-0 items-center gap-2 rounded-[10px] px-2 hover:text-lime-deep dark:hover:text-lime">
-        <%= render Atoms::Icon::Component.new(name: :file, class: "size-4 flex-none text-forest-muted", "stroke-width": 2) %>
-        <span class="min-w-0 truncate"></span>
-      </a>
-    </li>
-  </template>
-</aside>
-<%= render "repositories/file_tree_resize" %>
+  <%= tag.nav(**navigation_attributes) do %>
+    <% if browser? %>
+      <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref) %>
+    <% else %>
+      <%= render "repositories/commit_diffs/file_tree", node: nodes %>
+    <% end %>
+  <% end %>
+  <% if browser? %>
+    <ul hidden class="mt-1 px-3.5" aria-label="<%= t("repositories.file_tree.label") %>" data-repository-file-filter-target="results"></ul>
+  <% end %>
+  <%= tag.p t("repositories.file_tree.no_matches"), **empty_attributes %>
+  <% if browser? %>
+    <p hidden role="status" class="px-4 py-2 text-xs text-muted" data-repository-file-filter-target="error"><%= t("repositories.file_tree.filter_error") %></p>
+    <template data-repository-file-filter-target="result">
+      <li>
+        <a class="flex h-8 min-w-0 items-center gap-2 rounded-[10px] px-2 hover:text-lime-deep dark:hover:text-lime">
+          <%= render Atoms::Icon::Component.new(name: :file, class: "size-4 flex-none text-forest-muted", "stroke-width": 2) %>
+          <span class="min-w-0 truncate"></span>
+        </a>
+      </li>
+    </template>
+  <% end %>
+<% end %>
+<div class="hidden w-1 flex-none cursor-col-resize self-start bg-transparent transition-colors hover:bg-line focus-visible:bg-line data-[dragging]:bg-line lg:-ml-0.5 lg:-mr-0.5 lg:z-20 <%= resize_visibility %> lg:self-stretch" role="separator" aria-orientation="vertical" aria-label="<%= t("repositories.file_tree.resize") %>" aria-valuemin="300" tabindex="0" data-controller="panel-resize" data-action="pointerdown->panel-resize#start pointermove->panel-resize#move pointerup->panel-resize#stop pointercancel->panel-resize#stop keydown->panel-resize#key dblclick->panel-resize#reset"></div>
