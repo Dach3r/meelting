@@ -40,7 +40,7 @@ es:
     summary_html: "%{author} quiere fusionar en %{target} desde %{source}"
     opened_by: "%{author} abrió este pull request"
     event_closed: Pull request cerrado
-    closed_notice: Este pull request está cerrado. La fusión está deshabilitada.
+    closed_notice: Esta solicitud ya no está activa.
     tabs:
       conversation: Conversación
       changes: Cambios

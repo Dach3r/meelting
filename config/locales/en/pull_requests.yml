@@ -40,7 +40,7 @@ en:
     summary_html: "%{author} wants to merge into %{target} from %{source}"
     opened_by: "%{author} opened this pull request"
     event_closed: Pull request closed
-    closed_notice: This pull request is closed. Merging is disabled.
+    closed_notice: This request is no longer active.
     tabs:
       conversation: Conversation
       changes: Changes
