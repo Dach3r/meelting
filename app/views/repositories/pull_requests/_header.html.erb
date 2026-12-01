@@ -1,0 +1,34 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, @pull_request.title %>
+<%= render "repositories/tabs", current: :pull_requests %>
+
+<header class="flex flex-col gap-3">
+  <h1 class="break-words text-3xl font-semibold"><%= @pull_request.title %></h1>
+  <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
+    <%= render "status", merged: @merge_commit.present?, closed: @pull_request.closed_at? %>
+    <p class="break-words">
+      <%= t("pull_requests.summary_html",
+        author: author,
+        target: tag.code(@pull_request.target_branch, class: "rounded-lg bg-field px-2 py-1 font-mono text-foreground"),
+        source: tag.code(@pull_request.source_branch, class: "rounded-lg bg-field px-2 py-1 font-mono text-foreground")) %>
+    </p>
+  </div>
+</header>
+
+<nav class="<%= class_names("flex gap-6 border-b border-line text-sm", "lg:-mx-8 lg:px-8" => current_tab == :changes) %>" aria-label="<%= t("pull_requests.title") %>">
+  <% tabs = {
+    conversation: [repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @comments_count],
+    changes: [changes_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request), @diff&.files&.size || 0]
+  } %>
+  <% tabs.each do |tab, (path, count)| %>
+    <% active = tab == current_tab %>
+    <%= link_to path, aria: { current: ("page" if active) }, class: class_names(
+      "-mb-px flex items-center gap-2 border-b-2 px-1 pb-3",
+      "border-lime font-semibold" => active,
+      "border-transparent text-muted hover:text-foreground" => !active
+    ) do %>
+      <%= t("pull_requests.tabs.#{tab}") %>
+      <span class="rounded-full bg-field px-2 text-xs"><%= count %></span>
+    <% end %>
+  <% end %>
+</nav>

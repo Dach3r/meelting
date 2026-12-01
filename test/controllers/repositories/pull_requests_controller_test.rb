@@ -18,6 +18,10 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       pull_request = repository.pull_requests.sole
       follow_redirect!
       assert_select "h1", "Update docs"
+      assert_select "#changes", count: 0
+
+      get changes_repository_pull_request_path("ada", "meelting", pull_request)
+      assert_response :success
       assert_select "[data-diff-line=addition] code", "+New docs"
       assert_select "[data-diff-line=addition] code", { text: "+Target-only change", count: 0 }
 
@@ -133,7 +137,8 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       assert_select "header span", text: "Cerrado"
       assert_select "form[action=?]", close_path, count: 0
       assert_select "span.pull-request-closed", text: "Cerrado"
-      assert_select "button.pull-request-closed[disabled]", text: "Cerrado"
+      assert_select "p", text: "Cerrado"
+      assert_select "button.pull-request-closed", count: 0
       assert_select "form[action=?]", merge_path, count: 0
 
       post merge_path, params: { merge: { source: repository.commit_for("feature/docs"), target: target } }
@@ -173,8 +178,12 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", repository_commit_diff_path("ada", "meelting", merged)
       assert_select "header .pull-request-merged", text: /Fusionado/
       assert_select "button.pull-request-merged[disabled]", text: /Fusionado/
-      assert_select "[data-diff-line=addition] code", "+New docs"
       assert_select "form[action=?]", path, count: 0
+      assert_select "#changes", count: 0
+
+      get changes_repository_pull_request_path("ada", "meelting", pull_request)
+      assert_response :success
+      assert_select "[data-diff-line=addition] code", "+New docs"
     end
   end
 
@@ -207,14 +216,29 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       pull_request.comments.create!(user: users(:two), body: "Looks good")
       sign_in_as users(:one)
 
-      get repository_pull_request_path("ada", "meelting", pull_request)
+      conversation_path = repository_pull_request_path("ada", "meelting", pull_request)
+      changes_path = changes_repository_pull_request_path("ada", "meelting", pull_request)
+      get conversation_path
       assert_response :success
       assert_select "h1", "Update docs"
-      assert_select "a[href='#comments'] span", "1"
-      assert_select "a[href='#changes'] span", "1"
+      assert_select "a[href=?][aria-current=page] span", conversation_path, "1"
+      assert_select "a[href=?] span", changes_path, "1"
       assert_select "#comments article", count: 2
       assert_select "aside section", count: 3
       assert_select "p", I18n.t("pull_requests.closed_notice", locale: :es)
+      assert_select "#changes", count: 0
+      assert_select "aside#file_tree", count: 0
+
+      get changes_path
+      assert_response :success
+      assert_select "a[href=?][aria-current=page] span", changes_path, "1"
+      assert_select "a[href=?] span", conversation_path, "1"
+      assert_select "#changes summary", "README.md"
+      assert_select "aside#file_tree input[type=search][data-diff-files-target=input]"
+      links = assert_select "aside#file_tree a[data-action='diff-files#reveal']", text: "README.md", count: 1
+      assert_select "#changes details[id=?]", links.first["href"].delete_prefix("#"), count: 1
+      assert_select "#comments", count: 0
+      assert_select "p", text: I18n.t("pull_requests.closed_notice", locale: :es), count: 0
     end
   end
 

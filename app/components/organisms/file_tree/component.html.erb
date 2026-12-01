@@ -16,4 +16,4 @@
     </li>
   </template>
 </aside>
-<div class="hidden w-1 flex-none cursor-col-resize self-start bg-transparent transition-colors hover:bg-line focus-visible:bg-line data-[dragging]:bg-line lg:-ml-0.5 lg:-mr-0.5 lg:z-20 lg:block lg:self-stretch" role="separator" aria-orientation="vertical" aria-label="<%= t("repositories.file_tree.resize") %>" aria-valuemin="300" tabindex="0" data-controller="panel-resize" data-action="pointerdown->panel-resize#start pointermove->panel-resize#move pointerup->panel-resize#stop pointercancel->panel-resize#stop keydown->panel-resize#key dblclick->panel-resize#reset"></div>
+<%= render "repositories/file_tree_resize" %>
