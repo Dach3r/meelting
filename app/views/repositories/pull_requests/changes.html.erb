@@ -1,23 +1,23 @@
 <% content_for :main_class, "flex w-full max-lg:pt-4! sm:max-lg:pt-5! lg:overflow-hidden! lg:p-0!" %>
 
-<div class="flex w-full min-w-0 flex-col lg:flex-row" data-controller="diff-files">
-  <% if @diff&.files&.any? %>
-    <aside id="file_tree" class="min-w-0 flex-none border-b border-line pb-[22px] lg:w-[var(--file-tree-width,300px)] lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-b-0">
-      <%= render "repositories/file_filter_header", controller: "diff-files", top_padding: "pt-[27px]" %>
-      <nav aria-label="<%= t("repositories.file_tree.label") %>" class="mt-1 max-h-64 overflow-y-auto px-3.5 lg:max-h-none lg:overflow-visible">
-        <%= render "repositories/commit_diffs/file_tree", node: @diff.file_tree %>
-      </nav>
-      <p hidden role="status" data-diff-files-target="empty" class="px-4 py-2 text-xs text-muted"><%= t("repositories.file_tree.no_matches") %></p>
-    </aside>
-    <%= render "repositories/file_tree_resize" %>
-  <% end %>
+<div class="flex w-full min-w-0 flex-col" data-controller="diff-files">
+  <div class="flex shrink-0 flex-col gap-6 bg-surface pt-4 lg:px-8 lg:pt-5">
+    <%= render "header", author: @pull_request.user.full_name, current_tab: :changes %>
+  </div>
 
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-    <div class="flex shrink-0 flex-col gap-6 bg-surface pt-4 lg:px-8 lg:pt-5">
-      <%= render "header", author: @pull_request.user.full_name, current_tab: :changes %>
-    </div>
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
+    <% if @diff&.files&.any? %>
+      <aside id="file_tree" class="min-w-0 flex-none border-b border-line pb-[22px] lg:w-[var(--file-tree-width,300px)] lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-b-0">
+        <%= render "repositories/file_filter_header", controller: "diff-files", top_padding: "pt-[27px]" %>
+        <nav aria-label="<%= t("repositories.file_tree.label") %>" class="mt-1 max-h-64 overflow-y-auto px-3.5 lg:max-h-none lg:overflow-visible">
+          <%= render "repositories/commit_diffs/file_tree", node: @diff.file_tree %>
+        </nav>
+        <p hidden role="status" data-diff-files-target="empty" class="px-4 py-2 text-xs text-muted"><%= t("repositories.file_tree.no_matches") %></p>
+      </aside>
+      <%= render "repositories/file_tree_resize" %>
+    <% end %>
 
-    <div class="min-h-0 flex-1 pb-6 pt-6 lg:overflow-y-auto lg:overscroll-contain lg:px-8">
+    <div class="min-h-0 min-w-0 flex-1 pb-6 pt-6 lg:overflow-y-auto lg:overscroll-contain lg:px-8">
       <section id="changes" class="flex min-w-0 flex-col gap-3">
         <h2 class="text-lg font-semibold"><%= t("pull_requests.changes") %></h2>
         <% if @diff %>
