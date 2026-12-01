@@ -177,7 +177,7 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
 
       assert system("git", "--git-dir=#{repository.git_path}", "update-ref", "-d", "refs/heads/feature/docs")
       follow_redirect!
-      assert_select "a[href=?]", repository_commit_diff_path("ada", "meelting", merged)
+      assert_select "a[href=?]", repository_commit_diff_path("ada", "meelting", merged, back_url: repository_pull_request_path("ada", "meelting", pull_request))
       assert_select "header .pull-request-merged", text: /Fusionado/
       assert_select "button.pull-request-merged[disabled]", text: /Fusionado/
       assert_select "form[action=?]", path, count: 0

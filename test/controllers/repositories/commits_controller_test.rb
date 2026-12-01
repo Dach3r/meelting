@@ -54,8 +54,9 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
       root = repository_commit_snapshot_path("ada", "meelting", sha)
       tree = repository_commit_tree_path("ada", "meelting", sha, "app")
       blob = repository_commit_blob_path("ada", "meelting", sha, "app/a.rb")
-      get repository_commits_path("ada", "meelting")
-      diff = repository_commit_diff_path("ada", "meelting", sha)
+      history = repository_commits_path("ada", "meelting")
+      get history
+      diff = repository_commit_diff_path("ada", "meelting", sha, back_url: history)
       assert_equal [diff, diff, root], css_select("[data-commit='#{sha}'] a").map { |link_| link_["href"] }
 
       assert_equal "/ada/repositories/meelting/commits/#{sha}", root
@@ -78,7 +79,9 @@ class Repositories::CommitsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_equal "old\n", response.body
 
-      get repository_commits_path("ada", "meelting", "app/a.rb")
+      file_history = repository_commits_path("ada", "meelting", "app/a.rb")
+      get file_history
+      diff = repository_commit_diff_path("ada", "meelting", sha, back_url: file_history)
       assert_equal [diff, diff, blob], css_select("[data-commit='#{sha}'] a").map { |link_| link_["href"] }
 
       get repository_commit_paths_path("ada", "meelting", sha)

@@ -1,5 +1,5 @@
-<% actions_path = ->(mode) { repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, file: index, mode: mode, anchor: file.anchor_id) } %>
-<% patch_path = repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, anchor: file.anchor_id) %>
+<% actions_path = ->(mode) { repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, file: index, mode: mode, anchor: file.anchor_id, back_url: @back_url) } %>
+<% patch_path = repository_commit_diff_path(@repository.user.username, @repository.slug, @commit.sha, anchor: file.anchor_id, back_url: @back_url) %>
 <% button_class = "grid size-8 flex-none place-items-center rounded-full text-muted hover:bg-field hover:text-ink focus-visible:ring-2 focus-visible:ring-ring" %>
 <div class="relative z-10 flex flex-none items-center gap-0.5 border-l border-line pl-2">
   <%= render Atoms::CopyButton::Component.new(text: file.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), class: "[&>button]:size-8") %>

@@ -66,7 +66,7 @@
               </button>
             <% end %>
             <%= link_to t("pull_requests.view_merge", sha: @merge_commit.first(7)),
-              repository_commit_diff_path(@repository.user.username, @repository.slug, @merge_commit),
+              repository_changes_path(@repository, @merge_commit),
               class: "text-sm font-semibold text-lime-deep hover:underline dark:text-lime" %>
           <% else %>
             <% if @comparison && @comparison.source == @comparison.base %>

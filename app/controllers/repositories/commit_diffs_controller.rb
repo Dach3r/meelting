@@ -11,6 +11,8 @@ module Repositories
       @git = @repository.git
       @commit = @git.last_commit(@sha)
       @diff = @git.commit_diff(@sha)
+      back_url = params[:back_url]
+      @back_url = back_url if back_url.is_a?(String) && %r{\A/(?!/)[^\\\x00-\x20\x7f]*\z}.match?(back_url)
       load_file_action if params[:mode].present?
     end
 

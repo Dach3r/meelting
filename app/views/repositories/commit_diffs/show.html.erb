@@ -15,6 +15,9 @@
 
   <section class="flex min-w-0 flex-1 flex-col gap-5 p-6 sm:px-8 sm:py-[26px]">
     <% context = capture do %>
+      <%= link_to (@back_url || repository_history_path(@repository, ref: @repository.default_branch)), class: "grid size-[38px] shrink-0 place-items-center rounded-full text-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring", title: t(".back"), aria: { label: t(".back") } do %>
+        <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4", "aria-hidden": true) %>
+      <% end %>
       <h1 class="text-xl font-bold"><%= t(".title") %></h1>
       <%= render Atoms::Chip::Component.new(class: "h-6 px-2.5 font-mono text-xs") do %><%= @commit.short_sha %><% end %>
     <% end %>

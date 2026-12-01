@@ -11,19 +11,21 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       push_commit(repository, files: { "app/a.rb" => 'return "<script>new</script>"' + "\n" }, message: "Update file")
       sha = repository.head_sha
       snapshot_path = repository_commit_snapshot_path("ada", "meelting", sha)
-      diff_path = repository_commit_diff_path("ada", "meelting", sha)
-
-      get repository_path("ada", "meelting")
-      assert_select "#last_commit a[href=?]", diff_path, /Update file/
-      assert_select "[data-entry='app'] a[href=?]", diff_path, /Update file/
-      assert_select "[data-entry='README.md'] a[href=?]", repository_commit_diff_path("ada", "meelting", first), /Initial commit/
+      root_path = repository_path("ada", "meelting")
+      get root_path
+      root_diff_path = repository_commit_diff_path("ada", "meelting", sha, back_url: root_path)
+      assert_select "#last_commit a[href=?]", root_diff_path, /Update file/
+      assert_select "[data-entry='app'] a[href=?]", root_diff_path, /Update file/
+      assert_select "[data-entry='README.md'] a[href=?]", repository_commit_diff_path("ada", "meelting", first, back_url: root_path), /Initial commit/
 
       anchor = Digest::SHA256.hexdigest("app/a.rb")
 
       get snapshot_path
-      assert_select "a[href=?]", diff_path
-      get diff_path
+      snapshot_diff_path = repository_commit_diff_path("ada", "meelting", sha, back_url: snapshot_path)
+      assert_select "a[href=?]", snapshot_diff_path
+      get snapshot_diff_path
       assert_response :success
+      assert_select "#diff_header a[href=?][aria-label]", snapshot_path
       assert_select "#diff_header a[href=?]", snapshot_path
       assert_select "#diff_header #copy_sha [data-clipboard-target=source]", sha
       assert_select "aside > header > details:not([open]) > input[type=search][data-action='input->diff-files#filter']"
@@ -62,9 +64,12 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "pre code", { text: /Original line 1\z/, count: 0 }
 
-      get diff_path, params: { file: 0, mode: "context" }
+      history_path = repository_commits_path("ada", "meelting", page: 2)
+      get diff_path, params: { file: 0, mode: "context", back_url: history_path }
       assert_response :success
       assert_select "pre code", /Original line 1\z/
+      assert_select "#diff_header a[href=?][aria-label]", history_path
+      assert_select "a[href=?]", repository_commit_diff_path("ada", "meelting", sha, anchor: Digest::SHA256.hexdigest("README.md"), back_url: history_path)
 
       get diff_path, params: { file: 0, mode: "preview" }
       assert_response :success
@@ -91,6 +96,9 @@ class Repositories::CommitDiffsControllerTest < ActionDispatch::IntegrationTest
       get repository_commit_diff_path("ada", "meelting", repository.head_sha)
       assert_response :success
       assert_select "pre", count: 0
+
+      get repository_commit_diff_path("ada", "meelting", repository.head_sha), params: { back_url: "/\\example.com" }
+      assert_select "#diff_header a[href=?][aria-label]", repository_commits_path("ada", "meelting")
 
       get repository_commit_diff_path("ada", "meelting", "0" * 40)
       assert_response :not_found

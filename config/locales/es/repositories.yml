@@ -115,6 +115,7 @@ es:
         tar_gz: "tar.gz"
     commit_diffs:
       show:
+        back: "Volver"
         files:
           one: "1 archivo modificado"
           other: "%{count} archivos modificados"

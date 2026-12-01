@@ -21,7 +21,7 @@ module RepositoriesHelper
   end
 
   def repository_changes_path(repository, sha)
-    repository_commit_diff_path(repository.user.username, repository.slug, sha)
+    repository_commit_diff_path(repository.user.username, repository.slug, sha, back_url: request.fullpath)
   end
 
   def repository_snapshot_path(repository, commit, path:, kind:)
