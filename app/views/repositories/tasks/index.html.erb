@@ -6,7 +6,7 @@
 <main class="flex min-h-0 w-full flex-1 flex-col">
   <% if @tasks.any? %>
   <div class="grid min-h-0 flex-1 grid-cols-1 min-[860px]:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] min-[860px]:grid-rows-[minmax(0,1fr)]">
-    <nav aria-label="<%= t("tasks.title") %>" class="min-h-0 overflow-y-auto border-b border-line bg-field min-[860px]:border-b-0 min-[860px]:border-r">
+    <nav aria-label="<%= t("tasks.title") %>" class="min-h-0 overflow-y-auto border-b border-line bg-raised lg:bg-ink/[0.03] min-[860px]:border-b-0 min-[860px]:border-r">
       <% @tasks.each do |task| %>
         <%= render "repositories/tasks/task_item", task: task, selected: task == @selected_task %>
       <% end %>
