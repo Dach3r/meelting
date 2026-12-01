@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_170100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -119,6 +119,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_170000) do
     t.uuid "repository_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "closed_at"
     t.index ["repository_id"], name: "index_pull_requests_on_repository_id"
     t.index ["user_id"], name: "index_pull_requests_on_user_id"
   end

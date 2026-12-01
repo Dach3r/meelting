@@ -4,8 +4,8 @@ module Repositories
 
     before_action :set_repository
     before_action :require_repository_access
-    before_action :require_repository_owner, only: %i[new create]
-    before_action :require_initialized_repository, except: :show
+    before_action :require_repository_owner, only: %i[new create branch_check close]
+    before_action :require_initialized_repository, except: %i[show close]
     before_action :load_branches, only: %i[new create]
 
     def index
@@ -21,8 +21,30 @@ module Repositories
       @comments = @pull_request.comments.includes(:user)
     end
 
+    def close
+      pull_request = @repository.pull_requests.find(params[:id])
+      flash_message = @repository.git.with_lock do
+        if @repository.git.pull_request_merge_commit(pull_request.id)
+          { alert: t("pull_requests.merge_results.already_merged") }
+        else
+          pull_request.reload
+          pull_request.update!(closed_at: Time.current) unless pull_request.closed_at?
+          { notice: t("pull_requests.closed") }
+        end
+      end
+
+      redirect_to repository_pull_request_path(@repository.user.username, @repository.slug, pull_request),
+        status: :see_other, flash: flash_message
+    end
+
     def new
-      @pull_request = @repository.pull_requests.new(target_branch: @repository.default_branch)
+      @pull_request = @repository.pull_requests.new
+    end
+
+    def branch_check
+      @pull_request = @repository.pull_requests.new(params.permit(:source_branch, :target_branch))
+      @checked = @pull_request.source_branch.present? && @pull_request.target_branch.present?
+      @pull_request.valid?(:branch_check) if @checked
     end
 
     def create

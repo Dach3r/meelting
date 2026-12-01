@@ -7,8 +7,9 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
 
       get new_repository_pull_request_path("ada", "meelting")
       assert_response :success
-      assert_select "select[name='pull_request[target_branch]'] option[selected][value=main]"
+      assert_select "select[name='pull_request[target_branch]'] option[selected]", count: 0
       assert_select "select[name='pull_request[source_branch]'] option[value='feature/docs']"
+      assert_select "ol > li", count: 3
 
       assert_difference "repository.pull_requests.count", 1 do
         post repository_pull_requests_path("ada", "meelting"), params: { pull_request: attributes }
@@ -52,6 +53,32 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "checks branch selections in a Turbo Frame without creating a pull request" do
+    with_branches do |repository|
+      sign_in_as users(:one)
+      path = branch_check_repository_pull_requests_path("ada", "meelting")
+      headers = { "Turbo-Frame" => "pull_request_branch_check" }
+
+      assert_no_difference "repository.pull_requests.count" do
+        get path, params: { source_branch: "feature/docs", target_branch: "main" }, headers: headers
+        assert_response :success
+        assert_select "turbo-frame#pull_request_branch_check p", I18n.t("pull_requests.branches_valid", locale: :es)
+
+        get path, params: { source_branch: "main", target_branch: "main" }, headers: headers
+        assert_response :success
+        assert_select "turbo-frame#pull_request_branch_check li", count: 1
+
+        get path, params: { source_branch: "", target_branch: "main" }, headers: headers
+        assert_response :success
+        assert_select "turbo-frame#pull_request_branch_check p, turbo-frame#pull_request_branch_check li", count: 0
+      end
+
+      sign_in_as users(:two)
+      get path, params: { source_branch: "feature/docs", target_branch: "main" }, headers: headers
+      assert_response :not_found
+    end
+  end
+
   test "rejects identical branches, missing branches and revision expressions" do
     with_branches do |repository|
       sign_in_as users(:one)
@@ -81,6 +108,43 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "only the owner can close an open pull request and a closed pull request cannot merge" do
+    with_branches do |repository|
+      repository.update!(visibility: :public)
+      pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
+      close_path = close_repository_pull_request_path("ada", "meelting", pull_request)
+      merge_path = repository_pull_request_merge_path("ada", "meelting", pull_request)
+      target = repository.head_sha
+
+      sign_in_as users(:two)
+      patch close_path
+      assert_response :not_found
+      assert_nil pull_request.reload.closed_at
+
+      sign_in_as users(:one)
+      get repository_pull_request_path("ada", "meelting", pull_request)
+      assert_select "button[type=button][data-action='confirmation-dialog#open'][aria-haspopup=dialog]", text: "Cerrar pull request"
+      assert_select "dialog form[action=?] button[type=submit]", close_path, text: "Cerrar pull request"
+
+      patch close_path
+      assert_response :see_other
+      assert pull_request.reload.closed_at?
+      follow_redirect!
+      assert_select "header span", text: "Cerrado"
+      assert_select "form[action=?]", close_path, count: 0
+      assert_select "span.pull-request-closed", text: "Cerrado"
+      assert_select "button.pull-request-closed[disabled]", text: "Cerrado"
+      assert_select "form[action=?]", merge_path, count: 0
+
+      post merge_path, params: { merge: { source: repository.commit_for("feature/docs"), target: target } }
+      assert_equal I18n.t("pull_requests.merge_results.closed", locale: :es), flash[:alert]
+      assert_equal target, repository.head_sha
+
+      get repository_pull_requests_path("ada", "meelting")
+      assert_select "span", text: "Cerrado"
+    end
+  end
+
   test "merges the reviewed branches once and preserves the diff after deleting the source branch" do
     with_branches do |repository|
       pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
@@ -107,6 +171,8 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
       assert system("git", "--git-dir=#{repository.git_path}", "update-ref", "-d", "refs/heads/feature/docs")
       follow_redirect!
       assert_select "a[href=?]", repository_commit_diff_path("ada", "meelting", merged)
+      assert_select "header .pull-request-merged", text: /Fusionado/
+      assert_select "button.pull-request-merged[disabled]", text: /Fusionado/
       assert_select "[data-diff-line=addition] code", "+New docs"
       assert_select "form[action=?]", path, count: 0
     end

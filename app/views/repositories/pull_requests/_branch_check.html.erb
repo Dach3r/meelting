@@ -1,0 +1,11 @@
+<%= turbo_frame_tag "pull_request_branch_check", role: "status", class: "empty:hidden",
+      data: { pull_request_branches_target: "frame" } do %>
+  <% errors = pull_request.errors.select { |error| %i[source_branch target_branch].include?(error.attribute) } %>
+  <% if errors.any? %>
+    <ul class="list-disc space-y-1 pl-5 text-sm text-red-700 dark:text-red-300">
+      <% errors.each do |error| %><li><%= error.full_message %></li><% end %>
+    </ul>
+  <% elsif checked %>
+    <p class="text-sm text-muted"><%= t("pull_requests.branches_valid") %></p>
+  <% end %>
+<% end %>

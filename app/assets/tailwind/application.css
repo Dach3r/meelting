@@ -129,6 +129,14 @@
     cursor: pointer;
   }
 
+  .pull-request-merged {
+    @apply border-solid border-violet-300 bg-violet-200 text-violet-950 dark:border-violet-400 dark:bg-violet-300 dark:text-violet-950;
+  }
+
+  .pull-request-closed {
+    @apply border-solid border-red-300 bg-red-200 text-red-950 dark:border-red-400 dark:bg-red-300 dark:text-red-950;
+  }
+
   .nb-btn:active,
   .nb-btn:focus-visible {
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-ring) 18%, transparent);

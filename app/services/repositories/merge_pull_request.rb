@@ -7,6 +7,8 @@ module Repositories
       git.with_lock do
         return :already_merged if git.pull_request_merge_commit(pull_request.id)
 
+        return :closed if pull_request.reload.closed_at?
+
         comparison = pull_request.comparison
         return :unavailable unless comparison
         return :stale unless comparison.target == reviewed_target && comparison.source == reviewed_source

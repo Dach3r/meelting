@@ -17,21 +17,33 @@ en:
     new: New pull request
     open: Open pull request
     back: Back to pull requests
+    steps:
+      branches: Branches
+      details: Details
+      open: Open
     empty:
-      title: No pull requests yet
-      owner_body: A pull request proposes merging the changes from one branch into another so they can be reviewed first. Open the first one and it will appear here.
+      owner_title_html: "Open your first %{accent}"
+      visitor_title_html: "No %{accent} yet"
+      title_accent: "pull request"
+      owner_body: "Propose changes from one branch and get them reviewed before merging."
       visitor_body: Pull requests opened in this repository will appear here.
     need_branches: Push or create another branch to open a pull request.
+    branches_valid: The source branch has commits to propose to the target branch.
     branch_direction: "%{source} → %{target}"
     changes: Changes
     comparison_unavailable: The branches are unavailable or no longer share a Git history.
     comment_added: Comment added.
     merge: Merge pull request
+    close: Close pull request
+    close_confirm: Are you sure you want to close this pull request?
+    closed: Pull request closed.
     view_merge: "View merge commit %{sha}"
     statuses:
       open: Open
       merged: Merged
+      closed: Closed
     merge_results:
+      closed: This pull request is closed.
       merged: Pull request merged.
       already_merged: This pull request has already been merged.
       unavailable: Both branches must exist and share a Git history to merge.

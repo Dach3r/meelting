@@ -1,3 +1,15 @@
-<%= render Atoms::Chip::Component.new(class: "px-2.5 py-1 text-xs") do %>
-  <%= t(merged ? "pull_requests.statuses.merged" : "pull_requests.statuses.open") %>
+<% if merged %>
+  <span class="pull-request-merged inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold">
+    <%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5", "aria-hidden": true) %>
+    <%= t("pull_requests.statuses.merged") %>
+  </span>
+<% elsif closed %>
+  <span class="pull-request-closed inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold">
+    <%= render Atoms::Icon::Component.new(name: :x, class: "size-3.5", "aria-hidden": true) %>
+    <%= t("pull_requests.statuses.closed") %>
+  </span>
+<% else %>
+  <%= render Atoms::Chip::Component.new(class: "px-2.5 py-1 text-xs") do %>
+    <%= t("pull_requests.statuses.open") %>
+  <% end %>
 <% end %>

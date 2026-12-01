@@ -7,9 +7,9 @@ class PullRequest < ApplicationRecord
 
   normalizes :title, :description, with: ->(text_) { text_.strip }
 
-  validates :title, presence: true, length: { maximum: 255 }
+  validates :title, presence: true, length: { maximum: 255 }, except_on: :branch_check
   validates :source_branch, :target_branch, presence: true
-  validate :branches_can_be_compared, on: :create
+  validate :branches_can_be_compared, on: %i[create branch_check]
 
   def comparison(merge_commit: nil)
     git = repository.git
@@ -25,7 +25,7 @@ class PullRequest < ApplicationRecord
   private
 
   def branches_can_be_compared
-    return if errors.any?
+    return if errors[:source_branch].any? || errors[:target_branch].any?
     return if source_branch != target_branch && (range = comparison) && range.base != range.source
 
     errors.add(:source_branch, :invalid_comparison)

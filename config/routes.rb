@@ -69,6 +69,8 @@ Rails.application.routes.draw do
       end
       resources :labels, only: %i[index new create destroy], module: :repositories
       resources :pull_requests, only: %i[index new create show], module: :repositories do
+        get :branch_check, on: :collection
+        patch :close, on: :member
         resources :comments, only: :create, controller: "pull_request_comments"
         resource :merge, only: :create, controller: "pull_request_merges"
       end

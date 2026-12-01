@@ -2,37 +2,74 @@
 <% content_for :title, t("pull_requests.new") %>
 <%= render "repositories/tabs", current: :pull_requests %>
 
-<main class="mx-auto flex w-full max-w-2xl flex-col gap-5 py-6">
-  <%= link_to t("pull_requests.back"), repository_pull_requests_path(@repository.user.username, @repository.slug), class: "self-start text-sm text-muted hover:underline" %>
+<main class="mx-auto flex w-full flex-col gap-5 pt-2 pb-6">
   <h1 class="text-2xl font-semibold"><%= t("pull_requests.new") %></h1>
   <% if @branches.size < 2 %>
     <p class="rounded-2xl border border-line bg-surface p-5 text-sm text-muted"><%= t("pull_requests.need_branches") %></p>
   <% else %>
-    <%= form_with model: @pull_request, url: repository_pull_requests_path(@repository.user.username, @repository.slug), class: "flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5" do |form| %>
-      <% if @pull_request.errors.any? %>
-        <div role="alert">
+    <%= form_with model: @pull_request, url: repository_pull_requests_path(@repository.user.username, @repository.slug), class: "flex flex-col" do |form| %>
+      <% detail_errors = @pull_request.errors.reject { |error| %i[source_branch target_branch].include?(error.attribute) } %>
+      <% if detail_errors.any? %>
+        <div role="alert" class="mb-7">
           <ul class="list-disc space-y-1 pl-5 text-sm text-red-700 dark:text-red-300">
-            <% @pull_request.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+            <% detail_errors.each do |error| %><li><%= error.full_message %></li><% end %>
           </ul>
         </div>
       <% end %>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <% %i[source_branch target_branch].each do |attribute| %>
-          <div class="flex min-w-0 flex-col gap-2">
-            <%= form.label attribute, class: "text-sm font-semibold" %>
-            <%= form.select attribute, @branches, { include_blank: true }, required: true, class: "rounded-xl border border-line bg-field px-3 py-2" %>
+      <ol class="flex flex-col">
+        <li class="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 pb-7 before:absolute before:top-11 before:bottom-0 before:left-[1.1875rem] before:w-px before:bg-line last:pb-0 last:before:hidden">
+          <span class="grid size-10 place-items-center rounded-full border border-lime bg-lime text-sm font-bold text-on-lime">1</span>
+          <div class="flex min-w-0 flex-col gap-4 pt-1.5"
+               data-controller="pull-request-branches"
+               data-pull-request-branches-url-value="<%= branch_check_repository_pull_requests_path(@repository.user.username, @repository.slug) %>">
+            <h2 class="text-lg font-semibold"><%= t("pull_requests.steps.branches") %></h2>
+            <div class="grid min-w-0 items-end gap-3 rounded-3xl border border-line bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+              <% %i[target_branch source_branch].each do |attribute| %>
+                <% if attribute == :source_branch %>
+                  <span class="flex -rotate-90 flex-col items-center justify-center justify-self-center text-muted sm:h-16 sm:rotate-0">
+                    <%= render Atoms::Icon::Component.new(name: :arrow_left) %>
+                    <%= render Atoms::Icon::Component.new(name: :ellipsis, class: "size-4") %>
+                  </span>
+                <% end %>
+                <div class="flex min-w-0 flex-col gap-2">
+                  <%= form.label attribute, class: "pl-1 text-base leading-[normal] font-semibold text-muted" %>
+                  <div class="nb-field-shell">
+                    <span class="nb-field-shell-icon">
+                      <%= render Atoms::Icon::Component.new(name: attribute == :target_branch ? :git_compare : :git_branch, class: "size-[18px]", "stroke-width": 2) %>
+                    </span>
+                    <%= form.select attribute, @branches, { include_blank: true }, required: true, class: "nb-field-shell-input",
+                        data: { action: "change->pull-request-branches#check", pull_request_branches_target: attribute == :source_branch ? "source" : "destination" },
+                        aria: { describedby: "pull_request_branch_check" } %>
+                    <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "pointer-events-none size-4 shrink-0 text-muted") %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <%= render "branch_check", pull_request: @pull_request, checked: false %>
           </div>
-        <% end %>
-      </div>
-      <div class="flex flex-col gap-2">
-        <%= form.label :title, class: "text-sm font-semibold" %>
-        <%= form.text_field :title, required: true, maxlength: 255, class: "rounded-xl border border-line bg-field px-3 py-2" %>
-      </div>
-      <div class="flex flex-col gap-2">
-        <%= form.label :description, class: "text-sm font-semibold" %>
-        <%= form.text_area :description, rows: 5, class: "rounded-xl border border-line bg-field px-3 py-2" %>
-      </div>
-      <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.open") %><% end %>
+        </li>
+        <li class="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 pb-7 before:absolute before:top-11 before:bottom-0 before:left-[1.1875rem] before:w-px before:bg-line last:pb-0 last:before:hidden">
+          <span class="grid size-10 place-items-center rounded-full border border-line bg-field text-sm font-bold text-muted">2</span>
+          <div class="flex min-w-0 flex-col gap-4 pt-1.5">
+            <h2 class="text-lg font-semibold"><%= t("pull_requests.steps.details") %></h2>
+            <div class="grid min-w-0 gap-5 rounded-3xl border border-line bg-surface p-5">
+              <%= render Molecules::FormField::Component.new(form: form, attribute: :title, label: t("activerecord.attributes.pull_request.title"), icon: :pencil, maxlength: 255) %>
+              <%= render Molecules::FormField::Component.new(form: form, attribute: :description, type: :text_area, label: t("activerecord.attributes.pull_request.description"), icon: :file_text, required: false) %>
+            </div>
+          </div>
+        </li>
+        <li class="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 pb-7 before:absolute before:top-11 before:bottom-0 before:left-[1.1875rem] before:w-px before:bg-line last:pb-0 last:before:hidden">
+          <span class="grid size-10 place-items-center rounded-full border border-line bg-field text-sm font-bold text-muted">3</span>
+          <div class="flex min-w-0 flex-col gap-4 pt-1.5">
+            <h2 class="text-lg font-semibold"><%= t("pull_requests.steps.open") %></h2>
+            <%= render Atoms::SubmitButton::Component.new do %>
+              <%= render Atoms::Icon::Component.new(name: :git_compare) %>
+              <%= t("pull_requests.open") %>
+            <% end %>
+          </div>
+        </li>
+      </ol>
     <% end %>
   <% end %>
+  <div class="h-10 shrink-0" aria-hidden="true"></div>
 </main>

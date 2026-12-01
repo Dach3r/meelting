@@ -17,21 +17,33 @@ es:
     new: Nuevo pull request
     open: Abrir pull request
     back: Volver a pull requests
+    steps:
+      branches: Ramas
+      details: Detalles
+      open: Abrir
     empty:
-      title: Todavía no hay pull requests
-      owner_body: Un pull request propone fusionar los cambios de una rama en otra para revisarlos antes. Abre el primero y aparecerá aquí.
+      owner_title_html: "Abre tu primer %{accent}"
+      visitor_title_html: "Aún no hay ningún %{accent}"
+      title_accent: "pull request"
+      owner_body: "Propón cambios de una rama para que se revisen antes de fusionarlos."
       visitor_body: Los pull requests abiertos en este repositorio aparecerán aquí.
     need_branches: Sube o crea otra rama para abrir un pull request.
+    branches_valid: La rama de origen tiene commits para proponer a la rama de destino.
     branch_direction: "%{source} → %{target}"
     changes: Cambios
     comparison_unavailable: Las ramas no están disponibles o ya no comparten un historial de Git.
     comment_added: Comentario añadido.
     merge: Fusionar pull request
+    close: Cerrar pull request
+    close_confirm: ¿Seguro que quieres cerrar este pull request?
+    closed: Pull request cerrado.
     view_merge: "Ver commit de fusión %{sha}"
     statuses:
       open: Abierto
       merged: Fusionado
+      closed: Cerrado
     merge_results:
+      closed: Este pull request está cerrado.
       merged: Pull request fusionado.
       already_merged: Este pull request ya se fusionó.
       unavailable: Ambas ramas deben existir y compartir un historial de Git para fusionarlas.

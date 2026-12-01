@@ -7,7 +7,7 @@
     <%= link_to t("pull_requests.back"), repository_pull_requests_path(@repository.user.username, @repository.slug), class: "text-sm text-muted hover:underline" %>
     <div class="flex flex-wrap items-center gap-3">
       <h1 class="break-words text-2xl font-semibold"><%= @pull_request.title %></h1>
-      <%= render "status", merged: @merge_commit.present? %>
+      <%= render "status", merged: @merge_commit.present?, closed: @pull_request.closed_at? %>
     </div>
     <%= render "branches", pull_request: @pull_request %>
   </header>
@@ -41,19 +41,43 @@
   </section>
 
   <% if @merge_commit %>
-    <%= link_to t("pull_requests.view_merge", sha: @merge_commit.first(7)),
-      repository_commit_diff_path(@repository.user.username, @repository.slug, @merge_commit),
-      class: "self-start text-sm font-semibold text-lime-deep hover:underline dark:text-lime" %>
-  <% elsif repository_owner? && @comparison %>
-    <% if @comparison.source == @comparison.base %>
-      <p class="text-sm text-muted"><%= t("pull_requests.merge_results.no_changes") %></p>
-    <% else %>
-      <%= form_with url: repository_pull_request_merge_path(@repository.user.username, @repository.slug, @pull_request), scope: :merge, class: "self-start" do |form| %>
-        <%= form.hidden_field :source, value: @comparison.source %>
-        <%= form.hidden_field :target, value: @comparison.target %>
-        <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.merge") %><% end %>
+    <div class="flex flex-wrap items-center gap-4">
+      <% if repository_owner? %>
+        <button type="button" disabled class="nb-btn pull-request-merged h-16 cursor-default px-6 text-[17px]">
+          <%= render Atoms::Icon::Component.new(name: :check, class: "size-5", "aria-hidden": true) %>
+          <%= t("pull_requests.statuses.merged") %>
+        </button>
       <% end %>
-    <% end %>
+      <%= link_to t("pull_requests.view_merge", sha: @merge_commit.first(7)),
+        repository_commit_diff_path(@repository.user.username, @repository.slug, @merge_commit),
+        class: "text-sm font-semibold text-lime-deep hover:underline dark:text-lime" %>
+    </div>
+  <% elsif repository_owner? && @pull_request.closed_at? %>
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="button" disabled class="nb-btn pull-request-closed h-16 cursor-default px-6 text-[17px]">
+        <%= render Atoms::Icon::Component.new(name: :x, class: "size-5", "aria-hidden": true) %>
+        <%= t("pull_requests.statuses.closed") %>
+      </button>
+    </div>
+  <% elsif repository_owner? %>
+    <div class="flex flex-wrap items-center gap-4">
+      <% if @comparison && @comparison.source == @comparison.base %>
+        <p class="text-sm text-muted"><%= t("pull_requests.merge_results.no_changes") %></p>
+      <% elsif @comparison %>
+        <%= form_with url: repository_pull_request_merge_path(@repository.user.username, @repository.slug, @pull_request), scope: :merge, class: "self-start" do |form| %>
+          <%= form.hidden_field :source, value: @comparison.source %>
+          <%= form.hidden_field :target, value: @comparison.target %>
+          <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.merge") %><% end %>
+        <% end %>
+      <% end %>
+      <%= render Molecules::ConfirmationDialog::Component.new(
+        id: dom_id(@pull_request, :close), title: t("pull_requests.close"), message: t("pull_requests.close_confirm"),
+        trigger_label: t("pull_requests.close"), confirm_label: t("pull_requests.close"),
+        url: close_repository_pull_request_path(@repository.user.username, @repository.slug, @pull_request),
+        method: :patch, destructive: true,
+        trigger_class: "nb-btn h-16 bg-surface px-6 text-[17px] text-danger hover:bg-danger-soft"
+      ) %>
+    </div>
   <% end %>
 
   <section id="comments" class="flex flex-col gap-3">
