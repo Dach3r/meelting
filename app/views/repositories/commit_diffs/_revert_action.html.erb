@@ -12,10 +12,11 @@
     <% dialog.with_fields do %>
       <%= fields do |form| %>
         <%= render Molecules::FormField::Component.new(form: form, attribute: :branch,
-          label: t("activerecord.attributes.pull_request.target_branch"), icon: :git_branch) do |field| %>
+          label: nil, icon: :git_branch, icon_class: "text-warn") do |field| %>
           <% field.with_control do %>
             <%= form.select :branch, @revert_branches, { selected: @revert_branch },
-              { id: "branch", class: "nb-field-shell-input appearance-auto" } %>
+              { id: "branch", class: "nb-field-shell-input appearance-auto",
+                aria: { label: t("activerecord.attributes.pull_request.target_branch") } } %>
           <% end %>
         <% end %>
       <% end %>

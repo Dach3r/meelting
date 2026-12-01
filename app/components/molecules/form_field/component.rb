@@ -12,18 +12,19 @@ module Molecules
         text_area: :text_area
       }.freeze
 
-      def initialize(form:, attribute:, label:, icon:, type: :text, **input_options)
+      def initialize(form:, attribute:, label:, icon:, icon_class: nil, type: :text, **input_options)
         @form = form
         @attribute = attribute
         @label = label
         @icon = icon
+        @icon_class = icon_class
         @input = INPUTS.fetch(type)
         @input_options = input_options
       end
 
       private
 
-      attr_reader :form, :attribute, :label, :icon, :input, :input_options
+      attr_reader :form, :attribute, :label, :icon, :icon_class, :input, :input_options
 
       def shell_classes
         class_names("nb-field-shell", "nb-field-shell-area" => input == :text_area)
