@@ -136,6 +136,9 @@ es:
         empty: "Esta confirmación no incluye cambios en archivos."
         truncated: "Se muestran los primeros 512 KiB del parche."
     branch_menu:
+      count:
+        one: "%{count} rama"
+        other: "%{count} ramas"
       snapshot: "Confirmación %{sha}"
       back_to_default: "Volver a %{branch}"
       trigger: "Cambiar de rama"

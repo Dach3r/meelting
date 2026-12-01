@@ -136,6 +136,9 @@ en:
         empty: "This commit has no file changes."
         truncated: "The diff is limited to the first 512 KiB."
     branch_menu:
+      count:
+        one: "%{count} branch"
+        other: "%{count} branches"
       snapshot: "Commit %{sha}"
       back_to_default: "Back to %{branch}"
       trigger: "Switch branch"
