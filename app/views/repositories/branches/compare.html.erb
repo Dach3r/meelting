@@ -5,19 +5,23 @@
 <main class="mx-auto flex w-full min-w-0 flex-col gap-5 pt-2 pb-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-semibold"><%= t(".title") %></h1>
-    <%= link_to t(".back"), (@back_url || repository_branches_path(@repository.user.username, @repository.slug)),
-      class: repository_header_action_class %>
+    <%= link_to (@back_url || repository_branches_path(@repository.user.username, @repository.slug)),
+      class: "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted hover:text-lime-deep dark:hover:text-lime focus-visible:outline-2 focus-visible:outline-ring" do %>
+      <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4", "aria-hidden": true) %>
+      <%= t(".back") %>
+    <% end %>
   </div>
 
   <% if @branches.size < 2 %>
     <p class="rounded-2xl border border-line bg-surface p-5 text-sm text-muted"><%= t(".need_branches") %></p>
   <% else %>
-    <%= form_with url: repository_branch_comparison_path(@repository), method: :get, class: "grid gap-4" do |form| %>
+    <%= form_with url: repository_branch_comparison_path(@repository), method: :get, class: "grid gap-4",
+      data: { controller: "auto-submit", action: "change->auto-submit#submit", turbo_action: "advance" } do |form| %>
       <%= hidden_field_tag :back_url, @back_url if @back_url %>
       <%= render Molecules::BranchSelector::Component.new(form: form, branches: @branches, source: @source, target: @target) %>
-      <div>
+      <noscript>
         <%= render Atoms::SubmitButton::Component.new do %><%= t(".submit") %><% end %>
-      </div>
+      </noscript>
     <% end %>
 
     <% if @comparison_error %>

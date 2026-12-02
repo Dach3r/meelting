@@ -53,6 +53,7 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select 'form[method="get"] select[name="source_branch"] option[selected]', "feat/menu+docs"
       assert_select 'form[method="get"] select[name="target_branch"] option[selected]', "main"
+      assert_select 'form[data-action="change->auto-submit#submit"][data-turbo-action=advance] select option[value=""]', count: 0
       assert_select "#changes summary", "menu.txt"
       assert_select "#changes [data-diff-line=addition] code", "+Menu"
       assert_select 'form[method="post"][action*="pull_requests"]', count: 0
@@ -67,6 +68,7 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "a[href=?]", back_url, "Back"
       assert_select "input[name=back_url][value=?]", back_url
+      assert_select 'select[required] option[value=""][disabled][selected]', count: 2
       assert_select "#changes", count: 0
 
       get path, params: { source_branch: "feat/menu+docs", target_branch: "main", back_url: back_url }

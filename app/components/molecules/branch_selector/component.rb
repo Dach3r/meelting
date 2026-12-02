@@ -10,6 +10,13 @@ module Molecules
 
       private
 
+      def select_options(attribute)
+        selected = @selection.fetch(attribute)
+        return { include_blank: true, selected: selected } if @live_check
+
+        { prompt: " ", disabled: "", selected: selected.presence_in(@branches) || "" }
+      end
+
       def check_attributes(attribute)
         return {} unless @live_check
 

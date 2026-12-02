@@ -12,7 +12,7 @@
         <span class="nb-field-shell-icon">
           <%= render Atoms::Icon::Component.new(name: attribute == :target_branch ? :git_compare : :git_branch, class: "size-[18px]", "stroke-width": 2) %>
         </span>
-        <%= @form.select attribute, @branches, { include_blank: true, selected: @selection.fetch(attribute) },
+        <%= @form.select attribute, @branches, select_options(attribute),
           required: true, class: "nb-field-shell-input", **check_attributes(attribute) %>
         <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "pointer-events-none size-4 shrink-0 text-muted") %>
       </div>
