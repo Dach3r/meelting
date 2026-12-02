@@ -15,6 +15,7 @@ Build the runner image on the machine that executes the Rails jobs, and apply th
 ```sh
 docker build -t meelting-agent:local docker/agent
 bin/rails db:migrate
+bin/rails db:seed
 ```
 
 The worker needs access to Docker, the configured bare Git storage and the Rails application database and encryption settings. Development uses Rails' in-process job adapter. In a native production installation, run a Solid Queue worker using `RAILS_ENV=production bin/jobs` where those dependencies are available. If Puma already runs Solid Queue there, use that worker or disable its in-process queue before starting a standalone worker. The default Compose web container does not include a Docker CLI. Set `MEELTING_AGENT_IMAGE` on the worker to use a different locally built image with the same runner entrypoint.
@@ -25,7 +26,7 @@ The worker packs the pinned Git commit without writing to the source repository.
 
 ### Agent profiles
 
-Meelting maintains the global catalog. Each account activates profiles independently, and a task can select multiple active profiles alongside a human assignee. The catalog stores Markdown instructions in `agents.instructions`. One OpenCode execution applies the selected instructions together and returns one proposal. Each run saves the exact instructions and their SHA-256 versions. Deactivation removes the profile from the account's tasks and leaves existing run records intact.
+Meelting maintains the global catalog. Each account activates profiles independently, and a task can select multiple active profiles alongside a human assignee. The catalog stores Markdown instructions in `agents.instructions`. Run `bin/rails db:seed` after migrating an existing installation to populate empty profiles. Seeds preserve existing instructions. One OpenCode execution applies the selected instructions together and returns one proposal. Each run saves the exact instructions and their SHA-256 versions. Deactivation removes the profile from the account's tasks and leaves existing run records intact.
 
 ### Approve and publish
 
