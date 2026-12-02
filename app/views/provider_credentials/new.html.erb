@@ -9,6 +9,7 @@
         data: { controller: "dialog", turbo_temporary: true }) do %>
     <%= form_with model: @provider_credential, url: provider_credentials_path, method: :post, class: "flex w-full flex-col gap-6 p-6 sm:p-8" do |form| %>
       <%= form.hidden_field :provider %>
+      <%= hidden_field_tag :back_url, @back_url if @back_url %>
       <% if @provider_credential.errors.any? %>
         <%= render Molecules::Notice::Component.new(tone: :alert, id: "error_explanation") do %>
           <%= @provider_credential.errors.full_messages.to_sentence %>
@@ -25,7 +26,7 @@
         <% if turbo_frame_request? %>
           <button type="button" class="nb-btn bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="dialog#close"><%= t(".cancel") %></button>
         <% else %>
-          <%= render Atoms::LinkButton::Component.new(href: provider_credentials_path, variant: :soft, data: { turbo_frame: "_top" }) do %><%= t(".cancel") %><% end %>
+          <%= render Atoms::LinkButton::Component.new(href: (@back_url || provider_credentials_path), variant: :soft, data: { turbo_frame: "_top" }) do %><%= t(".cancel") %><% end %>
         <% end %>
         <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t(replacing ? ".replace_submit" : ".submit") %></button>
       </div>

@@ -10,6 +10,8 @@ class ProviderCredentialsController < ApplicationController
     @provider_credentials = Current.user.provider_credentials.index_by(&:provider)
   end
 
+  before_action :set_back_url, only: %i[new create]
+
   def new
     provider = params[:provider]
     return head :not_found unless ProviderCredential.providers.key?(provider)
@@ -26,7 +28,7 @@ class ProviderCredentialsController < ApplicationController
     @provider_credential.api_key = attributes[:api_key]
 
     if ProviderCredentials::Save.call(@provider_credential)
-      redirect_to provider_credentials_path, notice: t(".#{@provider_credential.status}"), status: :see_other
+      redirect_to (@back_url || provider_credentials_path), notice: t(".#{@provider_credential.status}"), status: :see_other
     else
       render :new, formats: [:html], status: :unprocessable_entity
     end
@@ -38,6 +40,11 @@ class ProviderCredentialsController < ApplicationController
   end
 
   private
+
+  def set_back_url
+    path = params[:back_url]
+    @back_url = path if path.is_a?(String) && %r{\A/(?!/)[^\\\x00-\x20\x7f]*\z}.match?(path)
+  end
 
   def set_settings_section
     @section = "model_keys"

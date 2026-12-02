@@ -194,6 +194,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
     t.index ["user_id"], name: "index_task_comments_on_user_id"
   end
 
+  create_table "task_drafts", force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.jsonb "values", default: {}, null: false
+    t.string "step", default: "repositories", null: false
+    t.bigint "revision", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "status", default: "created", null: false
+    t.string "next_step", default: "details"
+    t.index ["status", "updated_at"], name: "index_task_drafts_on_status_and_updated_at"
+    t.index ["user_id"], name: "index_task_drafts_on_user_id", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['created'::character varying, 'submitted'::character varying]::text[])", name: "task_drafts_status_check"
+  end
+
   create_table "task_repositories", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "task_id", null: false
     t.uuid "repository_id", null: false
@@ -261,6 +275,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
   add_foreign_key "ssh_keys", "users"
   add_foreign_key "task_comments", "tasks"
   add_foreign_key "task_comments", "users"
+  add_foreign_key "task_drafts", "users", on_delete: :cascade
   add_foreign_key "task_repositories", "repositories"
   add_foreign_key "task_repositories", "tasks"
   add_foreign_key "tasks", "users"

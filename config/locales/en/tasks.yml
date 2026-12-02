@@ -29,6 +29,7 @@ en:
     no_description: "No description."
     unassigned: "Unassigned"
     wizard:
+      draft_error: "Could not save your draft. Try again before leaving this page."
       previous: "Back"
       next: "Next"
       steps_label: "Task steps"

@@ -1,12 +1,121 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
-  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title", "review"]
+  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title", "review", "revision", "draftError"]
+  static values = { draftUrl: String, revision: Number }
 
   connect() {
+    this.pendingDraft = null
+    this.revision = Math.max(this.revisionValue, Number(this.revisionTarget.value) || 0)
     const initialStep = this.stepTargets.find((step) => step.dataset.active === "true")
     if (initialStep) this.stepTargets.forEach((step) => { step.hidden = step !== initialStep })
     this.update()
+    this.restorePendingDraft()
+  }
+
+  disconnect() {
+    this.flushDraft()
+  }
+
+  scheduleSave(event) {
+    if (!event.target.name?.startsWith("task[") && event.type !== "task-draft:change") return
+
+    this.captureDraft()
+    clearTimeout(this.saveTimer)
+    this.saveTimer = setTimeout(() => this.flushDraft(), 250)
+  }
+
+  flushDraft() {
+    if (this.pendingDraft) this.saveDraft(this.pendingDraft)
+  }
+
+  nextRevision() {
+    this.revision = Math.max(Date.now() * 1000, this.revision + 1)
+    this.revisionTarget.value = String(this.revision)
+    return this.revision
+  }
+
+  get draftStorageKey() {
+    return `meelting-task-draft:${this.draftUrlValue}`
+  }
+
+  readPendingDraft() {
+    try { return JSON.parse(sessionStorage.getItem(this.draftStorageKey)) } catch { return null }
+  }
+
+  storePendingDraft(draft) {
+    try {
+      if (draft) sessionStorage.setItem(this.draftStorageKey, JSON.stringify(draft))
+      else sessionStorage.removeItem(this.draftStorageKey)
+    } catch {
+      // Server autosave also works when browser storage is unavailable.
+    }
+  }
+
+  async restorePendingDraft() {
+    const draft = this.readPendingDraft()
+    if (!draft) return
+    if (draft.revision <= this.revision) {
+      this.storePendingDraft(null)
+      return
+    }
+
+    this.revision = draft.revision
+    if (await this.saveDraft(draft) && this.revision === draft.revision) {
+      Turbo.visit(window.location.href, { action: "replace" })
+    }
+  }
+
+  captureDraft() {
+    const revision = this.nextRevision()
+    const values = new URLSearchParams(new FormData(this.element))
+    values.set("revision", revision)
+    values.delete("authenticity_token")
+    values.delete("draft_revision")
+    const step = this.stepTargets[this.activeIndex].dataset.wizardStep
+    const draft = { revision, step, body: values.toString() }
+    this.pendingDraft = draft
+    this.storePendingDraft(draft)
+    return draft
+  }
+
+  async saveDraft(draft = this.captureDraft()) {
+    clearTimeout(this.saveTimer)
+    this.pendingDraft = null
+    const { revision, step, body } = draft
+    try {
+      const response = await fetch(this.draftUrlValue.replace("STEP", step), {
+        method: "PATCH",
+        body: new URLSearchParams(body),
+        headers: { "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content },
+        keepalive: body.length < 60_000,
+        redirect: "error"
+      })
+      if (!response.ok) throw new Error("Draft save failed")
+      if (this.readPendingDraft()?.revision === revision) this.storePendingDraft(null)
+      if (this.revision === revision) this.draftErrorTarget.hidden = true
+      return true
+    } catch {
+      if (this.revision === revision) {
+        this.pendingDraft = draft
+        this.draftErrorTarget.hidden = false
+      }
+      return false
+    }
+  }
+
+  async configureProvider(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    event.preventDefault()
+    const url = event.currentTarget.href
+    if (await this.saveDraft()) Turbo.visit(url)
+  }
+
+  finishDraft() {
+    this.saveDraft()
+    this.nextRevision()
   }
 
   update() {
@@ -89,5 +198,6 @@ export default class extends Controller {
     })
     step.querySelector("h2").focus()
     this.update()
+    this.saveDraft()
   }
 }

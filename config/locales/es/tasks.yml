@@ -29,6 +29,7 @@ es:
     no_description: "Sin descripción."
     unassigned: "Sin asignar"
     wizard:
+      draft_error: "No se pudo guardar el borrador. Vuelve a intentarlo antes de salir."
       previous: "Anterior"
       next: "Siguiente"
       steps_label: "Pasos de la tarea"

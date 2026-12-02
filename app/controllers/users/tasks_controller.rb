@@ -25,15 +25,20 @@ module Users
     def new
       return redirect_to new_user_task_path(@owner.username, repository: @repository.slug) if @repository
 
-      @task = @owner.tasks.new(repositories: [filtered_repository].compact)
       load_form_options
+      @task = @owner.tasks.new(repositories: [@filtered_repository].compact)
+      restore_draft
     end
 
     def create
       @task = @owner.tasks.new(task_params.except(:repository_ids))
       if assign_task_repositories && assign_task_assignee && persist_task_and_labels
+        if params[:draft_revision].present?
+          @owner.task_draft&.clear_through(params[:draft_revision].to_s.to_i)
+        end
         redirect_to user_task_path(@owner.username, @task), notice: t("tasks.created"), status: :see_other
       else
+        @draft_revision = params[:draft_revision].to_s.to_i
         load_form_options
         render :new, status: :unprocessable_entity
       end
@@ -89,10 +94,7 @@ module Users
     def assign_task_assignee
       value = params.dig(:task, :assignee).to_s
       type, id = value.split(":", 2)
-      @task.assignee = case type
-      when "User" then @owner if id == @owner.id
-      when "Agent" then @owner.agents.find_by(id: id)
-      end
+      @task.assignee = resolve_assignee(type, id)
       if @task.assignee.is_a?(Agent) && !agent_provider_configured?
         @task.errors.add(:assignee, t("tasks.agent_provider_required"))
         return false
@@ -102,6 +104,27 @@ module Users
 
       @task.errors.add(:assignee, :invalid)
       false
+    end
+
+    def resolve_assignee(type, id)
+      case type
+      when "User" then @owner if id == @owner.id
+      when "Agent" then @owner.agents.find_by(id: id)
+      end
+    end
+
+    def restore_draft
+      draft = TaskDraft.create_or_find_by!(user: @owner)
+      draft.with_lock { draft.created! if draft.submitted? } if draft.submitted?
+      @draft_revision = draft.revision
+      return unless draft.created? && draft.values.present?
+
+      values = draft.values
+      @draft_step = draft.step
+      @task.assign_attributes(values.slice("title", "description", "status", "priority"))
+      @task.repositories = @repositories.select { |repository| Array(values["repository_ids"]).include?(repository.id) }
+      @task.labels = @labels.where(repository_id: @task.repository_ids, id: Array(values["label_ids"]))
+      @task.assignee = resolve_assignee(*values["assignee"].to_s.split(":", 2).values_at(0, 1))
     end
 
     def save_labels

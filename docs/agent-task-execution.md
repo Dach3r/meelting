@@ -31,6 +31,12 @@ A task can be recorded without a repository, or linked to several active reposit
 
 When organizations are introduced, an organization such as Recorrido will have its own namespace, for example `/recorrido/tasks`. Organization tasks can only link repositories belonging to that organization, and personal tasks can only link repositories belonging to the user. Organization membership and repository permissions will govern who can access or execute the task. Meelting must check ownership and the actor's repository access on the server when storing links and again before starting an agent run. Tasks intended for agent execution also need at least one authorized repository at dispatch.
 
+### Task creation drafts
+
+Opening the new-task wizard initializes a private draft for the owner. The draft tracks its lifecycle (`created` or `submitted`), current step, next Wicked step and last saved form values. The wizard saves changes as the user types or moves between steps. Opening the DeepSeek form saves the draft before navigating. Returning to the wizard restores the saved form and step.
+
+Publishing creates a regular task and clears the draft values. A draft has a separate lifecycle from the task's operational status, including `in_progress`. To purge drafts that have remained unfinished and unchanged for more than 30 days, run `bin/rails tasks:purge_drafts`. Pass the retention in days with, for example, `bin/rails 'tasks:purge_drafts[14]'`. The task operates only on drafts in `created` state.
+
 ## One task, one execution, one set of changes
 
 A task describes a user-facing outcome. It can cover one repository or several repositories that need to change together. The task specifies the repositories it may use, which ones the agent may edit, and the target branches for proposed changes. A repository may be included for context or integration tests alone.

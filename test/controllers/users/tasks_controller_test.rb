@@ -193,7 +193,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
     get new_user_task_path("ada")
     assert_select "option[value=?][disabled]", assignee
-    assert_select "a[href=?]", provider_credentials_path
+    assert_select "a[href=?]", new_provider_credential_path(provider: "deepseek", back_url: new_user_task_path("ada"))
 
     assert_no_difference "Task.count" do
       post @path, params: { task: { title: "Agent task", assignee: assignee } }

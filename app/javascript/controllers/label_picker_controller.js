@@ -98,6 +98,7 @@ export default class extends Controller {
     this.syncPlaceholder();
 
     option.dataset.selected = "true";
+    this.element.dispatchEvent(new CustomEvent("task-draft:change", { bubbles: true }));
     this.inputTarget.value = "";
     this.filter();
     this.inputTarget.focus();
@@ -111,6 +112,7 @@ export default class extends Controller {
     const option = this.optionTargets.find((item) => item.dataset.labelId === id);
     if (option) option.dataset.selected = "false";
     event.currentTarget.closest("[data-label-chip]").remove();
+    this.element.dispatchEvent(new CustomEvent("task-draft:change", { bubbles: true }));
     this.syncPlaceholder();
     if (!this.optionsTarget.classList.contains("hidden")) this.filter();
   }

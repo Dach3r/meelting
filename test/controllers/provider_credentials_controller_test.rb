@@ -52,6 +52,21 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#provider_openai", /Verificada/
   end
 
+  test "returns to a local task URL after saving and rejects external destinations" do
+    back_url = new_user_task_path("ada", repository: "meelting")
+    get new_provider_credential_path(provider: "deepseek", back_url: back_url)
+    assert_select "input[name=back_url][value=?]", back_url
+    assert_select "a[href=?]", back_url
+
+    with_provider_response(200) do
+      post provider_credentials_path, params: { back_url: back_url, provider_credential: { api_key: "sk-good" } }
+      assert_redirected_to back_url
+
+      post provider_credentials_path, params: { back_url: "//example.org", provider_credential: { api_key: "sk-good" } }
+      assert_redirected_to provider_credentials_path
+    end
+  end
+
   test "saves a verified key" do
     with_provider_response(200) do
       post provider_credentials_path, params: { provider_credential: { api_key: "sk-good" } }
