@@ -44,9 +44,10 @@ Rails.application.routes.draw do
   scope ":username", constraints: { username: /[a-z][a-z0-9_]*/ } do
     get "/", to: "users#show", as: :user
     get "repositories", to: "users/repositories#index", as: :user_repositories
-    patch "tasks/draft/:id", to: "users/task_drafts#update", as: :user_task_draft
     resources :tasks, only: %i[index new create show], module: :users, as: :user_tasks do
+      get :drafts, on: :collection
       patch :cancel, on: :member
+      resources :wizards, only: %i[show update], controller: "task_wizards"
       resources :runs, only: :create, controller: "agent_runs" do
         get :diff, on: :member
       end

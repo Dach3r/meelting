@@ -33,9 +33,9 @@ When organizations are introduced, an organization such as Recorrido will have i
 
 ### Task creation drafts
 
-Opening the new-task wizard initializes a private draft for the owner. The draft tracks its lifecycle (`created` or `submitted`), current step, next Wicked step and last saved form values. The wizard saves changes as the user types or moves between steps. Opening the DeepSeek form saves the draft before navigating. Returning to the wizard restores the saved form and step.
+Opening the new-task wizard creates a private task in `created` state. Its ID stays in the URL, for example `/notry34/tasks/:id/wizards/details`, so two newly opened forms can be edited independently. The task stores the current `wizard_step`; Wicked supplies the step order. The form saves changes while the owner types or moves between steps. The DeepSeek configuration link saves the current values and returns to the same task and step.
 
-Publishing creates a regular task and clears the draft values. A draft has a separate lifecycle from the task's operational status, including `in_progress`. To purge drafts that have remained unfinished and unchanged for more than 30 days, run `bin/rails tasks:purge_drafts`. Pass the retention in days with, for example, `bin/rails 'tasks:purge_drafts[14]'`. The task operates only on drafts in `created` state.
+Owners can resume unfinished work from **Drafts** in the task list. Publishing validates and activates the same task ID with the selected operational status. To purge tasks that have stayed in `created` without changes for more than 30 days, run `bin/rails tasks:purge_drafts`. Pass a different retention period with `bin/rails 'tasks:purge_drafts[14]'`. The command leaves published tasks, including `in_progress` tasks, intact.
 
 ## One task, one execution, one set of changes
 

@@ -1,4 +1,5 @@
-<% steps = TaskDraft::STEPS %>
+<% steps = Task::WIZARD_STEPS %>
+<% creating_task = task.new_record? || @wizard %>
 <% active_step = if task.errors.include?(:assignee)
      :assignee
    elsif %i[status priority labels].any? { |attribute| task.errors.include?(attribute) }
@@ -12,8 +13,10 @@
    end %>
 <% step_heading = ->(step) { t("tasks.wizard.step_heading", current: steps.index(step) + 1, total: steps.size, step: t("tasks.sections.#{step}")) } %>
 
-<%= form_with model: task, url: user_tasks_path(@owner.username, repository: @filtered_repository&.slug), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture input->task-wizard#scheduleSave change->task-wizard#scheduleSave task-draft:change->task-wizard#scheduleSave pagehide@window->task-wizard#flushDraft turbo:before-visit@document->task-wizard#flushDraft submit->task-wizard#finishDraft",
-    task_wizard_draft_url_value: user_task_draft_path(@owner.username, "STEP"), task_wizard_revision_value: @draft_revision || 0 } do |form| %>
+<% form_url = @wizard ? user_task_wizard_path(@owner.username, task, :assignee, repository: @filtered_repository&.slug) : user_tasks_path(@owner.username, repository: @filtered_repository&.slug) %>
+<%= form_with model: task, url: form_url, method: (@wizard ? :patch : :post), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture input->task-wizard#scheduleSave change->task-wizard#scheduleSave task-draft:change->task-wizard#scheduleSave pagehide@window->task-wizard#flushDraft turbo:before-visit@document->task-wizard#flushDraft submit->task-wizard#finishDraft",
+    task_wizard_draft_url_value: (@wizard ? user_task_wizard_path(@owner.username, task, "STEP", repository: @filtered_repository&.slug) : nil), task_wizard_revision_value: @draft_revision || 0 } do |form| %>
+  <%= hidden_field_tag :publish, "1" if @wizard %>
   <%= hidden_field_tag :draft_revision, @draft_revision, data: { task_wizard_target: "revision" } %>
   <p hidden class="text-sm text-danger" role="status" data-task-wizard-target="draftError"><%= t("tasks.wizard.draft_error") %></p>
   <% if task.errors.any? %>
@@ -39,7 +42,7 @@
   <% end %>
 
   <div class="grid gap-6 px-2 sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:gap-8 sm:px-3">
-    <nav aria-label="<%= t("tasks.wizard.steps_label") %>" class="<%= class_names("sm:self-start sm:pt-2", "hidden sm:block" => task.new_record?) %>">
+    <nav aria-label="<%= t("tasks.wizard.steps_label") %>" class="<%= class_names("sm:self-start sm:pt-2", "hidden sm:block" => creating_task) %>">
       <ol class="flex flex-wrap gap-3 sm:flex-col sm:gap-0">
         <% steps.each_with_index do |step, index| %>
           <li class="relative sm:pb-8 sm:last:pb-0">
@@ -59,7 +62,7 @@
     </nav>
 
     <% step_class = "grid min-w-0 gap-5" %>
-    <% heading_class = class_names("text-lg font-semibold text-ink focus:outline-none", "sm:sr-only" => task.new_record?) %>
+    <% heading_class = class_names("text-lg font-semibold text-ink focus:outline-none", "sm:sr-only" => creating_task) %>
     <div class="grid min-w-0 content-start gap-4">
     <%= tag.section class: step_class, hidden: active_step != :repositories, aria: { labelledby: "task-step-repositories" }, data: { task_wizard_target: "step", wizard_step: :repositories } do %>
       <h2 id="task-step-repositories" tabindex="-1" class="<%= heading_class %>"><%= step_heading.call(:repositories) %></h2>
@@ -98,14 +101,14 @@
 
     <%= tag.section class: step_class, hidden: active_step != :details, aria: { labelledby: "task-step-details" }, data: { task_wizard_target: "step", wizard_step: :details } do %>
       <h2 id="task-step-details" tabindex="-1" class="<%= heading_class %>"><%= step_heading.call(:details) %></h2>
-      <% title_options = task.new_record? ? { pattern: '.*\S.*', data: { task_wizard_target: "title", action: "input->task-wizard#refreshTitleError" } } : {} %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :title, label: t("tasks.fields.title"), icon: :type, maxlength: 200, autofocus: task.new_record? && active_step == :details, **title_options) do |field| %>
-        <% if task.new_record? %>
+      <% title_options = creating_task ? { pattern: '.*\S.*', data: { task_wizard_target: "title", action: "input->task-wizard#refreshTitleError" } } : {} %>
+      <%= render Molecules::FormField::Component.new(form: form, attribute: :title, label: t("tasks.fields.title"), icon: :type, maxlength: 200, autofocus: creating_task && active_step == :details, **title_options) do |field| %>
+        <% if creating_task %>
           <% field.with_label_aside do %><span class="text-sm text-muted"><%= t("tasks.fields.required") %></span><% end %>
         <% end %>
       <% end %>
       <%= render Molecules::FormField::Component.new(form: form, attribute: :description, label: t("tasks.fields.description"), icon: :align_left, type: :text_area, required: false, rows: 8) do |field| %>
-        <% if task.new_record? %>
+        <% if creating_task %>
           <% field.with_label_aside do %><span class="text-sm text-muted"><%= t("tasks.fields.optional") %></span><% end %>
         <% end %>
       <% end %>
@@ -116,7 +119,7 @@
       <div class="grid gap-5 md:grid-cols-2">
           <%= render Molecules::FormField::Component.new(form: form, attribute: :status, label: t("tasks.fields.status"), icon: :circle_dot) do |field| %>
             <% field.with_control do %>
-              <%= form.select :status, Task::INITIAL_STATUSES.map { |status_| [t("tasks.statuses.#{status_}"), status_] }, {}, required: true, class: "nb-field-shell-input appearance-auto" %>
+              <%= form.select :status, Task::INITIAL_STATUSES.map { |status_| [t("tasks.statuses.#{status_}"), status_] }, { selected: (@wizard ? task.wizard_status : task.status) }, required: true, class: "nb-field-shell-input appearance-auto" %>
             <% end %>
           <% end %>
 
@@ -180,7 +183,7 @@
       <% unless @agent_provider_configured %>
         <p class="text-sm text-muted">
           <%= t("tasks.agent_provider_required") %>
-          <%= link_to t("tasks.configure_agent_provider"), new_provider_credential_path(provider: "deepseek", back_url: new_user_task_path(@owner.username, repository: @filtered_repository&.slug)), class: "underline", data: { action: "task-wizard#configureProvider" } %>
+          <%= link_to t("tasks.configure_agent_provider"), new_provider_credential_path(provider: "deepseek", back_url: (@wizard ? user_task_wizard_path(@owner.username, task, :assignee, repository: @filtered_repository&.slug) : new_user_task_path(@owner.username, repository: @filtered_repository&.slug))), class: "underline", data: { action: "task-wizard#configureProvider" } %>
         </p>
       <% end %>
     <% end %>

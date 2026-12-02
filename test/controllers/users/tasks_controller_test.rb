@@ -11,6 +11,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     with_git_root do
       create_bare_repository(@repository, files: { "README.md" => "# Meelting\n" })
       get new_user_task_path("ada")
+      follow_redirect!
 
       assert_response :success
       assert_select 'form[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 4
@@ -26,6 +27,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     with_git_root do
       create_bare_repository(@repository, files: { "README.md" => "# Meelting\n" })
       get new_user_task_path("ada", repository: @repository.slug)
+      follow_redirect!
 
       assert_response :success
       assert_select 'section[data-task-wizard-target="step"]', count: 4
@@ -192,8 +194,10 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assignee = "Agent:#{agent.id}"
 
     get new_user_task_path("ada")
+    follow_redirect!
+    draft = users(:one).tasks.created.sole
     assert_select "option[value=?][disabled]", assignee
-    assert_select "a[href=?]", new_provider_credential_path(provider: "deepseek", back_url: new_user_task_path("ada"))
+    assert_select "a[href=?]", new_provider_credential_path(provider: "deepseek", back_url: user_task_wizard_path("ada", draft, :assignee))
 
     assert_no_difference "Task.count" do
       post @path, params: { task: { title: "Agent task", assignee: assignee } }

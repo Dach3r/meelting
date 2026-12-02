@@ -1,5 +1,11 @@
 en:
   tasks:
+    drafts:
+      next_step: "Next step %{step}"
+      changed: "This draft changed in another tab. Reload before publishing."
+      title: "Drafts"
+      empty: "No drafts"
+      untitled: "Untitled task"
     agent_provider_required: "Configure DeepSeek before assigning a task to an agent."
     configure_agent_provider: "Configure AI provider"
     all_repositories: "All tasks"

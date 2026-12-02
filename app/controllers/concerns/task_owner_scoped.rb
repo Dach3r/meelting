@@ -25,7 +25,7 @@ module TaskOwnerScoped
   end
 
   def visible_tasks
-    task_owner? ? @owner.tasks : @owner.tasks.publicly_visible
+    task_owner? ? @owner.tasks.published : @owner.tasks.publicly_visible
   end
 
   def find_task(id)

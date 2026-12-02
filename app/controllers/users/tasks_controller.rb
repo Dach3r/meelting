@@ -2,7 +2,7 @@ module Users
   class TasksController < ApplicationController
     include TaskOwnerScoped
 
-    before_action :require_task_owner, only: %i[new create cancel]
+    before_action :require_task_owner, only: %i[new create cancel drafts]
 
     def index
       return redirect_to user_tasks_path(@owner.username, **filter_params.merge(repository: @repository.slug)) if @repository
@@ -25,20 +25,21 @@ module Users
     def new
       return redirect_to new_user_task_path(@owner.username, repository: @repository.slug) if @repository
 
-      load_form_options
-      @task = @owner.tasks.new(repositories: [@filtered_repository].compact)
-      restore_draft
+      repository = filtered_repository
+      task = @owner.tasks.create!(status: :created, title: "", wizard_step: Task::WIZARD_STEPS.first,
+        wizard_status: Task::INITIAL_STATUSES.first, repositories: [repository].compact)
+      redirect_to user_task_wizard_path(@owner.username, task, task.wizard_step, repository: repository&.slug)
+    end
+
+    def drafts
+      @drafts = @owner.tasks.created.order(updated_at: :desc)
     end
 
     def create
       @task = @owner.tasks.new(task_params.except(:repository_ids))
       if assign_task_repositories && assign_task_assignee && persist_task_and_labels
-        if params[:draft_revision].present?
-          @owner.task_draft&.clear_through(params[:draft_revision].to_s.to_i)
-        end
         redirect_to user_task_path(@owner.username, @task), notice: t("tasks.created"), status: :see_other
       else
-        @draft_revision = params[:draft_revision].to_s.to_i
         load_form_options
         render :new, status: :unprocessable_entity
       end
@@ -71,7 +72,10 @@ module Users
     end
 
     def task_params
-      params.expect(task: [:title, :description, :status, :priority, repository_ids: []])
+      fields = params.expect(task: [:title, :description, :status, :priority, repository_ids: []])
+      raise ActionController::BadRequest if fields[:status] == "created"
+
+      fields
     end
 
     def filter_params
@@ -111,20 +115,6 @@ module Users
       when "User" then @owner if id == @owner.id
       when "Agent" then @owner.agents.find_by(id: id)
       end
-    end
-
-    def restore_draft
-      draft = TaskDraft.create_or_find_by!(user: @owner)
-      draft.with_lock { draft.created! if draft.submitted? } if draft.submitted?
-      @draft_revision = draft.revision
-      return unless draft.created? && draft.values.present?
-
-      values = draft.values
-      @draft_step = draft.step
-      @task.assign_attributes(values.slice("title", "description", "status", "priority"))
-      @task.repositories = @repositories.select { |repository| Array(values["repository_ids"]).include?(repository.id) }
-      @task.labels = @labels.where(repository_id: @task.repository_ids, id: Array(values["label_ids"]))
-      @task.assignee = resolve_assignee(*values["assignee"].to_s.split(":", 2).values_at(0, 1))
     end
 
     def save_labels

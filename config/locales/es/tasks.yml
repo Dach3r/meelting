@@ -1,5 +1,11 @@
 es:
   tasks:
+    drafts:
+      next_step: "Siguiente paso %{step}"
+      changed: "Este borrador cambió en otra pestaña. Recarga antes de publicarlo."
+      title: "Borradores"
+      empty: "No hay borradores"
+      untitled: "Tarea sin título"
     agent_provider_required: "Configura DeepSeek antes de asignar una tarea a un agente."
     configure_agent_provider: "Configurar proveedor de IA"
     all_repositories: "Todas las tareas"

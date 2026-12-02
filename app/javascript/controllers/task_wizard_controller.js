@@ -11,7 +11,7 @@ export default class extends Controller {
     const initialStep = this.stepTargets.find((step) => step.dataset.active === "true")
     if (initialStep) this.stepTargets.forEach((step) => { step.hidden = step !== initialStep })
     this.update()
-    this.restorePendingDraft()
+    if (this.hasDraftUrlValue) this.restorePendingDraft()
   }
 
   disconnect() {
@@ -19,7 +19,7 @@ export default class extends Controller {
   }
 
   scheduleSave(event) {
-    if (!event.target.name?.startsWith("task[") && event.type !== "task-draft:change") return
+    if (!this.hasDraftUrlValue || (!event.target.name?.startsWith("task[") && event.type !== "task-draft:change")) return
 
     this.captureDraft()
     clearTimeout(this.saveTimer)
@@ -37,7 +37,7 @@ export default class extends Controller {
   }
 
   get draftStorageKey() {
-    return `meelting-task-draft:${this.draftUrlValue}`
+    return `meelting-task-draft:${this.draftUrlValue.split("?")[0]}`
   }
 
   readPendingDraft() {
@@ -73,6 +73,8 @@ export default class extends Controller {
     values.set("revision", revision)
     values.delete("authenticity_token")
     values.delete("draft_revision")
+    values.delete("publish")
+    values.delete("_method")
     const step = this.stepTargets[this.activeIndex].dataset.wizardStep
     const draft = { revision, step, body: values.toString() }
     this.pendingDraft = draft
@@ -106,7 +108,7 @@ export default class extends Controller {
   }
 
   async configureProvider(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (!this.hasDraftUrlValue || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
     event.preventDefault()
     const url = event.currentTarget.href
@@ -114,6 +116,8 @@ export default class extends Controller {
   }
 
   finishDraft() {
+    if (!this.hasDraftUrlValue) return
+
     this.saveDraft()
     this.nextRevision()
   }
@@ -198,6 +202,10 @@ export default class extends Controller {
     })
     step.querySelector("h2").focus()
     this.update()
-    this.saveDraft()
+    if (this.hasDraftUrlValue) {
+      const url = this.draftUrlValue.replace("STEP", step.dataset.wizardStep)
+      window.history.replaceState(window.history.state, "", url)
+      this.saveDraft()
+    }
   }
 }

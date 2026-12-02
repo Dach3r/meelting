@@ -4,7 +4,7 @@ module AgentRuns
 
     def self.call(task, test_command:)
       run = task.with_lock do
-        raise Rejected, "unavailable" if task.canceled? || !task.assignee.is_a?(Agent) || task.assignee.user_id != task.user_id
+        raise Rejected, "unavailable" if task.created? || task.canceled? || !task.assignee.is_a?(Agent) || task.assignee.user_id != task.user_id
         raise Rejected, "already_active" if task.agent_runs.active.exists?
         raise Rejected, "missing_credential" unless task.user.provider_credentials.deepseek.exists?
 

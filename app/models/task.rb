@@ -1,6 +1,9 @@
 class Task < ApplicationRecord
   include Labelable
 
+  WIZARD_STEPS = %i[repositories details classification assignee].freeze
+  WIZARD_FIELDS = [:title, :description, :status, :priority, :assignee, repository_ids: [], label_ids: []].freeze
+
   INITIAL_STATUSES = %w[to_do in_progress blocked completed].freeze
   STATUSES = (INITIAL_STATUSES + %w[canceled]).freeze
   PRIORITIES = %w[low medium high urgent].freeze
@@ -14,22 +17,27 @@ class Task < ApplicationRecord
   has_many :agent_runs, dependent: :destroy
   has_many :comments, class_name: "TaskComment", dependent: :destroy
 
-  enum :status, STATUSES.index_with(&:itself), default: :to_do, validate: true
+  enum :status, (STATUSES + %w[created]).index_with(&:itself), default: :to_do, validate: true
   enum :priority, PRIORITIES.index_with(&:itself), default: :medium, validate: true
 
   normalizes :title, with: ->(title_) { title_.strip }
 
-  validates :title, presence: true, length: { maximum: 200 }
+  validates :title, presence: true, unless: :created?
+  validates :title, length: { maximum: 200 }
+  validates :wizard_step, inclusion: { in: WIZARD_STEPS.map(&:to_s) }, if: :created?
+  validates :wizard_status, inclusion: { in: INITIAL_STATUSES }, if: :created?
   validates :status, exclusion: { in: %w[canceled] }, on: :create
 
   validate :assignee_belongs_to_owner
+
+  scope :published, -> { where.not(status: :created) }
 
   scope :ordered, -> { order(Arel.sql("CASE tasks.status WHEN 'to_do' THEN 0 WHEN 'in_progress' THEN 1 WHEN 'blocked' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END"), Arel.sql("CASE tasks.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END"), created_at: :desc) }
 
   scope :publicly_visible, -> {
     linked = TaskRepository.select(:task_id)
     inaccessible = TaskRepository.joins(:repository).where.not(repository: { visibility: "public", archived_at: nil }).select(:task_id)
-    where(id: linked).where.not(id: inaccessible)
+    published.where(id: linked).where.not(id: inaccessible)
   }
 
   def self.filter(status: nil, priority: nil, assignee_id: nil, label_id: nil, q: nil)
@@ -42,7 +50,88 @@ class Task < ApplicationRecord
     scope
   end
 
+  def wizard_next_step
+    index = WIZARD_STEPS.index(wizard_step&.to_sym)
+    WIZARD_STEPS[index + 1] if index
+  end
+
+  def save_wizard(values, step:, revision:, publish:)
+    saved = false
+    with_lock do
+      raise ActiveRecord::RecordNotFound unless created?
+      return true if !publish && revision <= wizard_revision
+      if publish && revision < wizard_revision
+        errors.add(:base, I18n.t("tasks.drafts.changed"))
+        raise ActiveRecord::Rollback
+      end
+
+      assign_attributes(values.slice(:title, :description, :priority))
+      self.wizard_step = step.to_s
+      self.wizard_status = values[:status]
+      self.wizard_revision = [revision, wizard_revision].max
+
+      unless wizard_status.in?(INITIAL_STATUSES)
+        errors.add(:status, :invalid)
+        raise ActiveRecord::Rollback
+      end
+
+      selections = assign_wizard_selections(values)
+      if publish
+        self.status = wizard_status
+        self.wizard_step = nil
+        self.wizard_status = nil
+      end
+      unless selections && save
+        if publish
+          self.status = :created
+          self.wizard_step = step.to_s
+          self.wizard_status = values[:status]
+        end
+        raise ActiveRecord::Rollback
+      end
+
+      saved = true
+    end
+    saved
+  end
+
   private
+
+  def assign_wizard_selections(values)
+    ids = Array(values[:repository_ids]).compact_blank.uniq
+    repositories = user.repositories.active.where(id: ids).to_a
+    if repositories.length != ids.length
+      errors.add(:repositories, :invalid)
+      return false
+    end
+
+    label_ids = Array(values[:label_ids]).compact_blank.uniq
+    labels = Label.where(repository_id: ids, id: label_ids).to_a
+    if labels.length != label_ids.length
+      errors.add(:labels, :invalid)
+      return false
+    end
+
+    value = values[:assignee].to_s
+    kind, id = value.split(":", 2)
+    self.assignee = case kind
+    when "User" then user if id == user_id
+    when "Agent" then user.agents.find_by(id: id)
+    end
+    if value.present? && assignee.nil?
+      errors.add(:assignee, :invalid)
+      return false
+    end
+    if assignee.is_a?(Agent) && !user.provider_credentials.deepseek.exists?
+      errors.add(:assignee, I18n.t("tasks.agent_provider_required"))
+      return false
+    end
+
+    self.repositories = repositories
+    self.labels = labels
+    true
+  end
+
 
   def assignee_belongs_to_owner
     return if assignee.nil? || user.nil?
