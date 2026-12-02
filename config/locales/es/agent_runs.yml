@@ -11,7 +11,7 @@ es:
     download_diff: "Descargar diff completo"
     test_result: "Código de salida de las pruebas %{code}"
     approve: "Aprobar propuesta"
-    publish: "Publicar solicitud de cambios"
+    publish: "Aceptar"
     approve_confirmation: "Al confirmar, se creará una rama y se abrirá una solicitud de cambios para revisión."
     published: "Solicitud de cambios publicada."
     view_pull_request: "Ver solicitud de cambios"

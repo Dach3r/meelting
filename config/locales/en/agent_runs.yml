@@ -11,7 +11,7 @@ en:
     download_diff: "Download full diff"
     test_result: "Test exit code %{code}"
     approve: "Approve proposal"
-    publish: "Publish pull request"
+    publish: "Accept"
     approve_confirmation: "Confirm to create a branch and open a pull request for review."
     published: "Pull request published."
     view_pull_request: "View pull request"
