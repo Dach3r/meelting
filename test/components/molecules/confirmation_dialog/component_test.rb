@@ -30,10 +30,12 @@ class Molecules::ConfirmationDialog::ComponentTest < ViewComponent::TestCase
     assert_not_empty dialog.css(".size-16 svg rect")
   end
 
-  test "falls back to the tone icon" do
+  test "uses the accent color and information icon for informational confirmation" do
     dialog = render_dialog(tone: :info)
 
     assert_not_empty dialog.css(".size-16 svg circle")
+    assert_selector_class dialog, "text-lime-deep"
+    assert_includes dialog.css("button[type=submit]").first["class"].split, "dark:text-lime"
   end
 
   private

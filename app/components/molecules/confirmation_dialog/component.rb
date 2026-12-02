@@ -4,7 +4,7 @@ module Molecules
       TONES = {
         danger: { text: "text-danger", bg: "bg-danger/15", ring: "border-danger/30", confirm: "border-danger/40 bg-danger-soft text-danger hover:border-danger", icon: :triangle_alert },
         warning: { text: "text-warn", bg: "bg-warn/15", ring: "border-warn/30", confirm: "border-warn/40 bg-warn/10 text-warn hover:border-warn", icon: :triangle_alert },
-        info: { text: "text-info", bg: "bg-info/15", ring: "border-info/30", confirm: "border-info/40 bg-info/10 text-info hover:border-info", icon: :info },
+        info: { text: "text-lime-deep dark:text-lime", bg: "bg-lime/15", ring: "border-lime-deep/30 dark:border-lime/30", confirm: "border-lime-deep/40 bg-lime/10 text-lime-deep hover:border-lime-deep dark:border-lime/40 dark:text-lime dark:hover:border-lime", icon: :info },
         success: { text: "text-lime-deep", bg: "bg-lime/20", ring: "border-lime-deep/30", confirm: "bg-lime text-on-lime hover:bg-lime/85", icon: :circle_check }
       }.freeze
 
