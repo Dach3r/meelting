@@ -4,7 +4,10 @@
 
 <section id="model_keys" aria-labelledby="settings-title" class="flex w-full flex-col gap-4">
   <% if @back_url %>
-    <%= link_to t("tasks.back"), @back_url, class: "w-fit text-sm font-semibold underline" %>
+    <%= link_to @back_url, class: "inline-flex w-fit items-center gap-2 text-sm font-semibold hover:text-lime-deep dark:hover:text-lime" do %>
+      <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4", "aria-hidden": true) %>
+      <%= t(".back") %>
+    <% end %>
   <% end %>
   <% ProviderCredential.providers.each_key do |provider| %>
     <% credential = @provider_credentials[provider] %>

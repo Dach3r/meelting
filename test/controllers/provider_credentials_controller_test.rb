@@ -70,7 +70,9 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
   test "lets the user choose a provider and keeps the task return link after saving" do
     back_url = new_user_task_path("ada")
     get provider_credentials_path(back_url: back_url)
-    assert_select "#model_keys a[href=?]", back_url
+    assert_select "#model_keys a[href=?]", back_url, text: "Volver" do
+      assert_select "svg[aria-hidden=true]"
+    end
     assert_select "#provider_openai a[href=?]", new_provider_credential_path(provider: "openai", back_url: back_url)
     assert_select "#provider_deepseek a[href=?]", new_provider_credential_path(provider: "deepseek", back_url: back_url)
 

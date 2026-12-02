@@ -18,6 +18,7 @@ Rails 8.1 app (repo dir `meelting`). Product scope is being redefined: ask befor
 ## Conventions
 - URLs in English, REST resources whenever possible. Multi-word paths use underscores.
 - i18n: all copy in `config/locales/<locale>/<feature>.yml`, one folder per language with the same file names; keep keys in sync. No hard-coded user-facing strings.
+- Back links that use a `back_url` pair the `arrow_left` icon from `Atoms::Icon` with a feature-scoped i18n label. Keep the icon decorative with `aria-hidden`. Use a plain inline link with the themed accent on hover (`hover:text-lime-deep dark:hover:text-lime`). Avoid a button border, an underline or a custom outline, and preserve the native keyboard focus indicator.
 - Internal names in lowercase snake_case English; display text via i18n/decorator, never stored in DB.
 - Migrations: one `create_table` per file, named `create_<table>`. Other changes get their own `add_<column>_to_<table>` migration. Use real timestamps (`date +%Y%m%d%H%M%S`). Never edit a committed migration.
 - Enums are string-backed with a `CHECK` constraint, never integer.
