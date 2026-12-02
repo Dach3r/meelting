@@ -119,7 +119,7 @@ module Users
 
     def load_form_options
       @agents = @owner.agents.order(:name)
-      @repositories = @owner.repositories.active.order(:name)
+      @repositories = @owner.repositories.active.order(:name).select(&:initialized?)
       @labels = Label.where(repository: @repositories).includes(:repository).order(:name)
     end
   end
