@@ -32,13 +32,20 @@ en:
       steps_label: "Task steps"
       step_heading: "Step %{current} of %{total} · %{step}"
       hints:
+        repositories: "Where the work happens"
         details: "What needs doing"
         classification: "Status, priority and labels"
         assignee: "Who takes it"
     sections:
+      repositories: "Repositories"
       details: "Details"
       classification: "Classification"
       assignee: "Assignee"
+    repository_grid:
+      search: "Search repositories…"
+      clear: "Clear"
+      empty: "No repositories match."
+      count: "%{selected} of %{total} selected"
     fields:
       repositories: "Repositories"
       required: "Required"

@@ -32,13 +32,20 @@ es:
       steps_label: "Pasos de la tarea"
       step_heading: "Paso %{current} de %{total} · %{step}"
       hints:
+        repositories: "Dónde se trabaja"
         details: "Qué hay que hacer"
         classification: "Estado, prioridad y etiquetas"
         assignee: "Quién lo toma"
     sections:
+      repositories: "Repositorios"
       details: "Detalles"
       classification: "Clasificación"
       assignee: "Responsable"
+    repository_grid:
+      search: "Buscar repositorio…"
+      clear: "Limpiar"
+      empty: "Ningún repositorio coincide."
+      count: "%{selected} de %{total} seleccionados"
     fields:
       repositories: "Repositorios"
       required: "Obligatorio"

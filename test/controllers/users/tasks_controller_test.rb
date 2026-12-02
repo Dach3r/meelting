@@ -7,14 +7,34 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     @path = user_tasks_path("ada")
   end
 
-  test "opens the details step when starting a task" do
-    get new_user_task_path("ada")
+  test "opens the repositories step first when no repository is given" do
+    with_git_root do
+      create_bare_repository(@repository, files: { "README.md" => "# Meelting\n" })
+      get new_user_task_path("ada")
 
-    assert_response :success
-    assert_select 'form[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 3
-    assert_select 'form[data-controller="task-wizard"] section[data-task-wizard-target="step"]', count: 3
-    assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
-      assert_select 'input[name="task[title]"]'
+      assert_response :success
+      assert_select 'form[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 4
+      assert_select 'form[data-controller="task-wizard"] section[data-task-wizard-target="step"]', count: 4
+      assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
+        assert_select '[data-controller="repository-grid"] input[type=checkbox][name="task[repository_ids][]"]'
+        assert_select 'input[name="task[title]"]', count: 0
+      end
+    end
+  end
+
+  test "skips the repositories step and preselects the repository from the query" do
+    with_git_root do
+      create_bare_repository(@repository, files: { "README.md" => "# Meelting\n" })
+      get new_user_task_path("ada", repository: @repository.slug)
+
+      assert_response :success
+      assert_select 'form[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 3
+      assert_select 'section[data-task-wizard-target="step"]', count: 3
+      assert_select '[data-controller="repository-grid"]', count: 0
+      assert_select 'input[type=checkbox][hidden][checked][name="task[repository_ids][]"][value=?]', @repository.id.to_s
+      assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
+        assert_select 'input[name="task[title]"]'
+      end
     end
   end
 

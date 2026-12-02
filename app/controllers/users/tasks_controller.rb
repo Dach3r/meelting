@@ -122,6 +122,8 @@ module Users
       @agents = @owner.agents.order(:name)
       @repositories = @owner.repositories.active.order(:name).select(&:initialized?)
       @labels = Label.where(repository: @repositories).includes(:repository).order(:name)
+      @locked_repository = filtered_repository.presence_in(@repositories)
+      @show_repository_step = @locked_repository.nil? && @repositories.any?
     end
   end
 end
