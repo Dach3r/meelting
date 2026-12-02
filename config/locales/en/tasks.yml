@@ -6,7 +6,7 @@ en:
       title: "Drafts"
       empty: "No drafts"
       untitled: "Untitled task"
-    agent_provider_required: "Configure DeepSeek before assigning a task to an agent."
+    agent_provider_required: "To assign this task to an agent, configure a supported AI provider."
     configure_agent_provider: "Configure AI provider"
     all_repositories: "All tasks"
     title: "Tasks"

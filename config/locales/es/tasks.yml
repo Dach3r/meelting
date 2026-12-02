@@ -6,7 +6,7 @@ es:
       title: "Borradores"
       empty: "No hay borradores"
       untitled: "Tarea sin título"
-    agent_provider_required: "Configura DeepSeek antes de asignar una tarea a un agente."
+    agent_provider_required: "Para asignar esta tarea a un agente, configura un proveedor de IA compatible."
     configure_agent_provider: "Configurar proveedor de IA"
     all_repositories: "Todas las tareas"
     title: "Tareas"
