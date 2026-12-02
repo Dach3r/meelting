@@ -34,6 +34,11 @@ es:
     comment_added: "Comentario añadido."
     no_description: "Sin descripción."
     unassigned: "Sin asignar"
+    assignee_picker:
+      search: "Buscar responsable…"
+      empty: "Nadie coincide con la búsqueda."
+      you: "Tú"
+      agent: "Agente"
     wizard:
       previous: "Anterior"
       next: "Siguiente"

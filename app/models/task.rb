@@ -50,6 +50,10 @@ class Task < ApplicationRecord
     scope
   end
 
+  def self.assignee_status_counts
+    published.where.not(assignee_id: nil).group(:assignee_type, :assignee_id, :status).count
+  end
+
   def wizard_next_step
     index = WIZARD_STEPS.index(wizard_step&.to_sym)
     WIZARD_STEPS[index + 1] if index

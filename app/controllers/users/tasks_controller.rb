@@ -156,6 +156,7 @@ module Users
       @agent_provider_configured = agent_provider_configured?
       @filtered_repository = filtered_repository
       @agents = @owner.agents.order(:name)
+      @assignee_counts = @owner.tasks.assignee_status_counts
       @repositories = @owner.repositories.active.order(:name).select(&:initialized?)
       @labels = Label.where(repository: @repositories).includes(:repository).order(:name)
     end

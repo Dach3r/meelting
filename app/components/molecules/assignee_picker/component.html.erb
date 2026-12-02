@@ -1,0 +1,37 @@
+<div class="grid min-w-0 gap-3" data-controller="assignee-picker">
+  <div class="flex h-12 items-center gap-2.5 rounded-full border border-line bg-field px-4 focus-within:border-ring">
+    <%= render Atoms::Icon::Component.new(name: :search, class: "size-4 flex-none text-muted", "stroke-width": 2) %>
+    <input type="search" class="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint" autocomplete="off" spellcheck="false"
+           placeholder="<%= t("tasks.assignee_picker.search") %>" aria-label="<%= t("tasks.assignee_picker.search") %>"
+           data-assignee-picker-target="query" data-action="input->assignee-picker#filter keydown.enter->assignee-picker#ignoreEnter">
+  </div>
+  <div role="radiogroup" aria-label="<%= t("tasks.fields.assignee") %>" class="overflow-hidden rounded-2xl border border-line">
+    <% options.each do |option| %>
+      <label class="group relative flex cursor-pointer flex-col border-t border-line-soft px-4 py-3 transition-colors first:border-t-0 hover:bg-field has-checked:bg-field has-checked:shadow-[inset_3px_0_0_var(--color-lime)] has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-60"
+             data-assignee-picker-target="item" data-name="<%= search_text(option) %>">
+        <%= radio_button_tag "task[assignee]", option.value, checked?(option), id: "task_assignee_#{option.value.parameterize.presence || "none"}", class: "sr-only", disabled: option.disabled %>
+        <span class="flex items-center gap-3.5">
+          <%= render Atoms::AssigneeAvatar::Component.new(assignee: option.assignee, size: 40) %>
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="truncate text-[15px] font-semibold text-ink">
+              <%= option.name %>
+              <% if option.kind == :user %><span class="ml-2 rounded-full border border-lime-deep px-2 py-px align-[1px] text-[11px] font-semibold text-lime-deep dark:border-lime dark:text-lime"><%= t("tasks.assignee_picker.you") %></span><% end %>
+            </span>
+            <% if option.detail %><span class="truncate text-[13px] text-muted"><%= option.detail %></span><% end %>
+          </span>
+          <span class="grid size-[22px] flex-none scale-75 place-items-center rounded-full bg-lime text-on-lime opacity-0 transition group-has-checked:scale-100 group-has-checked:opacity-100" aria-hidden="true">
+            <%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5", "stroke-width": 3.2) %>
+          </span>
+        </span>
+        <% if option.assignee %>
+          <span class="hidden flex-wrap gap-2 pt-2.5 pl-[54px] group-has-checked:flex">
+            <% Task::INITIAL_STATUSES.each do |status| %>
+              <span class="rounded-full bg-chip px-2.5 py-0.5 text-xs font-medium text-muted tabular-nums"><b class="font-semibold text-ink"><%= count_for(option, status) %></b> <%= t("tasks.statuses.#{status}") %></span>
+            <% end %>
+          </span>
+        <% end %>
+      </label>
+    <% end %>
+    <p hidden class="px-4 py-6 text-center text-sm text-muted" data-assignee-picker-target="empty"><%= t("tasks.assignee_picker.empty") %></p>
+  </div>
+</div>

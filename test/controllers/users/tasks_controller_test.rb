@@ -197,7 +197,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     get new_user_task_path("ada")
     follow_redirect!
     draft = users(:one).tasks.created.sole
-    assert_select "option[value=?][disabled]", assignee
+    assert_select "input[type=radio][name=?][value=?][disabled]", "task[assignee]", assignee
     assert_select "a[href=?]", provider_credentials_path(back_url: user_task_wizard_path("ada", draft, :assignee))
 
     assert_no_difference "Task.count" do
@@ -224,7 +224,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
-      assert_select 'select[name="task[assignee]"]'
+      assert_select 'input[type=radio][name="task[assignee]"]'
     end
   end
 
