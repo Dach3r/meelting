@@ -61,15 +61,17 @@
         <% end %>
       <% end %>
       <% if @repositories.any? %>
-        <fieldset class="grid gap-2">
-          <legend class="mb-2 font-semibold"><%= t("tasks.fields.repositories") %></legend>
+        <fieldset class="grid min-w-0 gap-2">
+          <legend class="pl-1 text-base leading-[normal] font-semibold text-muted"><%= t("tasks.fields.repositories") %></legend>
           <%= hidden_field_tag "task[repository_ids][]", "" %>
-          <% @repositories.each do |repository| %>
-            <label class="flex items-center gap-2 text-sm">
-              <%= check_box_tag "task[repository_ids][]", repository.id, task.repository_ids.include?(repository.id), id: dom_id(repository, :task_repository) %>
-              <%= repository.name %>
-            </label>
-          <% end %>
+          <div class="overflow-hidden rounded-3xl border border-line bg-surface">
+            <% @repositories.each do |repository| %>
+              <label class="flex min-h-[4.25rem] cursor-pointer items-center gap-4 border-b border-line-soft px-6 py-3 last:border-b-0 hover:bg-field/60">
+                <%= check_box_tag "task[repository_ids][]", repository.id, task.repository_ids.include?(repository.id), id: dom_id(repository, :task_repository), class: "nb-checkbox" %>
+                <span class="min-w-0 truncate text-[15px] font-semibold text-ink"><%= repository.name %></span>
+              </label>
+            <% end %>
+          </div>
         </fieldset>
       <% end %>
       <%= render Molecules::FormField::Component.new(form: form, attribute: :description, label: t("tasks.fields.description"), icon: :align_left, type: :text_area, required: false, rows: 8) do |field| %>
