@@ -35,6 +35,15 @@
             <pre class="max-h-96 overflow-auto rounded bg-field p-2"><%= run.diff.byteslice(0, 64.kilobytes).force_encoding(Encoding::UTF_8).scrub %></pre>
           </details>
         <% end %>
+        <% if (pull_request = run.pull_request) %>
+          <%= link_to t("agent_runs.view_pull_request"), repository_pull_request_path(@owner.username, pull_request.repository.slug, pull_request),
+            class: "w-fit font-semibold hover:text-lime-deep dark:hover:text-lime" %>
+        <% elsif run.ready_for_review? %>
+          <%= render Molecules::ConfirmationDialog::Component.new(
+            id: dom_id(run, :approve), title: t("agent_runs.approve"),
+            message: t("agent_runs.approve_confirmation"), trigger_label: t("agent_runs.approve"),
+            confirm_label: t("agent_runs.publish"), url: approve_user_task_run_path(@owner.username, task, run), method: :post) %>
+        <% end %>
       </div>
     </details>
   <% end %>

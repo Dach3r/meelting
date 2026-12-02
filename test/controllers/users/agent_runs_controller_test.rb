@@ -49,4 +49,95 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#agent-runs", text: /Updated the README.*Test output.*\+new content/m
   end
+
+  test "publishes a tested proposal once after approval and keeps the base branch and file intact" do
+    sign_in_as @owner
+    with_git_root do
+      create_bare_repository(@repository, files: { "README.md" => "Original\n" })
+      run = completed_run
+      base = run.base_commit
+      approval_path = approve_user_task_run_path(@owner.username, @task, run)
+      assert_not @repository.git.branch?("agent/#{run.id}")
+
+      get user_task_path(@owner.username, @task)
+      assert_select "form[action=?]", approval_path
+
+      assert_difference "PullRequest.count", 1 do
+        post approval_path
+        assert_redirected_to user_task_path(@owner.username, @task, anchor: "agent-runs")
+      end
+
+      pull_request = run.reload.pull_request
+      assert_equal @owner, pull_request.user
+      assert_equal ["code_review"], pull_request.labels.pluck(:name)
+      assert_equal @repository.default_branch, pull_request.target_branch
+      assert_equal base, @repository.head_sha
+      source = @repository.commit_for(pull_request.source_branch)
+      assert_equal "Original\n", @repository.git.blob_at(base, "README.md")
+      assert_equal "Updated\n", @repository.git.blob_at(source, "README.md")
+
+      assert_no_difference "PullRequest.count" do
+        post approval_path
+      end
+
+      follow_redirect!
+      assert_select "a[href=?]", repository_pull_request_path(@owner.username, @repository.slug, pull_request)
+      get repository_pull_request_path(@owner.username, @repository.slug, pull_request)
+      assert_response :success
+      assert_select "header span", text: "Revisión de código"
+    end
+  end
+
+  test "cannot publish a stale proposal after the target advances" do
+    sign_in_as @owner
+    with_git_root do
+      create_bare_repository(@repository, files: { "README.md" => "Original\n" })
+      run = completed_run
+      push_commit(@repository, files: { "other.txt" => "Other change\n" }, message: "Advance target")
+      refs = @repository.git.ref_snapshot
+
+      assert_no_difference "PullRequest.count" do
+        post approve_user_task_run_path(@owner.username, @task, run)
+      end
+
+      assert_nil run.reload.pull_request
+      assert_equal refs, @repository.git.ref_snapshot
+      assert_equal I18n.t("agent_runs.errors.base_changed", locale: @owner.language.locale), flash[:alert]
+    end
+  end
+
+  test "only the owner can approve and failed runs cannot be published" do
+    with_git_root do
+      create_bare_repository(@repository, files: { "README.md" => "Original\n" })
+      run = completed_run
+      path = approve_user_task_run_path(@owner.username, @task, run)
+
+      sign_in_as users(:two)
+      post path
+      assert_response :not_found
+
+      sign_in_as @owner
+      run.update!(status: :failed, test_exit_code: 1)
+      assert_no_difference "PullRequest.count" do
+        post path
+      end
+      assert_nil run.reload.pull_request
+      assert_not @repository.git.branch?("agent/#{run.id}")
+    end
+  end
+
+  private
+
+  def completed_run
+    patch = <<~PATCH
+      diff --git a/README.md b/README.md
+      --- a/README.md
+      +++ b/README.md
+      @@ -1 +1 @@
+      -Original
+      +Updated
+    PATCH
+    @task.agent_runs.create!(repository: @repository, base_commit: @repository.head_sha, prompt: @task.title,
+      status: :succeeded, test_command: "true", test_exit_code: 0, summary: "Updated the README", diff: patch)
+  end
 end

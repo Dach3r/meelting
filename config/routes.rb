@@ -53,6 +53,7 @@ Rails.application.routes.draw do
       end
       resources :runs, only: :create, controller: "agent_runs" do
         get :diff, on: :member
+        post :approve, on: :member
       end
       resources :comments, only: :create, controller: "task_comments"
     end

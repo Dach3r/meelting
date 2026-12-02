@@ -6,7 +6,7 @@ Meelting Phase 2 is complete. Pull request creation, merging and reverting were 
 
 Session state on 2026-12-02: owner-scoped tasks are implemented and verified on the target Meelting instance. The migration `20261201190000_move_tasks_to_users.rb` moves existing tasks to their owners. During implementation, the full local Rails suite passed with 551 tests, and 27 focused tests passed after the route and view adjustments.
 
-The first Phase 3 slice is implemented for a single repository. The full Rails suite and a Docker smoke test with real OpenCode and simulated DeepSeek responses passed locally. The smoke test verified that OpenCode could edit a file, the user-specified test passed, the patch was returned, and the original repository stayed unchanged. Live DeepSeek verification on the target instance is pending. Organization ownership, multi-repository runs, PR publication by the agent workflow and automatic merge remain upcoming.
+The first Phase 3 slice is implemented for a single repository. The target Meelting instance ran OpenCode with DeepSeek on `agent-smoke-test`, returned the expected README patch, and passed the user-specified test. The source repository kept its original branch and content. Approval and pull request publication are implemented locally. Organization ownership, multi-repository runs and automatic merge remain upcoming.
 
 ## Run the first implementation
 
@@ -21,7 +21,13 @@ The worker needs access to Docker, the configured bare Git storage and the Rails
 
 In Meelting, save a DeepSeek key, link a task to one initialized test repository, assign it to an agent and provide a test command. Start the run from the task and refresh its status there. The task stores the base commit, summary, downloadable patch, test output and exit code. A failed test keeps the proposal visible and marks the run failed. A second run can start after the first finishes.
 
-The worker packs the pinned Git commit without writing to the source repository. Docker runs with no external network, no host mounts and a temporary working directory. The worker forwards authenticated model requests over the container's standard I/O to the fixed DeepSeek endpoint. The initial runner expects the test toolchain and dependencies to be baked into the image. Access to approved registries, live event streaming and publishing review PRs are later parts of the design.
+The worker packs the pinned Git commit without writing to the source repository. Docker runs with no external network, no host mounts and a temporary working directory. The worker forwards authenticated model requests over the container's standard I/O to the fixed DeepSeek endpoint. The initial runner expects the test toolchain and dependencies to be baked into the image. Access to approved registries and live event streaming are later parts of the design.
+
+### Approve and publish
+
+Review **Proposed diff** on a successful run with passing tests, then choose **Approve proposal** and confirm **Publish pull request**. Meelting applies the saved patch against the pinned commit, publishes an `agent/<run-id>` branch and opens one PR with the repository's **Code review** label. The run links to the PR. The target branch remains unchanged until someone merges the PR.
+
+If the target branch advances before approval, run the task again to validate against the new commit. Repeated approval requests for an already published run return the same PR. The initial implementation uses the standard review label. Per-repository publication policies remain part of the multi-repository design.
 
 ## Task ownership and navigation
 

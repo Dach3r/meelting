@@ -1,4 +1,5 @@
 class PullRequest < ApplicationRecord
+  include Labelable
   belongs_to :user
   belongs_to :repository
 

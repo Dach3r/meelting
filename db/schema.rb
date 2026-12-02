@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -45,6 +45,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "pull_request_id"
+    t.string "base_branch"
+    t.index ["pull_request_id"], name: "index_agent_runs_on_pull_request_id", unique: true
     t.index ["repository_id"], name: "index_agent_runs_on_repository_id"
     t.index ["task_id"], name: "index_agent_runs_on_active_task", unique: true, where: "((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]))"
     t.index ["task_id"], name: "index_agent_runs_on_task_id"
@@ -249,6 +252,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
   end
 
   add_foreign_key "access_tokens", "users"
+  add_foreign_key "agent_runs", "pull_requests", on_delete: :nullify
   add_foreign_key "agent_runs", "repositories", on_delete: :nullify
   add_foreign_key "agent_runs", "tasks"
   add_foreign_key "agents", "users"

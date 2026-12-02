@@ -10,12 +10,33 @@ en:
     diff: "Proposed diff"
     download_diff: "Download full diff"
     test_result: "Test exit code %{code}"
+    approve: "Approve proposal"
+    publish: "Publish pull request"
+    approve_confirmation: "Confirm to create a branch and open a pull request for review."
+    published: "Pull request published."
+    view_pull_request: "View pull request"
+    pull_request_description: |-
+      ## Objective
+
+      %{objective}
+
+      ## Summary
+
+      %{summary}
+
+      ## Validation
+
+      - Base commit `%{base}`
+      - Test exit code `%{code}`
     statuses:
       queued: "Queued"
       running: "Running"
       succeeded: "Completed"
       failed: "Failed"
     errors:
+      publication_unavailable: "This run is unavailable for publication."
+      base_changed: "The target branch changed after the run. Run the agent again to validate against the current version."
+      publication_failed: "The proposal could not be published. Review the diff and try again."
       unavailable: "This task is no longer eligible for an agent run."
       already_active: "This task already has an active run."
       missing_credential: "Add a DeepSeek key in Settings before starting the agent."

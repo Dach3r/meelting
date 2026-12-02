@@ -15,7 +15,7 @@ module AgentRuns
         end
 
         task.agent_runs.create!(
-          repository: repository, base_commit: commit, prompt: [task.title, task.description].join("\n\n"),
+          repository: repository, base_branch: repository.default_branch, base_commit: commit, prompt: [task.title, task.description].join("\n\n"),
           test_command: test_command.to_s.strip
         )
       end

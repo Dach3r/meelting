@@ -1,5 +1,10 @@
 <header class="flex flex-col gap-3 px-5 sm:px-10">
-  <div><%= render "status", merged: @merge_commit.present?, closed: @pull_request.closed_at? %></div>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render "status", merged: @merge_commit.present?, closed: @pull_request.closed_at? %>
+    <% @pull_request.labels.each do |label| %>
+      <span class="rounded-full bg-field px-3 py-1 text-sm text-muted"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span>
+    <% end %>
+  </div>
   <h1 class="break-words text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= @pull_request.title %></h1>
   <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
     <p class="break-words">

@@ -10,12 +10,33 @@ es:
     diff: "Cambios propuestos"
     download_diff: "Descargar diff completo"
     test_result: "Código de salida de las pruebas %{code}"
+    approve: "Aprobar propuesta"
+    publish: "Publicar solicitud de cambios"
+    approve_confirmation: "Al confirmar, se creará una rama y se abrirá una solicitud de cambios para revisión."
+    published: "Solicitud de cambios publicada."
+    view_pull_request: "Ver solicitud de cambios"
+    pull_request_description: |-
+      ## Objetivo
+
+      %{objective}
+
+      ## Resumen
+
+      %{summary}
+
+      ## Validación
+
+      - Commit de partida `%{base}`
+      - Código de salida de las pruebas `%{code}`
     statuses:
       queued: "En cola"
       running: "En ejecución"
       succeeded: "Completada"
       failed: "Fallida"
     errors:
+      publication_unavailable: "Esta ejecución no está disponible para publicar."
+      base_changed: "La rama de destino cambió desde la ejecución. Ejecuta el agente de nuevo para validar el cambio sobre la versión actual."
+      publication_failed: "No se pudo publicar la propuesta. Revisa el diff y vuelve a intentarlo."
       unavailable: "Esta tarea ya no admite ejecuciones del agente."
       already_active: "Esta tarea ya tiene una ejecución activa."
       missing_credential: "Agrega una clave de DeepSeek en ajustes antes de ejecutar el agente."

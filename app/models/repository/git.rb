@@ -1,4 +1,5 @@
 require "open3"
+require "tmpdir"
 
 class Repository
   class Git
@@ -85,16 +86,37 @@ class Repository
       git("mktree", "-z", stdin: entries.map { |entry_| "#{entry_.mode} #{entry_.type} #{entry_.sha}\t#{entry_.name}\0" }.join).strip
     end
 
-    def commit_tree(tree, message:, author:, committer:, parents: [])
+    def commit_tree(tree, message:, author:, committer:, parents: [], date: nil)
       env = {
         "GIT_AUTHOR_NAME" => author.name, "GIT_AUTHOR_EMAIL" => author.email,
         "GIT_COMMITTER_NAME" => committer.name, "GIT_COMMITTER_EMAIL" => committer.email
       }
+      env.merge!("GIT_AUTHOR_DATE" => date.iso8601, "GIT_COMMITTER_DATE" => date.iso8601) if date
       git("commit-tree", tree, *parents.flat_map { |parent_| ["-p", parent_] }, "-m", message, env: env).strip
     end
 
     def create_ref(ref, sha)
       git("update-ref", ref, sha, "")
+    end
+
+    def tree_with_patch(base, patch)
+      Dir.mktmpdir("meelting-proposal") do |directory|
+        env = { "GIT_INDEX_FILE" => File.join(directory, "index") }
+        git("read-tree", base, env: env)
+        git("apply", "--cached", "--binary", "-", stdin: patch, env: env)
+        tree = git("write-tree", env: env).strip
+        raise Error, "proposal has no changes" if tree == git("rev-parse", "#{base}^{tree}").strip
+
+        tree
+      end
+    end
+
+    def publish_branch(name, sha, target:, base:)
+      git("update-ref", "--stdin", stdin: "verify refs/heads/#{target} #{base}\ncreate refs/heads/#{name} #{sha}\n")
+    end
+
+    def delete_ref(ref, expected_sha)
+      git("update-ref", "-d", ref, expected_sha)
     end
 
     def resolve(ref)

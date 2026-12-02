@@ -11,6 +11,16 @@ module Users
       send_data run.diff, filename: "agent-run-#{run.id}.patch", type: "text/x-diff"
     end
 
+    def approve
+      task = find_task(params[:user_task_id])
+      run = task.agent_runs.find(params[:id])
+      AgentRuns::Publish.call(run, user: Current.user)
+      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other, notice: t("agent_runs.published")
+    rescue AgentRuns::Publish::Rejected => error
+      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other,
+        alert: t("agent_runs.errors.#{error.message}")
+    end
+
     def create
       task = find_task(params[:user_task_id])
       run = AgentRuns::Submit.call(task, test_command: params.expect(agent_run: [:test_command])[:test_command])
