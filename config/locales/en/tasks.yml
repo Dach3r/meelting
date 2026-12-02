@@ -46,7 +46,7 @@ en:
       assignee: "Assignee"
     repository_grid:
       search: "Search repositories…"
-      clear: "Clear"
+      clear: "Clear selection"
       empty: "No repositories match."
       count: "%{selected} of %{total} selected"
     fields:

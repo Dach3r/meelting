@@ -46,7 +46,7 @@ es:
       assignee: "Responsable"
     repository_grid:
       search: "Buscar repositorio…"
-      clear: "Limpiar"
+      clear: "Quitar selección"
       empty: "Ningún repositorio coincide."
       count: "%{selected} de %{total} seleccionados"
     fields:

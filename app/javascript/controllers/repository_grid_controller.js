@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["query", "item", "checkbox", "empty", "count"];
+  static targets = ["query", "list", "item", "checkbox", "empty", "count", "clearButton"];
   static values = { total: Number, countTemplate: String };
 
   connect() {
+    this.filter();
     this.update();
   }
 
@@ -16,7 +17,8 @@ export default class extends Controller {
       item.hidden = !match;
       if (match) visible += 1;
     });
-    this.emptyTarget.classList.toggle("hidden", visible > 0);
+    this.emptyTarget.hidden = visible > 0;
+    this.listTarget.scrollTop = 0;
   }
 
   clear() {
@@ -33,5 +35,6 @@ export default class extends Controller {
   update() {
     const selected = this.checkboxTargets.filter((checkbox) => checkbox.checked).length;
     this.countTarget.textContent = this.countTemplateValue.replace("%{selected}", selected).replace("%{total}", this.totalValue);
+    this.clearButtonTarget.disabled = selected === 0;
   }
 }

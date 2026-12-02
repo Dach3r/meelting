@@ -64,29 +64,33 @@
     <%= tag.section class: step_class, hidden: active_step != :repositories, aria: { labelledby: "task-step-repositories" }, data: { task_wizard_target: "step", wizard_step: :repositories } do %>
       <h2 id="task-step-repositories" tabindex="-1" class="<%= heading_class %>"><%= step_heading.call(:repositories) %></h2>
       <%= hidden_field_tag "task[repository_ids][]", "" %>
-      <fieldset class="grid min-w-0 gap-2" data-controller="repository-grid" data-repository-grid-total-value="<%= @repositories.size %>" data-repository-grid-count-template-value="<%= t("tasks.repository_grid.count", selected: "%{selected}", total: "%{total}") %>">
-        <legend class="flex w-full items-baseline justify-between gap-3 pl-1 text-base leading-[normal] font-semibold text-muted">
-          <%= t("tasks.fields.repositories") %>
-          <span class="text-sm font-normal tabular-nums" data-repository-grid-target="count" aria-live="polite"></span>
-        </legend>
-        <div class="overflow-hidden rounded-3xl border border-line bg-surface">
-          <div class="flex h-14 items-center gap-3 border-b border-line px-5 focus-within:bg-field/40">
-            <%= render Atoms::Icon::Component.new(name: :search, class: "size-[18px] flex-none text-muted", "stroke-width": 2) %>
-            <input type="search" class="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint" autocomplete="off" spellcheck="false"
-                   placeholder="<%= t("tasks.repository_grid.search") %>" aria-label="<%= t("tasks.repository_grid.search") %>"
-                   data-repository-grid-target="query" data-action="input->repository-grid#filter keydown.enter->repository-grid#ignoreEnter">
-            <button type="button" class="rounded-lg px-2 py-1 text-sm font-semibold text-ink hover:bg-chip focus-visible:outline-2 focus-visible:outline-ring" data-action="repository-grid#clear"><%= t("tasks.repository_grid.clear") %></button>
-          </div>
-          <div class="max-h-72 overflow-y-auto overscroll-contain">
-            <div class="-mb-px grid sm:grid-cols-2 xl:grid-cols-3">
-              <% @repositories.each do |repository| %>
-                <label class="flex min-h-[3.25rem] cursor-pointer items-center gap-3.5 border-r border-b border-line-soft px-5 py-2 hover:bg-field/60" data-repository-grid-target="item" data-name="<%= repository.name.downcase %>">
-                  <%= check_box_tag "task[repository_ids][]", repository.id, task.repository_ids.include?(repository.id), id: dom_id(repository, :task_repository), class: "nb-checkbox", data: { repository_grid_target: "checkbox", action: "repository-grid#update" } %>
-                  <span class="min-w-0 truncate text-[15px] font-semibold text-ink"><%= repository.name %></span>
-                </label>
-              <% end %>
+      <% selected_repository_ids = task.repository_ids & @repositories.map(&:id) %>
+      <fieldset class="min-w-0" data-controller="repository-grid" data-repository-grid-total-value="<%= @repositories.size %>" data-repository-grid-count-template-value="<%= t("tasks.repository_grid.count", selected: "%{selected}", total: "%{total}") %>">
+        <legend class="mb-3 px-1 text-base font-semibold text-ink"><%= t("tasks.fields.repositories") %></legend>
+        <div class="overflow-hidden rounded-2xl border border-line bg-surface">
+          <div class="border-b border-line p-3">
+            <div class="flex h-11 items-center gap-2.5 rounded-xl border border-line bg-field px-3 focus-within:border-ring">
+              <%= render Atoms::Icon::Component.new(name: :search, class: "size-4 flex-none text-muted", "stroke-width": 2) %>
+              <input type="search" class="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint" autocomplete="off" spellcheck="false"
+                     placeholder="<%= t("tasks.repository_grid.search") %>" aria-label="<%= t("tasks.repository_grid.search") %>"
+                     data-repository-grid-target="query" data-action="input->repository-grid#filter keydown.enter->repository-grid#ignoreEnter">
             </div>
-            <p class="<%= class_names("px-5 py-6 text-center text-sm text-muted", "hidden" => @repositories.any?) %>" data-repository-grid-target="empty"><%= t("tasks.repository_grid.empty") %></p>
+          </div>
+          <div class="flex h-56 flex-col gap-1 overflow-y-auto overscroll-contain bg-field/30 p-3" data-repository-grid-target="list">
+            <% @repositories.each do |repository| %>
+              <label class="flex min-h-12 flex-none cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-ink transition-colors hover:bg-field has-checked:border-lime/30 has-checked:bg-selected has-checked:text-on-selected" data-repository-grid-target="item" data-name="<%= repository.name.downcase %>">
+                <span class="grid size-8 flex-none place-items-center rounded-lg bg-surface text-muted">
+                  <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-4", "stroke-width": 2) %>
+                </span>
+                <span class="min-w-0 flex-1 wrap-anywhere text-[15px] font-medium"><%= repository.name %></span>
+                <%= check_box_tag "task[repository_ids][]", repository.id, selected_repository_ids.include?(repository.id), id: dom_id(repository, :task_repository), class: "nb-checkbox", data: { repository_grid_target: "checkbox", action: "repository-grid#update" } %>
+              </label>
+            <% end %>
+            <%= tag.p t("tasks.repository_grid.empty"), hidden: @repositories.any?, class: "grid flex-1 place-items-center text-center text-sm text-muted", data: { repository_grid_target: "empty" } %>
+          </div>
+          <div class="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-t border-line px-4 py-1">
+            <span class="text-sm font-medium text-muted tabular-nums" data-repository-grid-target="count" aria-live="polite"><%= t("tasks.repository_grid.count", selected: selected_repository_ids.size, total: @repositories.size) %></span>
+            <%= button_tag t("tasks.repository_grid.clear"), type: "button", disabled: selected_repository_ids.empty?, class: "min-h-9 rounded-lg px-2 text-sm font-semibold text-ink enabled:cursor-pointer enabled:hover:bg-field disabled:text-muted focus-visible:outline-2 focus-visible:outline-ring", data: { repository_grid_target: "clearButton", action: "repository-grid#clear" } %>
           </div>
         </div>
       </fieldset>
