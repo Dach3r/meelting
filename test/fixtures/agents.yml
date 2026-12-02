@@ -1,7 +1,15 @@
 backend:
   slug: backend
   name: Backend
+  instructions: |
+    # Backend
+
+    Define the server-side contract.
 
 frontend:
   slug: frontend
   name: Frontend
+  instructions: |
+    # Frontend
+
+    Implement the user-facing behavior.

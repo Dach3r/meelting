@@ -20,12 +20,14 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
   test "renders the Markdown profile before activation" do
     sign_in_as users(:one)
 
-    get agent_path(agents(:backend))
+    agent = agents(:backend)
+    agent.update!(instructions: "# Backend\n\nReview the **API contract**.")
+    get agent_path(agent)
 
     assert_response :success
     assert_select "a[href=?]", agents_path
     assert_select "article h1", "Backend"
-    assert_select "article p", text: /Define the server-side contract/
+    assert_select "article p strong", "API contract"
   end
 
   test "deactivation removes only the current account's task selections" do

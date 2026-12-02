@@ -4,9 +4,7 @@ class Agent < ApplicationRecord
   validates :name, presence: true
   validates :slug, presence: true, format: { with: /\A[a-z][a-z0-9_-]*\z/ }, uniqueness: true
 
-  def instructions
-    Rails.root.join("config/agent_profiles", "#{slug}.md").read
-  end
+  validates :instructions, presence: true
 
   def execution_profile
     content = instructions
