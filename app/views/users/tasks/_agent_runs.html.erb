@@ -3,10 +3,14 @@
   <% if runs.any? { |run| run.queued? || run.running? } %>
     <%= button_to t("agent_runs.refresh"), user_task_path(@owner.username, task, anchor: "agent-runs"), method: :get, class: "text-sm underline" %>
   <% elsif task.assignee.is_a?(Agent) && !task.canceled? && task.repositories.one? %>
-    <%= form_with scope: :agent_run, url: user_task_runs_path(@owner.username, task), class: "grid gap-2" do |form| %>
-      <%= form.label :test_command, t("agent_runs.test_command"), class: "text-sm font-semibold" %>
-      <%= form.text_field :test_command, required: true, maxlength: 1000, class: "rounded-lg border border-line bg-field p-2 font-mono text-sm" %>
-      <%= form.submit t("agent_runs.start"), class: "w-fit cursor-pointer rounded-full bg-lime px-4 py-2 text-sm font-semibold text-on-lime" %>
+    <% if !@agent_provider_configured %>
+      <p class="text-sm text-muted"><%= t("agent_runs.errors.missing_credential") %> <%= link_to t("tasks.configure_agent_provider"), provider_credentials_path, class: "underline" %></p>
+    <% else %>
+      <%= form_with scope: :agent_run, url: user_task_runs_path(@owner.username, task), class: "grid gap-2" do |form| %>
+        <%= form.label :test_command, t("agent_runs.test_command"), class: "text-sm font-semibold" %>
+        <%= form.text_field :test_command, required: true, maxlength: 1000, class: "rounded-lg border border-line bg-field p-2 font-mono text-sm" %>
+        <%= form.submit t("agent_runs.start"), class: "w-fit cursor-pointer rounded-full bg-lime px-4 py-2 text-sm font-semibold text-on-lime" %>
+      <% end %>
     <% end %>
   <% elsif !task.canceled? %>
     <p class="text-sm text-muted"><%= t("agent_runs.requirements") %></p>

@@ -187,6 +187,29 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert task.reload.to_do?
   end
 
+  test "requires DeepSeek only for tasks assigned to an agent" do
+    agent = users(:one).agents.create!(name: "OpenCode")
+    assignee = "Agent:#{agent.id}"
+
+    get new_user_task_path("ada")
+    assert_select "option[value=?][disabled]", assignee
+    assert_select "a[href=?]", provider_credentials_path
+
+    assert_no_difference "Task.count" do
+      post @path, params: { task: { title: "Agent task", assignee: assignee } }
+    end
+    assert_response :unprocessable_entity
+
+    assert_difference "Task.count", 1 do
+      post @path, params: { task: { title: "Manual task" } }
+    end
+
+    users(:one).provider_credentials.create!(provider: :deepseek, api_key: "test-key")
+    assert_difference "Task.count", 1 do
+      post @path, params: { task: { title: "Agent task", assignee: assignee } }
+    end
+  end
+
   test "rejects agents owned by another user" do
     agent = users(:two).agents.create!(name: "Other agent")
 

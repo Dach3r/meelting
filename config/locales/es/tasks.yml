@@ -1,5 +1,7 @@
 es:
   tasks:
+    agent_provider_required: "Configura DeepSeek antes de asignar una tarea a un agente."
+    configure_agent_provider: "Configurar proveedor de IA"
     all_repositories: "Todas las tareas"
     title: "Tareas"
     search: "Buscar tareas"

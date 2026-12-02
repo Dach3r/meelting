@@ -167,8 +167,14 @@
       <h2 id="task-step-assignee" tabindex="-1" class="<%= heading_class %>"><%= step_heading.call(:assignee) %></h2>
       <%= render Molecules::FormField::Component.new(form: form, attribute: :assignee, label: t("tasks.fields.assignee"), icon: :user_round) do |field| %>
         <% field.with_control do %>
-          <%= select_tag "task[assignee]", options_for_select([[t("tasks.unassigned"), ""], [Current.user.full_name, "User:#{Current.user.id}"]] + @agents.map { |agent_| [agent_.name, "Agent:#{agent_.id}"] }, task.assignee && "#{task.assignee_type}:#{task.assignee_id}"), id: "task_assignee", class: "nb-field-shell-input appearance-auto" %>
+          <%= select_tag "task[assignee]", options_for_select([[t("tasks.unassigned"), ""], [Current.user.full_name, "User:#{Current.user.id}"]] + @agents.map { |agent_| [agent_.name, "Agent:#{agent_.id}"] }, selected: (task.assignee && "#{task.assignee_type}:#{task.assignee_id}"), disabled: (@agents.map { |agent| "Agent:#{agent.id}" } unless @agent_provider_configured)), id: "task_assignee", class: "nb-field-shell-input appearance-auto" %>
         <% end %>
+      <% end %>
+      <% unless @agent_provider_configured %>
+        <p class="text-sm text-muted">
+          <%= t("tasks.agent_provider_required") %>
+          <%= link_to t("tasks.configure_agent_provider"), provider_credentials_path, class: "underline" %>
+        </p>
       <% end %>
     <% end %>
       <%= actions %>

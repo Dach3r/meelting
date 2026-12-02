@@ -16,6 +16,7 @@ module Users
       return redirect_to user_task_path(@owner.username, @task, **filter_params.merge(repository: @repository.slug)) if @repository
 
       @agent_runs = @task.agent_runs.order(created_at: :desc).limit(10).to_a if task_owner?
+      @agent_provider_configured = agent_provider_configured? if task_owner?
       @selected_task = @task
       load_task_list
       render :index
@@ -92,6 +93,11 @@ module Users
       when "User" then @owner if id == @owner.id
       when "Agent" then @owner.agents.find_by(id: id)
       end
+      if @task.assignee.is_a?(Agent) && !agent_provider_configured?
+        @task.errors.add(:assignee, t("tasks.agent_provider_required"))
+        return false
+      end
+
       return true if value.blank? || @task.assignee.present?
 
       @task.errors.add(:assignee, :invalid)
@@ -118,7 +124,12 @@ module Users
       @task.errors.empty?
     end
 
+    def agent_provider_configured?
+      @owner.provider_credentials.deepseek.exists?
+    end
+
     def load_form_options
+      @agent_provider_configured = agent_provider_configured?
       @filtered_repository = filtered_repository
       @agents = @owner.agents.order(:name)
       @repositories = @owner.repositories.active.order(:name).select(&:initialized?)
