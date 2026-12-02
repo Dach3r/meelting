@@ -6,7 +6,7 @@
     <% @agents.each do |agent| %>
       <li class="flex items-start justify-between gap-4 p-4">
         <div class="min-w-0">
-          <h2 class="font-semibold"><%= agent.name %></h2>
+          <h2 class="font-semibold"><%= link_to agent.name, agent_path(agent), class: "hover:text-lime-deep dark:hover:text-lime" %></h2>
           <p class="text-sm text-muted"><%= t(agent.slug, scope: "agents.profiles") %></p>
         </div>
         <% if @active_agent_ids.include?(agent.id) %>

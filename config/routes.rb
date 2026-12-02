@@ -25,7 +25,7 @@ Rails.application.routes.draw do
   resources :ssh_keys, only: %i[index new create destroy]
   resources :access_tokens, only: %i[index new create update destroy]
   resources :repositories, only: %i[new create]
-  resources :agents, only: :index do
+  resources :agents, only: %i[index show] do
     resource :activation, only: %i[create destroy], controller: "account_agents"
   end
   scope ":username/:repository_slug.git", module: :repositories, format: false,

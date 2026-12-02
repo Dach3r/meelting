@@ -6,7 +6,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     agent = agents(:backend)
 
     get agents_path
-    assert_select "h2", agent.name
+    assert_select "h2 a[href=?]", agent_path(agent), text: agent.name
 
     assert_difference "users(:one).account_agents.count", 1 do
       assert_no_difference "Agent.count" do
@@ -15,6 +15,17 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to agents_path
+  end
+
+  test "renders the Markdown profile before activation" do
+    sign_in_as users(:one)
+
+    get agent_path(agents(:backend))
+
+    assert_response :success
+    assert_select "a[href=?]", agents_path
+    assert_select "article h1", "Backend"
+    assert_select "article p", text: /Define the server-side contract/
   end
 
   test "deactivation removes only the current account's task selections" do

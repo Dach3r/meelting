@@ -1,6 +1,7 @@
 es:
   agents:
     title: "Agentes"
+    back: "Volver a agentes"
     description: "Activa perfiles para usarlos en tus tareas."
     activate: "Activar"
     activated: "Agente activado."

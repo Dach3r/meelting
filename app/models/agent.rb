@@ -4,8 +4,12 @@ class Agent < ApplicationRecord
   validates :name, presence: true
   validates :slug, presence: true, format: { with: /\A[a-z][a-z0-9_-]*\z/ }, uniqueness: true
 
+  def instructions
+    Rails.root.join("config/agent_profiles", "#{slug}.md").read
+  end
+
   def execution_profile
-    instructions = Rails.root.join("config/agent_profiles", "#{slug}.md").read
-    { "slug" => slug, "name" => name, "version" => Digest::SHA256.hexdigest(instructions), "instructions" => instructions }
+    content = instructions
+    { "slug" => slug, "name" => name, "version" => Digest::SHA256.hexdigest(content), "instructions" => content }
   end
 end
