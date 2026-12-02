@@ -55,7 +55,7 @@
 
       <div class="min-h-0 min-w-0 overflow-y-auto bg-surface">
         <% @branches.each_with_index do |branch, index| %>
-          <%= render "repositories/branches/detail", branch: branch, pull_requests: @branch_pull_requests.fetch(branch.name, []), selected: index.zero? %>
+          <%= render "repositories/branches/detail", branch: branch, pull_requests: @branch_pull_requests.fetch(branch.name, []), selected: index.zero?, compare_menu_id: "branch_compare_menu_#{index}" %>
         <% end %>
       </div>
     </div>

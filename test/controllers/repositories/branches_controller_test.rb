@@ -19,19 +19,34 @@ class Repositories::BranchesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the owner sees each branch with its status and a compare link" do
+  test "branch details offer a searchable comparison menu for other branches" do
     with_git_root do
       repository = repositories(:meelting)
       create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
       sign_in_as users(:one)
-      post repository_branches_path("ada", "meelting"), params: { branch: { name: "feat/menu", from: "main" } }
+      repository.git.create_ref("refs/heads/feat/menu", repository.head_sha)
+      repository.git.create_ref("refs/heads/docs", repository.head_sha)
 
       get repository_branches_path("ada", "meelting")
 
       assert_select 'article[data-name="main"]', text: /Predeterminada/
       assert_select 'article[data-name="feat/menu"]', text: /Activa/
-      assert_select 'article[data-name="feat/menu"] a[href*="branches/compare?"]', text: /Comparar con main/
-      assert_select 'article[data-name="main"] a[href*="branches/compare?"]', count: 0
+      comparison_path = nil
+      assert_select 'article[data-name="feat/menu"]' do
+        assert_select 'summary[aria-haspopup="dialog"]', "Comparar"
+        assert_select '[role="dialog"] input[role="combobox"]'
+        assert_select '[role="option"][data-name="feat/menu"]', count: 0
+        assert_select '[role="option"][data-name="main"]'
+        assert_select '[role="option"][data-name="docs"]' do |options|
+          comparison_path = options.first["href"]
+        end
+      end
+
+      get comparison_path
+      assert_response :success
+      assert_select 'select[name="source_branch"] option[selected]', "feat/menu"
+      assert_select 'select[name="target_branch"] option[selected]', "docs"
+      assert_select "a[href=?]", repository_branches_path("ada", "meelting"), "Volver"
     end
   end
 

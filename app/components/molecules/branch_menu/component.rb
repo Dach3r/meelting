@@ -1,7 +1,9 @@
 module Molecules
   module BranchMenu
     class Component < ViewComponent::Base
-      def initialize(repository:, current:, refs:, owner: false, destinations: {})
+      def initialize(repository:, current:, refs:, owner: false, destinations: {}, id: "branch_menu", compare: false)
+        @id = id
+        @compare = compare
         @destinations = destinations
         @repository = repository
         @current = current

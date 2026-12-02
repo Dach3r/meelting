@@ -10,16 +10,18 @@
       </div>
       <h2 class="break-words text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= branch.name %></h2>
     </div>
-    <div class="flex flex-wrap gap-2">
+    <div class="relative flex w-full flex-wrap gap-2 sm:w-auto">
       <%= link_to repository_branch_code_path(@repository, branch.name), class: "#{repository_header_action_class} border-transparent bg-lime text-on-lime" do %>
         <%= render Atoms::Icon::Component.new(name: :code, class: "size-4", "stroke-width": 2) %>
         <%= t("repositories.branches.detail.view_code") %>
       <% end %>
-      <% if branch.compared? %>
-        <%= link_to repository_branch_comparison_path(@repository, source: branch.name, target: @repository.default_branch, back_url: request.fullpath), class: repository_header_action_class do %>
-          <%= render Atoms::Icon::Component.new(name: :git_compare, class: "size-4", "stroke-width": 2) %>
-          <%= t("repositories.branches.detail.compare", branch: @repository.default_branch) %>
-        <% end %>
+      <% if @branches.size > 1 %>
+        <% targets = @branches.reject { |ref| ref.name == branch.name } %>
+        <% destinations = targets.to_h do |target|
+             [target.name, repository_branch_comparison_path(@repository, source: branch.name, target: target.name, back_url: request.fullpath)]
+           end %>
+        <%= render Molecules::BranchMenu::Component.new(repository: @repository, current: branch.name, refs: targets,
+          destinations: destinations, id: compare_menu_id, compare: true) %>
       <% end %>
     </div>
   </div>

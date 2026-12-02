@@ -187,7 +187,6 @@ en:
       detail:
         pull_requests: "Pull requests"
         view_code: "View code"
-        compare: "Compare with %{branch}"
         ahead: "Ahead"
         behind: "Behind"
         author: "Author"

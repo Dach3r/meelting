@@ -1,20 +1,28 @@
-<details id="branch_menu" class="relative max-w-full" data-controller="dropdown branch-menu" data-branch-menu-current-value="<%= current %>" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close toggle->branch-menu#opened">
-  <summary class="flex h-[38px] cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-lime px-4 text-sm font-semibold text-on-lime [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>: <%= current_label %>">
-    <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-4 flex-none", "stroke-width": 2.2) %>
-    <span class="max-w-48 truncate"><%= current_label %></span>
-    <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5 flex-none", "stroke-width": 2.4) %>
-  </summary>
+<details id="<%= @id %>" class="<%= @compare ? "sm:relative" : "relative" %> max-w-full" data-controller="dropdown branch-menu" data-branch-menu-current-value="<%= current %>" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close toggle->branch-menu#opened">
+  <% if @compare %>
+    <summary class="<%= helpers.repository_header_action_class %> cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-haspopup="dialog">
+      <%= render Atoms::Icon::Component.new(name: :git_compare, class: "size-4", "stroke-width": 2) %>
+      <%= t("repositories.branches.compare.submit") %>
+    </summary>
+  <% else %>
+    <summary class="flex h-[38px] cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-lime px-4 text-sm font-semibold text-on-lime [&::-webkit-details-marker]:hidden" aria-label="<%= t("repositories.branch_menu.trigger") %>: <%= current_label %>">
+      <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-4 flex-none", "stroke-width": 2.2) %>
+      <span class="max-w-48 truncate"><%= current_label %></span>
+      <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5 flex-none", "stroke-width": 2.4) %>
+    </summary>
 
-  <div class="absolute top-full left-0 z-20 mt-2 flex max-h-[min(360px,70vh)] w-[min(300px,calc(100vw-2rem))] flex-col gap-2 overflow-hidden rounded-[14px] border border-line bg-surface p-2 shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="dialog" aria-label="<%= t("repositories.branch_menu.title") %>">
+  <% end %>
+
+  <div class="absolute top-full <%= @compare ? "left-0 sm:right-0 sm:left-auto" : "left-0" %> z-20 mt-2 flex max-h-[min(360px,70vh)] w-[min(300px,calc(100vw-2rem))] flex-col gap-2 overflow-hidden rounded-[14px] border border-line bg-surface p-2 shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="dialog" aria-label="<%= t("repositories.branch_menu.title") %>">
     <label class="flex h-9 flex-none items-center gap-2 rounded-full border border-edge pr-3.5 pl-3 text-muted focus-within:border-ring focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ring)_18%,transparent)]">
       <%= render Atoms::Icon::Component.new(name: :search, class: "size-[15px] flex-none", "stroke-width": 2) %>
-      <input type="text" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="branch_menu_options"
+      <input type="text" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="<%= @id %>_options"
              aria-label="<%= t(owner ? "repositories.branch_menu.search.branch" : "repositories.branch_menu.search.switch") %>" placeholder="<%= t(owner ? "repositories.branch_menu.search.branch" : "repositories.branch_menu.search.switch") %>"
              data-branch-menu-target="input"
              data-action="input->branch-menu#filter keydown->branch-menu#navigate">
     </label>
 
-    <div id="branch_menu_options" class="flex min-h-0 flex-1 flex-col overflow-y-auto" role="listbox" aria-label="<%= t("repositories.branch_menu.title") %>">
+    <div id="<%= @id %>_options" class="flex min-h-0 flex-1 flex-col overflow-y-auto" role="listbox" aria-label="<%= t("repositories.branch_menu.title") %>">
       <% options.each do |ref| %>
         <%= link_to ref_path(ref), class: row_classes(ref), role: "option", "aria-current": (selected?(ref) ? "true" : nil),
               data: { branch_menu_target: "option", name: ref.name, action: "mouseenter->branch-menu#hover focus->branch-menu#hover" } do %>
@@ -43,7 +51,7 @@
 
       <p hidden class="px-2 py-2.5 text-[13px] text-muted" data-branch-menu-target="empty"
          data-empty-branch="<%= t("repositories.branch_menu.empty.branch") %>" data-invalid="<%= t("repositories.branch_menu.empty.invalid") %>"></p>
-      <p id="branch_menu_error" class="px-2 text-[13px] text-danger empty:hidden" role="alert"></p>
+      <p id="<%= @id %>_error" class="px-2 text-[13px] text-danger empty:hidden" role="alert"></p>
     </div>
   </div>
 </details>
