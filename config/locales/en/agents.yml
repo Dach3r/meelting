@@ -2,7 +2,11 @@ en:
   agents:
     title: "Agents"
     back: "Back to agents"
-    description: "Activate profiles for use in your tasks."
+    active: "Active"
+    selection:
+      title_html: "Select %{accent}"
+      title_accent: "an agent"
+      body: "Choose an agent from the list to view its profile and manage activation."
     activate: "Activate"
     activated: "Agent activated."
     deactivate: "Deactivate"

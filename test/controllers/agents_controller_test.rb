@@ -6,7 +6,8 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     agent = agents(:backend)
 
     get agents_path
-    assert_select "h2 a[href=?]", agent_path(agent), text: agent.name
+    assert_select "#agents-select-title"
+    assert_select "nav a[href=?] span.min-w-0 > span:first-child", agent_path(agent), text: agent.name
 
     assert_difference "users(:one).account_agents.count", 1 do
       assert_no_difference "Agent.count" do
@@ -14,7 +15,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    assert_redirected_to agents_path
+    assert_redirected_to agent_path(agent)
   end
 
   test "lists and activates the new catalog profiles" do
@@ -24,7 +25,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
 
     %w[architect designer qa reviewer security devops database documentation orchestrator].each do |slug|
       agent = Agent.find_by!(slug: slug)
-      assert_select "h2 a[href=?]", agent_path(agent), text: agent.name
+      assert_select "nav a[href=?] span.min-w-0 > span:first-child", agent_path(agent), text: agent.name
       %i[en es].each { |locale| assert I18n.exists?("agents.profiles.#{slug}", locale, fallback: false) }
     end
 
@@ -58,6 +59,8 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", agents_path
+    assert_select "nav a[aria-current=page][href=?]", agent_path(agent)
+    assert_select "#agents-select-title", count: 0
     assert_select "article h1", "Backend"
     assert_select "article p strong", "API contract"
   end
@@ -73,7 +76,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
 
     delete agent_activation_path(agent)
 
-    assert_redirected_to agents_path
+    assert_redirected_to agent_path(agent)
     assert_empty task.reload.account_agents
     assert other.account_agents.exists?(other_activation.id)
     assert Agent.exists?(agent.id)

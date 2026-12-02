@@ -5,14 +5,14 @@ class AccountAgentsController < ApplicationController
     Current.user.with_lock do
       Current.user.account_agents.find_or_create_by!(agent: @agent)
     end
-    redirect_to agents_path, notice: t("agents.activated"), status: :see_other
+    redirect_to agent_path(@agent), notice: t("agents.activated"), status: :see_other
   end
 
   def destroy
     Current.user.with_lock do
       Current.user.account_agents.find_by(agent: @agent)&.destroy!
     end
-    redirect_to agents_path, notice: t("agents.deactivated"), status: :see_other
+    redirect_to agent_path(@agent), notice: t("agents.deactivated"), status: :see_other
   end
 
   private
