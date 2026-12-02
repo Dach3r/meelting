@@ -7,7 +7,7 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
 
     get agents_path
     assert_select "#agents-select-title"
-    assert_select "nav a[href=?] span.min-w-0 > span:first-child", agent_path(agent), text: agent.name
+    assert_select "nav a[href=?] span.min-w-0 > span:first-child", agent_path(agent), text: agent.display_name
 
     assert_difference "users(:one).account_agents.count", 1 do
       assert_no_difference "Agent.count" do
@@ -23,13 +23,19 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     load Rails.root.join("db/seeds/agents.seeds.rb")
     get agents_path
 
-    %w[architect designer qa reviewer security devops database documentation orchestrator].each do |slug|
-      agent = Agent.find_by!(slug: slug)
-      assert_select "nav a[href=?] span.min-w-0 > span:first-child", agent_path(agent), text: agent.name
-      %i[en es].each { |locale| assert I18n.exists?("agents.profiles.#{slug}", locale, fallback: false) }
+    %w[architect designer qa reviewer security devops database documentation orchestrator].each do |name|
+      agent = Agent.find_by!(name: name)
+      assert_select "nav a[href=?] span.min-w-0 > span:first-child", agent_path(agent),
+        text: I18n.t("agents.profiles.#{name}.name", locale: :es)
+      assert_select "nav a[href=?] span.min-w-0 > span:nth-child(2)", agent_path(agent),
+        text: I18n.t("agents.profiles.#{name}.description", locale: :es)
+      %i[en es].each do |locale|
+        assert I18n.exists?("agents.profiles.#{name}.name", locale, fallback: false)
+        assert I18n.exists?("agents.profiles.#{name}.description", locale, fallback: false)
+      end
     end
 
-    orchestrator = Agent.find_by!(slug: "orchestrator")
+    orchestrator = Agent.find_by!(name: "orchestrator")
     post agent_activation_path(orchestrator)
     assert users(:one).account_agents.exists?(agent: orchestrator)
   end

@@ -1,4 +1,4 @@
-<article aria-label="<%= agent.name %>" class="flex min-h-0 min-w-0 flex-col gap-6 overflow-y-auto bg-surface px-5 py-7 sm:px-10 sm:py-9">
+<article aria-label="<%= agent.display_name %>" class="flex min-h-0 min-w-0 flex-col gap-6 overflow-y-auto bg-surface px-5 py-7 sm:px-10 sm:py-9">
   <div class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
     <%= link_to agents_path, class: "inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-lime-deep dark:hover:text-lime" do %>
       <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4", "aria-hidden": true) %>
@@ -7,7 +7,7 @@
     <% if active %>
       <%= render Molecules::ConfirmationDialog::Component.new(
         id: dom_id(agent, :deactivate), title: t("agents.deactivate"),
-        message: t("agents.deactivate_confirm", name: agent.name),
+        message: t("agents.deactivate_confirm", name: agent.display_name),
         trigger_label: t("agents.deactivate"), confirm_label: t("agents.deactivate"),
         url: agent_activation_path(agent), method: :delete, destructive: true, icon: :trash_2,
         trigger_class: "cursor-pointer text-sm text-danger") %>

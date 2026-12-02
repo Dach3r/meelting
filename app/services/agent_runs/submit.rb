@@ -8,7 +8,7 @@ module AgentRuns
         raise Rejected, "already_active" if task.agent_runs.active.exists?
         raise Rejected, "missing_credential" unless task.user.provider_credentials.deepseek.exists?
 
-        agents = task.agents.merge(AccountAgent.where(user: task.user)).order(:slug).to_a
+        agents = task.agents.merge(AccountAgent.where(user: task.user)).order(:name).to_a
         raise Rejected, "profiles_required" if agents.empty?
 
         repositories = task.repositories.to_a

@@ -11,6 +11,17 @@ class AgentRun < ApplicationRecord
 
   scope :active, -> { where(status: %w[queued running]) }
 
+  def profile_names
+    agent_profiles.map do |profile|
+      name = profile.fetch("name")
+      if profile.key?("slug")
+        Agent.display_name(profile.fetch("slug"), fallback: name)
+      else
+        Agent.display_name(name)
+      end
+    end
+  end
+
   def execution_prompt
     return prompt if agent_profiles.empty?
 

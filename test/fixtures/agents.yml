@@ -1,14 +1,12 @@
 backend:
-  slug: backend
-  name: Backend
+  name: backend
   instructions: |
     # Backend
 
     Define the server-side contract.
 
 frontend:
-  slug: frontend
-  name: Frontend
+  name: frontend
   instructions: |
     # Frontend
 

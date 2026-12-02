@@ -69,7 +69,7 @@ module AgentRuns
         base: @run.base_commit, code: @run.test_exit_code)
       return body if @run.agent_profiles.empty?
 
-      profiles = @run.agent_profiles.map { |profile| "- #{profile.fetch("name")}" }
+      profiles = @run.profile_names.map { |name| "- #{name}" }
       [body, "## #{I18n.t("agent_runs.profiles")}", profiles.join("\n")].join("\n\n")
     end
 

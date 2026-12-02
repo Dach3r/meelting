@@ -9,7 +9,7 @@
           <% @account_agents.each do |activation| %>
             <label class="flex items-center gap-2 text-sm">
               <%= check_box_tag "task[account_agent_ids][]", activation.id, @selected_account_agent_ids.include?(activation.id), id: dom_id(activation) %>
-              <%= activation.agent.name %>
+              <%= activation.agent.display_name %>
             </label>
           <% end %>
         </fieldset>
@@ -40,7 +40,7 @@
       <div class="mt-3 grid min-w-0 gap-3 text-sm">
         <p><%= t("agent_runs.base") %> <code><%= run.base_commit %></code></p>
         <% if run.agent_profiles.any? %>
-          <p><%= t("agent_runs.profiles") %> <%= run.agent_profiles.pluck("name").to_sentence %></p>
+          <p><%= t("agent_runs.profiles") %> <%= run.profile_names.to_sentence %></p>
         <% end %>
         <% if run.failure_reason %><p role="status"><%= t("agent_runs.errors.#{run.failure_reason}") %></p><% end %>
         <% if run.summary.present? %><p class="whitespace-pre-wrap"><%= run.summary %></p><% end %>

@@ -13,16 +13,42 @@ es:
     deactivated: "Agente desactivado."
     deactivate_confirm: "¿Desactivar a %{name} y quitarlo de tus tareas?"
     profiles:
-      backend: "Contratos de API, datos, permisos y pruebas del servidor."
-      frontend: "Interfaces, estados de interacción y accesibilidad."
-      product: "Criterios de aceptación, alcance y decisiones de producto."
-      general: "Implementación y verificación según las convenciones del repositorio."
-      architect: "Límites del sistema, decisiones técnicas e integración."
-      designer: "Flujos de usuario, patrones de interacción y especificaciones visuales."
-      qa: "Cobertura de pruebas según el riesgo, regresiones y evidencia de verificación."
-      reviewer: "Revisión de código centrada en defectos, regresiones y pruebas faltantes."
-      security: "Revisión defensiva, modelado de amenazas y remediación."
-      devops: "Procesos de compilación, entornos y fiabilidad operativa."
-      database: "Diseño de esquemas, migraciones, integridad y rendimiento de consultas."
-      documentation: "Guías técnicas, documentación de producto y manuales operativos."
-      orchestrator: "Planificación e integración de los perfiles seleccionados para una tarea."
+      backend:
+        name: "Backend"
+        description: "Contratos de API, datos, permisos y pruebas del servidor."
+      frontend:
+        name: "Frontend"
+        description: "Interfaces, estados de interacción y accesibilidad."
+      product:
+        name: "Producto"
+        description: "Criterios de aceptación, alcance y decisiones de producto."
+      general:
+        name: "General"
+        description: "Implementación y verificación según las convenciones del repositorio."
+      architect:
+        name: "Arquitectura"
+        description: "Límites del sistema, decisiones técnicas e integración."
+      designer:
+        name: "Diseño"
+        description: "Flujos de usuario, patrones de interacción y especificaciones visuales."
+      qa:
+        name: "QA"
+        description: "Cobertura de pruebas según el riesgo, regresiones y evidencia de verificación."
+      reviewer:
+        name: "Revisión de código"
+        description: "Revisión de código centrada en defectos, regresiones y pruebas faltantes."
+      security:
+        name: "Seguridad"
+        description: "Revisión defensiva, modelado de amenazas y remediación."
+      devops:
+        name: "DevOps"
+        description: "Procesos de compilación, entornos y fiabilidad operativa."
+      database:
+        name: "Base de datos"
+        description: "Diseño de esquemas, migraciones, integridad y rendimiento de consultas."
+      documentation:
+        name: "Documentación"
+        description: "Guías técnicas, documentación de producto y manuales operativos."
+      orchestrator:
+        name: "Orquestación"
+        description: "Planificación e integración de los perfiles seleccionados para una tarea."

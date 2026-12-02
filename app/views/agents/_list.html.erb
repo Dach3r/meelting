@@ -9,8 +9,8 @@
         class: class_names("flex w-full items-start gap-3.5 border-b border-line px-5 py-4 text-left", selected ? "bg-lime/20 dark:bg-lime/12" : "hover:bg-ink/[0.04]") do %>
         <%= render Atoms::Icon::Component.new(name: :bot, class: "mt-0.5 size-5 shrink-0 text-muted", "aria-hidden": true) %>
         <span class="min-w-0 flex-1">
-          <span class="block text-[17px] font-bold leading-[1.35]"><%= agent.name %></span>
-          <span class="mt-1 block text-sm text-muted"><%= t(agent.slug, scope: "agents.profiles", default: "") %></span>
+          <span class="block text-[17px] font-bold leading-[1.35]"><%= agent.display_name %></span>
+          <span class="mt-1 block text-sm text-muted"><%= t("agents.profiles.#{agent.name}.description", default: "") %></span>
         </span>
         <% if @active_agent_ids.include?(agent.id) %>
           <span class="rounded-full bg-lime/15 px-2 py-0.5 text-xs font-semibold text-lime-deep dark:text-lime"><%= t("agents.active") %></span>
