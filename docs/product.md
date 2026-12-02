@@ -80,7 +80,7 @@ Suggested core entities for the first milestone. This is a starting point, not a
 | User | Account and authentication |
 | AccessToken | Personal token for Git over HTTPS and API access |
 | Repository | Metadata for a hosted Git repository |
-| Task | A unit of work in a repository, assigned to a person or agent, with status, priority, labels and comments |
+| Task | A unit of work owned by a user and linked to zero or more of their repositories, assigned to a person or agent, with status, priority, labels and comments |
 | PullRequest | A request to merge one branch into another in the same repository |
 | Comment | Discussion on a task or pull request |
 | Agent | An agent definition: kind, name, permissions |
@@ -112,8 +112,8 @@ Suggested core entities for the first milestone. This is a starting point, not a
 | Success criterion | Daily use on David's own projects | A verifiable signal that does not depend on third parties | Decided |
 | Weekly hours | Not fixed on purpose; no time commitment | The roadmap carries no dates or estimates | Decided |
 | Evaluation date | Not set | Without a date the experiment is never evaluated (see risks) | Open |
-| Sandbox network policy | Not set | The agent CLI needs to reach the model provider (DeepSeek), so "no network" is not an option; decide before Phase 3 | Open |
-| BYOK key inside the sandbox | Not set | Environment variable vs a proxy that injects the key outside the container; see risks | Open |
+| Sandbox network policy | Allow outbound access to DeepSeek, Meelting and explicitly approved dependency registries | Lets the agent use the model, work with the repository and install dependencies | Accepted |
+| BYOK key handling | A local proxy outside the agent container authenticates requests to DeepSeek with the user's key | OpenCode reaches DeepSeek through the proxy, which keeps the provider key outside the sandbox | Accepted |
 | App navigation | Workspace sidebar for Inbox and Runs; repository section menu for Code and repository-specific work; Settings in the account menu | Keeps global navigation available while repository sections stay with their repository | Decided |
 | Authenticated home | The home is the Inbox: things that need a decision, plus runs in progress. Nothing else | Notifications are out of scope, so the home is the only place a run waiting at the gate is seen; anything that is not a decision makes it harder to see | Decided |
 | Rejected run | The run stays in history as rejected and leaves the Inbox; its task remains available for reassignment. No automatic retry | Keeps the gate simple and inside the milestone; retry with feedback can come later | Decided |
@@ -153,13 +153,15 @@ SSH (later, Go)  ┄┄┄▶   Agent runs (Solid Queue jobs)  ─────�
 
 ### Agent run lifecycle (first milestone)
 
+See [Agent task execution across repositories](agent-task-execution.md) for the full design, including isolation, validation, publication and merge policies.
+
 1. A user assigns a task to an agent.
-2. A Solid Queue job creates an AgentRun, starts a sandbox container, clones the repository and creates a new branch.
+2. A Solid Queue job creates an AgentRun and starts an isolated workspace with copies of the authorized repositories, each pinned to its starting commit. The agent can edit designated copies and has no credentials to write to the source repositories.
 3. The agent (OpenCode in headless mode, using the user's DeepSeek API key) works on the task with `.project/` available as context.
 4. Every step is stored as a RunEvent and streamed to the UI with Turbo Streams.
-5. When the agent finishes, the run waits at the approval gate.
-6. On approval, Meelting pushes the branch and opens a pull request with a structured description. On rejection, the run is kept as rejected and its task remains available for reassignment.
-7. The sandbox is destroyed.
+5. When the agent finishes, Meelting saves the proposed changes, the implementation summary and the results of validation across the affected repositories, then destroys the sandbox. Publication follows the task's validation and approval gates.
+6. Meelting publishes one branch and opens one pull request in each changed repository, with a configurable review label and a link back to the task. The task lists all pull requests, their status and the implementation summary. If publication fails partway, the task shows which pull requests were created and a retry publishes only those still missing.
+7. Each repository configures manual or automatic merge. In manual mode, a person reviews and merges its pull request. In automatic mode, Meelting waits for all required CI checks to pass on the current commits and for required approvals and prerequisite pull requests to be satisfied. A task can declare merge order when changes span repositories. The task shows which merges are pending, including when only part of the change has merged.
 
 A pull request opened by an agent includes: objective, summary of changes, files affected, decisions made, tests run and their results, risks identified, and proposed changes to `.project/`.
 
@@ -218,7 +220,7 @@ Details (diff size, cost, tests run, memory used) belong on the run and pull req
 
 ### States
 
-- **Empty Inbox.** "Nothing needs you" with one action: "Assign a task", which goes to the repository's Tasks.
+- **Empty Inbox.** "Nothing needs you" with one action: "Assign a task", which goes to the owner's Tasks.
 - **First visit.** There is no setup checklist. Each missing piece shows up where it is needed: no repositories → the home shows "Create repository" instead of the Inbox; an empty repository → its page shows the push URL, commands and an inline "Generate token"; no model key → "Assign to agent" is disabled with a link to Settings. Each empty state ships in the phase of its feature.
 - **Configuration problem.** Phase 3 adds a banner above the Inbox when Docker is unreachable. A missing model key is handled where a user assigns a task to an agent.
 
@@ -295,20 +297,25 @@ Done when: a pull request is merged without leaving Meelting.
 - [x] Tasks with title, description, status, assignment to a person or agent, priority, shared labels and comments
 - [x] Pull requests between branches of the same repository, with diff and general comments
 - [x] Merge commit from the UI (`git merge-tree` + `git commit-tree`, per-repository lock)
-- [x] Point the empty Inbox action to the repository's Tasks
+- [x] Point the empty Inbox action to the owner's Tasks
 
 Phase 2 is complete. The team verified pull request creation, merging and reverting on the target Meelting instance.
 
 ### Phase 3 — First agent: task to pull request
 
+Tasks are now scoped to their owner, with a repository filter for navigation. See the [task ownership design](agent-task-execution.md#task-ownership-and-navigation).
+
 Done when: a real Meelting task ends in a pull request generated by the agent and merged.
 
-- [ ] Decide sandbox network policy and how the BYOK key enters the sandbox (blocks the rest of the phase)
-- [ ] Docker sandbox per run: clones the repository into a new branch, no host secrets
+- [x] Define sandbox network policy: allow DeepSeek, Meelting and explicitly approved dependency registries. Deny other outbound destinations.
+- [x] Choose a local proxy to keep the user's DeepSeek key outside the agent container.
+- [ ] Implement the proxy and authenticate each run with a short-lived credential scoped to that run.
+- [ ] Docker sandbox per run with isolated copies of authorized repositories and no host secrets
 - [ ] OpenCode headless inside the sandbox, using the user's DeepSeek API key
 - [ ] Live activity with Turbo Streams: what it reads, what it edits, which commands it runs
 - [ ] Human approval before the pull request is opened
-- [ ] Pull request with objective, summary of changes, decisions, tests run and risks
+- [ ] Publish a labeled pull request in each changed repository and show all linked pull requests and an implementation summary on the task
+- [ ] Support manual or automatic merge per repository. Gate automatic merge on required CI checks, approvals and cross-repository dependencies
 - [ ] Inbox "Approve", "Merge" and "Failed" items, "In progress" and sidebar counts use real data, updated live
 
 ### Phase 4 — Project Memory v0
@@ -361,7 +368,7 @@ If David is still developing outside Meelting on the evaluation date, that is th
 | Risk | Mitigation |
 | --- | --- |
 | Getting stuck rebuilding the forge and never reaching agents | Closed scope for the first milestone; everything outside "In scope" waits |
-| An agent runs arbitrary code inside the sandbox | One container per run, no host secrets, only the user's API key, CPU, memory and time limits; define the network policy before Phase 3 |
+| An agent runs arbitrary code inside the sandbox | One container per run, no host secrets, CPU, memory and time limits, and outbound access limited to approved destinations |
 | Prompt injection through task text, comments or repository files makes the agent run harmful commands or leak the API key; the approval gate only covers opening the PR, not what runs in the sandbox | Treat task and repo content as untrusted; limit sandbox egress; use a low-limit key; consider a key-injecting proxy (open decision) |
 | The public instance attracts abuse (mining, spam) and compute cost that BYOK does not cover | Launch it after the milestone, with controlled sign-up and per-user limits |
 | GitHub and GitLab close the memory gap before Meelting matures | In-repo memory stays useful even then, because any agent can read it |
@@ -372,8 +379,6 @@ If David is still developing outside Meelting on the evaluation date, that is th
 Open questions:
 
 - [ ] Evaluation date for the experiment
-- [ ] Sandbox network policy
-- [ ] How the BYOK key enters the sandbox (env var vs proxy)
 - [ ] How the sandbox authenticates to clone from Meelting without host secrets (short-lived scoped token?)
 - [ ] How a post-receive hook reaches Solid Queue (HTTP callback vs `bin/rails runner`)
 - [ ] Exact `.project/` format (frontmatter, decision record fields)

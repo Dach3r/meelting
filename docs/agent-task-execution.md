@@ -1,0 +1,80 @@
+# Agent task execution across repositories
+
+Meelting Phase 2 is complete. Pull request creation, merging and reverting were exercised on the target instance. Phase 3 adds isolated agent execution and publication of its results as pull requests.
+
+## Where to resume
+
+Session state on 2026-12-01: owner-scoped tasks are implemented locally. The migration `20261201190000_move_tasks_to_users.rb` was applied to the local development database. The full Rails suite passed with 551 tests, and 27 focused tests passed after the final route and view adjustments. The code and documentation changes are pending commit and deployment.
+
+Review the working tree and the migration before shipping the task change. Then start Phase 3 with a single-repository run that uses the agreed network policy and DeepSeek proxy, stores a proposed change and test results, and leaves publication to Meelting after approval. See [the proposed end-to-end test and open decisions](#first-end-to-end-test-and-open-decisions). Organization ownership, the runner, PR publication by the agent workflow and automatic merge are pending implementation.
+
+## Task ownership and navigation
+
+A task belongs to the account or organization coordinating the work. In the current user-owned implementation, the main list is `/:username/tasks`, for example `/notry34/tasks`. Details use `/:username/tasks/:id`. The repository's Tasks tab links to the same list with `?repository=:slug`; the old repository task URLs redirect to the corresponding list or task with that filter. The sidebar and Inbox link to the owner's list.
+
+A task can be recorded without a repository, or linked to several active repositories belonging to its owner. Repository labels attached to a task still belong to their respective repositories and can only come from linked repositories. The migration assigns existing tasks to their repository's owner and preserves each original repository link, task ID, assignee, labels and comments. A visitor can see a task when it has at least one linked repository and all linked repositories are active and public.
+
+When organizations are introduced, an organization such as Recorrido will have its own namespace, for example `/recorrido/tasks`. Organization tasks can only link repositories belonging to that organization, and personal tasks can only link repositories belonging to the user. Organization membership and repository permissions will govern who can access or execute the task. Meelting must check ownership and the actor's repository access on the server when storing links and again before starting an agent run. Tasks intended for agent execution also need at least one authorized repository at dispatch.
+
+## One task, one execution, one set of changes
+
+A task describes a user-facing outcome. It can cover one repository or several repositories that need to change together. The task specifies the repositories it may use, which ones the agent may edit, and the target branches for proposed changes. A repository may be included for context or integration tests alone.
+
+Each execution gets a fresh workspace, based on the recorded starting commit of each repository. The agent works through the task inside that workspace, including running applicable tests, then returns the proposed changes as one result. An execution has a finite time and resource budget and a visible terminal outcome. A repeat execution gets a fresh workspace. Concurrent tasks have independent copies of the code.
+
+Meelting stores the proposed changes and evidence outside the workspace before disposing of it. Evidence includes the starting commits, per-repository diffs, commands and results, and any checks that could not be run. A failure or timeout remains visible on the task. Checks that were skipped or could not run are shown as such.
+
+## Runner and isolation
+
+Rails records the task and enqueues the execution through Solid Queue. A worker runs OpenCode in headless mode and reports progress to Meelting. The runner can live on the same machine as Meelting or on a separate machine. The Meelting web application can run natively while the worker uses Docker.
+
+For the initial Docker runner, each execution has its own temporary container started from a reusable image. All repositories required by the task can be available in that one workspace. Creating or assigning a task does not start a container by itself. The sandbox gets resource limits, a deadline and restricted network access. A dedicated worker or restricted Docker socket proxy keeps Docker control out of the web process. Native execution of the agent would leave the workspace isolation and network restrictions untested.
+
+This follows the runner pattern used by GitHub Actions and GitLab CI/CD. A runner accepts a job and prepares an execution environment. GitHub-hosted jobs normally receive fresh VMs, while GitLab Runner's Docker executor uses a container per job. A Meelting job gives OpenCode a task and a set of authorized repositories, and OpenCode chooses the edits and relevant test commands within that scope.
+
+## Network and credentials
+
+The agreed outbound policy allows DeepSeek through a local proxy, Meelting for authorized repository access, and explicitly approved dependency registries. Other outbound destinations are blocked. Registries support dependency installation during builds and tests. The exact allowlist depends on the project and still needs to be specified.
+
+The user's DeepSeek key stays encrypted in Meelting until the proxy needs it. OpenCode calls the proxy with a short-lived credential scoped to the execution. The proxy validates the credential, adds the user's DeepSeek key to the upstream request and returns the response. Neither the provider key nor the proxy's upstream authorization header belongs in the agent environment or execution logs.
+
+The agent receives only the repository access necessary to read the inputs. Write access to the isolated copies is controlled separately from permission to publish branches. Meelting's publisher holds the credentials needed for publication. Those credentials stay outside the agent environment.
+
+## Validation and pull request publication
+
+1. The agent makes and tests changes in its isolated workspace. Tests can exercise several proposed repository versions together. No branches are pushed and no pull requests are opened during this execution.
+2. Meelting saves the proposed changes and presents the per-repository diffs and test evidence. Failed or missing required checks block publication. The current roadmap keeps human approval before opening pull requests. This publication gate is separate from each repository's merge policy.
+3. After validation and approval, Meelting publishes one branch and opens one pull request in each repository with changes. Each PR carries a configurable review label and links back to the task. Its description includes the objective, changes, tests and results, risks and dependencies on other PRs. Repositories used only as inputs produce no PR.
+4. The task shows a combined implementation summary and lists every PR with its repository, link, review and check status, and merge status. If publication succeeds for only part of the set, the task shows which PRs exist and which are pending. A retry publishes the missing PRs without duplicating the ones already created.
+5. If a target branch moves before integration, validate the proposed change against the current target state. The original run's validation remains available as evidence of what was tested.
+
+Pre-publication tests cover the proposed changes before Meelting writes to the original repositories. PR-triggered CI provides the second gate after publication and before integration. The objective is to enforce the required checks and preserve the evidence used for the decision. Test results cannot provide a guarantee that every possible regression has been ruled out.
+
+## Merge policy per repository
+
+- **Manual merge.** A person reviews and merges the PR in its repository, subject to that repository's protections and required checks.
+- **Automatic merge.** Meelting waits for the repository's required CI checks to pass for the current proposed commits. It also waits for required approvals and prerequisite PRs. Failed, pending or stale checks keep the PR waiting. When the required checks cannot be determined, automatic merge stays blocked.
+
+A single task can use both modes. The review label makes the PRs discoverable and the repository's policy determines whether a person must merge. Meelting tracks the set without treating it as a single Git transaction. Merges happen separately, so the task shows partial completion and any dependency that is blocking a downstream PR. Where a change spans releases, each intermediate state needs to remain compatible. A dependency on a deployment also needs evidence of deployment when a merge alone is insufficient.
+
+The roadmap keeps built-in CI/CD outside the first milestone. Automatic merge requires a source of trusted check results from the repository's CI integration. The contract for receiving those results and the first CI provider are open decisions. A repository without that integration can still use manual merge.
+
+## Example with the Ibilbidea app workspace
+
+The existing `ibilbidea-app.code-workspace` groups three Git repositories:
+
+| Repository | Role in a task that changes a ticket field |
+| --- | --- |
+| `ibilbidea` | API and backend changes. Introduces the field while preserving compatibility with installed clients. |
+| `ibilbidea-app-ios` | iOS consumer. Native Xcode builds and tests require a macOS runner. |
+| `ibilbidea-app-android` | Android consumer. Its build and tests use the Android toolchain configured for the project. |
+
+One task can change the backend and both mobile clients, start the modified backend in a test environment and validate the clients against it. The result can contain three linked PRs. The backend PR can require manual review, Android can use automatic merge after its checks and the backend prerequisite pass, and iOS can follow its own policy. If only Android changes, the task still includes integration evidence from the backend but publishes only the Android PR.
+
+A Docker runner can cover the first Meelting end-to-end test. Full validation of the Ibilbidea example will also need a way to run required iOS checks on macOS and record their results against the same proposed revisions.
+
+## First end-to-end test and open decisions
+
+The proposed first check is to launch the task from the existing Meelting instance, run OpenCode in Docker on the worker, and use a disposable test repository. Verify that a run can read the repository, make and test a small change, save logs and diffs, and discard its sandbox. Confirm that the source repository stays unchanged until publication is approved. Then verify the review label, PR link, task summary and manual merge. The next checks exercise multiple repositories, partial publication and automatic merge with trusted CI results.
+
+The first test location is a proposal. The remaining design work includes selecting the runner host and approved registry endpoints, defining how read-only Git credentials are scoped, deciding how tasks select authorized repositories, and choosing how Meelting receives and enforces CI results. The macOS runner and deployment dependencies are needed when a task's required validation includes them.

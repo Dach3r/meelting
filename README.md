@@ -4,7 +4,7 @@ An open source, self-hostable code collaboration platform where humans and AI ag
 
 Meelting keeps the project's knowledge in the repository (decisions, conventions and constraints as versioned Markdown), lets you control what each agent may do, and records everything an agent does.
 
-> **Status:** early experiment. Phase 2 is complete. Repository tasks are implemented, and pull request creation, merging and reverting have been verified on the target instance. Phase 3 starts with defining sandbox network access and how the agent receives the model provider key. See [`docs/product.md`](docs/product.md) for the vision, decisions and roadmap.
+> **Status:** early experiment. Phase 2 is complete. Repository tasks are implemented, and pull request creation, merging and reverting have been verified on the target instance. Phase 3 will run OpenCode in Docker with restricted network access and a local proxy that keeps the DeepSeek key outside the agent container. See [`docs/product.md`](docs/product.md) for the vision, decisions and roadmap.
 
 ## Run locally without Docker
 
