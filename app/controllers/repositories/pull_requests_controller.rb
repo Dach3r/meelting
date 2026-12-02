@@ -17,7 +17,11 @@ module Repositories
 
     def show
       check_merge(@comparison) if repository_owner? && !@merge_commit && !@pull_request.closed_at?
-      @revert_commit = @repository.git.pull_request_revert_commit(@pull_request.id) if @merge_commit
+      if @merge_commit
+        @revert_commit = @repository.git.pull_request_revert_commit(@pull_request.id)
+        @revert_available = !@revert_commit && repository_owner? && RevertMerge.available?(@repository,
+          merge: @merge_commit, branch: @pull_request.target_branch, user: Current.user, pull_request: @pull_request)
+      end
       @comments = @pull_request.comments.includes(:user).to_a
       @participants = ([@pull_request.user] + @comments.map(&:user)).uniq
       @comments_count = @comments.size

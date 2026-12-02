@@ -1,6 +1,10 @@
 module Repositories
   class RevertMerge
-    def self.call(repository, merge:, branch:, user:, pull_request: nil)
+    def self.available?(repository, **options)
+      call(repository, **options, preview: true) == :available
+    end
+
+    def self.call(repository, merge:, branch:, user:, pull_request: nil, preview: false)
       return :unavailable unless merge
 
       git = repository.git
@@ -27,6 +31,7 @@ module Repositories
         tree = git.merge_tree(target, inverse)
         return :conflict unless tree
         return :no_changes if tree == git.commit_tree_sha(target)
+        return :available if preview
 
         commit = git.commit_tree(tree, message: message, author: author, committer: committer, parents: [target])
         git.publish_revert(branch, target, commit, record_ref: record_ref)

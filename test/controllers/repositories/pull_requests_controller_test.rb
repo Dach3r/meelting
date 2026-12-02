@@ -264,9 +264,16 @@ class Repositories::PullRequestsControllerTest < ActionDispatch::IntegrationTest
     with_branches do |repository|
       pull_request = repository.pull_requests.create!(attributes.merge(user: users(:one)))
       sign_in_as users(:one)
-      merge_docs(repository, pull_request)
+      merge = merge_docs(repository, pull_request)
       push_commit(repository, files: { "README.md" => "Later docs\n" }, message: "Change docs again")
       target = repository.head_sha
+
+      get repository_pull_request_path("ada", "meelting", pull_request)
+      assert_select "button", text: "Revertir merge", count: 0
+      assert_select "a", text: "Ver commit de fusión #{merge.first(7)}"
+
+      get repository_commit_diff_path("ada", "meelting", merge)
+      assert_select "button", text: "Revertir merge", count: 0
 
       post repository_pull_request_revert_path("ada", "meelting", pull_request)
       assert_equal I18n.t("pull_requests.revert_results.conflict", locale: :es), flash[:alert]

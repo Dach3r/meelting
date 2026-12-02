@@ -23,12 +23,18 @@ module Repositories
       id = @git.pull_request_id_for_merge(@sha)
       if id
         @merged_pull_request = @repository.pull_requests.find_by(id: id)
-        @revert_commit = @git.pull_request_revert_commit(id) if @merged_pull_request
+        return unless @merged_pull_request
+
+        @revert_commit = @git.pull_request_revert_commit(id)
+        @revert_available = !@revert_commit && repository_owner? && RevertMerge.available?(@repository,
+          merge: @sha, branch: @merged_pull_request.target_branch, user: Current.user, pull_request: @merged_pull_request)
       else
         @revert_commit = @git.revert_commit(@git.commit_revert_ref(@sha))
         return if @revert_commit || !repository_owner?
 
-        @revert_branches = @git.branches_containing(@sha)
+        @revert_branches = @git.branches_containing(@sha).select do |branch|
+          RevertMerge.available?(@repository, merge: @sha, branch: branch, user: Current.user)
+        end
         @revert_branch = @repository.default_branch.presence_in(@revert_branches) || @revert_branches.first
       end
     end

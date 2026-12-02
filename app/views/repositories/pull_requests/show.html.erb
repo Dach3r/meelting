@@ -69,7 +69,7 @@
         <%= link_to t("pull_requests.view_merge", sha: @merge_commit.first(7)),
           repository_changes_path(@repository, @merge_commit),
           class: "text-sm font-semibold text-lime-deep hover:underline dark:text-lime" %>
-        <%= render "revert_action", repository: @repository, pull_request: @pull_request, revert_commit: @revert_commit, from: nil %>
+        <%= render "revert_action", repository: @repository, pull_request: @pull_request, revert_commit: @revert_commit, revert_available: @revert_available, from: nil %>
       <% else %>
         <% if @comparison && @comparison.source == @comparison.base %>
           <p class="text-sm text-muted"><%= t("pull_requests.merge_results.no_changes") %></p>

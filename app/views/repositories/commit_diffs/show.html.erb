@@ -21,7 +21,7 @@
     <% actions = capture do %>
       <%= render Atoms::CopyButton::Component.new(text: @commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied"), id: "copy_sha") %>
       <% if @merged_pull_request %>
-        <%= render "repositories/pull_requests/revert_action", repository: @repository, pull_request: @merged_pull_request, revert_commit: @revert_commit, from: "commit" %>
+        <%= render "repositories/pull_requests/revert_action", repository: @repository, pull_request: @merged_pull_request, revert_commit: @revert_commit, revert_available: @revert_available, from: "commit" %>
       <% elsif @revert_commit || @revert_branch %>
         <%= render "revert_action" %>
       <% end %>
