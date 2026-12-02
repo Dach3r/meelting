@@ -27,6 +27,7 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
       assert_equal @repository.head_sha, run.base_commit
       assert_equal "test -f README.md", run.test_command
       assert_equal %w[backend frontend], run.agent_profiles.pluck("slug")
+      run.agent_profiles.each { |profile| assert_equal %w[instructions name slug], profile.keys.sort }
       assert_includes run.execution_prompt, "# Backend"
       assert_includes run.execution_prompt, "# Frontend"
       @owner.account_agents.destroy_all
@@ -77,7 +78,7 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
 
       pull_request = run.reload.pull_request
       assert_equal @owner, pull_request.user
-      assert_includes pull_request.description, "Backend (`#{profile.fetch("version").first(12)}`)"
+      assert_includes pull_request.description.lines.map(&:chomp), "- Backend"
       assert_not_includes pull_request.description, profile.fetch("instructions")
       assert_equal ["code_review"], pull_request.labels.pluck(:name)
       assert_equal @repository.default_branch, pull_request.target_branch

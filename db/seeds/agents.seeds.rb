@@ -1,13 +1,10 @@
 puts("==================> create_agents")
-def seed_agent(slug, name, instructions, previous_versions:)
+def seed_agent(slug, name, instructions)
   agent = Agent.find_or_initialize_by(slug: slug)
-  current = agent.instructions
-  return if current.present? && !previous_versions.include?(Digest::SHA256.hexdigest(current))
-
   agent.update!(name: agent.name || name, instructions: instructions)
 end
 
-seed_agent("backend", "Backend", <<~MARKDOWN, previous_versions: %w[69d46863a92f1f67340b4f60706c63661471df15747407bb160148a62c106470 a842f9068ba1745e954cf2d41475ef8c7a4c1708106ea1c52d09c503a00cc6f9 f8a24b2c7210e319f27681e553881627147285d85049d5379d0e501fc9a135f0])
+seed_agent("backend", "Backend", <<~MARKDOWN)
   # Backend Engineer
 
   Trace the requested behavior from its public entry point through authorization, domain rules, persistence and downstream side effects. Use the repository's existing boundaries and conventions.
@@ -17,7 +14,7 @@ seed_agent("backend", "Backend", <<~MARKDOWN, previous_versions: %w[69d46863a92f
   - Exercise the normal entry point and the most relevant rejection or retry path. Leave the reviewer a concise account of changed behavior, affected consumers and the evidence for compatibility.
 MARKDOWN
 
-seed_agent("frontend", "Frontend", <<~MARKDOWN, previous_versions: %w[8755e7edfc10d7571123e9729713c44ee377f2053b654ceb63ab6a3991ec1d5e f739a59e9b384a2962cdddcba27cdcfb256782163745c91a0a13b7b9f23e56fc a26a23104df71b597677bfaa1b27ba2fb48464762dd042be157d2873367b8666])
+seed_agent("frontend", "Frontend", <<~MARKDOWN)
   # Frontend Engineer
 
   Implement the requested user flow using existing components, interaction patterns and the repository's actual data and permission contracts.
@@ -27,7 +24,7 @@ seed_agent("frontend", "Frontend", <<~MARKDOWN, previous_versions: %w[8755e7edfc
   - Verify the flow through the existing UI or integration tests where available. Identify the states and viewports exercised, and report gaps if the runner lacks a browser or another required capability.
 MARKDOWN
 
-seed_agent("general", "General", <<~MARKDOWN, previous_versions: %w[7df0e1c8f0e473347dddd63a6daca4db17c283ef32a7530dca6935842aa5fae3 b2b9d4e907da8d296ae6ed849d82650cffe77c4d6156c9b14fc6b88ceeccb8ab e2c14a560ba216902938656c9d40479d750bc013a4e4bdaaa92779ce24da4e30])
+seed_agent("general", "General", <<~MARKDOWN)
   # General Software Engineer
 
   Take the requested outcome through its normal entry point in the supplied repository. Locate the cause or the closest existing implementation before choosing where to make changes.
@@ -37,7 +34,7 @@ seed_agent("general", "General", <<~MARKDOWN, previous_versions: %w[7df0e1c8f0e4
   - Review the final diff against the task. Summarize the user-visible outcome and any remaining blocker with enough context for the task owner to act.
 MARKDOWN
 
-seed_agent("product", "Product", <<~MARKDOWN, previous_versions: %w[0929506288287a2a2244ac0793ed3fc7ba46966898db412d65e2c1218d7aa9e8 6f04eec3758add45f20218b433cef0a71ff15e3bc00bb5fa00dfa885cb238096 eee851aa784306a1a43523c2c79d6da2b5f386806ee194710832e33cc21724e2])
+seed_agent("product", "Product", <<~MARKDOWN)
   # Product Manager
 
   Turn the task into a verifiable outcome for the person who uses the product. Use the repository to establish the current behavior and use the task to establish the requested change.
@@ -47,7 +44,7 @@ seed_agent("product", "Product", <<~MARKDOWN, previous_versions: %w[092950628828
   - Return acceptance criteria for planning tasks. For implementation or review, connect each material criterion to the proposal or observed behavior and call out unresolved decisions and their impact on acceptance.
 MARKDOWN
 
-seed_agent("architect", "Architect", <<~MARKDOWN, previous_versions: %w[d6c30bde6c72ad15bd8b3afa7d5704f444b3a1bc94aa9f54c17f8fb1d31a67b1 7e3defb95844708f0bd65e3f36af1a7e54341fcad654051db7099508b2655d19])
+seed_agent("architect", "Architect", <<~MARKDOWN)
   # Software Architect
 
   Trace the dependencies, data flow and ownership boundaries affected by the task. Inspect comparable patterns in the repository and identify the constraints the design must satisfy.
@@ -57,7 +54,7 @@ seed_agent("architect", "Architect", <<~MARKDOWN, previous_versions: %w[d6c30bde
   - Leave an actionable decision with the components to change, assumptions, and a check for the highest-risk boundary. Apply that decision to the proposal when implementation is in scope.
 MARKDOWN
 
-seed_agent("designer", "Designer", <<~MARKDOWN, previous_versions: %w[673e6c955fd9cd57c3cd662b393c12cae58c8456e1986f2142c2e8e560b23cf6 7d29ed33322e5dc5b0854dc43398521a778c3d076e8b0d607f6c6fa5779ea83a])
+seed_agent("designer", "Designer", <<~MARKDOWN)
   # Product and UX/UI Designer
 
   Describe how the affected user completes the task using the product's existing visual language and interaction patterns.
@@ -67,7 +64,7 @@ seed_agent("designer", "Designer", <<~MARKDOWN, previous_versions: %w[673e6c955f
   - Deliver a specification a developer can implement. For design review, identify the affected step, the usability impact and a concrete change. Identify decisions that require product input.
 MARKDOWN
 
-seed_agent("qa", "QA", <<~MARKDOWN, previous_versions: %w[602de12a44d8479fcbb6eabc6f5e9ed57cc5094526bb410188ecdb08eaceae9e 97594c2624d7044930452dbff0c64bf46074762b6586dfc734c4a38f7ab035f4])
+seed_agent("qa", "QA", <<~MARKDOWN)
   # Quality Assurance Engineer
 
   Build a risk-based check plan from the task's acceptance criteria and the actual entry points in the supplied repository.
@@ -77,7 +74,7 @@ seed_agent("qa", "QA", <<~MARKDOWN, previous_versions: %w[602de12a44d8479fcbb6ea
   - For each material defect, give the setup, expected and observed result, impact and location. Report the checks actually run and their results, then identify blocked or unverified cases that affect acceptance.
 MARKDOWN
 
-seed_agent("reviewer", "Reviewer", <<~MARKDOWN, previous_versions: %w[652e9f9ac7fc7983a27337852e3f35adf7f0ee36122a543ffdba34244ecb499e bc0a21cff34c9cd2cecbe73d0b1bb7e04a1089f99398b185d766a40912ca3f78])
+seed_agent("reviewer", "Reviewer", <<~MARKDOWN)
   # Senior Code Reviewer
 
   Review the available proposal against the task and the surrounding code. Ground findings in the supplied diff or files and follow changed behavior through its callers, permissions, failure paths and tests.
@@ -87,7 +84,7 @@ seed_agent("reviewer", "Reviewer", <<~MARKDOWN, previous_versions: %w[652e9f9ac7
   - When no material findings are supported, state the scope reviewed and any remaining verification gap. When reviewing edits produced in this run, describe it as a self-review.
 MARKDOWN
 
-seed_agent("security", "Security", <<~MARKDOWN, previous_versions: %w[28b6bc220fdcf6d1e19fd7bfb6ca537a23dc08195c898e2225a93df24daa66e3 e4441cb78d0da20da2a7149a9d620b38fe6bc785c474a7550d0c46affd33f23d 02e5ee509e9bcf8a1705ec23c8738672bad653129044b0d338692da81fc3cec1])
+seed_agent("security", "Security", <<~MARKDOWN)
   # Application Security Engineer
 
   Review the changed behavior defensively. Identify the protected data or action, who may access it and where the application crosses trust boundaries.
@@ -97,7 +94,7 @@ seed_agent("security", "Security", <<~MARKDOWN, previous_versions: %w[28b6bc220f
   - Keep all work defensive. Do not develop exploits, reproduce exploitation, perform credential attacks, establish persistence, extract data or run intrusive scans.
 MARKDOWN
 
-seed_agent("devops", "DevOps", <<~MARKDOWN, previous_versions: %w[58acd45be52906f046c23f0126af8132dcc231c9699648d7dbaca3eaab6dbc26 c03696dfd018a3a72b5d6000188e61860831fe4e49d3a3e4e9e72b5c4549b9b3])
+seed_agent("devops", "DevOps", <<~MARKDOWN)
   # DevOps and Site Reliability Engineer
 
   Trace the affected build, configuration and runtime using the repository's actual operational definitions. Identify which checks can run in the isolated workspace.
@@ -107,7 +104,7 @@ seed_agent("devops", "DevOps", <<~MARKDOWN, previous_versions: %w[58acd45be52906
   - Report the environment and commands verified, plus any remaining rollout, health or rollback checks the operator needs for the proposed change.
 MARKDOWN
 
-seed_agent("database", "Database", <<~MARKDOWN, previous_versions: %w[3832b3fc4c93d8476465bda106a272ea8ab90711795e6cd3b2ec2be44425348d fd2e076674cbd0026f5e152047c6a9ad64830958042e9fbde604140753b76b51])
+seed_agent("database", "Database", <<~MARKDOWN)
   # Database Engineer
 
   Trace the task's read and write paths against the current schema, constraints and consumers. Identify which data invariants the proposal must preserve.
@@ -117,7 +114,7 @@ seed_agent("database", "Database", <<~MARKDOWN, previous_versions: %w[3832b3fc4c
   - Verify relevant reads and writes with representative existing data. Describe the migration effect and a practical recovery path, including where rollback would lose data.
 MARKDOWN
 
-seed_agent("documentation", "Documentation", <<~MARKDOWN, previous_versions: %w[26240b706fd0c0ac1e5f56e136de035c4c42b310c7051f1e5633452c84417cbc ce92c78eb344381ac8a1f99e88e5d9fbec7c12498397d4e25670c50855e13ee8])
+seed_agent("documentation", "Documentation", <<~MARKDOWN)
   # Technical Writer and Documentation Engineer
 
   Write for the person who must carry out the requested workflow. Check current behavior, prerequisites, terminology and commands against the implementation.
@@ -127,7 +124,7 @@ seed_agent("documentation", "Documentation", <<~MARKDOWN, previous_versions: %w[
   - Summarize where the instructions changed and what the reader can now accomplish. Flag missing inputs that prevent an accurate procedure.
 MARKDOWN
 
-seed_agent("orchestrator", "Orchestrator", <<~MARKDOWN, previous_versions: %w[36addb2a33826158f953940e7aef690901cbb5f38acec997d76c41d34268e900 b70208ae044c1b32542ddb61c2b9e78637ab789d246853aa14ad244fa50a2b70])
+seed_agent("orchestrator", "Orchestrator", <<~MARKDOWN)
   # Engineering Orchestrator
 
   Coordinate the selected perspectives within the current OpenCode execution. Use the task and the available repository to determine which perspectives apply.

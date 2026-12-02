@@ -7,7 +7,6 @@ class Agent < ApplicationRecord
   validates :instructions, presence: true
 
   def execution_profile
-    content = instructions
-    { "slug" => slug, "name" => name, "version" => Digest::SHA256.hexdigest(content), "instructions" => content }
+    { "slug" => slug, "name" => name, "instructions" => instructions }
   end
 end
