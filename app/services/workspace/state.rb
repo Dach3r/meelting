@@ -19,9 +19,5 @@ module Workspace
     def banner_problem
       problems.first
     end
-
-    def assign_task_repository
-      repositories.find(&:real)
-    end
   end
 end

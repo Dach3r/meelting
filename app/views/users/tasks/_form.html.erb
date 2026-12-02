@@ -6,7 +6,7 @@
      :details
    end %>
 
-<%= form_with model: task, url: repository_tasks_path(@repository.user.username, @repository.slug), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture" } do |form| %>
+<%= form_with model: task, url: user_tasks_path(@owner.username), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture" } do |form| %>
   <% if task.errors.any? %>
     <div class="mt-7 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" role="alert">
       <ul><% task.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
@@ -24,7 +24,7 @@
       <div data-task-wizard-target="submit">
         <%= render Atoms::SubmitButton::Component.new do %><%= t("tasks.create") %><% end %>
       </div>
-      <% cancel_path = repository_tasks_path(@repository.user.username, @repository.slug) %>
+      <% cancel_path = user_tasks_path(@owner.username) %>
       <%= link_to t("tasks.cancel"), cancel_path, class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring" %>
     </div>
   <% end %>
@@ -60,6 +60,18 @@
           <% field.with_label_aside do %><span class="text-sm text-muted"><%= t("tasks.fields.required") %></span><% end %>
         <% end %>
       <% end %>
+      <% if @repositories.any? %>
+        <fieldset class="grid gap-2">
+          <legend class="mb-2 font-semibold"><%= t("tasks.fields.repositories") %></legend>
+          <%= hidden_field_tag "task[repository_ids][]", "" %>
+          <% @repositories.each do |repository| %>
+            <label class="flex items-center gap-2 text-sm">
+              <%= check_box_tag "task[repository_ids][]", repository.id, task.repository_ids.include?(repository.id), id: dom_id(repository, :task_repository) %>
+              <%= repository.name %>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
       <%= render Molecules::FormField::Component.new(form: form, attribute: :description, label: t("tasks.fields.description"), icon: :align_left, type: :text_area, required: false, rows: 8) do |field| %>
         <% if task.new_record? %>
           <% field.with_label_aside do %><span class="text-sm text-muted"><%= t("tasks.fields.optional") %></span><% end %>
@@ -87,7 +99,7 @@
              data-label-picker-remove-label-template-value="<%= t('tasks.fields.remove_label_aria', label: '%{label}') %>"
              data-label-picker-empty-value="<%= t('tasks.fields.no_matching_labels') %>"
              data-label-picker-selected-empty-value="<%= t('tasks.fields.all_labels_selected') %>"
-             data-action="click@window->label-picker#outside">
+             data-action="click@window->label-picker#outside change@document->label-picker#repositoriesChanged">
           <span class="pl-1 text-base leading-[normal] font-semibold text-muted" id="task_labels_label"><%= t("tasks.fields.labels") %></span>
           <% if @labels.any? %>
             <div class="nb-field-shell relative h-16 min-h-16 flex-nowrap items-center gap-2 overflow-hidden px-2 py-2 pr-12" data-action="click->label-picker#focusInput">
@@ -95,7 +107,7 @@
               <div class="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto pr-1" data-label-picker-target="selected" aria-live="polite">
                 <% task.labels.each do |label| %>
                   <span class="inline-flex flex-none items-center gap-1.5 rounded-full border border-line bg-selected px-2.5 py-1 text-sm text-on-selected" data-label-chip="<%= label.id %>">
-                    <span><%= t("tasks.label_names.#{label.name}", default: label.name) %></span>
+                    <span><%= label.repository.name %> · <%= t("tasks.label_names.#{label.name}", default: label.name) %></span>
                     <button type="button" data-label-id="<%= label.id %>" data-action="label-picker#remove" class="cursor-pointer font-semibold" aria-label="<%= t('tasks.fields.remove_label_aria', label: t("tasks.label_names.#{label.name}", default: label.name)) %>">×</button>
                   </span>
                 <% end %>
@@ -108,9 +120,9 @@
             <div id="task_label_options" class="absolute top-[calc(100%-1rem)] left-0 z-20 hidden max-h-[min(20rem,55vh)] w-full flex-col gap-1.5 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="listbox" data-label-picker-target="options">
               <% @labels.each do |label| %>
                 <button type="button" role="option" aria-selected="false" class="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-3 py-2 text-left text-[15px] font-medium text-ink transition-colors hover:bg-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-active:bg-selected data-active:text-on-selected"
-                        id="label-option-<%= label.id %>" data-label-picker-target="option" data-label-id="<%= label.id %>" data-label-name="<%= t("tasks.label_names.#{label.name}", default: label.name) %>" data-selected="<%= task.labels.include?(label) %>" data-action="mousedown->label-picker#preventBlur click->label-picker#add">
+                        id="label-option-<%= label.id %>" data-label-picker-target="option" data-label-id="<%= label.id %>" data-repository-id="<%= label.repository_id %>" data-label-name="<%= "#{label.repository.name} · #{t("tasks.label_names.#{label.name}", default: label.name)}" %>" data-selected="<%= task.labels.include?(label) %>" data-action="mousedown->label-picker#preventBlur click->label-picker#add">
                   <span class="grid size-8 flex-none place-items-center rounded-full bg-field text-muted transition-colors group-data-active:bg-lime group-data-active:text-on-lime"><%= render Atoms::Icon::Component.new(name: :tag, class: "size-4", "stroke-width": 2) %></span>
-                  <span class="min-w-0 flex-1 truncate"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span>
+                  <span class="min-w-0 flex-1 truncate"><%= label.repository.name %> · <%= t("tasks.label_names.#{label.name}", default: label.name) %></span>
                   <%= render Atoms::Icon::Component.new(name: :plus, class: "size-4 flex-none text-muted opacity-0 transition-opacity group-hover:opacity-100 group-data-active:text-on-selected group-data-active:opacity-100", "stroke-width": 2.2) %>
                 </button>
               <% end %>

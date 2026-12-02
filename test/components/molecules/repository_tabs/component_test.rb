@@ -6,7 +6,7 @@ class Molecules::RepositoryTabs::ComponentTest < ViewComponent::TestCase
 
     assert_equal %w[
       /ada/repositories/meelting
-      /ada/repositories/meelting/tasks
+      /ada/tasks?repository=meelting
       /ada/repositories/meelting/pull_requests
       /ada/repositories/meelting/agents
       /ada/repositories/meelting/actions

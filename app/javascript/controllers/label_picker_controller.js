@@ -35,15 +35,32 @@ export default class extends Controller {
     if (!this.element.contains(event.target)) this.close();
   }
 
+  selectedRepositoryIds() {
+    return new Set(Array.from(this.element.closest("form").querySelectorAll('input[name="task[repository_ids][]"]:checked'), (input) => input.value));
+  }
+
+  repositoriesChanged(event) {
+    if (event.target.name !== "task[repository_ids][]" || event.target.form !== this.element.closest("form")) return;
+
+    const repositoryIds = this.selectedRepositoryIds();
+    this.optionTargets.forEach((option) => {
+      if (option.dataset.selected !== "true" || repositoryIds.has(option.dataset.repositoryId)) return;
+
+      this.selectedTarget.querySelector(`[data-label-chip="${option.dataset.labelId}"] button`)?.click();
+    });
+  }
+
   filter() {
     this.openIfClosed();
     const query = this.inputTarget.value.trim().toLocaleLowerCase();
+    const repositoryIds = this.selectedRepositoryIds();
+    const options = this.optionTargets.filter((option) => repositoryIds.has(option.dataset.repositoryId));
     this.visibleOptions = this.optionTargets.filter((option) => {
-      const visible = option.dataset.selected !== "true" && option.dataset.labelName.toLocaleLowerCase().includes(query);
+      const visible = repositoryIds.has(option.dataset.repositoryId) && option.dataset.selected !== "true" && option.dataset.labelName.toLocaleLowerCase().includes(query);
       option.hidden = !visible;
       return visible;
     });
-    const allSelected = query.length === 0 && this.optionTargets.every((option) => option.dataset.selected === "true");
+    const allSelected = query.length === 0 && options.length > 0 && options.every((option) => option.dataset.selected === "true");
     this.emptyTarget.textContent = allSelected ? this.selectedEmptyValue : this.emptyValue;
     this.emptyTarget.classList.toggle("hidden", this.visibleOptions.length > 0);
     this.activate(this.visibleOptions.length ? 0 : -1);
@@ -95,7 +112,7 @@ export default class extends Controller {
     if (option) option.dataset.selected = "false";
     event.currentTarget.closest("[data-label-chip]").remove();
     this.syncPlaceholder();
-    this.filter();
+    if (!this.optionsTarget.classList.contains("hidden")) this.filter();
   }
 
   syncPlaceholder() {

@@ -10,11 +10,24 @@
       <%= render Molecules::ConfirmationDialog::Component.new(
         id: dom_id(task, :cancel), title: t("tasks.cancel_task"), message: t("tasks.cancel_confirm"),
         trigger_label: t("tasks.cancel_task"), confirm_label: t("tasks.cancel_task"),
-        url: cancel_repository_task_path(@repository.user.username, @repository.slug, task),
+        url: cancel_user_task_path(@owner.username, task),
         method: :patch, destructive: true
       ) %>
     <% end %>
   </div>
+  <% if task.repositories.any? %>
+    <ul class="flex flex-wrap gap-3 text-sm text-muted" aria-label="<%= t("tasks.fields.repositories") %>">
+      <% task.repositories.each do |repository| %>
+        <li>
+          <% if repository.archived_at? %>
+            <%= repository.name %>
+          <% else %>
+            <%= link_to repository.name, user_tasks_path(@owner.username, repository: repository.slug), class: "hover:underline" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
   <p class="max-w-[62ch] text-base leading-[1.65] text-muted"><%= task.description.presence || t("tasks.no_description") %></p>
   <div class="h-px bg-line"></div>
   <dl class="grid grid-cols-[140px_minmax(0,1fr)] items-center gap-x-4 gap-y-4 text-[15px]">
@@ -49,7 +62,7 @@
       <span class="text-[15px] text-muted"><%= t("tasks.comments.none") %></span>
     <% end %>
     <% if @can_manage_tasks %>
-      <%= form_with model: TaskComment.new, url: repository_task_comments_path(@repository.user.username, @repository.slug, task), class: "flex h-12 items-center gap-2 rounded-full border border-line bg-field pl-5 pr-2" do |form| %>
+      <%= form_with model: TaskComment.new, url: user_task_comments_path(@owner.username, task), class: "flex h-12 items-center gap-2 rounded-full border border-line bg-field pl-5 pr-2" do |form| %>
         <%= form.text_field :body, required: true, maxlength: 10_000, placeholder: t("tasks.comments.add"), "aria-label": t("tasks.comments.add"), class: "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint" %>
         <%= form.submit t("tasks.comments.submit"), class: "inline-flex h-9 cursor-pointer items-center whitespace-nowrap rounded-full border border-lime bg-lime px-4 text-sm font-bold text-on-lime hover:brightness-95" %>
       <% end %>

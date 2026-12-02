@@ -1,5 +1,6 @@
 es:
   tasks:
+    all_repositories: "Todas las tareas"
     title: "Tareas"
     search: "Buscar tareas"
     no_matches: "No hay tareas que coincidan con la búsqueda o los filtros."
@@ -39,6 +40,7 @@ es:
       classification: "Clasificación"
       assignee: "Responsable"
     fields:
+      repositories: "Repositorios"
       required: "Obligatorio"
       optional: "Opcional"
       title: "Título"

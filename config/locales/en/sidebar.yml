@@ -1,5 +1,6 @@
 en:
   sidebar:
+    tasks: "Tasks"
     menu: "Menu"
     label: "Workspace navigation"
     inbox: "Inbox"

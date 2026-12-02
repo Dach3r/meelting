@@ -1,5 +1,6 @@
 en:
   tasks:
+    all_repositories: "All tasks"
     title: "Tasks"
     search: "Search tasks"
     no_matches: "No tasks match your search or filters."
@@ -39,6 +40,7 @@ en:
       classification: "Classification"
       assignee: "Assignee"
     fields:
+      repositories: "Repositories"
       required: "Required"
       optional: "Optional"
       title: "Title"

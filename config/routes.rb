@@ -44,6 +44,10 @@ Rails.application.routes.draw do
   scope ":username", constraints: { username: /[a-z][a-z0-9_]*/ } do
     get "/", to: "users#show", as: :user
     get "repositories", to: "users/repositories#index", as: :user_repositories
+    resources :tasks, only: %i[index new create show], module: :users, as: :user_tasks do
+      patch :cancel, on: :member
+      resources :comments, only: :create, controller: "task_comments"
+    end
     get "stars", to: "users/stars#index", as: :user_stars
     scope "repositories/:repository_slug/commits/:commit_id", as: :repository_commit, constraints: { commit_id: /[0-9a-f]{40}|[0-9a-f]{64}/ }, format: false do
       get "/", to: "repositories/sections#show", defaults: { section: "code" }, as: :snapshot
@@ -65,7 +69,7 @@ Rails.application.routes.draw do
       get "tree_nodes", to: "repositories/tree_nodes#index", as: :tree_nodes
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false
-      resources :tasks, only: %i[index new create show], module: :repositories do
+      resources :tasks, only: %i[index new create show], module: :users do
         patch :cancel, on: :member
         resources :comments, only: :create, controller: "task_comments"
       end

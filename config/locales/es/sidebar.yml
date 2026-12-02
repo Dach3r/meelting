@@ -1,5 +1,6 @@
 es:
   sidebar:
+    tasks: "Tareas"
     menu: "Menú"
     label: "Navegación del espacio de trabajo"
     inbox: "Bandeja de entrada"

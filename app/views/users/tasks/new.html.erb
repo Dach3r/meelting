@@ -1,7 +1,7 @@
 <% content_for :app_shell, "1" %>
 <% content_for :main_class, "pb-0!" %>
 <% content_for :title, t("tasks.new") %>
-<%= render "repositories/tabs", current: :tasks %>
+
 <main class="w-full">
   <%= render "form", task: @task %>
 </main>
