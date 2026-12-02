@@ -6,7 +6,7 @@ Meelting Phase 2 is complete. Pull request creation, merging and reverting were 
 
 Session state on 2026-12-02: owner-scoped tasks are implemented and verified on the target Meelting instance. The migration `20261201190000_move_tasks_to_users.rb` moves existing tasks to their owners. During implementation, the full local Rails suite passed with 551 tests, and 27 focused tests passed after the route and view adjustments.
 
-The first Phase 3 slice is implemented for a single repository. The target Meelting instance ran OpenCode with DeepSeek on `agent-smoke-test`, returned the expected README patch, and passed the user-specified test. The source repository kept its original branch and content. Approval and pull request publication are implemented locally. Organization ownership, multi-repository runs and automatic merge remain upcoming.
+The single-repository Phase 3 workflow was validated on the target Meelting instance on 2026-12-02. OpenCode used DeepSeek to produce the expected README patch in `agent-smoke-test`, and the test command passed with exit code 0. Approval published a review branch and an open pull request labeled `code_review`. The target branch stayed at `4e97fb1` through publication. After manual merge, `master` advanced to `5ab5ad6` and its README contained `updated`. The acceptance evidence is recorded in the [smoke test pull request](https://meelting.treecker.com/notry34/repositories/agent-smoke-test/pull_requests/01eed1d3-64fc-4e09-bda1-58308de73032). Organization ownership, multi-repository runs and automatic merge remain upcoming.
 
 ## Run the first implementation
 
