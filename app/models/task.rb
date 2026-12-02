@@ -9,11 +9,10 @@ class Task < ApplicationRecord
   PRIORITIES = %w[low medium high urgent].freeze
 
   belongs_to :user
-  attr_readonly :user_id
-  has_many :task_repositories, dependent: :destroy
-  has_many :repositories, through: :task_repositories
   belongs_to :assignee, polymorphic: true, optional: true
 
+  has_many :task_repositories, dependent: :destroy
+  has_many :repositories, through: :task_repositories
   has_many :agent_runs, dependent: :destroy
   has_many :comments, class_name: "TaskComment", dependent: :destroy
 
@@ -21,6 +20,8 @@ class Task < ApplicationRecord
   enum :priority, PRIORITIES.index_with(&:itself), default: :medium, validate: true
 
   normalizes :title, with: ->(title_) { title_.strip }
+
+  attr_readonly :user_id
 
   validates :title, presence: true, unless: :created?
   validates :title, length: { maximum: 200 }
