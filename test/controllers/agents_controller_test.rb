@@ -33,6 +33,22 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert users(:one).account_agents.exists?(agent: orchestrator)
   end
 
+  test "updates shipped instructions and preserves local edits" do
+    general = Agent.create!(slug: "general", name: "General", instructions: <<~MARKDOWN)
+      # General
+
+      Implement the task using existing repository conventions. Verify the affected behavior and report what you tested, which checks could not run, and any remaining decisions.
+    MARKDOWN
+    backend = agents(:backend)
+    edited_instructions = "# Custom Backend"
+    backend.update!(instructions: edited_instructions)
+
+    load Rails.root.join("db/seeds/agents.seeds.rb")
+
+    assert_match(/\A# General Software Engineer/, general.reload.instructions)
+    assert_equal edited_instructions, backend.reload.instructions
+  end
+
   test "renders the Markdown profile before activation" do
     sign_in_as users(:one)
 

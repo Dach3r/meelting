@@ -9,16 +9,24 @@ class AgentRun < ApplicationRecord
   validates :test_command, presence: true, length: { maximum: 1_000 }
   validates :base_commit, format: { with: /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/ }
 
+  scope :active, -> { where(status: %w[queued running]) }
+
   def execution_prompt
     return prompt if agent_profiles.empty?
 
     profiles = agent_profiles.map { |profile| profile.fetch("instructions") }.join("\n\n")
     <<~PROMPT
-      Apply the selected profiles together in one OpenCode execution. They provide perspectives for this task.
-      The runner supplies no separate specialist executions or automatic profile selection.
-      Respect the requested deliverable. For analysis or review only, report findings without editing files.
-      When implementation is requested, agree on shared contracts before editing their consumers and return one proposal.
-      Describe what was verified for each selected profile.
+      Work on the task in one OpenCode execution, using the selected profiles as complementary perspectives.
+      Use only the capabilities and profiles provided. Do not claim separate executions, delegation or independent review.
+
+      Read the repository guidance and trace the affected behavior before acting.
+      Respect the requested deliverable and scope. For analysis or review only, return findings without editing files.
+      For implementation, resolve shared contracts before editing dependent components and return one coherent proposal.
+      Preserve existing behavior outside the task. Use reversible assumptions where practical and surface material unresolved decisions.
+      Verify the highest-risk parts of the outcome using available checks. Distinguish observed results from checks that were skipped or blocked.
+      Report the outcome first, then material findings, verification and remaining decisions, in the user's language.
+
+      # Selected profiles
 
       #{profiles}
 
@@ -31,6 +39,4 @@ class AgentRun < ApplicationRecord
   def ready_for_review?
     succeeded? && test_exit_code == 0 && diff.present? && repository_id.present? && !task.canceled?
   end
-
-  scope :active, -> { where(status: %w[queued running]) }
 end
