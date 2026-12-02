@@ -14,8 +14,11 @@ class AgentRun < ApplicationRecord
 
     profiles = agent_profiles.map { |profile| profile.fetch("instructions") }.join("\n\n")
     <<~PROMPT
-      Coordinate the selected profiles in one implementation. Agree on shared contracts before editing their consumers.
-      Return one proposal and describe what was verified for each selected profile.
+      Apply the selected profiles together in one OpenCode execution. They provide perspectives for this task.
+      The runner supplies no separate specialist executions or automatic profile selection.
+      Respect the requested deliverable. For analysis or review only, report findings without editing files.
+      When implementation is requested, agree on shared contracts before editing their consumers and return one proposal.
+      Describe what was verified for each selected profile.
 
       #{profiles}
 

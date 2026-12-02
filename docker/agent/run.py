@@ -96,7 +96,7 @@ def run_agent(config, port):
     with (WORK / "agent.jsonl").open("w+b") as events:
         result = subprocess.run(
             ["opencode", "run", "--format", "json", "--",
-             "Implement this repository task. Return a short summary of the changes.\n\n" + config["prompt"]],
+             "Complete the repository task within its requested scope. Return a short summary of the outcome.\n\n" + config["prompt"]],
             cwd=REPO, env=env, stdin=subprocess.DEVNULL, stdout=events, stderr=subprocess.DEVNULL,
         )
         events.seek(0)

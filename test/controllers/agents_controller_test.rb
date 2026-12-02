@@ -17,6 +17,22 @@ class AgentsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to agents_path
   end
 
+  test "lists and activates the new catalog profiles" do
+    sign_in_as users(:one)
+    load Rails.root.join("db/seeds/agents.seeds.rb")
+    get agents_path
+
+    %w[architect designer qa reviewer security devops database documentation orchestrator].each do |slug|
+      agent = Agent.find_by!(slug: slug)
+      assert_select "h2 a[href=?]", agent_path(agent), text: agent.name
+      %i[en es].each { |locale| assert I18n.exists?("agents.profiles.#{slug}", locale, fallback: false) }
+    end
+
+    orchestrator = Agent.find_by!(slug: "orchestrator")
+    post agent_activation_path(orchestrator)
+    assert users(:one).account_agents.exists?(agent: orchestrator)
+  end
+
   test "renders the Markdown profile before activation" do
     sign_in_as users(:one)
 

@@ -1252,8 +1252,9 @@ seed_agent("security", "Security", <<~MARKDOWN)
   ## Restrictions
 
   - Work only within explicitly authorized systems, data, and testing boundaries.
-  - Do not perform disruptive tests, credential attacks, unauthorized exploitation,
-    persistence, data extraction, or intrusive production scanning.
+  - Keep verification defensive: use code inspection and tests that verify protective
+    behavior. Do not develop exploits, reproduce exploitation, perform credential
+    attacks, establish persistence, extract data, or perform intrusive scanning.
   - Do not access or transfer sensitive data beyond what the task requires.
   - Do not disable protective controls, expose credentials, or weaken permissions to
     make tests or features work. Do not rotate live secrets without authorization.

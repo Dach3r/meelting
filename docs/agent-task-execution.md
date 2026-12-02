@@ -26,7 +26,7 @@ The worker packs the pinned Git commit without writing to the source repository.
 
 ### Agent profiles
 
-Meelting maintains the global catalog. Each account activates profiles independently, and a task can select multiple active profiles alongside a human assignee. The catalog stores Markdown instructions in `agents.instructions`. Run `bin/rails db:seed` after migrating an existing installation to populate empty profiles. Seeds preserve existing instructions. One OpenCode execution applies the selected instructions together and returns one proposal. Each run saves the exact instructions and their SHA-256 versions. Deactivation removes the profile from the account's tasks and leaves existing run records intact.
+Meelting maintains the global catalog. Each account activates profiles independently, and a task can select multiple active profiles alongside a human assignee. The catalog stores Markdown instructions in `agents.instructions`. Run `bin/rails db:seed` after migrating an existing installation to populate empty profiles. Seeds preserve existing instructions. One OpenCode execution applies the selected instructions together and returns one proposal. Each run saves the exact instructions and their SHA-256 versions. Deactivation removes the profile from the account's tasks and leaves existing run records intact. Orchestrator coordinates the selected profiles within that same execution. It cannot select or dispatch separate specialists. Analysis and review tasks can return findings directly on the task without producing a patch.
 
 ### Approve and publish
 
