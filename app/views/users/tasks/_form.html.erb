@@ -185,7 +185,7 @@
       <% unless @agent_provider_configured %>
         <p class="text-sm text-muted">
           <%= t("tasks.agent_provider_required") %>
-          <%= link_to t("tasks.configure_agent_provider"), new_provider_credential_path(provider: "deepseek", back_url: (@wizard ? user_task_wizard_path(@owner.username, task, :assignee, repository: @filtered_repository&.slug) : new_user_task_path(@owner.username, repository: @filtered_repository&.slug))), class: "underline", data: { action: "task-wizard#configureProvider" } %>
+          <%= link_to t("tasks.configure_agent_provider"), provider_credentials_path(back_url: (@wizard ? user_task_wizard_path(@owner.username, task, :assignee, repository: @filtered_repository&.slug) : new_user_task_path(@owner.username, repository: @filtered_repository&.slug))), class: "underline", data: { action: "task-wizard#configureProvider" } %>
         </p>
       <% end %>
     <% end %>

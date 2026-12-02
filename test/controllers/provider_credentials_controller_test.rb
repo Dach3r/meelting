@@ -67,6 +67,22 @@ class ProviderCredentialsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "lets the user choose a provider and keeps the task return link after saving" do
+    back_url = new_user_task_path("ada")
+    get provider_credentials_path(back_url: back_url)
+    assert_select "#model_keys a[href=?]", back_url
+    assert_select "#provider_openai a[href=?]", new_provider_credential_path(provider: "openai", back_url: back_url)
+    assert_select "#provider_deepseek a[href=?]", new_provider_credential_path(provider: "deepseek", back_url: back_url)
+
+    with_provider_response(200) do
+      post provider_credentials_path, params: { back_url: back_url, provider_credential: { provider: "openai", api_key: "sk-good" } },
+        headers: { "Turbo-Frame" => "provider_credential_modal" }
+    end
+    assert_redirected_to provider_credentials_path(back_url: back_url)
+    follow_redirect!
+    assert_select "#model_keys a[href=?]", back_url
+  end
+
   test "saves a verified key" do
     with_provider_response(200) do
       post provider_credentials_path, params: { provider_credential: { api_key: "sk-good" } }

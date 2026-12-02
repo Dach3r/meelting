@@ -2,15 +2,14 @@ class ProviderCredentialsController < ApplicationController
   layout "settings"
 
   before_action :set_settings_section, only: %i[index new create]
+  before_action :set_back_url
 
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to provider_credentials_path, alert: t("provider_credentials.create.rate_limited"), status: :see_other }
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to provider_credentials_path(back_url: @back_url), alert: t("provider_credentials.create.rate_limited"), status: :see_other }
 
   def index
     flash.keep if turbo_frame_request_id == "provider_credential_modal"
     @provider_credentials = Current.user.provider_credentials.index_by(&:provider)
   end
-
-  before_action :set_back_url, only: %i[new create]
 
   def new
     provider = params[:provider]
@@ -28,7 +27,8 @@ class ProviderCredentialsController < ApplicationController
     @provider_credential.api_key = attributes[:api_key]
 
     if ProviderCredentials::Save.call(@provider_credential)
-      redirect_to (@back_url || provider_credentials_path), notice: t(".#{@provider_credential.status}"), status: :see_other
+      destination = turbo_frame_request? ? provider_credentials_path(back_url: @back_url) : (@back_url || provider_credentials_path)
+      redirect_to destination, notice: t(".#{@provider_credential.status}"), status: :see_other
     else
       render :new, formats: [:html], status: :unprocessable_entity
     end
@@ -36,7 +36,7 @@ class ProviderCredentialsController < ApplicationController
 
   def destroy
     Current.user.provider_credentials.find(params[:id]).destroy!
-    redirect_to provider_credentials_path, notice: t(".destroyed"), status: :see_other
+    redirect_to provider_credentials_path(back_url: @back_url), notice: t(".destroyed"), status: :see_other
   end
 
   private

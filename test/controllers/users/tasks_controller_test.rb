@@ -198,7 +198,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     draft = users(:one).tasks.created.sole
     assert_select "option[value=?][disabled]", assignee
-    assert_select "a[href=?]", new_provider_credential_path(provider: "deepseek", back_url: user_task_wizard_path("ada", draft, :assignee))
+    assert_select "a[href=?]", provider_credentials_path(back_url: user_task_wizard_path("ada", draft, :assignee))
 
     assert_no_difference "Task.count" do
       post @path, params: { task: { title: "Agent task", assignee: assignee } }

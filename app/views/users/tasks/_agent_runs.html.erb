@@ -4,7 +4,7 @@
     <%= button_to t("agent_runs.refresh"), user_task_path(@owner.username, task, anchor: "agent-runs"), method: :get, class: "text-sm underline" %>
   <% elsif task.assignee.is_a?(Agent) && !task.canceled? && task.repositories.one? %>
     <% if !@agent_provider_configured %>
-      <p class="text-sm text-muted"><%= t("agent_runs.errors.missing_credential") %> <%= link_to t("tasks.configure_agent_provider"), new_provider_credential_path(provider: "deepseek", back_url: user_task_path(@owner.username, task, anchor: "agent-runs")), class: "underline" %></p>
+      <p class="text-sm text-muted"><%= t("agent_runs.errors.missing_credential") %> <%= link_to t("tasks.configure_agent_provider"), provider_credentials_path(back_url: user_task_path(@owner.username, task, anchor: "agent-runs")), class: "underline" %></p>
     <% else %>
       <%= form_with scope: :agent_run, url: user_task_runs_path(@owner.username, task), class: "grid gap-2" do |form| %>
         <%= form.label :test_command, t("agent_runs.test_command"), class: "text-sm font-semibold" %>
