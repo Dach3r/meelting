@@ -22,18 +22,15 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "skips the repositories step and preselects the repository from the query" do
+  test "preselects the repository from the query in the repositories step" do
     with_git_root do
       create_bare_repository(@repository, files: { "README.md" => "# Meelting\n" })
       get new_user_task_path("ada", repository: @repository.slug)
 
       assert_response :success
-      assert_select 'form[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 3
-      assert_select 'section[data-task-wizard-target="step"]', count: 3
-      assert_select '[data-controller="repository-grid"]', count: 0
-      assert_select 'input[type=checkbox][hidden][checked][name="task[repository_ids][]"][value=?]', @repository.id.to_s
+      assert_select 'section[data-task-wizard-target="step"]', count: 4
       assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
-        assert_select 'input[name="task[title]"]'
+        assert_select 'input[type=checkbox][checked][name="task[repository_ids][]"][value=?]', @repository.id.to_s
       end
     end
   end

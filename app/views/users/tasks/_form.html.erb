@@ -1,9 +1,9 @@
-<% steps = (@show_repository_step ? %i[repositories] : []) + %i[details classification assignee] %>
+<% steps = %i[repositories details classification assignee] %>
 <% active_step = if task.errors.include?(:assignee)
      :assignee
    elsif %i[status priority labels].any? { |attribute| task.errors.include?(attribute) }
      :classification
-   elsif task.errors.include?(:repositories) && @show_repository_step
+   elsif task.errors.include?(:repositories)
      :repositories
    elsif task.errors.any?
      :details
@@ -12,7 +12,7 @@
    end %>
 <% step_heading = ->(step) { t("tasks.wizard.step_heading", current: steps.index(step) + 1, total: steps.size, step: t("tasks.sections.#{step}")) } %>
 
-<%= form_with model: task, url: user_tasks_path(@owner.username, repository: @locked_repository&.slug), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture" } do |form| %>
+<%= form_with model: task, url: user_tasks_path(@owner.username), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture" } do |form| %>
   <% if task.errors.any? %>
     <div class="mt-7 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" role="alert">
       <ul><% task.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
@@ -58,40 +58,35 @@
     <% step_class = "grid min-w-0 gap-5" %>
     <% heading_class = class_names("text-lg font-semibold text-ink focus:outline-none", "sm:sr-only" => task.new_record?) %>
     <div class="grid min-w-0 content-start gap-4">
-    <% if @locked_repository %>
-      <%= check_box_tag "task[repository_ids][]", @locked_repository.id, true, id: dom_id(@locked_repository, :task_repository), hidden: true %>
-    <% end %>
-    <% if @show_repository_step %>
-      <%= tag.section class: step_class, hidden: active_step != :repositories, aria: { labelledby: "task-step-repositories" }, data: { task_wizard_target: "step" } do %>
-        <h2 id="task-step-repositories" tabindex="-1" class="<%= heading_class %>"><%= step_heading.call(:repositories) %></h2>
-        <%= hidden_field_tag "task[repository_ids][]", "" %>
-        <fieldset class="grid min-w-0 gap-2" data-controller="repository-grid" data-repository-grid-total-value="<%= @repositories.size %>" data-repository-grid-count-template-value="<%= t("tasks.repository_grid.count", selected: "%{selected}", total: "%{total}") %>">
-          <legend class="flex w-full items-baseline justify-between gap-3 pl-1 text-base leading-[normal] font-semibold text-muted">
-            <%= t("tasks.fields.repositories") %>
-            <span class="text-sm font-normal tabular-nums" data-repository-grid-target="count" aria-live="polite"></span>
-          </legend>
-          <div class="overflow-hidden rounded-3xl border border-line bg-surface">
-            <div class="flex h-14 items-center gap-3 border-b border-line px-5 focus-within:bg-field/40">
-              <%= render Atoms::Icon::Component.new(name: :search, class: "size-[18px] flex-none text-muted", "stroke-width": 2) %>
-              <input type="search" class="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint" autocomplete="off" spellcheck="false"
-                     placeholder="<%= t("tasks.repository_grid.search") %>" aria-label="<%= t("tasks.repository_grid.search") %>"
-                     data-repository-grid-target="query" data-action="input->repository-grid#filter keydown.enter->repository-grid#ignoreEnter">
-              <button type="button" class="rounded-lg px-2 py-1 text-sm font-semibold text-ink hover:bg-chip focus-visible:outline-2 focus-visible:outline-ring" data-action="repository-grid#clear"><%= t("tasks.repository_grid.clear") %></button>
-            </div>
-            <div class="max-h-72 overflow-y-auto overscroll-contain">
-              <div class="-mb-px grid sm:grid-cols-2 xl:grid-cols-3">
-                <% @repositories.each do |repository| %>
-                  <label class="flex min-h-[3.25rem] cursor-pointer items-center gap-3.5 border-r border-b border-line-soft px-5 py-2 hover:bg-field/60" data-repository-grid-target="item" data-name="<%= repository.name.downcase %>">
-                    <%= check_box_tag "task[repository_ids][]", repository.id, task.repository_ids.include?(repository.id), id: dom_id(repository, :task_repository), class: "nb-checkbox", data: { repository_grid_target: "checkbox", action: "repository-grid#update" } %>
-                    <span class="min-w-0 truncate text-[15px] font-semibold text-ink"><%= repository.name %></span>
-                  </label>
-                <% end %>
-              </div>
-              <p class="hidden px-5 py-6 text-center text-sm text-muted" data-repository-grid-target="empty"><%= t("tasks.repository_grid.empty") %></p>
-            </div>
+    <%= tag.section class: step_class, hidden: active_step != :repositories, aria: { labelledby: "task-step-repositories" }, data: { task_wizard_target: "step" } do %>
+      <h2 id="task-step-repositories" tabindex="-1" class="<%= heading_class %>"><%= step_heading.call(:repositories) %></h2>
+      <%= hidden_field_tag "task[repository_ids][]", "" %>
+      <fieldset class="grid min-w-0 gap-2" data-controller="repository-grid" data-repository-grid-total-value="<%= @repositories.size %>" data-repository-grid-count-template-value="<%= t("tasks.repository_grid.count", selected: "%{selected}", total: "%{total}") %>">
+        <legend class="flex w-full items-baseline justify-between gap-3 pl-1 text-base leading-[normal] font-semibold text-muted">
+          <%= t("tasks.fields.repositories") %>
+          <span class="text-sm font-normal tabular-nums" data-repository-grid-target="count" aria-live="polite"></span>
+        </legend>
+        <div class="overflow-hidden rounded-3xl border border-line bg-surface">
+          <div class="flex h-14 items-center gap-3 border-b border-line px-5 focus-within:bg-field/40">
+            <%= render Atoms::Icon::Component.new(name: :search, class: "size-[18px] flex-none text-muted", "stroke-width": 2) %>
+            <input type="search" class="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint" autocomplete="off" spellcheck="false"
+                   placeholder="<%= t("tasks.repository_grid.search") %>" aria-label="<%= t("tasks.repository_grid.search") %>"
+                   data-repository-grid-target="query" data-action="input->repository-grid#filter keydown.enter->repository-grid#ignoreEnter">
+            <button type="button" class="rounded-lg px-2 py-1 text-sm font-semibold text-ink hover:bg-chip focus-visible:outline-2 focus-visible:outline-ring" data-action="repository-grid#clear"><%= t("tasks.repository_grid.clear") %></button>
           </div>
-        </fieldset>
-      <% end %>
+          <div class="max-h-72 overflow-y-auto overscroll-contain">
+            <div class="-mb-px grid sm:grid-cols-2 xl:grid-cols-3">
+              <% @repositories.each do |repository| %>
+                <label class="flex min-h-[3.25rem] cursor-pointer items-center gap-3.5 border-r border-b border-line-soft px-5 py-2 hover:bg-field/60" data-repository-grid-target="item" data-name="<%= repository.name.downcase %>">
+                  <%= check_box_tag "task[repository_ids][]", repository.id, task.repository_ids.include?(repository.id), id: dom_id(repository, :task_repository), class: "nb-checkbox", data: { repository_grid_target: "checkbox", action: "repository-grid#update" } %>
+                  <span class="min-w-0 truncate text-[15px] font-semibold text-ink"><%= repository.name %></span>
+                </label>
+              <% end %>
+            </div>
+            <p class="<%= class_names("px-5 py-6 text-center text-sm text-muted", "hidden" => @repositories.any?) %>" data-repository-grid-target="empty"><%= t("tasks.repository_grid.empty") %></p>
+          </div>
+        </div>
+      </fieldset>
     <% end %>
 
     <%= tag.section class: step_class, hidden: active_step != :details, aria: { labelledby: "task-step-details" }, data: { task_wizard_target: "step" } do %>
