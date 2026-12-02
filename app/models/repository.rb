@@ -5,7 +5,8 @@ class Repository < ApplicationRecord
   belongs_to :user
   belongs_to :license, optional: true
 
-  has_many :tasks, dependent: :destroy
+  has_many :task_repositories, dependent: :destroy
+  has_many :tasks, through: :task_repositories
   has_many :pull_requests, dependent: :destroy
   has_many :labels, dependent: :destroy
 

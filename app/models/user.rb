@@ -13,6 +13,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :ssh_keys, dependent: :destroy
   has_many :access_tokens, dependent: :destroy
+  has_many :tasks, dependent: :destroy
   has_many :repositories, dependent: :destroy
   has_many :agents, dependent: :destroy
   has_many :task_comments, dependent: :destroy
