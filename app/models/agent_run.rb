@@ -9,6 +9,22 @@ class AgentRun < ApplicationRecord
   validates :test_command, presence: true, length: { maximum: 1_000 }
   validates :base_commit, format: { with: /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/ }
 
+  def execution_prompt
+    return prompt if agent_profiles.empty?
+
+    profiles = agent_profiles.map { |profile| profile.fetch("instructions") }.join("\n\n")
+    <<~PROMPT
+      Coordinate the selected profiles in one implementation. Agree on shared contracts before editing their consumers.
+      Return one proposal and describe what was verified for each selected profile.
+
+      #{profiles}
+
+      # Task
+
+      #{prompt}
+    PROMPT
+  end
+
   def ready_for_review?
     succeeded? && test_exit_code == 0 && diff.present? && repository_id.present? && !task.canceled?
   end

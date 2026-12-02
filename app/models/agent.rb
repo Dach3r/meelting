@@ -1,9 +1,11 @@
 class Agent < ApplicationRecord
-  belongs_to :user
+  has_many :account_agents, dependent: :restrict_with_exception
 
-  has_many :assigned_tasks, as: :assignee, class_name: "Task", dependent: :nullify
+  validates :name, presence: true
+  validates :slug, presence: true, format: { with: /\A[a-z][a-z0-9_-]*\z/ }, uniqueness: true
 
-  normalizes :name, with: ->(name_) { name_.strip }
-
-  validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :user_id, case_sensitive: false }
+  def execution_profile
+    instructions = Rails.root.join("config/agent_profiles", "#{slug}.md").read
+    { "slug" => slug, "name" => name, "version" => Digest::SHA256.hexdigest(instructions), "instructions" => instructions }
+  end
 end

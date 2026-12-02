@@ -1,0 +1,7 @@
+backend:
+  slug: backend
+  name: Backend
+
+frontend:
+  slug: frontend
+  name: Frontend

@@ -23,8 +23,7 @@ class AgentRunJob < ApplicationJob
       task = run.task
       repository = run.repository
       credential = task.user.provider_credentials.deepseek.first
-      agent = task.assignee
-      unless !task.canceled? && agent.is_a?(Agent) && agent.user_id == task.user_id && repository && repository.user_id == task.user_id &&
+      unless !task.canceled? && repository && repository.user_id == task.user_id &&
           !repository.archived_at? && task.task_repositories.exists?(repository_id: repository.id) && credential
         raise AgentRuns::Sandbox::Failure, "unavailable"
       end

@@ -25,7 +25,9 @@ Rails.application.routes.draw do
   resources :ssh_keys, only: %i[index new create destroy]
   resources :access_tokens, only: %i[index new create update destroy]
   resources :repositories, only: %i[new create]
-  resources :agents, only: %i[index new create destroy]
+  resources :agents, only: :index do
+    resource :activation, only: %i[create destroy], controller: "account_agents"
+  end
   scope ":username/:repository_slug.git", module: :repositories, format: false,
     constraints: { username: /[a-z][a-z0-9_]*/, repository_slug: /[a-z0-9][a-z0-9._-]*/ } do
     get "info/refs", to: "git_http#info_refs", as: :repository_git_info_refs
@@ -48,6 +50,7 @@ Rails.application.routes.draw do
       get :drafts, on: :collection
       delete :draft, on: :member, action: :discard_draft
       patch :cancel, on: :member
+      patch :agents, on: :member, action: :update_agents
       resources :wizards, only: %i[show update], controller: "task_wizards" do
         post :publish, on: :member
       end

@@ -14,6 +14,9 @@ class Task < ApplicationRecord
   has_many :task_repositories, dependent: :destroy
   has_many :repositories, through: :task_repositories
   has_many :agent_runs, dependent: :destroy
+  has_many :task_agents, dependent: :destroy
+  has_many :account_agents, through: :task_agents
+  has_many :agents, through: :account_agents
   has_many :comments, class_name: "TaskComment", dependent: :destroy
 
   enum :status, (STATUSES + %w[created]).index_with(&:itself), default: :to_do, validate: true
@@ -121,17 +124,11 @@ class Task < ApplicationRecord
     kind, id = value.split(":", 2)
     self.assignee = case kind
     when "User" then user if id == user_id
-    when "Agent" then user.agents.find_by(id: id)
     end
     if value.present? && assignee.nil?
       errors.add(:assignee, :invalid)
       return false
     end
-    if assignee.is_a?(Agent) && !user.provider_credentials.deepseek.exists?
-      errors.add(:assignee, I18n.t("tasks.agent_provider_required"))
-      return false
-    end
-
     self.repositories = repositories
     self.labels = labels
     true
@@ -141,12 +138,6 @@ class Task < ApplicationRecord
   def assignee_belongs_to_owner
     return if assignee.nil? || user.nil?
 
-    valid_assignee = case assignee
-    when User then assignee == user
-    when Agent then assignee.user == user
-    else false
-    end
-
-    errors.add(:assignee, :invalid) unless valid_assignee
+    errors.add(:assignee, :invalid) unless assignee == user
   end
 end

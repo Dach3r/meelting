@@ -1,8 +1,0 @@
-<% content_for :title, t("agents.new") %>
-<main class="mx-auto w-full max-w-xl py-8"><h1 class="mb-5 text-2xl font-semibold"><%= t("agents.new") %></h1>
-  <%= form_with model: @agent, class: "flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6" do |form| %>
-    <% if @agent.errors.any? %><p class="text-sm text-danger"><%= @agent.errors.full_messages.to_sentence %></p><% end %>
-    <%= form.label :name, t("agents.name"), class: "text-sm font-medium" %><%= form.text_field :name, required: true, maxlength: 80, autofocus: true, class: "rounded-xl border border-line bg-field px-3 py-2.5" %>
-    <div class="flex justify-end gap-3"><%= link_to t("tasks.cancel"), agents_path, class: "rounded-full border border-line px-4 py-2 text-sm font-semibold" %><%= form.submit t("agents.create"), class: "cursor-pointer rounded-full bg-lime px-5 py-2 text-sm font-semibold text-on-lime" %></div>
-  <% end %>
-</main>

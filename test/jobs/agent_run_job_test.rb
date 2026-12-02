@@ -4,7 +4,7 @@ class AgentRunJobTest < ActiveJob::TestCase
   setup do
     owner = users(:one)
     repository = repositories(:meelting)
-    task = owner.tasks.create!(title: "Run task", repositories: [repository], assignee: owner.agents.create!(name: "OpenCode"))
+    task = owner.tasks.create!(title: "Run task", repositories: [repository])
     @run = task.agent_runs.create!(repository: repository, base_commit: "a" * 40, prompt: task.title, test_command: "true")
   end
 

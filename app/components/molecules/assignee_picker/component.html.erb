@@ -7,9 +7,9 @@
   </div>
   <div role="radiogroup" aria-label="<%= t("tasks.fields.assignee") %>" class="overflow-hidden rounded-2xl border border-line">
     <% options.each do |option| %>
-      <label class="group relative flex cursor-pointer flex-col border-t border-line-soft px-4 py-3 transition-colors first:border-t-0 hover:bg-field has-checked:bg-field has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-60"
+      <label class="group relative flex cursor-pointer flex-col border-t border-line-soft px-4 py-3 transition-colors first:border-t-0 hover:bg-field has-checked:bg-field has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring"
              data-assignee-picker-target="item" data-name="<%= search_text(option) %>">
-        <%= radio_button_tag "task[assignee]", option.value, checked?(option), id: "task_assignee_#{option.value.parameterize.presence || "none"}", class: "sr-only", disabled: option.disabled %>
+        <%= radio_button_tag "task[assignee]", option.value, checked?(option), id: "task_assignee_#{option.value.parameterize.presence || "none"}", class: "sr-only" %>
         <span class="flex items-center gap-3.5">
           <%= render Atoms::AssigneeAvatar::Component.new(assignee: option.assignee, size: 40) %>
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">

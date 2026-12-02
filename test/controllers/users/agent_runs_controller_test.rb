@@ -6,8 +6,8 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @owner = users(:one)
     @repository = repositories(:meelting)
-    @agent = @owner.agents.create!(name: "OpenCode")
-    @task = @owner.tasks.create!(title: "Update README", assignee: @agent, repositories: [@repository])
+    activations = [agents(:backend), agents(:frontend)].map { |agent| @owner.account_agents.create!(agent: agent) }
+    @task = @owner.tasks.create!(title: "Update README", account_agents: activations, repositories: [@repository])
     @path = user_task_runs_path(@owner.username, @task)
   end
 
@@ -26,6 +26,12 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
       assert run.queued?
       assert_equal @repository.head_sha, run.base_commit
       assert_equal "test -f README.md", run.test_command
+      assert_equal %w[backend frontend], run.agent_profiles.pluck("slug")
+      assert_includes run.execution_prompt, "# Backend"
+      assert_includes run.execution_prompt, "# Frontend"
+      @owner.account_agents.destroy_all
+      assert_empty @task.reload.account_agents
+      assert_equal %w[backend frontend], run.reload.agent_profiles.pluck("slug")
       assert_redirected_to user_task_path(@owner.username, @task, anchor: "agent-runs")
     end
   end
@@ -55,6 +61,8 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
     with_git_root do
       create_bare_repository(@repository, files: { "README.md" => "Original\n" })
       run = completed_run
+      profile = agents(:backend).execution_profile
+      run.update!(agent_profiles: [profile])
       base = run.base_commit
       approval_path = approve_user_task_run_path(@owner.username, @task, run)
       assert_not @repository.git.branch?("agent/#{run.id}")
@@ -69,6 +77,8 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
 
       pull_request = run.reload.pull_request
       assert_equal @owner, pull_request.user
+      assert_includes pull_request.description, "Backend (`#{profile.fetch("version").first(12)}`)"
+      assert_not_includes pull_request.description, profile.fetch("instructions")
       assert_equal ["code_review"], pull_request.labels.pluck(:name)
       assert_equal @repository.default_branch, pull_request.target_branch
       assert_equal base, @repository.head_sha

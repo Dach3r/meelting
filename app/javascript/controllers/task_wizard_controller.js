@@ -1,5 +1,4 @@
 import { Controller } from "@hotwired/stimulus"
-import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
   static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title", "review", "revision"]
@@ -48,14 +47,6 @@ export default class extends Controller {
       this.nextButtonTarget.querySelector("button").disabled = false
       this.previousButtonTarget.querySelector("button").disabled = false
     }
-  }
-
-  async configureProvider(event) {
-    if (!this.hasDraftUrlValue || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-
-    event.preventDefault()
-    const url = event.currentTarget.href
-    if (await this.saveStep(this.stepTargets[this.activeIndex].dataset.wizardStep)) Turbo.visit(url)
   }
 
   finishDraft(event) {

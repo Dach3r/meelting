@@ -60,14 +60,24 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#comments h2 span", "0"
   end
 
-  test "assigns a task to an agent and filters the task list" do
-    agent = users(:one).agents.create!(name: "OpenCode")
-    task = users(:one).tasks.create!(repositories: [@repository], title: "Agent task", assignee: agent, priority: "high")
+  test "saves multiple activated profiles independently of the human assignee" do
+    owner = users(:one)
+    backend = owner.account_agents.create!(agent: agents(:backend))
+    frontend = owner.account_agents.create!(agent: agents(:frontend))
+    task = owner.tasks.create!(title: "Implement both sides", assignee: owner)
+    path = agents_user_task_path("ada", task)
 
-    get @path, params: { priority: "high", assignee_id: agent.id }
+    patch path, params: { task: { account_agent_ids: ["", backend.id, frontend.id] } }
 
-    assert_response :success
-    assert_select "nav a[href=?]", user_task_path("ada", task, priority: "high", assignee_id: agent.id)
+    assert_redirected_to user_task_path("ada", task, anchor: "agent-runs")
+    assert_equal [backend.id, frontend.id].sort, task.reload.account_agent_ids.sort
+    assert_equal owner, task.assignee
+
+    follow_redirect!
+    assert_select "input[value=?][checked]", frontend.id
+
+    patch path, params: { task: { account_agent_ids: [""] } }
+    assert_empty task.reload.account_agents
   end
 
   test "shows a prompt until a task is selected" do
@@ -190,42 +200,16 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert task.reload.to_do?
   end
 
-  test "requires DeepSeek only for tasks assigned to an agent" do
-    agent = users(:one).agents.create!(name: "OpenCode")
-    assignee = "Agent:#{agent.id}"
+  test "rejects profile activations from another account without changing the task" do
+    owner = users(:one)
+    backend = owner.account_agents.create!(agent: agents(:backend))
+    other = users(:two).account_agents.create!(agent: agents(:frontend))
+    task = owner.tasks.create!(title: "Keep Backend", account_agents: [backend])
 
-    get new_user_task_path("ada")
-    follow_redirect!
-    draft = users(:one).tasks.created.sole
-    assert_select "input[type=radio][name=?][value=?][disabled]", "task[assignee]", assignee
-    assert_select "a[href=?]", provider_credentials_path(back_url: user_task_wizard_path("ada", draft, :assignee))
+    patch agents_user_task_path("ada", task), params: { task: { account_agent_ids: [other.id] } }
 
-    assert_no_difference "Task.count" do
-      post @path, params: { task: { title: "Agent task", assignee: assignee } }
-    end
-    assert_response :unprocessable_entity
-
-    assert_difference "Task.count", 1 do
-      post @path, params: { task: { title: "Manual task" } }
-    end
-
-    users(:one).provider_credentials.create!(provider: :deepseek, api_key: "test-key")
-    assert_difference "Task.count", 1 do
-      post @path, params: { task: { title: "Agent task", assignee: assignee } }
-    end
-  end
-
-  test "rejects agents owned by another user" do
-    agent = users(:two).agents.create!(name: "Other agent")
-
-    assert_no_difference "Task.count" do
-      post @path, params: { task: { title: "Invalid assignment", assignee: "Agent:#{agent.id}" } }
-    end
-
-    assert_response :unprocessable_entity
-    assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
-      assert_select 'input[type=radio][name="task[assignee]"]'
-    end
+    assert_redirected_to user_task_path("ada", task, anchor: "agent-runs")
+    assert_equal [backend.id], task.reload.account_agent_ids
   end
 
   test "adds comments to a task" do

@@ -1,0 +1,14 @@
+en:
+  agents:
+    title: "Agents"
+    description: "Activate profiles for use in your tasks."
+    activate: "Activate"
+    activated: "Agent activated."
+    deactivate: "Deactivate"
+    deactivated: "Agent deactivated."
+    deactivate_confirm: "Deactivate %{name} and remove it from your tasks?"
+    profiles:
+      backend: "API contracts, data, permissions, and server-side tests."
+      frontend: "Interfaces, interaction states, and accessibility."
+      product: "Acceptance criteria, scope, and product decisions."
+      general: "Implementation and verification using repository conventions."

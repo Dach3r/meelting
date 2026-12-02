@@ -2,7 +2,7 @@ module Users
   class TasksController < ApplicationController
     include TaskOwnerScoped
 
-    before_action :require_task_owner, only: %i[new create cancel drafts discard_draft]
+    before_action :require_task_owner, only: %i[new create cancel drafts discard_draft update_agents]
 
     def index
       return redirect_to user_tasks_path(@owner.username, **filter_params.merge(repository: @repository.slug)) if @repository
@@ -16,7 +16,11 @@ module Users
       return redirect_to user_task_path(@owner.username, @task, **filter_params.merge(repository: @repository.slug)) if @repository
 
       @agent_runs = @task.agent_runs.includes(pull_request: :repository).order(created_at: :desc).limit(10).to_a if task_owner?
-      @agent_provider_configured = agent_provider_configured? if task_owner?
+      if task_owner?
+        @agent_provider_configured = agent_provider_configured?
+        @account_agents = @owner.account_agents.joins(:agent).includes(:agent).order("agents.name")
+        @selected_account_agent_ids = @task.account_agent_ids
+      end
       @selected_task = @task
       load_task_list
       render :index
@@ -54,6 +58,22 @@ module Users
         load_form_options
         render :new, status: :unprocessable_entity
       end
+    end
+
+    def update_agents
+      task = find_task(params[:id])
+      ids = params.expect(task: [account_agent_ids: []]).fetch(:account_agent_ids, []).compact_blank.uniq
+      saved = @owner.with_lock do
+        task.with_lock do
+          activations = @owner.account_agents.where(id: ids).to_a
+          next false if task.canceled? || activations.size != ids.size
+
+          task.account_agents = activations
+          true
+        end
+      end
+      message = saved ? { notice: t("agent_runs.profiles_saved") } : { alert: t("agent_runs.errors.invalid_profiles") }
+      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other, **message
     end
 
     def cancel
@@ -109,23 +129,11 @@ module Users
     def assign_task_assignee
       value = params.dig(:task, :assignee).to_s
       type, id = value.split(":", 2)
-      @task.assignee = resolve_assignee(type, id)
-      if @task.assignee.is_a?(Agent) && !agent_provider_configured?
-        @task.errors.add(:assignee, t("tasks.agent_provider_required"))
-        return false
-      end
-
+      @task.assignee = @owner if type == "User" && id == @owner.id
       return true if value.blank? || @task.assignee.present?
 
       @task.errors.add(:assignee, :invalid)
       false
-    end
-
-    def resolve_assignee(type, id)
-      case type
-      when "User" then @owner if id == @owner.id
-      when "Agent" then @owner.agents.find_by(id: id)
-      end
     end
 
     def save_labels
@@ -153,9 +161,7 @@ module Users
     end
 
     def load_form_options
-      @agent_provider_configured = agent_provider_configured?
       @filtered_repository = filtered_repository
-      @agents = @owner.agents.order(:name)
       @assignee_counts = @owner.tasks.assignee_status_counts
       @repositories = @owner.repositories.active.order(:name).select(&:initialized?)
       @labels = Label.where(repository: @repositories).includes(:repository).order(:name)

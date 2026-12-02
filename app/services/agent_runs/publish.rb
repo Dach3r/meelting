@@ -65,8 +65,12 @@ module AgentRuns
     end
 
     def description
-      I18n.t("agent_runs.pull_request_description", objective: @run.prompt, summary: @run.summary,
+      body = I18n.t("agent_runs.pull_request_description", objective: @run.prompt, summary: @run.summary,
         base: @run.base_commit, code: @run.test_exit_code)
+      return body if @run.agent_profiles.empty?
+
+      profiles = @run.agent_profiles.map { |profile| "- #{profile.fetch("name")} (`#{profile.fetch("version").first(12)}`)" }
+      [body, "## #{I18n.t("agent_runs.profiles")}", profiles.join("\n")].join("\n\n")
     end
 
     def remove_new_branch

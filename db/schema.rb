@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_163121) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -27,6 +27,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_access_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_access_tokens_on_user_id"
+  end
+
+  create_table "account_agents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "agent_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id"], name: "index_account_agents_on_agent_id"
+    t.index ["user_id", "agent_id"], name: "index_account_agents_on_user_id_and_agent_id", unique: true
+    t.index ["user_id"], name: "index_account_agents_on_user_id"
   end
 
   create_table "agent_runs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -47,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.datetime "updated_at", null: false
     t.uuid "pull_request_id"
     t.string "base_branch"
+    t.jsonb "agent_profiles", default: [], null: false
     t.index ["pull_request_id"], name: "index_agent_runs_on_pull_request_id", unique: true
     t.index ["repository_id"], name: "index_agent_runs_on_repository_id"
     t.index ["task_id"], name: "index_agent_runs_on_active_task", unique: true, where: "((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]))"
@@ -56,11 +67,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
 
   create_table "agents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
-    t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id", "name"], name: "index_agents_on_user_id_and_name", unique: true
-    t.index ["user_id"], name: "index_agents_on_user_id"
+    t.string "slug", null: false
+    t.index ["slug"], name: "index_agents_on_slug", unique: true
   end
 
   create_table "countries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -108,7 +118,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_licenses_on_key", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'inactive'::character varying::text])", name: "licenses_status_check"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'inactive'::character varying]::text[])", name: "licenses_status_check"
   end
 
   create_table "provider_credentials", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -121,8 +131,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "provider"], name: "index_provider_credentials_on_user_id_and_provider", unique: true
-    t.check_constraint "provider::text = ANY (ARRAY['deepseek'::character varying::text, 'anthropic'::character varying::text, 'openai'::character varying::text, 'gemini'::character varying::text, 'grok'::character varying::text, 'kimi'::character varying::text])", name: "provider_credentials_provider_check"
-    t.check_constraint "status::text = ANY (ARRAY['unverified'::character varying::text, 'valid'::character varying::text, 'invalid'::character varying::text])", name: "provider_credentials_status_check"
+    t.check_constraint "provider::text = ANY (ARRAY['deepseek'::character varying, 'anthropic'::character varying, 'openai'::character varying, 'gemini'::character varying, 'grok'::character varying, 'kimi'::character varying]::text[])", name: "provider_credentials_provider_check"
+    t.check_constraint "status::text = ANY (ARRAY['unverified'::character varying, 'valid'::character varying, 'invalid'::character varying]::text[])", name: "provider_credentials_status_check"
   end
 
   create_table "pull_request_comments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -164,7 +174,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.index ["license_id"], name: "index_repositories_on_license_id"
     t.index ["user_id", "slug"], name: "index_repositories_on_user_id_and_slug", unique: true
     t.index ["user_id"], name: "index_repositories_on_user_id"
-    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying::text, 'public'::character varying::text])", name: "repositories_visibility_check"
+    t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "repositories_visibility_check"
   end
 
   create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -185,6 +195,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.datetime "updated_at", null: false
     t.index ["fingerprint"], name: "index_ssh_keys_on_fingerprint", unique: true
     t.index ["user_id"], name: "index_ssh_keys_on_user_id"
+  end
+
+  create_table "task_agents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "task_id", null: false
+    t.uuid "account_agent_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_agent_id"], name: "index_task_agents_on_account_agent_id"
+    t.index ["task_id", "account_agent_id"], name: "index_task_agents_on_task_id_and_account_agent_id", unique: true
+    t.index ["task_id"], name: "index_task_agents_on_task_id"
   end
 
   create_table "task_comments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -221,7 +241,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.index ["user_id", "status"], name: "index_tasks_on_user_id_and_status"
     t.index ["user_id", "updated_at"], name: "index_unfinished_tasks_by_owner", where: "((status)::text = 'created'::text)"
     t.index ["user_id"], name: "index_tasks_on_user_id"
-    t.check_constraint "priority::text = ANY (ARRAY['low'::character varying::text, 'medium'::character varying::text, 'high'::character varying::text, 'urgent'::character varying::text])", name: "tasks_priority_check"
+    t.check_constraint "priority::text = ANY (ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying, 'urgent'::character varying]::text[])", name: "tasks_priority_check"
     t.check_constraint "status::text = ANY (ARRAY['created'::character varying, 'to_do'::character varying, 'in_progress'::character varying, 'blocked'::character varying, 'completed'::character varying, 'canceled'::character varying]::text[])", name: "tasks_status_check"
   end
 
@@ -246,16 +266,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["language_id"], name: "index_users_on_language_id"
     t.index ["username"], name: "index_users_on_username", unique: true
-    t.check_constraint "profile_visibility::text = ANY (ARRAY['public'::character varying::text, 'private'::character varying::text])", name: "users_profile_visibility_check"
-    t.check_constraint "theme::text = ANY (ARRAY['system'::character varying::text, 'light'::character varying::text, 'dark'::character varying::text])", name: "users_theme_check"
+    t.check_constraint "profile_visibility::text = ANY (ARRAY['public'::character varying, 'private'::character varying]::text[])", name: "users_profile_visibility_check"
+    t.check_constraint "theme::text = ANY (ARRAY['system'::character varying, 'light'::character varying, 'dark'::character varying]::text[])", name: "users_theme_check"
     t.check_constraint "zoom::text = ANY (ARRAY['80'::character varying::text, '90'::character varying::text, '100'::character varying::text, '110'::character varying::text, '120'::character varying::text])", name: "users_zoom_check"
   end
 
   add_foreign_key "access_tokens", "users"
+  add_foreign_key "account_agents", "agents"
+  add_foreign_key "account_agents", "users"
   add_foreign_key "agent_runs", "pull_requests", on_delete: :nullify
   add_foreign_key "agent_runs", "repositories", on_delete: :nullify
   add_foreign_key "agent_runs", "tasks"
-  add_foreign_key "agents", "users"
   add_foreign_key "labelings", "labels"
   add_foreign_key "labels", "repositories"
   add_foreign_key "provider_credentials", "users"
@@ -267,6 +288,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
   add_foreign_key "repositories", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "ssh_keys", "users"
+  add_foreign_key "task_agents", "account_agents", on_delete: :cascade
+  add_foreign_key "task_agents", "tasks"
   add_foreign_key "task_comments", "tasks"
   add_foreign_key "task_comments", "users"
   add_foreign_key "task_repositories", "repositories"

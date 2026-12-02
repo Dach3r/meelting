@@ -4,9 +4,12 @@ module AgentRuns
 
     def self.call(task, test_command:)
       run = task.with_lock do
-        raise Rejected, "unavailable" if task.created? || task.canceled? || !task.assignee.is_a?(Agent) || task.assignee.user_id != task.user_id
+        raise Rejected, "unavailable" if task.created? || task.canceled?
         raise Rejected, "already_active" if task.agent_runs.active.exists?
         raise Rejected, "missing_credential" unless task.user.provider_credentials.deepseek.exists?
+
+        agents = task.agents.merge(AccountAgent.where(user: task.user)).order(:slug).to_a
+        raise Rejected, "profiles_required" if agents.empty?
 
         repositories = task.repositories.to_a
         repository = repositories.first
@@ -16,7 +19,7 @@ module AgentRuns
 
         task.agent_runs.create!(
           repository: repository, base_branch: repository.default_branch, base_commit: commit, prompt: [task.title, task.description].join("\n\n"),
-          test_command: test_command.to_s.strip
+          test_command: test_command.to_s.strip, agent_profiles: agents.map(&:execution_profile)
         )
       end
 

@@ -55,7 +55,7 @@ module AgentRuns
       @docker_invoked = true
       with_process(*docker_command) do |input, output, process|
         input.puts({ token: @token, base: @run.base_commit, pack_size: pack.size,
-                     prompt: @run.prompt, test_command: @run.test_command, model: DeepseekProxy::MODEL }.to_json)
+                     prompt: @run.execution_prompt, test_command: @run.test_command, model: DeepseekProxy::MODEL }.to_json)
         IO.copy_stream(pack, input)
         input.flush
 

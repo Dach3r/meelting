@@ -1,24 +1,36 @@
 require "test_helper"
 
 class AgentsControllerTest < ActionDispatch::IntegrationTest
-  test "creates an agent for the current user" do
+  test "shows the global catalog and activates a profile once for the current account" do
     sign_in_as users(:one)
+    agent = agents(:backend)
 
-    assert_difference "users(:one).agents.count", 1 do
-      post agents_path, params: { agent: { name: "OpenCode" } }
+    get agents_path
+    assert_select "h2", agent.name
+
+    assert_difference "users(:one).account_agents.count", 1 do
+      assert_no_difference "Agent.count" do
+        2.times { post agent_activation_path(agent) }
+      end
     end
 
     assert_redirected_to agents_path
   end
 
-  test "cannot manage another user's agents" do
-    sign_in_as users(:one)
-    agent = users(:two).agents.create!(name: "Private agent")
+  test "deactivation removes only the current account's task selections" do
+    owner = users(:one)
+    other = users(:two)
+    agent = agents(:backend)
+    activation = owner.account_agents.create!(agent: agent)
+    other_activation = other.account_agents.create!(agent: agent)
+    task = owner.tasks.create!(title: "Use Backend", account_agents: [activation])
+    sign_in_as owner
 
-    assert_no_difference "Agent.count" do
-      delete agent_path(agent)
-    end
+    delete agent_activation_path(agent)
 
-    assert_response :not_found
+    assert_redirected_to agents_path
+    assert_empty task.reload.account_agents
+    assert other.account_agents.exists?(other_activation.id)
+    assert Agent.exists?(agent.id)
   end
 end

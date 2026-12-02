@@ -19,9 +19,13 @@ bin/rails db:migrate
 
 The worker needs access to Docker, the configured bare Git storage and the Rails application database and encryption settings. Development uses Rails' in-process job adapter. In a native production installation, run a Solid Queue worker using `RAILS_ENV=production bin/jobs` where those dependencies are available. If Puma already runs Solid Queue there, use that worker or disable its in-process queue before starting a standalone worker. The default Compose web container does not include a Docker CLI. Set `MEELTING_AGENT_IMAGE` on the worker to use a different locally built image with the same runner entrypoint.
 
-In Meelting, save a DeepSeek key, link a task to one initialized test repository, assign it to an agent and provide a test command. Start the run from the task and refresh its status there. The task stores the base commit, summary, downloadable patch, test output and exit code. A failed test keeps the proposal visible and marks the run failed. A second run can start after the first finishes.
+In Meelting, activate profiles from the Agents catalog, save a DeepSeek key, and link a task to one initialized test repository. Select and save one or more active profiles in the task, provide a test command, and start the run. The task displays the base commit, profiles, summary, downloadable patch, test output and exit code. A failed test keeps the proposal visible and marks the run failed. A second run can start after the first finishes.
 
 The worker packs the pinned Git commit without writing to the source repository. Docker runs with no external network, no host mounts and a temporary working directory. The worker forwards authenticated model requests over the container's standard I/O to the fixed DeepSeek endpoint. The initial runner expects the test toolchain and dependencies to be baked into the image. Access to approved registries and live event streaming are later parts of the design.
+
+### Agent profiles
+
+Meelting maintains the global catalog. Each account activates profiles independently, and a task can select multiple active profiles alongside a human assignee. The Markdown instructions live in `config/agent_profiles/`. One OpenCode execution applies the selected instructions together and returns one proposal. Each run saves the exact instructions and their SHA-256 versions. Deactivation removes the profile from the account's tasks and leaves existing run records intact.
 
 ### Approve and publish
 
@@ -39,7 +43,7 @@ When organizations are introduced, an organization such as Recorrido will have i
 
 ### Task creation drafts
 
-Opening the new-task wizard creates a private task in `created` state. Its ID stays in the URL, for example `/notry34/tasks/:id/wizards/details`, so two newly opened forms can be edited independently. The task stores the current `wizard_step`; Wicked supplies the step order. The form saves changes when the owner confirms navigation between steps. Cancel deletes the unfinished task. The provider settings link saves the current values and opens the provider list. Its return link restores the same task and step.
+Opening the new-task wizard creates a private task in `created` state. Its ID stays in the URL, for example `/notry34/tasks/:id/wizards/details`, so two newly opened forms can be edited independently. The task stores the current `wizard_step`; Wicked supplies the step order. The form saves changes when the owner confirms navigation between steps. Cancel deletes the unfinished task.
 
 Owners can resume unfinished work from **Drafts** in the task list. Publishing validates and activates the same task ID with the selected operational status. To purge tasks that have stayed in `created` without changes for more than 30 days, run `bin/rails tasks:purge_drafts`. Pass a different retention period with `bin/rails 'tasks:purge_drafts[14]'`. The command leaves published tasks, including `in_progress` tasks, intact.
 

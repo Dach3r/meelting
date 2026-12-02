@@ -9,10 +9,10 @@ class Atoms::AssigneeAvatar::ComponentTest < ViewComponent::TestCase
   end
 
   test "shows a bot icon for an agent" do
-    agent = users(:one).agents.create!(name: "OpenCode")
+    agent = agents(:backend)
     avatar = render_inline(Atoms::AssigneeAvatar::Component.new(assignee: agent)).at_css("span")
 
-    assert_equal "OpenCode", avatar["aria-label"]
+    assert_equal "Backend", avatar["aria-label"]
     assert_equal 1, avatar.css("svg").size
   end
 

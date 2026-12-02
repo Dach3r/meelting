@@ -1,0 +1,14 @@
+es:
+  agents:
+    title: "Agentes"
+    description: "Activa perfiles para usarlos en tus tareas."
+    activate: "Activar"
+    activated: "Agente activado."
+    deactivate: "Desactivar"
+    deactivated: "Agente desactivado."
+    deactivate_confirm: "¿Desactivar a %{name} y quitarlo de tus tareas?"
+    profiles:
+      backend: "Contratos de API, datos, permisos y pruebas del servidor."
+      frontend: "Interfaces, estados de interacción y accesibilidad."
+      product: "Criterios de aceptación, alcance y decisiones de producto."
+      general: "Implementación y verificación según las convenciones del repositorio."
