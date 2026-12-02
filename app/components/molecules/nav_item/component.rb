@@ -18,14 +18,14 @@ module Molecules
 
       def classes
         class_names(
-          "flex items-center gap-3.5 rounded-xl border px-4 text-[15px] font-semibold",
+          "group/nav-item flex items-center gap-3.5 rounded-xl border px-4 text-[15px] font-semibold",
           compact ? "h-[46px]" : "h-[50px]",
           current ? "border-cream-line bg-shell-active text-ink dark:text-lime" : (muted ? "border-transparent text-forest-muted hover:bg-shell-active" : "border-transparent text-ink hover:bg-shell-active")
         )
       end
 
       def icon_classes
-        class_names("size-[22px] shrink-0", current ? "text-lime-deep dark:text-lime" : "text-forest-muted")
+        class_names("size-[22px] shrink-0 group-hover/nav-item:text-current dark:group-hover/nav-item:text-current", current ? "text-lime-deep dark:text-lime" : "text-forest-muted")
       end
     end
   end

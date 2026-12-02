@@ -2,7 +2,7 @@
   <header class="col-span-2 flex items-center justify-between gap-3 px-5 pt-4">
     <h2 class="flex min-h-9 min-w-0 items-center text-[17px] font-bold leading-tight"><%= t("tasks.title") %></h2>
     <% if @can_manage_tasks %>
-      <%= link_to new_repository_task_path(@repository.user.username, @repository.slug), class: "grid size-9 shrink-0 place-items-center rounded-full bg-lime text-on-lime hover:brightness-95", aria: { label: t("tasks.new") }, title: t("tasks.new") do %>
+      <%= link_to new_repository_task_path(@repository.user.username, @repository.slug), class: "grid size-9 shrink-0 place-items-center rounded-full bg-lime text-on-lime", aria: { label: t("tasks.new") }, title: t("tasks.new") do %>
         <%= render Atoms::Icon::Component.new(name: :plus, class: "size-5") %>
       <% end %>
     <% end %>

@@ -22,7 +22,7 @@
         <p class="text-sm font-bold uppercase tracking-[0.16em] text-lime-deep dark:text-lime">TAREAS DEL REPOSITORIO</p>
         <h2 id="tasks-empty-title" class="mt-4 text-5xl font-semibold leading-tight tracking-tight sm:text-6xl"><%= t("tasks.empty.title") %></h2>
         <p class="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8"><%= t("tasks.empty.body") %></p>
-        <%= link_to new_repository_task_path(@repository.user.username, @repository.slug), class: "mt-10 inline-flex h-14 items-center gap-2.5 rounded-full bg-lime px-8 text-base font-bold text-on-lime shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" do %>
+        <%= link_to new_repository_task_path(@repository.user.username, @repository.slug), class: "mt-10 inline-flex h-14 items-center gap-2.5 rounded-full bg-lime px-8 text-base font-bold text-on-lime shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" do %>
           <svg viewBox="0 0 20 20" fill="none" class="size-5" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <%= t("tasks.new") %>
         <% end %>
