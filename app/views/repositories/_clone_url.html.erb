@@ -1,8 +1,0 @@
-<div class="flex h-9 items-center overflow-hidden rounded-[10px] border border-edge bg-field" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.clone_menu.copied") %>">
-  <code class="min-w-0 flex-1 overflow-x-auto px-2.5 font-mono text-xs whitespace-nowrap select-all" data-clipboard-target="source"><%= url %></code>
-  <button type="button" title="<%= t("repositories.clone_menu.copy") %>" class="grid h-full w-[38px] flex-none cursor-pointer place-items-center border-l border-edge text-muted hover:text-lime-deep dark:hover:text-lime" data-action="clipboard#copy">
-    <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-[15px]", "stroke-width": 2) %></span>
-    <span class="hidden text-lime-deep dark:text-lime" data-clipboard-target="doneIcon"><%= render Atoms::Icon::Component.new(name: :check, class: "size-[15px]", "stroke-width": 2.4) %></span>
-    <span class="sr-only" aria-live="polite" data-clipboard-target="label"><%= t("repositories.clone_menu.copy") %></span>
-  </button>
-</div>

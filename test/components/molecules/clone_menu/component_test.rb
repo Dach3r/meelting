@@ -52,10 +52,14 @@ class Molecules::CloneMenu::ComponentTest < ViewComponent::TestCase
     I18n.with_locale(:es) do
       node = render_inline(Molecules::CloneMenu::Component.new(repository: repositories(:meelting)))
 
-      assert_equal "Transporte de Git", node.at_css("select").parent.children.first.text.strip
-      assert_equal %w[ssh https], node.css("select option").map { |option| option["value"] }
-      assert_equal "ssh://rails@git.example.com:2022/ada/meelting.git", node.at_css("[data-transport=ssh] code").text
-      assert_includes node.at_css("[data-transport=ssh]").text, "git remote set-url origin ssh://rails@git.example.com:2022/ada/meelting.git"
+      selector = node.at_css("[role=group]")
+      assert_equal "Transporte de Git", selector["aria-label"]
+      buttons = selector.css("button")
+      assert_equal %w[ssh https], buttons.map { |button| button["data-transport"] }
+      assert_equal %w[true false], buttons.map { |button| button["aria-pressed"] }
+      copy_buttons = node.css("[data-transport=ssh] code.overflow-x-auto.whitespace-nowrap + button[data-action='clipboard#copy']")
+      ssh_url = "ssh://rails@git.example.com:2022/ada/meelting.git"
+      assert_equal [ssh_url, "git remote set-url origin #{ssh_url}"], copy_buttons.map { |button| button.previous_element.text }
       assert_equal "Claves SSH", node.at_css("a[href='/ssh_keys?back_url=%2Fada%2Frepositories%2Fmeelting%3Ftransport%3Dssh']").text
       assert_equal "http://test.host/ada/meelting.git", node.at_css("[data-transport=https][hidden] code").text
     end

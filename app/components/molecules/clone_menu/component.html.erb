@@ -3,19 +3,22 @@
     <%= render Atoms::Icon::Component.new(name: :download, class: "size-4", "stroke-width": 2.2) %><%= t("repositories.clone_menu.trigger") %><%= render Atoms::Icon::Component.new(name: :chevron_down, class: "size-3.5", "stroke-width": 2.4) %>
   </summary>
   <div class="absolute top-full right-0 z-20 mt-2 flex w-[min(400px,calc(100vw-2rem))] flex-col rounded-[14px] border border-line bg-surface shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]">
-    <% if ssh_url %>
+    <% ssh_clone_url = ssh_url %>
+    <% if ssh_clone_url %>
       <div class="px-4 pt-4"><%= render "repositories/git_transport" %></div>
       <section class="flex flex-col gap-2.5 p-4" data-git-transport-target="panel" data-transport="ssh">
-        <%= render "repositories/clone_url", url: ssh_url %>
-        <%= render "repositories/ssh_remote", url: ssh_url, back_url: helpers.repository_path(repository.user.username, repository.slug, transport: :ssh) %>
+        <%= render "repositories/clone_value", text: ssh_clone_url %>
+        <%= render "repositories/ssh_remote", url: ssh_clone_url, back_url: helpers.repository_path(repository.user.username, repository.slug, transport: :ssh) %>
       </section>
     <% end %>
-    <div data-git-transport-target="panel" data-transport="https" <%= "hidden" if ssh_url %>>
+    <div data-git-transport-target="panel" data-transport="https" <%= "hidden" if ssh_clone_url %>>
       <section class="flex flex-col gap-2.5 p-4">
-        <p class="flex items-center gap-2 text-sm font-semibold">
-          <%= render Atoms::Icon::Component.new(name: :square_terminal, class: "size-4", "stroke-width": 2) %><%= t("repositories.clone_menu.https") %>
-        </p>
-        <%= render "repositories/clone_url", url: remote_url %>
+        <% unless ssh_clone_url %>
+          <p class="flex items-center gap-2 text-sm font-semibold">
+            <%= render Atoms::Icon::Component.new(name: :square_terminal, class: "size-4", "stroke-width": 2) %><%= t("repositories.clone_menu.https") %>
+          </p>
+        <% end %>
+        <%= render "repositories/clone_value", text: remote_url %>
         <% if owner %>
         <p class="text-xs text-muted"><%= t("repositories.transport.https_hint_html", tokens: link_to(t("repositories.transport.tokens"), helpers.access_tokens_path(back_url: helpers.repository_path(repository.user.username, repository.slug, transport: :https)), class: "font-medium text-lime-deep hover:underline dark:text-lime")) %></p>
         <% end %>

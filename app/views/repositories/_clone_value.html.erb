@@ -1,0 +1,10 @@
+<% copy_label = local_assigns.fetch(:copy_label) { t("repositories.clone_menu.copy") } %>
+<% copied_label = local_assigns.fetch(:copied_label) { t("repositories.clone_menu.copied") } %>
+<div class="flex h-9 min-w-0 items-center overflow-hidden rounded-[10px] border border-edge bg-field" data-controller="clipboard" data-clipboard-copied-value="<%= copied_label %>">
+  <code tabindex="0" class="min-w-0 flex-1 overflow-x-auto px-2.5 font-mono text-xs whitespace-nowrap text-ink select-all focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring" data-clipboard-target="source"><%= text %></code>
+  <button type="button" title="<%= copy_label %>" class="grid h-full w-[38px] flex-none cursor-pointer place-items-center border-l border-edge text-muted hover:text-lime-deep focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring dark:hover:text-lime" data-action="clipboard#copy">
+    <span data-clipboard-target="idleIcon"><%= render Atoms::Icon::Component.new(name: :copy, class: "size-[15px]", "stroke-width": 2) %></span>
+    <span class="hidden text-lime-deep dark:text-lime" data-clipboard-target="doneIcon"><%= render Atoms::Icon::Component.new(name: :check, class: "size-[15px]", "stroke-width": 2.4) %></span>
+    <span class="sr-only" aria-live="polite" data-clipboard-target="label"><%= copy_label %></span>
+  </button>
+</div>

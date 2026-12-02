@@ -1,8 +1,6 @@
 <p class="text-sm text-muted"><%= t("repositories.transport.ssh_hint_html", keys: link_to(t("ssh_keys.index.title"), ssh_keys_path(back_url: back_url), class: "font-medium text-lime-deep hover:underline dark:text-lime")) %></p>
-<div class="grid gap-1 text-sm text-muted" data-controller="clipboard" data-clipboard-copied-value="<%= t("repositories.push.copied") %>">
+<div class="flex min-w-0 flex-col gap-1 text-sm text-muted">
   <p><%= t("repositories.transport.existing_remote") %></p>
-  <div class="flex items-center gap-2 rounded-xl border border-edge bg-field p-2">
-    <code class="min-w-0 flex-1 break-all text-xs text-ink select-all" data-clipboard-target="source"><%= "git remote set-url origin #{Shellwords.escape(url)}" %></code>
-    <button type="button" class="cursor-pointer rounded-full border border-edge px-3 py-1 hover:text-ink" data-action="clipboard#copy" data-clipboard-target="label"><%= t("repositories.push.copy") %></button>
-  </div>
+  <%= render "repositories/clone_value", text: "git remote set-url origin #{Shellwords.escape(url)}",
+    copy_label: t("repositories.push.copy"), copied_label: t("repositories.push.copied") %>
 </div>

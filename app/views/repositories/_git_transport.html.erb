@@ -1,7 +1,8 @@
-<label class="flex items-center gap-2 text-sm font-medium text-muted">
-  <%= t("repositories.transport.label") %>
-  <select data-git-transport-target="select" data-action="change->git-transport#select" class="rounded-lg border border-edge bg-field px-2 py-1 text-ink">
-    <option value="ssh">SSH</option>
-    <option value="https">HTTPS</option>
-  </select>
-</label>
+<div role="group" aria-label="<%= t("repositories.transport.label") %>" class="flex gap-1 rounded-full border border-line bg-field p-1">
+  <% { ssh: :lock, https: :globe }.each do |transport, icon| %>
+    <button type="button" aria-pressed="<%= transport == :ssh %>" data-transport="<%= transport %>" data-git-transport-target="tab" data-action="git-transport#select" class="flex min-h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent text-sm font-semibold text-muted hover:text-ink aria-pressed:border-line aria-pressed:bg-selected aria-pressed:text-on-selected focus-visible:ring-2 focus-visible:ring-ring">
+      <%= render Atoms::Icon::Component.new(name: icon, class: "size-4", "stroke-width": 2) %>
+      <%= transport.to_s.upcase %>
+    </button>
+  <% end %>
+</div>
