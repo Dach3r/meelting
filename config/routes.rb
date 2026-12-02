@@ -46,6 +46,9 @@ Rails.application.routes.draw do
     get "repositories", to: "users/repositories#index", as: :user_repositories
     resources :tasks, only: %i[index new create show], module: :users, as: :user_tasks do
       patch :cancel, on: :member
+      resources :runs, only: :create, controller: "agent_runs" do
+        get :diff, on: :member
+      end
       resources :comments, only: :create, controller: "task_comments"
     end
     get "stars", to: "users/stars#index", as: :user_stars

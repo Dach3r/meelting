@@ -49,6 +49,9 @@
     <dd class="flex flex-wrap items-center gap-2"><%= t("tasks.ago", time: time_ago_in_words(task.created_at)) %></dd>
   </dl>
   <div class="h-px bg-line"></div>
+  <% if @can_manage_tasks %>
+    <%= render "users/tasks/agent_runs", task: task, runs: @agent_runs %>
+  <% end %>
   <section id="comments" class="flex flex-col gap-6">
     <h2 class="flex items-center gap-2 text-[17px] font-bold"><%= t("tasks.comments.title") %> <span class="inline-grid h-6 min-w-6 place-items-center rounded-full border border-line bg-field px-2 text-xs font-semibold text-muted"><%= task.comments.size %></span></h2>
     <% if task.comments.any? %>

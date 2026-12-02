@@ -11,6 +11,7 @@ class Task < ApplicationRecord
   has_many :repositories, through: :task_repositories
   belongs_to :assignee, polymorphic: true, optional: true
 
+  has_many :agent_runs, dependent: :destroy
   has_many :comments, class_name: "TaskComment", dependent: :destroy
 
   enum :status, STATUSES.index_with(&:itself), default: :to_do, validate: true

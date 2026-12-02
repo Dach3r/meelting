@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -27,6 +27,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_190000) do
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_access_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_access_tokens_on_user_id"
+  end
+
+  create_table "agent_runs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "task_id", null: false
+    t.uuid "repository_id"
+    t.string "base_commit", null: false
+    t.string "status", default: "queued", null: false
+    t.text "prompt", null: false
+    t.text "test_command", null: false
+    t.text "summary"
+    t.binary "diff"
+    t.text "test_output"
+    t.integer "test_exit_code"
+    t.string "failure_reason"
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["repository_id"], name: "index_agent_runs_on_repository_id"
+    t.index ["task_id"], name: "index_agent_runs_on_active_task", unique: true, where: "((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]))"
+    t.index ["task_id"], name: "index_agent_runs_on_task_id"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "agent_runs_status_check"
   end
 
   create_table "agents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -223,6 +245,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_190000) do
   end
 
   add_foreign_key "access_tokens", "users"
+  add_foreign_key "agent_runs", "repositories", on_delete: :nullify
+  add_foreign_key "agent_runs", "tasks"
   add_foreign_key "agents", "users"
   add_foreign_key "labelings", "labels"
   add_foreign_key "labels", "repositories"

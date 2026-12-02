@@ -4,9 +4,24 @@ Meelting Phase 2 is complete. Pull request creation, merging and reverting were 
 
 ## Where to resume
 
-Session state on 2026-12-01: owner-scoped tasks are implemented locally. The migration `20261201190000_move_tasks_to_users.rb` was applied to the local development database. The full Rails suite passed with 551 tests, and 27 focused tests passed after the final route and view adjustments. The code and documentation changes are pending commit and deployment.
+Session state on 2026-12-02: owner-scoped tasks are implemented and verified on the target Meelting instance. The migration `20261201190000_move_tasks_to_users.rb` moves existing tasks to their owners. During implementation, the full local Rails suite passed with 551 tests, and 27 focused tests passed after the route and view adjustments.
 
-Review the working tree and the migration before shipping the task change. Then start Phase 3 with a single-repository run that uses the agreed network policy and DeepSeek proxy, stores a proposed change and test results, and leaves publication to Meelting after approval. See [the proposed end-to-end test and open decisions](#first-end-to-end-test-and-open-decisions). Organization ownership, the runner, PR publication by the agent workflow and automatic merge are pending implementation.
+The first Phase 3 slice is implemented for a single repository. The full Rails suite and a Docker smoke test with real OpenCode and simulated DeepSeek responses passed locally. The smoke test verified that OpenCode could edit a file, the user-specified test passed, the patch was returned, and the original repository stayed unchanged. Live DeepSeek verification on the target instance is pending. Organization ownership, multi-repository runs, PR publication by the agent workflow and automatic merge remain upcoming.
+
+## Run the first implementation
+
+Build the runner image on the machine that executes the Rails jobs, and apply the database migrations:
+
+```sh
+docker build -t meelting-agent:local docker/agent
+bin/rails db:migrate
+```
+
+The worker needs access to Docker, the configured bare Git storage and the Rails application database and encryption settings. Development uses Rails' in-process job adapter. In a native production installation, run a Solid Queue worker using `RAILS_ENV=production bin/jobs` where those dependencies are available. If Puma already runs Solid Queue there, use that worker or disable its in-process queue before starting a standalone worker. The default Compose web container does not include a Docker CLI. Set `MEELTING_AGENT_IMAGE` on the worker to use a different locally built image with the same runner entrypoint.
+
+In Meelting, save a DeepSeek key, link a task to one initialized test repository, assign it to an agent and provide a test command. Start the run from the task and refresh its status there. The task stores the base commit, summary, downloadable patch, test output and exit code. A failed test keeps the proposal visible and marks the run failed. A second run can start after the first finishes.
+
+The worker packs the pinned Git commit without writing to the source repository. Docker runs with no external network, no host mounts and a temporary working directory. The worker forwards authenticated model requests over the container's standard I/O to the fixed DeepSeek endpoint. The initial runner expects the test toolchain and dependencies to be baked into the image. Access to approved registries, live event streaming and publishing review PRs are later parts of the design.
 
 ## Task ownership and navigation
 

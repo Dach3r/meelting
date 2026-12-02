@@ -15,6 +15,7 @@ module Users
       @task = find_task(params[:id])
       return redirect_to user_task_path(@owner.username, @task, **filter_params.merge(repository: @repository.slug)) if @repository
 
+      @agent_runs = @task.agent_runs.order(created_at: :desc).limit(10).to_a if task_owner?
       @selected_task = @task
       load_task_list
       render :index
