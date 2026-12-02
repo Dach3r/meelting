@@ -119,6 +119,7 @@ module Users
     end
 
     def load_form_options
+      @filtered_repository = filtered_repository
       @agents = @owner.agents.order(:name)
       @repositories = @owner.repositories.active.order(:name).select(&:initialized?)
       @labels = Label.where(repository: @repositories).includes(:repository).order(:name)
