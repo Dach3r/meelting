@@ -297,7 +297,7 @@ Done when: a pull request is merged without leaving Meelting.
 - [x] Merge commit from the UI (`git merge-tree` + `git commit-tree`, per-repository lock)
 - [x] Point the empty Inbox action to the repository's Tasks
 
-The remaining acceptance check is to open, review and merge a real Meelting pull request through the target instance.
+Phase 2 is complete. The team verified pull request creation, merging and reverting on the target Meelting instance.
 
 ### Phase 3 — First agent: task to pull request
 
