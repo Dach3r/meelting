@@ -66,3 +66,4 @@ Rails 8.1 app (repo dir `meelting`). Product scope is being redefined: ask befor
 
 ## Docs
 - Documentation lives in `docs/`, written in English, kebab-case file names.
+- Every file under `db/seeds/` must end in `.seeds.rb`. `db/seeds.rb` loads files with that suffix recursively.

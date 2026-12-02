@@ -11,5 +11,4 @@ end
 puts("==================> create_licenses")
 License.sync_catalog
 
-# Load all seeds from the seeds directory
-Dir.glob(File.join(__dir__, "seeds", "**", "*.rb")).sort.each { |path| load(path) }
+Dir.glob(File.join(__dir__, "seeds", "**", "*.seeds.rb")).sort.each { |path| load(path) }
