@@ -2,7 +2,7 @@ module Users
   class TasksController < ApplicationController
     include TaskOwnerScoped
 
-    before_action :require_task_owner, only: %i[new create cancel drafts]
+    before_action :require_task_owner, only: %i[new create cancel drafts discard_draft]
 
     def index
       return redirect_to user_tasks_path(@owner.username, **filter_params.merge(repository: @repository.slug)) if @repository
@@ -33,6 +33,17 @@ module Users
 
     def drafts
       @drafts = @owner.tasks.created.order(updated_at: :desc)
+    end
+
+    def discard_draft
+      task = @owner.tasks.created.find(params[:id])
+      repository = filtered_repository
+      task.with_lock do
+        raise ActiveRecord::RecordNotFound unless task.created?
+
+        task.destroy!
+      end
+      redirect_to user_tasks_path(@owner.username, repository: repository&.slug), status: :see_other
     end
 
     def create

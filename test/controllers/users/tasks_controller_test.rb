@@ -31,7 +31,8 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select 'section[data-task-wizard-target="step"]', count: 4
-      assert_select "a[href=?]", user_tasks_path("ada", repository: @repository.slug), text: "Cancelar"
+      draft = users(:one).tasks.created.sole
+      assert_select "a[href=?][data-turbo-method=delete]", draft_user_task_path("ada", draft, repository: @repository.slug), text: "Cancelar"
       assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
         assert_select 'input[type=checkbox][checked][name="task[repository_ids][]"][value=?]', @repository.id.to_s
       end

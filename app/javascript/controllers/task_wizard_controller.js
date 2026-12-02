@@ -2,32 +2,15 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
-  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title", "review", "revision", "draftError"]
+  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title", "review", "revision"]
   static values = { draftUrl: String, revision: Number }
 
   connect() {
-    this.pendingDraft = null
+    this.saving = false
     this.revision = Math.max(this.revisionValue, Number(this.revisionTarget.value) || 0)
     const initialStep = this.stepTargets.find((step) => step.dataset.active === "true")
     if (initialStep) this.stepTargets.forEach((step) => { step.hidden = step !== initialStep })
     this.update()
-    if (this.hasDraftUrlValue) this.restorePendingDraft()
-  }
-
-  disconnect() {
-    this.flushDraft()
-  }
-
-  scheduleSave(event) {
-    if (!this.hasDraftUrlValue || (!event.target.name?.startsWith("task[") && event.type !== "task-draft:change")) return
-
-    this.captureDraft()
-    clearTimeout(this.saveTimer)
-    this.saveTimer = setTimeout(() => this.flushDraft(), 250)
-  }
-
-  flushDraft() {
-    if (this.pendingDraft) this.saveDraft(this.pendingDraft)
   }
 
   nextRevision() {
@@ -36,74 +19,34 @@ export default class extends Controller {
     return this.revision
   }
 
-  get draftStorageKey() {
-    return `meelting-task-draft:${this.draftUrlValue.split("?")[0]}`
-  }
+  async saveStep(step) {
+    if (this.saving) return false
 
-  readPendingDraft() {
-    try { return JSON.parse(sessionStorage.getItem(this.draftStorageKey)) } catch { return null }
-  }
-
-  storePendingDraft(draft) {
-    try {
-      if (draft) sessionStorage.setItem(this.draftStorageKey, JSON.stringify(draft))
-      else sessionStorage.removeItem(this.draftStorageKey)
-    } catch {
-      // Server autosave also works when browser storage is unavailable.
-    }
-  }
-
-  async restorePendingDraft() {
-    const draft = this.readPendingDraft()
-    if (!draft) return
-    if (draft.revision <= this.revision) {
-      this.storePendingDraft(null)
-      return
-    }
-
-    this.revision = draft.revision
-    if (await this.saveDraft(draft) && this.revision === draft.revision) {
-      Turbo.visit(window.location.href, { action: "replace" })
-    }
-  }
-
-  captureDraft() {
-    const revision = this.nextRevision()
     const values = new URLSearchParams(new FormData(this.element))
-    values.set("revision", revision)
-    values.delete("authenticity_token")
-    values.delete("draft_revision")
-    values.delete("publish")
-    values.delete("_method")
-    const step = this.stepTargets[this.activeIndex].dataset.wizardStep
-    const draft = { revision, step, body: values.toString() }
-    this.pendingDraft = draft
-    this.storePendingDraft(draft)
-    return draft
-  }
+    values.set("revision", this.nextRevision())
+    for (const name of ["authenticity_token", "draft_revision"]) {
+      values.delete(name)
+    }
 
-  async saveDraft(draft = this.captureDraft()) {
-    clearTimeout(this.saveTimer)
-    this.pendingDraft = null
-    const { revision, step, body } = draft
+    this.saving = true
+    this.element.setAttribute("aria-busy", "true")
+    this.nextButtonTarget.querySelector("button").disabled = true
+    this.previousButtonTarget.querySelector("button").disabled = true
     try {
       const response = await fetch(this.draftUrlValue.replace("STEP", step), {
         method: "PATCH",
-        body: new URLSearchParams(body),
+        body: values,
         headers: { "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content },
-        keepalive: body.length < 60_000,
         redirect: "error"
       })
-      if (!response.ok) throw new Error("Draft save failed")
-      if (this.readPendingDraft()?.revision === revision) this.storePendingDraft(null)
-      if (this.revision === revision) this.draftErrorTarget.hidden = true
-      return true
+      return response.ok
     } catch {
-      if (this.revision === revision) {
-        this.pendingDraft = draft
-        this.draftErrorTarget.hidden = false
-      }
       return false
+    } finally {
+      this.saving = false
+      this.element.removeAttribute("aria-busy")
+      this.nextButtonTarget.querySelector("button").disabled = false
+      this.previousButtonTarget.querySelector("button").disabled = false
     }
   }
 
@@ -112,14 +55,16 @@ export default class extends Controller {
 
     event.preventDefault()
     const url = event.currentTarget.href
-    if (await this.saveDraft()) Turbo.visit(url)
+    if (await this.saveStep(this.stepTargets[this.activeIndex].dataset.wizardStep)) Turbo.visit(url)
   }
 
-  finishDraft() {
-    if (!this.hasDraftUrlValue) return
+  finishDraft(event) {
+    if (this.saving) {
+      event.preventDefault()
+      return
+    }
 
-    this.saveDraft()
-    this.nextRevision()
+    if (this.hasDraftUrlValue) this.nextRevision()
   }
 
   update() {
@@ -148,7 +93,7 @@ export default class extends Controller {
   }
 
   previous() {
-    this.openStep(this.activeIndex - 1)
+    this.moveToStep(this.activeIndex - 1)
   }
 
   next() {
@@ -159,14 +104,14 @@ export default class extends Controller {
       return
     }
 
-    this.openStep(index + 1)
+    this.moveToStep(index + 1)
   }
 
   goTo(event) {
     const index = event.params.index
     if (index > this.activeIndex) return
 
-    this.openStep(index)
+    this.moveToStep(index)
   }
 
   revealInvalid(event) {
@@ -193,6 +138,19 @@ export default class extends Controller {
     return this.stepTargets.findIndex((step) => !step.hidden)
   }
 
+  async moveToStep(index) {
+    const step = this.stepTargets[index]
+    if (!step || index === this.activeIndex) return
+
+    if (this.hasDraftUrlValue) {
+      if (!await this.saveStep(step.dataset.wizardStep)) return
+
+      const url = this.draftUrlValue.replace("STEP", step.dataset.wizardStep)
+      window.history.replaceState(window.history.state, "", url)
+    }
+    this.openStep(index)
+  }
+
   openStep(index) {
     const step = this.stepTargets[index]
     if (!step) return
@@ -202,10 +160,5 @@ export default class extends Controller {
     })
     step.querySelector("h2").focus()
     this.update()
-    if (this.hasDraftUrlValue) {
-      const url = this.draftUrlValue.replace("STEP", step.dataset.wizardStep)
-      window.history.replaceState(window.history.state, "", url)
-      this.saveDraft()
-    }
   }
 }

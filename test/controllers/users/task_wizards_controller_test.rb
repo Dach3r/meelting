@@ -32,8 +32,8 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
     save_draft(draft, :assignee, revision: 10, title: "Publish me")
 
     assert_no_difference "Task.count" do
-      patch user_task_wizard_path("ada", draft, :assignee), params: {
-        publish: "1", draft_revision: 11, task: { title: "Publish me", priority: "medium", status: "in_progress" }
+      post publish_user_task_wizard_path("ada", draft, :assignee), params: {
+        draft_revision: 11, task: { title: "Publish me", priority: "medium", status: "in_progress" }
       }
     end
     assert_redirected_to user_task_path("ada", draft)
@@ -60,6 +60,26 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "cancel deletes only an unpublished task owned by the current user" do
+    draft = start_draft
+    published = users(:one).tasks.create!(title: "Active work", status: :in_progress)
+
+    sign_in_as users(:two)
+    delete draft_user_task_path("ada", draft)
+    assert_response :not_found
+    assert Task.exists?(draft.id)
+
+    sign_in_as users(:one)
+    delete draft_user_task_path("ada", published)
+    assert_response :not_found
+    assert published.reload.in_progress?
+
+    assert_difference "Task.count", -1 do
+      delete draft_user_task_path("ada", draft)
+    end
+    assert_redirected_to user_tasks_path("ada")
+  end
+
   private
 
   def start_draft
@@ -70,7 +90,7 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
 
   def save_draft(task, step, revision:, title:)
     patch user_task_wizard_path("ada", task, step), params: {
-      revision: revision, task: { title: title, priority: "medium", status: "to_do" }
+      revision: revision, publish: "1", task: { title: title, priority: "medium", status: "to_do" }
     }
     assert_response :no_content
   end

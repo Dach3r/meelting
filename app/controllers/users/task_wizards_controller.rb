@@ -14,9 +14,18 @@ module Users
     end
 
     def update
-      publish = params[:publish] == "1"
-      return head :bad_request if publish && step != Task::WIZARD_STEPS.last
+      save_step(publish: false)
+    end
 
+    def publish
+      return head :bad_request unless step == Task::WIZARD_STEPS.last
+
+      save_step(publish: true)
+    end
+
+    private
+
+    def save_step(publish:)
       revision = Integer(params[:revision] || params[:draft_revision] || 0, exception: false)
       return head :unprocessable_entity unless revision&.between?(0, 9_007_199_254_740_991)
 
@@ -35,8 +44,6 @@ module Users
         head :unprocessable_entity
       end
     end
-
-    private
 
     def load_draft
       raise ActiveRecord::RecordNotFound unless Task::WIZARD_STEPS.include?(step)

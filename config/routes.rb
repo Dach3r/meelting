@@ -46,8 +46,11 @@ Rails.application.routes.draw do
     get "repositories", to: "users/repositories#index", as: :user_repositories
     resources :tasks, only: %i[index new create show], module: :users, as: :user_tasks do
       get :drafts, on: :collection
+      delete :draft, on: :member, action: :discard_draft
       patch :cancel, on: :member
-      resources :wizards, only: %i[show update], controller: "task_wizards"
+      resources :wizards, only: %i[show update], controller: "task_wizards" do
+        post :publish, on: :member
+      end
       resources :runs, only: :create, controller: "agent_runs" do
         get :diff, on: :member
       end

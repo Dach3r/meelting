@@ -13,12 +13,10 @@
    end %>
 <% step_heading = ->(step) { t("tasks.wizard.step_heading", current: steps.index(step) + 1, total: steps.size, step: t("tasks.sections.#{step}")) } %>
 
-<% form_url = @wizard ? user_task_wizard_path(@owner.username, task, :assignee, repository: @filtered_repository&.slug) : user_tasks_path(@owner.username, repository: @filtered_repository&.slug) %>
-<%= form_with model: task, url: form_url, method: (@wizard ? :patch : :post), class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture input->task-wizard#scheduleSave change->task-wizard#scheduleSave task-draft:change->task-wizard#scheduleSave pagehide@window->task-wizard#flushDraft turbo:before-visit@document->task-wizard#flushDraft submit->task-wizard#finishDraft",
+<% form_url = @wizard ? publish_user_task_wizard_path(@owner.username, task, :assignee, repository: @filtered_repository&.slug) : user_tasks_path(@owner.username, repository: @filtered_repository&.slug) %>
+<%= form_with model: task, url: form_url, method: :post, class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture submit->task-wizard#finishDraft",
     task_wizard_draft_url_value: (@wizard ? user_task_wizard_path(@owner.username, task, "STEP", repository: @filtered_repository&.slug) : nil), task_wizard_revision_value: @draft_revision || 0 } do |form| %>
-  <%= hidden_field_tag :publish, "1" if @wizard %>
   <%= hidden_field_tag :draft_revision, @draft_revision, data: { task_wizard_target: "revision" } %>
-  <p hidden class="text-sm text-danger" role="status" data-task-wizard-target="draftError"><%= t("tasks.wizard.draft_error") %></p>
   <% if task.errors.any? %>
     <div class="mt-7 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" role="alert">
       <ul><% task.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
@@ -36,8 +34,12 @@
       <div data-task-wizard-target="submit">
         <%= render Atoms::SubmitButton::Component.new do %><%= t("tasks.create") %><% end %>
       </div>
-      <% cancel_path = user_tasks_path(@owner.username, repository: @filtered_repository&.slug) %>
-      <%= link_to t("tasks.cancel"), cancel_path, class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring" %>
+      <% cancel_path = if @wizard
+        draft_user_task_path(@owner.username, task, repository: @filtered_repository&.slug)
+      else
+        user_tasks_path(@owner.username, repository: @filtered_repository&.slug)
+      end %>
+      <%= link_to t("tasks.cancel"), cancel_path, data: (@wizard ? { turbo_method: :delete } : {}), class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring" %>
     </div>
   <% end %>
 
