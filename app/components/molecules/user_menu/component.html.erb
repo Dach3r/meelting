@@ -27,7 +27,7 @@
 </details>
 <% else %>
 <div class="grid gap-1">
-  <%= link_to settings_path, class: ITEM_CLASSES do %>
+  <%= link_to settings_path, class: MUTED_ITEM_CLASSES do %>
     <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
     <span class="flex-1"><%= t("navbar.settings") %></span>
   <% end %>
