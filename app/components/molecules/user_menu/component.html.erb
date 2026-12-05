@@ -30,7 +30,6 @@
   <%= link_to settings_path, class: ITEM_CLASSES do %>
     <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
     <span class="flex-1"><%= t("navbar.settings") %></span>
-    <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 shrink-0 text-forest-muted", "stroke-width": 2) %>
   <% end %>
   <div class="my-1 h-px bg-cream-line"></div>
   <%= link_to user_path(user.username), class: CARD_CLASSES do %>
