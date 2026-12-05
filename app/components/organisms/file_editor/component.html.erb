@@ -57,7 +57,7 @@
     <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-start overflow-auto bg-surface font-mono text-[13px] leading-[21px]">
       <div aria-hidden="true" data-file-editor-target="gutter" class="sticky left-0 z-10 shrink-0 bg-surface pt-2.5 pb-10 pr-3 pl-4 text-right select-none whitespace-pre text-forest-muted"></div>
       <%= f.text_area :content, value: "", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
-            class: "min-w-0 flex-1 resize-none overflow-hidden bg-transparent pt-2.5 pb-10 pr-4 whitespace-pre text-ink outline-none",
+            class: "min-w-0 flex-1 resize-none overflow-hidden bg-transparent [field-sizing:content] pt-2.5 pb-10 pr-4 whitespace-pre text-ink outline-none",
             data: { file_editor_target: "textarea", action: "input->file-editor#update keydown->file-editor#keydown" } %>
     </div>
 

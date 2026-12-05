@@ -30,7 +30,6 @@ export default class extends Controller {
     const lines = this.textareaTarget.value.split("\n");
     const longest = Math.max(...lines.map((line) => line.length));
     this.gutterTarget.textContent = lines.map((_, index) => index + 1).join("\n");
-    this.textareaTarget.rows = lines.length;
     this.textareaTarget.style.minWidth = `calc(${longest + 2}ch + 1rem)`;
   }
 
