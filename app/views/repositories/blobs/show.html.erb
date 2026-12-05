@@ -11,7 +11,7 @@
     <%= render Atoms::CopyButton::Component.new(text: @blob.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), id: "copy_path") %>
     <%= render "repositories/history_link", repository: @repository, ref: @ref, path: @blob.path %>
   <% end %>
-  <%= render "repositories/view_header", id: "blob_navigation_header", context: context, actions: actions, class: "lg:sticky lg:top-0 lg:z-20 lg:-m-3 lg:border-b lg:border-line lg:bg-surface lg:p-3", data: { repository_header_target: "header" } %>
+  <%= render "repositories/view_header", id: "blob_navigation_header", context: context, actions: actions, class: "lg:sticky lg:top-0 lg:z-20 lg:-mx-3 lg:-mt-3 lg:border-b lg:border-line lg:bg-surface lg:p-3", data: { repository_header_target: "header" } %>
   <% if (commit = @history&.last_commit) %>
     <%= render Molecules::CommitBar::Component.new(commit: commit, author: @history.authors.fetch(commit.author_email, commit.author_name), count: @history.count,
                                                    diff_path: repository_changes_path(@repository, commit.sha), history_path: repository_history_path(@repository, ref: @ref, path: @blob.path), variant: :card) %>
