@@ -1,8 +1,8 @@
-<%= form_with url: submit_url, method: (new_file? ? :post : :patch), scope: :file_edit, id: "file_editor", class: "flex w-full min-w-0 flex-col gap-4",
+<%= form_with url: submit_url, method: (new_file? ? :post : :patch), scope: :file_edit, id: "file_editor", class: "flex w-full min-w-0 flex-col gap-4 lg:min-h-0 lg:flex-1",
       data: { controller: "file-editor", "file-editor-preview-url-value": preview_url, "file-editor-content-value": form[:content] } do |f| %>
   <%= f.hidden_field :base_commit, value: form[:base_commit] %>
 
-  <header id="file_edit_header" class="flex flex-col gap-2 lg:sticky lg:top-0 lg:z-20 lg:-m-3 lg:border-b lg:border-line lg:bg-surface lg:p-3" data-repository_header_target="header">
+  <header id="file_edit_header" class="flex flex-col gap-2 lg:shrink-0 lg:sticky lg:top-0 lg:z-20 lg:-m-3 lg:border-b lg:border-line lg:bg-surface lg:p-3" data-repository_header_target="header">
     <div class="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div class="flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
         <span class="text-muted"><%= repository.name %> /</span>
@@ -31,8 +31,8 @@
     </section>
   <% end %>
 
-  <div class="min-w-0 overflow-hidden rounded-[14px] border border-line bg-surface">
-    <div class="flex flex-wrap items-center gap-2 border-b border-line bg-raised px-3 py-2 text-[13px]">
+  <div class="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-line bg-surface lg:min-h-0 lg:flex-1">
+    <div class="flex flex-wrap items-center gap-2 border-b border-line bg-raised px-3 py-2 text-[13px] lg:shrink-0">
       <div role="group" aria-label="<%= t("file_edits.view_mode") %>" class="flex rounded-lg border border-line bg-field p-0.5">
         <button type="button" id="file_edit_show_edit" aria-pressed="true" class="rounded-md px-2.5 py-1 font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-ink" data-action="file-editor#showEdit"><%= t("file_edits.edit_tab") %></button>
         <% if markdown? %>
@@ -58,14 +58,14 @@
       </div>
     </div>
 
-    <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-start overflow-auto bg-surface font-mono text-[13px] leading-[21px]">
+    <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-start overflow-auto bg-surface font-mono text-[13px] leading-[21px] lg:h-auto lg:min-h-0 lg:flex-1">
       <div aria-hidden="true" data-file-editor-target="gutter" class="sticky left-0 z-10 shrink-0 bg-surface pt-2.5 pb-10 pr-3 pl-4 text-right select-none whitespace-pre text-forest-muted"></div>
       <%= f.text_area :content, value: "", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
             class: "min-w-0 flex-1 resize-none overflow-hidden bg-transparent [field-sizing:content] pt-2.5 pb-10 pr-4 whitespace-pre text-ink outline-none",
             data: { file_editor_target: "textarea", action: "input->file-editor#update keydown->file-editor#keydown" } %>
     </div>
 
-    <div data-file-editor-target="previewPane" hidden class="markdown-body min-h-[420px] px-8 pt-7 pb-8"></div>
+    <div data-file-editor-target="previewPane" hidden class="markdown-body min-h-[420px] overflow-auto px-8 pt-7 pb-8 lg:min-h-0 lg:flex-1"></div>
   </div>
 
   <%= render Molecules::Modal::Component.new(id: "file_edit_commit_dialog", title: t("file_edits.commit_title"), size: :lg, data: { file_editor_target: "commitDialog" }) do %>

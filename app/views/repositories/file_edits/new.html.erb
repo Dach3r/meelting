@@ -1,6 +1,6 @@
 <% content_for :app_shell, "1" %>
 <%= render "repositories/tabs", current: :code %>
 <% content_for :title, t("file_edits.new") %>
-<%= render layout: "repositories/browser", locals: { repository: @repository, ref: @branch, refs: @refs, nodes: @file_tree, edit_files: true } do %>
+<%= render layout: "repositories/browser", locals: { repository: @repository, ref: @branch, refs: @refs, nodes: @file_tree, edit_files: true, fill: true } do %>
   <%= render Organisms::FileEditor::Component.new(repository: @repository, branch: @branch, form: @form) %>
 <% end %>
