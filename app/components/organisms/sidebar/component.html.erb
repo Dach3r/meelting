@@ -61,8 +61,8 @@
   <% end %>
 
   <div class="mt-auto flex flex-col gap-1 pt-8">
-    <button type="button" class="hidden h-11 cursor-pointer items-center gap-3.5 rounded-xl px-4 text-left text-sm font-medium text-forest-muted hover:bg-shell-active lg:flex" data-action="sidebar#collapse">
-      <%= render Atoms::Icon::Component.new(name: :chevrons_left, class: "mx-px size-5 shrink-0", "stroke-width": 1.75) %>
+    <button type="button" class="hidden h-10 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-forest-muted hover:text-ink lg:flex" data-action="sidebar#collapse">
+      <%= render Atoms::Icon::Component.new(name: :chevrons_left, class: "size-4 shrink-0", "stroke-width": 2) %>
       <span><%= t("sidebar.collapse") %></span>
     </button>
     <% if user %>
