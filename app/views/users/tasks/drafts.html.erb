@@ -15,19 +15,19 @@
       <h1 class="text-2xl font-semibold"><%= t("tasks.drafts.title") %></h1>
       <%= link_to t("tasks.title"), user_tasks_path(@owner.username) %>
     </header>
-    <ul class="grid gap-2">
+    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <% @drafts.each do |draft| %>
-        <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
-          <%= link_to draft.title.presence || t("tasks.drafts.untitled"),
-            user_task_wizard_path(@owner.username, draft, draft.wizard_step), class: "font-semibold" %>
-          <span class="text-sm text-muted">
-            <%= t("tasks.sections.#{draft.wizard_step}") %>
-            <% if (next_step = draft.wizard_next_step) %>
-              · <%= t("tasks.drafts.next_step", step: t("tasks.sections.#{next_step}")) %>
-            <% end %>
-          </span>
-        </li>
+        <%= render Molecules::DraftCard::Component.new(draft: draft, href: user_task_wizard_path(@owner.username, draft, draft.wizard_step)) %>
       <% end %>
+      <li class="flex min-h-[260px]">
+        <%= link_to new_user_task_path(@owner.username),
+          class: "flex flex-1 flex-col items-center justify-center gap-3 rounded-[20px] border border-dashed border-line text-muted hover:border-lime-deep hover:text-lime-deep dark:hover:border-lime dark:hover:text-lime" do %>
+          <span class="grid size-12 place-items-center rounded-full bg-lime/20 text-on-lime dark:text-lime" aria-hidden="true">
+            <%= render Atoms::Icon::Component.new(name: "plus", class: "size-6") %>
+          </span>
+          <span class="font-semibold"><%= t("tasks.new") %></span>
+        <% end %>
+      </li>
     </ul>
   </section>
 <% end %>

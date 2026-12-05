@@ -8,6 +8,8 @@ en:
       empty_title_accent: "drafts"
       empty_body: "Unfinished tasks show up here so you can pick them up later."
       untitled: "Untitled task"
+      step_progress: "Step %{current} of %{total}"
+      continue: "Continue"
     configure_agent_provider: "Configure AI provider"
     all_repositories: "All tasks"
     title: "Tasks"

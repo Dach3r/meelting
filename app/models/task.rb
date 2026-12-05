@@ -58,8 +58,12 @@ class Task < ApplicationRecord
     published.where.not(assignee_id: nil).group(:assignee_type, :assignee_id, :status).count
   end
 
+  def wizard_step_position
+    WIZARD_STEPS.index(wizard_step&.to_sym)
+  end
+
   def wizard_next_step
-    index = WIZARD_STEPS.index(wizard_step&.to_sym)
+    index = wizard_step_position
     WIZARD_STEPS[index + 1] if index
   end
 

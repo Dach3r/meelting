@@ -8,6 +8,8 @@ es:
       empty_title_accent: "borradores"
       empty_body: "Las tareas a medias aparecen aquí para que las retomes cuando quieras."
       untitled: "Tarea sin título"
+      step_progress: "Paso %{current} de %{total}"
+      continue: "Continuar"
     configure_agent_provider: "Configurar proveedor de IA"
     all_repositories: "Todas las tareas"
     title: "Tareas"

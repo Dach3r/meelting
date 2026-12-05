@@ -1,0 +1,34 @@
+module Molecules
+  module DraftCard
+    class Component < ViewComponent::Base
+      PREVIEW_BARS = %w[w-[55%] w-[80%] w-[38%] w-[66%]].freeze
+
+      def initialize(draft:, href:)
+        @draft = draft
+        @href = href
+      end
+
+      private
+
+      def title
+        @draft.title.presence || t("tasks.drafts.untitled")
+      end
+
+      def position
+        @draft.wizard_step_position
+      end
+
+      def step_label
+        t("tasks.sections.#{@draft.wizard_step}")
+      end
+
+      def next_step_label
+        t("tasks.drafts.next_step", step: t("tasks.sections.#{@draft.wizard_next_step}")) if @draft.wizard_next_step
+      end
+
+      def segments
+        Task::WIZARD_STEPS.each_index.map { |index| index <= position ? "bg-lime" : "bg-chip" }
+      end
+    end
+  end
+end
