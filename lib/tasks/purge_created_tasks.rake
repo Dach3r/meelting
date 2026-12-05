@@ -1,6 +1,6 @@
 namespace :tasks do
-  desc "Purge abandoned task drafts (days defaults to 30)"
-  task :purge_drafts, [:days] => :environment do |_task, args|
+  desc "Purge abandoned created tasks (days defaults to 30)"
+  task :purge_created, [:days] => :environment do |_task, args|
     days = Integer(args.fetch(:days, 30))
     abort "days must be positive" unless days.positive?
 

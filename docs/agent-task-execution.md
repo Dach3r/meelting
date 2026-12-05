@@ -46,7 +46,7 @@ When organizations are introduced, an organization such as Recorrido will have i
 
 Opening the new-task wizard creates a private task in `created` state. Its ID stays in the URL, for example `/notry34/tasks/:id/wizards/details`, so two newly opened forms can be edited independently. The task stores the current `wizard_step`; Wicked supplies the step order. The form saves changes when the owner confirms navigation between steps. Cancel deletes the unfinished task.
 
-Owners can resume unfinished work from **Drafts** in the task list. Publishing validates and activates the same task ID with the selected operational status. To purge tasks that have stayed in `created` without changes for more than 30 days, run `bin/rails tasks:purge_drafts`. Pass a different retention period with `bin/rails 'tasks:purge_drafts[14]'`. The command leaves published tasks, including `in_progress` tasks, intact.
+Owners can resume unfinished work from **Drafts** in the task list. Publishing validates and activates the same task ID with the selected operational status. To purge tasks that have stayed in `created` without changes for more than 30 days, run `bin/rails tasks:purge_created`. Pass a different retention period with `bin/rails 'tasks:purge_created[14]'`. The command leaves published tasks, including `in_progress` tasks, intact.
 
 ## One task, one execution, one set of changes
 
