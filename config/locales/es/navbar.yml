@@ -6,6 +6,8 @@ es:
     self_host: "Alojamiento propio"
     profile: "Tu perfil"
     settings: "Configuración"
+    sign_out_title: "¿Cerrar sesión?"
+    sign_out_message: "Estás cerrando sesión en este dispositivo. Podrás volver a entrar con tu usuario y contraseña."
     sign_out: "Cerrar sesión"
     sign_in: "Iniciar sesión"
     sign_up: "Crear cuenta"

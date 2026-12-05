@@ -1,22 +1,13 @@
-<details class="<%= details_classes %>" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
-  <summary class="<%= summary_classes %>" aria-label="<%= t("navbar.user_menu") %>">
+<% if compact %>
+<details class="group/user-menu relative" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
+  <summary class="flex size-[54px] cursor-pointer list-none items-center justify-center rounded-xl hover:bg-shell-active [&::-webkit-details-marker]:hidden" aria-label="<%= t("navbar.user_menu") %>">
     <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-on-lime" aria-hidden="true"><%= initial %></span>
-    <% unless compact %>
-      <span class="grid min-w-0 flex-1">
-        <span class="truncate text-base font-semibold"><%= user.full_name %></span>
-        <span class="hidden truncate font-mono text-xs text-forest-muted group-open/user-menu:block">@<%= user.username %></span>
-      </span>
-      <%= render Atoms::Icon::Component.new(name: :chevrons_up_down, class: "size-4 shrink-0 text-forest-muted group-open/user-menu:hidden", "stroke-width": 2) %>
-      <%= render Atoms::Icon::Component.new(name: :chevron_down, class: "hidden size-4 shrink-0 text-forest-muted group-open/user-menu:block", "stroke-width": 2) %>
-    <% end %>
   </summary>
-  <div class="<%= panel_classes %>">
-    <% if compact %>
-      <div class="-mx-2 grid border-b border-cream-line px-5 pt-1 pb-3 mb-1.5">
-        <span class="truncate text-sm font-semibold text-ink"><%= user.full_name %></span>
-        <span class="truncate font-mono text-xs text-forest-muted">@<%= user.username %></span>
-      </div>
-    <% end %>
+  <div class="absolute bottom-0 left-full z-40 ml-3 grid w-64 gap-0.5 rounded-2xl border border-cream-line bg-surface p-2">
+    <div class="-mx-2 grid border-b border-cream-line px-5 pt-1 pb-3 mb-1.5">
+      <span class="truncate text-sm font-semibold text-ink"><%= user.full_name %></span>
+      <span class="truncate font-mono text-xs text-forest-muted">@<%= user.username %></span>
+    </div>
     <%= link_to user_path(user.username), class: ITEM_CLASSES do %>
       <%= render Atoms::Icon::Component.new(name: :user, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
       <span class="flex-1"><%= t("navbar.profile") %></span>
@@ -34,3 +25,33 @@
     <% end %>
   </div>
 </details>
+<% else %>
+<div class="grid gap-1">
+  <%= link_to settings_path, class: ITEM_CLASSES do %>
+    <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-[18px] shrink-0 text-forest-muted", "stroke-width": 1.9) %>
+    <span class="flex-1"><%= t("navbar.settings") %></span>
+    <%= render Atoms::Icon::Component.new(name: :chevron_right, class: "size-4 shrink-0 text-forest-muted", "stroke-width": 2) %>
+  <% end %>
+  <div class="my-1 h-px bg-cream-line"></div>
+  <%= link_to user_path(user.username), class: CARD_CLASSES do %>
+    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-on-lime" aria-hidden="true"><%= initial %></span>
+    <span class="grid min-w-0 flex-1">
+      <span class="truncate text-base font-semibold"><%= user.full_name %></span>
+      <span class="truncate font-mono text-xs text-forest-muted">@<%= user.username %></span>
+    </span>
+  <% end %>
+  <%= render Molecules::ConfirmationDialog::Component.new(
+        id: "sign_out_dialog",
+        title: t("navbar.sign_out_title"),
+        message: t("navbar.sign_out_message"),
+        trigger_label: t("navbar.sign_out"),
+        trigger_icon: :log_out,
+        trigger_class: SIGN_OUT_CLASSES,
+        confirm_label: t("navbar.sign_out"),
+        url: session_path,
+        method: :delete,
+        tone: :info,
+        icon: :log_out
+      ) %>
+</div>
+<% end %>

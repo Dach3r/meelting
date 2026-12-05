@@ -79,6 +79,6 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get user_repositories_path("ada")
 
-    assert_select "nav summary", /A\s+Ada Lovelace/
+    assert_select "nav a[href=?]", user_path("ada"), /Ada Lovelace/
   end
 end

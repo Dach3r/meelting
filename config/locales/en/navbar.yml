@@ -6,6 +6,8 @@ en:
     self_host: "Self-host"
     profile: "Your profile"
     settings: "Settings"
+    sign_out_title: "Sign out?"
+    sign_out_message: "You're signing out of this device. You can sign back in with your username and password."
     sign_out: "Sign out"
     sign_in: "Sign in"
     sign_up: "Sign up"

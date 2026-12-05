@@ -43,8 +43,8 @@ class Organisms::Sidebar::ComponentTest < ViewComponent::TestCase
 
     rail_menu = node.css("nav:not(#sidebar-menu) details summary").first
     assert_equal "A", rail_menu.text.strip
-    assert_includes node.css("#sidebar-menu details summary").text, "Ada Lovelace"
-    assert_equal 2, node.css("details form[action='/session'] button").size
+    assert_includes node.css("#sidebar-menu a[href='/ada']").text, "Ada Lovelace"
+    assert_equal 2, node.css("form[action='/session'] button[type=submit]").size
   end
 
   test "lists no repositories in either mode" do
