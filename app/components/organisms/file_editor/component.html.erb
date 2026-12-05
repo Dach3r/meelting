@@ -66,26 +66,26 @@
     <p class="border-t border-line px-4 py-2 text-xs text-muted"><%= t("file_edits.tab_hint") %></p>
   </div>
 
-  <%= render Molecules::Modal::Component.new(id: "file_edit_commit_dialog", title: t("file_edits.commit_title"), data: { file_editor_target: "commitDialog" }) do %>
+  <%= render Molecules::Modal::Component.new(id: "file_edit_commit_dialog", title: t("file_edits.commit_title"), size: :lg, data: { file_editor_target: "commitDialog" }) do %>
     <div class="flex flex-col gap-6 p-6 sm:p-8">
       <%= render Molecules::FormField::Component.new(form: f, attribute: :summary, label: t("file_edits.summary"), icon: :pencil, value: summary,
             id: "file_edit_summary", maxlength: 200, placeholder: default_summary) %>
       <%= render Molecules::FormField::Component.new(form: f, attribute: :description, label: t("file_edits.description"), icon: :align_left, type: :text_area,
             value: form[:description], id: "file_edit_description", rows: 3, required: false) %>
 
-      <fieldset class="grid gap-3">
-        <legend class="mb-1 pl-1 text-base leading-[normal] font-semibold text-muted"><%= t("file_edits.commit_to") %></legend>
+      <fieldset class="grid gap-3 sm:grid-cols-2">
+        <legend class="mb-1 pl-1 text-base leading-[normal] font-semibold text-muted sm:col-span-2"><%= t("file_edits.commit_to") %></legend>
         <label class="nb-choice">
           <%= f.radio_button :commit_to, "branch", checked: !commit_to_new_branch?, class: "sr-only", data: { action: "file-editor#toggleNewBranch" } %>
           <span class="nb-field-shell-icon"><%= render Atoms::Icon::Component.new(name: :git_commit_horizontal, class: "size-[18px]", "stroke-width": 2) %></span>
-          <span class="min-w-0 flex-1 truncate"><%= t("file_edits.commit_to_branch", branch: branch) %></span>
+          <span class="min-w-0"><%= t("file_edits.commit_to_branch", branch: branch) %></span>
         </label>
         <label class="nb-choice">
           <%= f.radio_button :commit_to, "new_branch", checked: commit_to_new_branch?, class: "sr-only", data: { action: "file-editor#toggleNewBranch" } %>
           <span class="nb-field-shell-icon"><%= render Atoms::Icon::Component.new(name: :git_pull_request, class: "size-[18px]", "stroke-width": 2) %></span>
-          <span class="min-w-0 flex-1"><%= t("file_edits.commit_to_new_branch") %></span>
+          <span class="min-w-0"><%= t("file_edits.commit_to_new_branch") %></span>
         </label>
-        <div data-file-editor-target="newBranchField" <%= "hidden" unless commit_to_new_branch? %>>
+        <div data-file-editor-target="newBranchField" class="sm:col-span-2" <%= "hidden" unless commit_to_new_branch? %>>
           <%= render Molecules::FormField::Component.new(form: f, attribute: :new_branch, label: nil, icon: :git_branch, value: new_branch_name,
                 id: "file_edit_new_branch", disabled: !commit_to_new_branch?, "aria-label": t("file_edits.new_branch"),
                 data: { file_editor_target: "newBranch" }) %>
