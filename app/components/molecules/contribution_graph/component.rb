@@ -1,25 +1,24 @@
 module Molecules
   module ContributionGraph
     class Component < ViewComponent::Base
-      WEEKS = 53
       DAY_LABELS = { 1 => :mon, 3 => :wed, 5 => :fri }.freeze
+      LEVEL_CLASSES = %w[bg-surface bg-lime/30 bg-lime/55 bg-lime/80 bg-lime].freeze
 
-      def initialize(today: Date.current)
-        @today = today
+      def initialize(calendar:)
+        @calendar = calendar
       end
 
       private
 
-      attr_reader :today
-
-      def weeks
-        start = (today - (WEEKS - 1).weeks).beginning_of_week(:sunday)
-        Array.new(WEEKS) { |week_| Array.new(7) { |day_| start + (week_ * 7) + day_ } }
-      end
+      attr_reader :calendar
 
       def month_label(week)
         first = week.find { it.day == 1 }
         l(first, format: :month_abbr) if first
+      end
+
+      def cell_title(date)
+        t("users.contributions.tooltip", count: calendar.count(date), date: l(date, format: :day))
       end
     end
   end

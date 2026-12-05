@@ -25,7 +25,14 @@ es:
       other: "%{username} no tiene repositorios públicos."
     contributions:
       title: "Contribuciones"
-      soon: "Pronto verás aquí tus confirmaciones, tareas y solicitudes de cambios."
+      total:
+        zero: "Sin contribuciones en el último año"
+        one: "1 contribución en el último año"
+        other: "%{count} contribuciones en el último año"
+      tooltip:
+        zero: "Sin contribuciones el %{date}"
+        one: "1 contribución el %{date}"
+        other: "%{count} contribuciones el %{date}"
       less: "Menos"
       more: "Más"
       days:

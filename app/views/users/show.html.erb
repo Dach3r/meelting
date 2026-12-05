@@ -29,5 +29,5 @@
     <h2 class="text-base font-semibold text-balance" id="private_profile_title"><%= t(".private_activity") %></h2>
   </section>
 <% else %>
-  <%= render Molecules::ContributionGraph::Component.new %>
+  <%= render Molecules::ContributionGraph::Component.new(calendar: @contributions) %>
 <% end %>

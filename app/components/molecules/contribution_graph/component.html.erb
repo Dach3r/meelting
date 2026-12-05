@@ -1,7 +1,7 @@
 <section class="flex flex-col gap-3" aria-labelledby="contributions_title" id="contributions">
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
     <h2 class="text-lg font-bold" id="contributions_title"><%= t("users.contributions.title") %></h2>
-    <p class="text-sm text-muted"><%= t("users.contributions.soon") %></p>
+    <p class="text-sm text-muted"><%= t("users.contributions.total", count: calendar.total) %></p>
   </div>
   <div class="overflow-x-auto rounded-[18px] border border-line bg-field p-5">
     <div class="flex w-max gap-2 text-[11px] text-muted">
@@ -9,18 +9,22 @@
         <span></span>
         <% 7.times do |day_| %><span><%= t("users.contributions.days.#{DAY_LABELS[day_]}") if DAY_LABELS[day_] %></span><% end %>
       </div>
-      <% weeks.each do |week| %>
+      <% calendar.weeks.each do |week| %>
         <div class="grid grid-rows-[16px_repeat(7,11px)] gap-[3px]">
           <span class="w-[11px] overflow-visible leading-4 whitespace-nowrap" aria-hidden="true"><%= month_label(week) %></span>
           <% week.each do |date| %>
-            <span class="<%= class_names("size-[11px] rounded-[3px]", date > today ? "invisible" : "bg-surface") %>"></span>
+            <% if date > calendar.today %>
+              <span class="size-[11px] rounded-[3px] invisible"></span>
+            <% else %>
+              <span class="size-[11px] rounded-[3px] <%= LEVEL_CLASSES[calendar.level(date)] %>" role="img" title="<%= cell_title(date) %>" aria-label="<%= cell_title(date) %>"></span>
+            <% end %>
           <% end %>
         </div>
       <% end %>
     </div>
     <div class="mt-3 flex items-center justify-end gap-1.5 text-xs text-muted" aria-hidden="true">
       <span class="mr-1"><%= t("users.contributions.less") %></span>
-      <% %w[bg-surface bg-lime/30 bg-lime/55 bg-lime/80 bg-lime].each do |level| %><span class="size-[11px] rounded-[3px] <%= level %>"></span><% end %>
+      <% LEVEL_CLASSES.each do |level| %><span class="size-[11px] rounded-[3px] <%= level %>"></span><% end %>
       <span class="ml-1"><%= t("users.contributions.more") %></span>
     </div>
   </div>

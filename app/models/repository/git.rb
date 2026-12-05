@@ -335,6 +335,14 @@ class Repository
       end
     end
 
+    def authored_by_since(commit, email, time)
+      out = git("log", "--since=#{time.iso8601}", "--format=%at%x00%ae", commit)
+      out.force_encoding(Encoding::UTF_8).scrub.split("\n").filter_map do |line_|
+        time_, author_email = line_.split("\0", 2)
+        Time.zone.at(time_.to_i) if author_email == email
+      end
+    end
+
     def cat_blob(sha)
       git("cat-file", "blob", sha)
     end

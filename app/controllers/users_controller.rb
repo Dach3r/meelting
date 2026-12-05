@@ -5,6 +5,7 @@ class UsersController < ApplicationController
 
   def show
     @popular_repositories = @profile_repositories.includes(:license).recently_pushed.limit(POPULAR_LIMIT)
+    @contributions = Contributions::Calendar.call(@profile, public_only: !profile_owner?) unless private_profile_for_visitor?
   end
 
   private

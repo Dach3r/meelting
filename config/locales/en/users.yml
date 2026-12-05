@@ -25,7 +25,14 @@ en:
       other: "%{username} has no public repositories."
     contributions:
       title: "Contributions"
-      soon: "Your commits, tasks and pull requests will show up here soon."
+      total:
+        zero: "No contributions in the last year"
+        one: "1 contribution in the last year"
+        other: "%{count} contributions in the last year"
+      tooltip:
+        zero: "No contributions on %{date}"
+        one: "1 contribution on %{date}"
+        other: "%{count} contributions on %{date}"
       less: "Less"
       more: "More"
       days:
