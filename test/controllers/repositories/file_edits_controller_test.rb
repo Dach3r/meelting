@@ -28,6 +28,20 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows the folders as breadcrumb and only the file name as editable" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "app/channels/connection.rb" => "x\n" })
+
+      get repository_edit_file_path("ada", "meelting", "app/channels/connection.rb", ref: "main")
+
+      assert_response :success
+      assert_select "span.text-muted", text: "app /"
+      assert_select "span.text-muted", text: "channels /"
+      assert_select "#file_edit_path[value=?]", "connection.rb"
+      assert_select "input[name=?][value=?]", "file_edit[directory]", "app/channels/"
+    end
+  end
+
   test "hides the preview tab for files that are not Markdown" do
     with_git_root do
       create_bare_repository(repositories(:meelting), files: { "lib/tool.rb" => "puts 1\n" })
@@ -80,7 +94,7 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
       create_bare_repository(repository, files: { "README.md" => "# Meelting\n" })
 
       patch repository_edit_file_path("ada", "meelting", "README.md", ref: "main"), params: {
-        file_edit: { path: "README.md", content: "# Meelting\r\nHello\r\n", base_commit: repository.head_sha, commit_to: "branch", summary: "Greet" }
+        file_edit: { directory: "", name: "README.md", content: "# Meelting\r\nHello\r\n", base_commit: repository.head_sha, commit_to: "branch", summary: "Greet" }
       }
 
       assert_redirected_to repository_blob_path("ada", "meelting", "README.md")
@@ -95,7 +109,7 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
       create_bare_repository(repository, files: { "notes.txt" => "x\n" })
 
       patch repository_edit_file_path("ada", "meelting", "notes.txt", ref: "main"), params: {
-        file_edit: { path: "docs/notes.md", content: "x\n", base_commit: repository.head_sha, commit_to: "branch" }
+        file_edit: { directory: "docs/", name: "notes.md", content: "x\n", base_commit: repository.head_sha, commit_to: "branch" }
       }
 
       assert_redirected_to repository_blob_path("ada", "meelting", "docs/notes.md")
@@ -111,10 +125,11 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
 
       get repository_new_file_path("ada", "meelting", "docs", ref: "main")
       assert_response :success
-      assert_select "#file_edit_path[value=?]", "docs/"
+      assert_select "input[name=?][value=?]", "file_edit[directory]", "docs/"
+      assert_select "#file_edit_path[value=?]", ""
 
       post repository_new_file_path("ada", "meelting", ref: "main"), params: {
-        file_edit: { path: "docs/guide.md", content: "Guide\n", base_commit: repository.head_sha, commit_to: "branch" }
+        file_edit: { directory: "docs/", name: "guide.md", content: "Guide\n", base_commit: repository.head_sha, commit_to: "branch" }
       }
 
       assert_redirected_to repository_blob_path("ada", "meelting", "docs/guide.md")
@@ -129,7 +144,7 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
       base = repository.head_sha
 
       patch repository_edit_file_path("ada", "meelting", "README.md", ref: "main"), params: {
-        file_edit: { path: "README.md", content: "Changed\n", base_commit: base, commit_to: "new_branch", new_branch: "edit-1" }
+        file_edit: { directory: "", name: "README.md", content: "Changed\n", base_commit: base, commit_to: "new_branch", new_branch: "edit-1" }
       }
 
       assert_redirected_to new_repository_pull_request_path("ada", "meelting", diff: "edit-1...main")
@@ -147,7 +162,7 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
         content: "Changed upstream\n", base_commit: base)
 
       patch repository_edit_file_path("ada", "meelting", "README.md", ref: "main"), params: {
-        file_edit: { path: "README.md", content: "My version\n", base_commit: base, commit_to: "branch" }
+        file_edit: { directory: "", name: "README.md", content: "My version\n", base_commit: base, commit_to: "branch" }
       }
 
       assert_response :unprocessable_entity

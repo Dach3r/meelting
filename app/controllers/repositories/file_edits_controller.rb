@@ -48,15 +48,16 @@ module Repositories
     end
 
     def save(original_path:)
-      attributes = params.expect(file_edit: %i[path content summary description commit_to new_branch base_commit])
+      attributes = params.expect(file_edit: %i[directory name content summary description commit_to new_branch base_commit])
       new_branch = attributes[:new_branch] if attributes[:commit_to] == "new_branch"
-      result = Repositories::SaveFile.call(@repository, user: Current.user, branch: @branch, path: attributes[:path].to_s.strip,
+      path = "#{attributes[:directory]}#{attributes[:name].to_s.strip}"
+      result = Repositories::SaveFile.call(@repository, user: Current.user, branch: @branch, path: path,
         content: attributes[:content], base_commit: attributes[:base_commit], original_path: original_path,
         summary: attributes[:summary], description: attributes[:description], new_branch: new_branch)
 
       return redirect_after_save(result) if result.status == :saved
 
-      rerender_after_failure(result, attributes, original_path)
+      rerender_after_failure(result, attributes, path, original_path)
     end
 
     def redirect_after_save(result)
@@ -69,7 +70,7 @@ module Repositories
       end
     end
 
-    def rerender_after_failure(result, attributes, original_path)
+    def rerender_after_failure(result, attributes, path, original_path)
       base_commit = attributes[:base_commit]
       conflict_diff = nil
       if result.status == :conflict
@@ -78,7 +79,7 @@ module Repositories
         base_commit = @head
       end
 
-      render_form(original_path ? :edit : :new, status: :unprocessable_entity, path: attributes[:path].to_s, content: attributes[:content].to_s,
+      render_form(original_path ? :edit : :new, status: :unprocessable_entity, path: path, content: attributes[:content].to_s,
         base_commit: base_commit, original_path: original_path, error: result.status, conflict_diff: conflict_diff,
         summary: attributes[:summary], description: attributes[:description], commit_to: attributes[:commit_to], new_branch: attributes[:new_branch])
     end

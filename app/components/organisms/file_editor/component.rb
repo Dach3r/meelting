@@ -35,6 +35,19 @@ module Organisms
         helpers.repository_file_edit_preview_path(owner, repository.slug, ref: branch)
       end
 
+      def directory
+        dir = form[:path].to_s.rpartition("/").first
+        dir.empty? ? "" : "#{dir}/"
+      end
+
+      def directory_segments
+        directory.split("/")
+      end
+
+      def file_name
+        form[:path].to_s.rpartition("/").last
+      end
+
       def markdown?
         Repository::Blob::MARKDOWN_EXTENSIONS.include?(File.extname(form[:path].to_s).downcase)
       end

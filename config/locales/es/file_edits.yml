@@ -9,7 +9,7 @@ es:
     saved: Cambios confirmados.
     in_branch: en
     path_label: Nombre del archivo
-    path_placeholder: Nombre del archivo, por ejemplo docs/guia.md
+    path_placeholder: Nombre del archivo, por ejemplo guia.md
     content_label: Contenido del archivo
     view_mode: Modo de vista
     edit_tab: Editar

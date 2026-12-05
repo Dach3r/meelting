@@ -5,7 +5,8 @@ export default class extends Controller {
   static targets = [
     "textarea",
     "gutter",
-    "path",
+    "directory",
+    "name",
     "editPane",
     "previewPane",
     "indentStyle",
@@ -98,7 +99,7 @@ export default class extends Controller {
   async renderPreview() {
     const body = new FormData();
     body.append("content", this.textareaTarget.value);
-    body.append("path", this.pathTarget.value);
+    body.append("path", this.directoryTarget.value + this.nameTarget.value);
 
     const response = await fetch(this.previewUrlValue, {
       method: "POST",
@@ -117,7 +118,7 @@ export default class extends Controller {
   }
 
   openCommit() {
-    if (!this.pathTarget.reportValidity()) return;
+    if (!this.nameTarget.reportValidity()) return;
 
     this.commitDialogTarget.showModal();
   }

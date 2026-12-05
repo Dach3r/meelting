@@ -9,7 +9,7 @@ en:
     saved: Changes committed.
     in_branch: in
     path_label: File name
-    path_placeholder: File name, for example docs/guide.md
+    path_placeholder: File name, for example guide.md
     content_label: File content
     view_mode: View mode
     edit_tab: Edit

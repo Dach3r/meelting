@@ -6,10 +6,14 @@
     <div class="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div class="flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
         <span class="text-muted"><%= repository.name %> /</span>
-        <%= f.text_field :path, value: form[:path], id: "file_edit_path", required: true, autocomplete: "off", spellcheck: false,
+        <% directory_segments.each do |segment| %>
+          <span class="text-muted"><%= segment %> /</span>
+        <% end %>
+        <%= f.hidden_field :directory, value: directory, data: { file_editor_target: "directory" } %>
+        <%= f.text_field :name, value: file_name, id: "file_edit_path", required: true, autocomplete: "off", spellcheck: false,
               placeholder: t("file_edits.path_placeholder"), "aria-label": t("file_edits.path_label"), maxlength: 1024,
               class: "h-[38px] min-w-[16rem] flex-1 rounded-full border border-line bg-field px-4 font-mono text-sm text-ink focus-visible:ring-2 focus-visible:ring-ring",
-              data: { file_editor_target: "path" } %>
+              data: { file_editor_target: "name" } %>
         <span class="text-muted"><%= t("file_edits.in_branch") %> <code class="rounded-md bg-field px-1.5 py-0.5 font-mono text-[13px] text-link"><%= branch %></code></span>
       </div>
       <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
