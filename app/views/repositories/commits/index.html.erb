@@ -15,7 +15,7 @@
       <%= render Atoms::Icon::Component.new(name: :code, class: "size-4", "stroke-width": 2) %><%= t("repositories.commit_diffs.show.browse") %>
     <% end %>
   <% end %>
-  <%= render "repositories/view_header", id: "commits_header", context: context, actions: actions %>
+  <%= render "repositories/view_header", id: "commits_header", context: context, actions: actions, class: "lg:sticky lg:top-0 lg:z-20 lg:-m-3 lg:border-b lg:border-line lg:bg-surface lg:p-3", data: { repository_header_target: "header" } %>
 
   <% @history.commits.group_by { |commit_| commit_.authored_at.to_date }.each do |day, commits| %>
     <section class="flex flex-col gap-2.5" data-day="<%= day.iso8601 %>">
