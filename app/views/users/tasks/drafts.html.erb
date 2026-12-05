@@ -15,7 +15,7 @@
       <div class="flex min-w-0 flex-col gap-2">
         <%= link_to user_tasks_path(@owner.username), class: "inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted hover:text-lime-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:text-lime" do %>
           <%= render Atoms::Icon::Component.new(name: "arrow-left", class: "size-4") %>
-          <%= t("tasks.title") %>
+          <%= t("tasks.drafts.back") %>
         <% end %>
         <h1 class="text-3xl leading-tight font-bold tracking-tight"><%= t("tasks.drafts.title") %></h1>
         <p class="max-w-xl text-sm leading-relaxed text-muted"><%= t("tasks.drafts.lede") %></p>
