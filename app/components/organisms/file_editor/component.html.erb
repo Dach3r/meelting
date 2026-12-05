@@ -35,22 +35,22 @@
           <button type="button" id="file_edit_show_preview" aria-pressed="false" class="rounded-md px-2.5 py-1 font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-ink" data-action="file-editor#showPreview"><%= t("file_edits.preview_tab") %></button>
         <% end %>
       </div>
-      <div class="ml-auto flex items-center gap-2 text-muted">
-        <label class="flex items-center gap-1.5">
-          <span><%= t("file_edits.indent_style") %></span>
-          <select class="h-8 rounded-lg border border-line bg-field px-2 text-ink" data-file-editor-target="indentStyle">
+      <div class="ml-auto flex items-center gap-2">
+        <div class="relative">
+          <select id="file_edit_indent_style" aria-label="<%= t("file_edits.indent_style") %>" data-file-editor-target="indentStyle" class="h-8 appearance-none rounded-lg border border-line bg-field pr-8 pl-3 text-[13px] text-ink hover:bg-chip focus-visible:ring-2 focus-visible:ring-ring">
             <option value="spaces"><%= t("file_edits.indent_spaces") %></option>
             <option value="tabs"><%= t("file_edits.indent_tabs") %></option>
           </select>
-        </label>
-        <label class="flex items-center gap-1.5">
-          <span><%= t("file_edits.indent_width") %></span>
-          <select class="h-8 rounded-lg border border-line bg-field px-2 text-ink" data-file-editor-target="indentWidth">
+          <%= render Atoms::Icon::Component.new(name: :chevrons_up_down, class: "pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted") %>
+        </div>
+        <div class="relative">
+          <select id="file_edit_indent_width" aria-label="<%= t("file_edits.indent_width") %>" data-file-editor-target="indentWidth" class="h-8 appearance-none rounded-lg border border-line bg-field pr-8 pl-3 text-[13px] text-ink hover:bg-chip focus-visible:ring-2 focus-visible:ring-ring">
             <% indent_options.each do |width| %>
               <option value="<%= width %>" <%= "selected" if width == 2 %>><%= width %></option>
             <% end %>
           </select>
-        </label>
+          <%= render Atoms::Icon::Component.new(name: :chevrons_up_down, class: "pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted") %>
+        </div>
       </div>
     </div>
 
