@@ -64,7 +64,7 @@ module Repositories
       tree = git.tree_with_files(head, writes: { path => [file_mode(head), text] }, removals: renamed? ? [original_path] : [])
       return result(:no_changes) if tree == git.commit_tree_sha(head)
 
-      commit = git.commit_tree(tree, message: commit_message, author: author, committer: committer, parents: [head])
+      commit = git.commit_tree(tree, message: commit_message, author: author, committer: author, parents: [head])
       if new_branch
         git.create_ref("refs/heads/#{new_branch}", commit)
       else
@@ -113,10 +113,6 @@ module Repositories
 
     def author
       Repository::Git::Identity.new(name: user.full_name, email: user.email_address)
-    end
-
-    def committer
-      Repository::Git::Identity.new(**Rails.configuration.x.git_committer)
     end
 
     def result(status, commit: nil, branch: nil)

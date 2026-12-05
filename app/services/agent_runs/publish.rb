@@ -47,7 +47,7 @@ module AgentRuns
       raise Rejected, "base_changed" unless @git.branch?(target) && @repository.commit_for(target) == @run.base_commit
 
       tree = @git.tree_with_patch(@run.base_commit, @run.diff)
-      identity = Repository::Git::Identity.new(**Rails.configuration.x.git_committer)
+      identity = Repository::Git::Identity.new(name: @user.full_name, email: @user.email_address)
       sha = @git.commit_tree(tree, message: "Apply agent run #{@run.id}", author: identity, committer: identity,
         parents: [@run.base_commit], date: @run.finished_at || @run.created_at)
       if @git.branch?(@branch)

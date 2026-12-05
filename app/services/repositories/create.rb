@@ -53,7 +53,7 @@ module Repositories
     def commit_license(git)
       blob = git.hash_object(license.render(user: user))
       tree = git.mktree([Repository::Git::Entry.new(mode: "100644", type: "blob", sha: blob, name: LICENSE_FILE)])
-      commit = git.commit_tree(tree, message: I18n.t("repositories.create.initial_commit"), author: author, committer: committer)
+      commit = git.commit_tree(tree, message: I18n.t("repositories.create.initial_commit"), author: author, committer: author)
       git.create_ref("refs/heads/#{repository.default_branch}", commit)
     end
 
@@ -67,10 +67,6 @@ module Repositories
 
     def author
       Repository::Git::Identity.new(name: user.full_name, email: user.email_address)
-    end
-
-    def committer
-      Repository::Git::Identity.new(**Rails.configuration.x.git_committer)
     end
   end
 end

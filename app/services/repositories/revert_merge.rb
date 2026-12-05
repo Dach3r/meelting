@@ -21,19 +21,18 @@ module Repositories
         return :unavailable unless parents.size > 1
 
         author = Repository::Git::Identity.new(name: user.full_name, email: user.email_address)
-        committer = Repository::Git::Identity.new(**Rails.configuration.x.git_committer)
         subject = pull_request ? "Revert merge of pull request ##{pull_request.id}" : "Revert merge #{merge.first(7)}"
         message = "#{subject}\n\nThis reverts commit #{merge}."
 
         # Restore the first parent's tree with the merge itself as the three-way base.
         inverse = git.commit_tree(git.commit_tree_sha(parents.first), message: message, author: author,
-          committer: committer, parents: [merge])
+          committer: author, parents: [merge])
         tree = git.merge_tree(target, inverse)
         return :conflict unless tree
         return :no_changes if tree == git.commit_tree_sha(target)
         return :available if preview
 
-        commit = git.commit_tree(tree, message: message, author: author, committer: committer, parents: [target])
+        commit = git.commit_tree(tree, message: message, author: author, committer: author, parents: [target])
         git.publish_revert(branch, target, commit, record_ref: record_ref)
         repository.record_push
         :reverted

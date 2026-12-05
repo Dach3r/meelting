@@ -46,8 +46,7 @@ class Repositories::CreateTest < ActiveSupport::TestCase
 
       assert Repositories::Create.call(repository)
 
-      committer = Rails.configuration.x.git_committer
-      assert_equal ["Ada Lovelace <one@example.com>|#{committer[:name]} <#{committer[:email]}>|Initial commit"], git_log(repository)
+      assert_equal ["Ada Lovelace <one@example.com>|Ada Lovelace <one@example.com>|Initial commit"], git_log(repository)
       assert_equal ["LICENSE"], files(repository)
       text = license_text(repository)
       assert_includes text, "Copyright (c) #{Time.current.year} Ada Lovelace"

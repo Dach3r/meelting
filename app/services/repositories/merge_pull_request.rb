@@ -18,10 +18,9 @@ module Repositories
         return :conflict unless tree
 
         author = Repository::Git::Identity.new(name: user.full_name, email: user.email_address)
-        committer = Repository::Git::Identity.new(**Rails.configuration.x.git_committer)
         subject = "Merge pull request ##{pull_request.id} from #{repository.user.username}/#{pull_request.source_branch}"
         message = "#{subject}\n\n#{pull_request.title}"
-        commit = git.commit_tree(tree, message: message, author: author, committer: committer,
+        commit = git.commit_tree(tree, message: message, author: author, committer: author,
           parents: [comparison.target, comparison.source])
 
         git.publish_pull_request_merge(pull_request, comparison, commit)

@@ -59,9 +59,5 @@ module Meelting
     config.x.ssh_host = ENV["MEELTING_SSH_HOST"].to_s.strip.presence
     config.x.ssh_port = Integer(ENV["MEELTING_SSH_PORT"].presence || "2222", 10) if config.x.ssh_host
     config.x.git_root = Pathname(ENV["MEELTING_GIT_ROOT"].presence || Rails.root.join("storage/repositories"))
-    config.x.git_committer = {
-      name: ENV["MEELTING_COMMITTER_NAME"].presence || "Meelting",
-      email: ENV["MEELTING_COMMITTER_EMAIL"].presence || "noreply@#{ENV["APP_HOST"].presence || "localhost"}"
-    }
   end
 end

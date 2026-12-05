@@ -35,7 +35,7 @@ class Repositories::SaveFileTest < ActiveSupport::TestCase
     end
   end
 
-  test "records the user as author and the configured identity as committer" do
+  test "records the user as author and committer" do
     with_git_root do
       create_bare_repository(@repository, files: { "README.md" => "# Meelting\n" })
 
@@ -44,8 +44,8 @@ class Repositories::SaveFileTest < ActiveSupport::TestCase
       author_name, author_email, committer_name, committer_email, body = commit_header(result.commit, "%an|%ae|%cn|%ce|%B").split("|", 5)
       assert_equal @user.full_name, author_name
       assert_equal @user.email_address, author_email
-      assert_equal Rails.configuration.x.git_committer[:name], committer_name
-      assert_equal Rails.configuration.x.git_committer[:email], committer_email
+      assert_equal @user.full_name, committer_name
+      assert_equal @user.email_address, committer_email
       assert_equal "Say hi\n\nLonger text", body.strip
     end
   end
