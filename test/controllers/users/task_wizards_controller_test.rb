@@ -23,6 +23,7 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[data-wizard-step=classification]:not([hidden])"
 
     get drafts_user_tasks_path("ada")
+    assert_select "header a[href=?]", new_user_task_path("ada"), text: /Nueva tarea/
     assert_select "a[href=?]", user_task_wizard_path("ada", first, :classification), text: /Continuar/
     assert_select "a[href=?]", user_task_wizard_path("ada", second, :details), text: /Continuar/
   end
