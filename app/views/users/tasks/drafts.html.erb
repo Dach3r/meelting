@@ -7,7 +7,10 @@
     <%= link_to t("tasks.title"), user_tasks_path(@owner.username) %>
   </header>
   <% if @drafts.empty? %>
-    <p class="text-muted"><%= t("tasks.drafts.empty") %></p>
+    <%= render "shared/illustrated_empty_state",
+      id: "no_drafts", heading: :h2, icon: :clipboard_list,
+      title_key: "tasks.drafts.empty_title_html", accent: t("tasks.drafts.empty_title_accent"),
+      body: t("tasks.drafts.empty_body"), href: new_user_task_path(@owner.username), action: t("tasks.new") %>
   <% else %>
     <ul class="grid gap-2">
       <% @drafts.each do |draft| %>

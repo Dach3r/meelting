@@ -45,6 +45,14 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Publish me", draft.reload.title
   end
 
+  test "shows the illustrated empty state when there are no drafts" do
+    get drafts_user_tasks_path("ada")
+
+    assert_response :success
+    assert_select "section#no_drafts h2", text: /borradores/
+    assert_select "a[href=?]", new_user_task_path("ada"), text: /Nueva tarea/
+  end
+
   test "keeps drafts private and inaccessible through ordinary task routes" do
     draft = start_draft
 
