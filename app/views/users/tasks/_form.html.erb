@@ -14,9 +14,8 @@
 <% step_heading = ->(step) { t("tasks.wizard.step_heading", current: steps.index(step) + 1, total: steps.size, step: t("tasks.sections.#{step}")) } %>
 
 <% form_url = @wizard ? publish_user_task_wizard_path(@owner.username, task, :assignee, repository: @filtered_repository&.slug) : user_tasks_path(@owner.username, repository: @filtered_repository&.slug) %>
-<%= form_with model: task, url: form_url, method: :post, class: "grid w-full content-start gap-6", data: { controller: "task-wizard", action: "invalid->task-wizard#revealInvalid:capture submit->task-wizard#finishDraft",
-    task_wizard_draft_url_value: (@wizard ? user_task_wizard_path(@owner.username, task, "STEP", repository: @filtered_repository&.slug) : nil), task_wizard_revision_value: @draft_revision || 0 } do |form| %>
-  <%= hidden_field_tag :draft_revision, @draft_revision, data: { task_wizard_target: "revision" } %>
+<%= tag.div class: "grid w-full content-start gap-6", data: { controller: "task-wizard",
+    task_wizard_draft_url_value: (@wizard ? user_task_wizard_path(@owner.username, task, "STEP", repository: @filtered_repository&.slug) : nil), task_wizard_revision_value: @draft_revision || 0 } do %>
   <% if task.errors.any? %>
     <div class="mt-7 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-semibold text-danger" role="alert">
       <ul><% task.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
@@ -24,7 +23,7 @@
   <% end %>
 
   <% actions = capture do %>
-    <div class="grid gap-3 sm:grid-flow-col sm:justify-start">
+    <div class="grid gap-3 sm:grid-flow-col sm:items-center sm:justify-start">
       <div hidden data-task-wizard-target="previousButton">
         <button type="button" class="nb-btn h-16 w-full bg-forest px-6 text-[17px] text-on-forest hover:bg-forest-active" data-action="task-wizard#previous"><%= t("tasks.wizard.previous") %></button>
       </div>
@@ -32,14 +31,18 @@
         <button type="button" class="nb-btn h-16 w-full bg-lime px-6 text-[17px] text-on-lime hover:bg-lime/85" data-action="task-wizard#next"><%= t("tasks.wizard.next") %></button>
       </div>
       <div data-task-wizard-target="submit">
-        <%= render Atoms::SubmitButton::Component.new do %><%= t("tasks.create") %><% end %>
+        <%= render Atoms::SubmitButton::Component.new(form: "task_wizard_form") do %><%= t("tasks.create") %><% end %>
       </div>
-      <% cancel_path = if @wizard
-        draft_user_task_path(@owner.username, task, repository: @filtered_repository&.slug)
-      else
-        user_tasks_path(@owner.username, repository: @filtered_repository&.slug)
-      end %>
-      <%= link_to t("tasks.cancel"), cancel_path, data: (@wizard ? { turbo_method: :delete } : {}), class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ring" %>
+      <% cancel_class = "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-danger hover:text-danger/80 focus-visible:outline-2 focus-visible:outline-ring" %>
+      <% if @wizard %>
+        <%= render Molecules::ConfirmationDialog::Component.new(
+          id: dom_id(task, :discard), title: t("tasks.drafts.discard_title"), message: t("tasks.drafts.discard_confirm"),
+          trigger_label: t("tasks.cancel"), trigger_class: cancel_class, confirm_label: t("tasks.drafts.discard"),
+          url: draft_user_task_path(@owner.username, task, repository: @filtered_repository&.slug), method: :delete, destructive: true
+        ) %>
+      <% else %>
+        <%= link_to t("tasks.cancel"), user_tasks_path(@owner.username, repository: @filtered_repository&.slug), class: cancel_class %>
+      <% end %>
     </div>
   <% end %>
 
@@ -66,6 +69,8 @@
     <% step_class = "grid min-w-0 gap-5" %>
     <% heading_class = class_names("text-lg font-semibold text-ink focus:outline-none", "sm:sr-only" => creating_task) %>
     <div class="grid min-w-0 content-start gap-4">
+    <%= form_with model: task, url: form_url, method: :post, id: "task_wizard_form", class: "contents", data: { task_wizard_target: "form", action: "invalid->task-wizard#revealInvalid:capture submit->task-wizard#finishDraft" } do |form| %>
+    <%= hidden_field_tag :draft_revision, @draft_revision, data: { task_wizard_target: "revision" } %>
     <%= tag.section class: step_class, hidden: active_step != :repositories, aria: { labelledby: "task-step-repositories" }, data: { task_wizard_target: "step", wizard_step: :repositories } do %>
       <h2 id="task-step-repositories" tabindex="-1" class="<%= heading_class %>"><%= step_heading.call(:repositories) %></h2>
       <%= hidden_field_tag "task[repository_ids][]", "" %>
@@ -181,6 +186,7 @@
         <span class="pl-1 text-base leading-[normal] font-semibold text-muted" id="task_assignee_label"><%= t("tasks.fields.assignee") %></span>
         <%= render Molecules::AssigneePicker::Component.new(user: Current.user, selected: (task.assignee && "#{task.assignee_type}:#{task.assignee_id}"), counts: @assignee_counts) %>
       </div>
+    <% end %>
     <% end %>
       <%= actions %>
     </div>

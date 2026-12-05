@@ -89,6 +89,16 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to user_tasks_path("ada")
   end
 
+  test "wizard cancel asks for confirmation before deleting the draft" do
+    draft = start_draft
+
+    get user_task_wizard_path("ada", draft, draft.wizard_step)
+    assert_response :success
+    assert_select "form#task_wizard_form"
+    assert_select "dialog form[action=?] input[name=_method][value=delete]", draft_user_task_path("ada", draft)
+    assert_select "form#task_wizard_form form", count: 0
+  end
+
   test "cancel from drafts returns to the drafts list" do
     draft = start_draft
 

@@ -14,8 +14,8 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
       follow_redirect!
 
       assert_response :success
-      assert_select 'form[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 4
-      assert_select 'form[data-controller="task-wizard"] section[data-task-wizard-target="step"]', count: 4
+      assert_select 'div[data-controller="task-wizard"] nav ol li button[data-task-wizard-target="railItem"]', count: 4
+      assert_select 'div[data-controller="task-wizard"] section[data-task-wizard-target="step"]', count: 4
       assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
         assert_select '[data-controller="repository-grid"] input[type=checkbox][name="task[repository_ids][]"]'
         assert_select 'input[name="task[title]"]', count: 0
@@ -32,7 +32,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select 'section[data-task-wizard-target="step"]', count: 4
       draft = users(:one).tasks.created.sole
-      assert_select "a[href=?][data-turbo-method=delete]", draft_user_task_path("ada", draft, repository: @repository.slug), text: "Cancelar"
+      assert_select "dialog form[action=?] input[name=_method][value=delete]", draft_user_task_path("ada", draft, repository: @repository.slug)
       assert_select 'section[data-task-wizard-target="step"]:not([hidden])', count: 1 do
         assert_select 'input[type=checkbox][checked][name="task[repository_ids][]"][value=?]', @repository.id.to_s
       end

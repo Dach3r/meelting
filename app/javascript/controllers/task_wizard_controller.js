@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["step", "railItem", "previousButton", "nextButton", "submit", "title", "review", "revision"]
+  static targets = ["form", "step", "railItem", "previousButton", "nextButton", "submit", "title", "review", "revision"]
   static values = { draftUrl: String, revision: Number }
 
   connect() {
@@ -21,7 +21,7 @@ export default class extends Controller {
   async saveStep(step) {
     if (this.saving) return false
 
-    const values = new URLSearchParams(new FormData(this.element))
+    const values = new URLSearchParams(new FormData(this.formTarget))
     values.set("revision", this.nextRevision())
     for (const name of ["authenticity_token", "draft_revision"]) {
       values.delete(name)
