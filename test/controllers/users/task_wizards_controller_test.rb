@@ -49,7 +49,7 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
     get drafts_user_tasks_path("ada")
 
     assert_response :success
-    assert_select "section#no_drafts h2", text: /borradores/
+    assert_select "section#no_drafts h1", text: /borradores/
     assert_select "a[href=?]", new_user_task_path("ada"), text: /Nueva tarea/
   end
 

@@ -1,17 +1,20 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, t("tasks.drafts.title") %>
+<% content_for :main_class, "flex w-full flex-col" %>
 
-<section class="grid gap-5">
-  <header class="flex flex-wrap items-center gap-4">
-    <h1 class="text-2xl font-semibold"><%= t("tasks.drafts.title") %></h1>
-    <%= link_to t("tasks.title"), user_tasks_path(@owner.username) %>
-  </header>
-  <% if @drafts.empty? %>
+<% if @drafts.empty? %>
+  <section class="flex flex-1 flex-col">
     <%= render "shared/illustrated_empty_state",
-      id: "no_drafts", heading: :h2, icon: :clipboard_list,
+      id: "no_drafts", heading: :h1, icon: :clipboard_list,
       title_key: "tasks.drafts.empty_title_html", accent: t("tasks.drafts.empty_title_accent"),
       body: t("tasks.drafts.empty_body"), href: new_user_task_path(@owner.username), action: t("tasks.new") %>
-  <% else %>
+  </section>
+<% else %>
+  <section class="grid gap-5">
+    <header class="flex flex-wrap items-center gap-4">
+      <h1 class="text-2xl font-semibold"><%= t("tasks.drafts.title") %></h1>
+      <%= link_to t("tasks.title"), user_tasks_path(@owner.username) %>
+    </header>
     <ul class="grid gap-2">
       <% @drafts.each do |draft| %>
         <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
@@ -26,5 +29,5 @@
         </li>
       <% end %>
     </ul>
-  <% end %>
-</section>
+  </section>
+<% end %>
