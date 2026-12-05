@@ -35,10 +35,10 @@
     </p>
   <% end %>
   <% if blob.kind == :markdown %>
-    <div class="markdown-body px-8 pt-7 pb-8 group-has-[#blob_mode_code:checked]:hidden"><%= markdown %></div>
+    <div class="markdown-body px-8 pt-7 pb-8 group-has-[#blob-mode-code:checked]:hidden"><%= markdown %></div>
   <% end %>
   <% if blob.kind.in?(%i[text markdown]) %>
-    <% code_toggle = "hidden group-has-[#blob_mode_code:checked]:block" if blob.kind == :markdown %>
+    <% code_toggle = "hidden group-has-[#blob-mode-code:checked]:block" if blob.kind == :markdown %>
     <div class="<%= class_names("highlight overflow-x-auto py-2.5", code_toggle) %>">
       <table class="w-full border-collapse font-mono text-[13px] leading-[21px]">
         <tbody>

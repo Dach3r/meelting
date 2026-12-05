@@ -31,8 +31,15 @@ class Organisms::BlobViewer::ComponentTest < ViewComponent::TestCase
     node = render_blob("README.md", "# Hi\n")
 
     assert_equal "Hi", node.css(".markdown-body h1").text
-    assert_equal 1, node.css("#blob_mode_preview[checked]").size
+    assert_equal 1, node.css("#blob-mode-preview[checked]").size
     assert_equal 1, node.css("#L1").size
+  end
+
+  test "the mode toggle selector targets the code radio id" do
+    node = render_blob("README.md", "# Hi\n")
+
+    assert_equal 1, node.css("#blob-mode-code").size
+    assert_includes node.css(".markdown-body").first["class"], "group-has-[#blob-mode-code:checked]:hidden"
   end
 
   test "truncated tables say so" do

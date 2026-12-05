@@ -3,7 +3,7 @@
     <div id="blob_modes" class="flex rounded-lg border border-line bg-field p-0.5">
       <% %w[preview code].each do |mode| %>
         <label class="cursor-pointer rounded-md border border-transparent px-2.5 py-1 font-semibold text-muted has-checked:border-line has-checked:bg-surface has-checked:text-ink has-focus-visible:ring-2 has-focus-visible:ring-ring">
-          <input type="radio" name="blob_mode" id="blob_mode_<%= mode %>" value="<%= mode %>" class="sr-only" <%= "checked" if mode == "preview" %>><%= t("repositories.blob.#{mode}") %>
+          <input type="radio" name="blob_mode" id="blob-mode-<%= mode %>" value="<%= mode %>" class="sr-only" <%= "checked" if mode == "preview" %>><%= t("repositories.blob.#{mode}") %>
         </label>
       <% end %>
     </div>
