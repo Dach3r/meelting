@@ -54,11 +54,11 @@
       </div>
     </div>
 
-    <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-stretch overflow-hidden font-mono text-[13px] leading-[21px]">
-      <div aria-hidden="true" data-file-editor-target="gutter" data-action="wheel->file-editor#forwardWheel" class="select-none overflow-hidden pt-2.5 pb-10 pr-3 pl-4 text-right whitespace-pre text-forest-muted"></div>
+    <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-start overflow-auto bg-surface font-mono text-[13px] leading-[21px]">
+      <div aria-hidden="true" data-file-editor-target="gutter" class="sticky left-0 z-10 shrink-0 bg-surface pt-2.5 pb-10 pr-3 pl-4 text-right select-none whitespace-pre text-forest-muted"></div>
       <%= f.text_area :content, value: "", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
-            class: "h-full min-w-0 flex-1 bg-transparent pt-2.5 pb-10 pr-4 whitespace-pre text-ink outline-none",
-            data: { file_editor_target: "textarea", action: "input->file-editor#update scroll->file-editor#syncScroll keydown->file-editor#keydown" } %>
+            class: "min-w-0 flex-1 resize-none overflow-hidden bg-transparent pt-2.5 pb-10 pr-4 whitespace-pre text-ink outline-none",
+            data: { file_editor_target: "textarea", action: "input->file-editor#update keydown->file-editor#keydown" } %>
     </div>
 
     <div data-file-editor-target="previewPane" hidden class="markdown-body min-h-[420px] px-8 pt-7 pb-8"></div>

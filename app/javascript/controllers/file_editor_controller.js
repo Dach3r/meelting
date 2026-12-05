@@ -26,21 +26,12 @@ export default class extends Controller {
     this.updateGutter();
   }
 
-  // The line numbers do not scroll on their own, so wheel over them scrolls the text.
-  forwardWheel(event) {
-    event.preventDefault();
-    this.textareaTarget.scrollTop += event.deltaY;
-    this.textareaTarget.scrollLeft += event.deltaX;
-  }
-
-  syncScroll() {
-    this.gutterTarget.scrollTop = this.textareaTarget.scrollTop;
-  }
-
   updateGutter() {
-    const lines = this.textareaTarget.value.split("\n").length;
-    this.gutterTarget.textContent = Array.from({ length: lines }, (_, index) => index + 1).join("\n");
-    this.syncScroll();
+    const lines = this.textareaTarget.value.split("\n");
+    const longest = Math.max(...lines.map((line) => line.length));
+    this.gutterTarget.textContent = lines.map((_, index) => index + 1).join("\n");
+    this.textareaTarget.rows = lines.length;
+    this.textareaTarget.style.minWidth = `calc(${longest + 2}ch + 1rem)`;
   }
 
   keydown(event) {
