@@ -12,7 +12,7 @@
 
   <%= tag.nav(**navigation_attributes) do %>
     <% if browser? %>
-      <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref) %>
+      <%= render Molecules::TreeNode::Component.with_collection(nodes, repository: repository, ref: ref, edit_files: edit_files) %>
     <% else %>
       <%= render "repositories/commit_diffs/file_tree", node: nodes %>
     <% end %>

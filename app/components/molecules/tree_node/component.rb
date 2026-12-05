@@ -7,22 +7,24 @@ module Molecules
 
       with_collection_parameter :node
 
-      def initialize(node:, repository:, ref:)
+      def initialize(node:, repository:, ref:, edit_files: false)
         @node = node
         @repository = repository
         @ref = ref
+        @edit_files = edit_files
       end
 
       private
 
-      attr_reader :node, :repository, :ref
+      attr_reader :node, :repository, :ref, :edit_files
 
       def href
-        node.tree? ? helpers.repository_code_path(repository, ref: ref, path: node.path) : helpers.repository_file_path(repository, node.path, ref: ref)
+        node.tree? ? helpers.repository_code_path(repository, ref: ref, path: node.path) : helpers.repository_file_link_path(repository, node.path, ref: ref, edit: edit_files)
       end
 
       def nodes_url
-        helpers.repository_revision_path(repository, ref, :repository_tree_nodes_path, :repository_commit_tree_nodes_path, dir: node.path)
+        options = { dir: node.path, **(edit_files ? { edit_files: true } : {}) }
+        helpers.repository_revision_path(repository, ref, :repository_tree_nodes_path, :repository_commit_tree_nodes_path, **options)
       end
 
       def indent

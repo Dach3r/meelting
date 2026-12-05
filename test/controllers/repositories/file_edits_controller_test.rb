@@ -39,6 +39,19 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows the file tree beside the editor, linking files to their editors" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n", "lib/tool.rb" => "x" })
+
+      get repository_edit_file_path("ada", "meelting", "README.md", ref: "main")
+
+      assert_response :success
+      assert_select "#file_tree"
+      assert_select "[data-node='README.md'] a[href=?][aria-current=page]", "/ada/repositories/meelting/edit/README.md?ref=main"
+      assert_select "[data-node=lib] a[href=?]", "/ada/repositories/meelting/tree/lib"
+    end
+  end
+
   test "does not offer editing to someone who cannot write the repository" do
     with_git_root do
       create_bare_repository(repositories(:public_notes), files: { "README.md" => "Notes\n" })

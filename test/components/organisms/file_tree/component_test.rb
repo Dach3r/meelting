@@ -35,4 +35,17 @@ class Organisms::FileTree::ComponentTest < ViewComponent::TestCase
     assert_equal "/ada/repositories/meelting/tree_nodes?dir=lib&ref=dev", node.css("[data-node=lib] button").attr("data-url").value
     assert_empty node.css("[data-node='README.md'] button")
   end
+
+  test "links files to their editor when editing files" do
+    nodes = [
+      Node.new(name: "app", path: "app", kind: :tree, depth: 0, open: false, current: false),
+      Node.new(name: "user.rb", path: "app/user.rb", kind: :blob, depth: 1, open: false, current: true)
+    ]
+    node = render_inline(Organisms::FileTree::Component.new(repository: repositories(:meelting), ref: "dev", refs: [], nodes: nodes, edit_files: true))
+
+    assert_equal "/ada/repositories/meelting/edit/app/user.rb?ref=dev", node.css("[data-node='app/user.rb'] a").attr("href").value
+    assert_equal "/ada/repositories/meelting/tree/app?ref=dev", node.css("[data-node=app] a").attr("href").value
+    assert_equal "/ada/repositories/meelting/edit/__path__?ref=dev", node.at_css("#file_tree")["data-repository-file-filter-file-url-value"]
+    assert_equal "/ada/repositories/meelting/tree_nodes?dir=app&edit_files=true&ref=dev", node.css("[data-node=app] button").attr("data-url").value
+  end
 end

@@ -85,6 +85,7 @@ module Repositories
 
     def render_form(action, status: :ok, **form)
       @form = form
+      load_browser(path: form[:original_path])
       render action, status: status
     end
   end

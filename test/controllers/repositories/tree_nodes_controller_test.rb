@@ -16,6 +16,16 @@ class Repositories::TreeNodesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "links files to their editors when asked to" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "app/README.md" => "x" })
+
+      get repository_tree_nodes_path("ada", "meelting", dir: "app", edit_files: true)
+
+      assert_select "[data-node='app/README.md'] a[href=?]", "/ada/repositories/meelting/edit/app/README.md?ref=main"
+    end
+  end
+
   test "returns not found for an unknown folder" do
     with_git_root do
       create_bare_repository(repositories(:meelting), files: { "README.md" => "x" })

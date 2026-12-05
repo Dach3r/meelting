@@ -15,17 +15,18 @@ module Organisms
         pull_request: "mt-1 max-h-64 overflow-y-auto #{CONTENT_PADDING} xl:max-h-none xl:overflow-visible"
       }.freeze
 
-      def initialize(nodes:, layout: :browser, label: nil, repository: nil, ref: nil, refs: [], owner: false)
+      def initialize(nodes:, layout: :browser, label: nil, repository: nil, ref: nil, refs: [], owner: false, edit_files: false)
         @nodes = nodes
         @layout = layout
         @label = label
         @repository = repository
         @ref = ref
+        @edit_files = edit_files
       end
 
       private
 
-      attr_reader :nodes, :repository, :ref
+      attr_reader :nodes, :repository, :ref, :edit_files
 
       def browser?
         @layout == :browser
@@ -75,7 +76,7 @@ module Organisms
       end
 
       def file_url_template
-        helpers.repository_file_path(repository, "__path__", ref: ref)
+        helpers.repository_file_link_path(repository, "__path__", ref: ref, edit: edit_files)
       end
     end
   end

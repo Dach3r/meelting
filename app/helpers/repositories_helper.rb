@@ -91,6 +91,12 @@ module RepositoriesHelper
     repository_revision_path(repository, ref, :repository_blob_path, :repository_commit_blob_path, path)
   end
 
+  def repository_file_link_path(repository, path, ref:, edit: false)
+    return repository_file_path(repository, path, ref: ref) unless edit
+
+    repository_edit_file_path(repository.user.username, repository.slug, path, ref: ref)
+  end
+
   def repository_history_path(repository, ref:, path: nil, page: nil)
     repository_revision_path(repository, ref, :repository_commits_path, :repository_commit_history_path, path.presence, **(page ? { page: page } : {}))
   end
