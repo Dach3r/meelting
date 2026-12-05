@@ -24,6 +24,13 @@ export default class extends Controller {
     this.updateGutter();
   }
 
+  // The line numbers do not scroll on their own, so wheel over them scrolls the text.
+  forwardWheel(event) {
+    event.preventDefault();
+    this.textareaTarget.scrollTop += event.deltaY;
+    this.textareaTarget.scrollLeft += event.deltaX;
+  }
+
   syncScroll() {
     this.gutterTarget.scrollTop = this.textareaTarget.scrollTop;
   }
