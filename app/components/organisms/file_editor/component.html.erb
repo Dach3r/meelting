@@ -1,4 +1,4 @@
-<%= form_with url: submit_url, method: (new_file? ? :post : :patch), scope: :file_edit, id: "file_editor", class: "flex flex-col gap-4",
+<%= form_with url: submit_url, method: (new_file? ? :post : :patch), scope: :file_edit, id: "file_editor", class: "flex w-full min-w-0 flex-col gap-4",
       data: { controller: "file-editor", "file-editor-preview-url-value": preview_url } do |f| %>
   <%= f.hidden_field :base_commit, value: form[:base_commit] %>
 
@@ -27,7 +27,7 @@
     </section>
   <% end %>
 
-  <div class="overflow-hidden rounded-[14px] border border-line bg-surface">
+  <div class="min-w-0 overflow-hidden rounded-[14px] border border-line bg-surface">
     <div class="flex flex-wrap items-center gap-2 border-b border-line bg-raised px-3 py-2 text-[13px]">
       <div role="group" aria-label="<%= t("file_edits.view_mode") %>" class="flex rounded-lg border border-line bg-field p-0.5">
         <button type="button" id="file_edit_show_edit" aria-pressed="true" class="rounded-md px-2.5 py-1 font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-ink" data-action="file-editor#showEdit"><%= t("file_edits.edit_tab") %></button>
@@ -57,7 +57,7 @@
     <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-stretch overflow-hidden font-mono text-[13px] leading-[21px]">
       <div aria-hidden="true" data-file-editor-target="gutter" data-action="wheel->file-editor#forwardWheel" class="select-none overflow-hidden py-2.5 pr-3 pl-4 text-right whitespace-pre text-forest-muted"></div>
       <%= f.text_area :content, value: "\n#{form[:content]}", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
-            class: "h-full flex-1 bg-transparent py-2.5 pr-4 whitespace-pre text-ink outline-none",
+            class: "h-full min-w-0 flex-1 bg-transparent py-2.5 pr-4 whitespace-pre text-ink outline-none",
             data: { file_editor_target: "textarea", action: "input->file-editor#update scroll->file-editor#syncScroll keydown->file-editor#keydown" } %>
     </div>
 
