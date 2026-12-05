@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_202400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_015312) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -36,23 +36,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_202400) do
     t.datetime "updated_at", null: false
     t.index ["agent_id"], name: "index_account_agents_on_agent_id"
     t.index ["user_id", "agent_id"], name: "index_account_agents_on_user_id_and_agent_id", unique: true
-    t.index ["user_id"], name: "index_account_agents_on_user_id"
   end
 
   create_table "agent_runs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "task_id", null: false
-    t.uuid "repository_id"
     t.string "base_commit", null: false
     t.string "status", default: "queued", null: false
+    t.string "failure_reason"
     t.text "prompt", null: false
     t.text "test_command", null: false
     t.text "summary"
     t.binary "diff"
     t.text "test_output"
     t.integer "test_exit_code"
-    t.string "failure_reason"
     t.datetime "started_at"
     t.datetime "finished_at"
+    t.uuid "task_id", null: false
+    t.uuid "repository_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "pull_request_id"
@@ -90,7 +89,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_202400) do
     t.datetime "updated_at", null: false
     t.index ["label_id"], name: "index_labelings_on_label_id"
     t.index ["labelable_type", "labelable_id", "label_id"], name: "index_labelings_on_labelable_and_label", unique: true
-    t.index ["labelable_type", "labelable_id"], name: "index_labelings_on_labelable"
+    t.check_constraint "labelable_type::text = ANY (ARRAY['Task'::character varying, 'PullRequest'::character varying]::text[])", name: "labelings_labelable_type_check"
   end
 
   create_table "labels", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -173,7 +172,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_202400) do
     t.datetime "updated_at", null: false
     t.index ["license_id"], name: "index_repositories_on_license_id"
     t.index ["user_id", "slug"], name: "index_repositories_on_user_id_and_slug", unique: true
-    t.index ["user_id"], name: "index_repositories_on_user_id"
     t.check_constraint "visibility::text = ANY (ARRAY['private'::character varying, 'public'::character varying]::text[])", name: "repositories_visibility_check"
   end
 
@@ -204,7 +202,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_202400) do
     t.datetime "updated_at", null: false
     t.index ["account_agent_id"], name: "index_task_agents_on_account_agent_id"
     t.index ["task_id", "account_agent_id"], name: "index_task_agents_on_task_id_and_account_agent_id", unique: true
-    t.index ["task_id"], name: "index_task_agents_on_task_id"
   end
 
   create_table "task_comments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -240,9 +237,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_202400) do
     t.index ["assignee_type", "assignee_id"], name: "index_tasks_on_assignee"
     t.index ["user_id", "status"], name: "index_tasks_on_user_id_and_status"
     t.index ["user_id", "updated_at"], name: "index_unfinished_tasks_by_owner", where: "((status)::text = 'created'::text)"
-    t.index ["user_id"], name: "index_tasks_on_user_id"
     t.check_constraint "priority::text = ANY (ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying, 'urgent'::character varying]::text[])", name: "tasks_priority_check"
     t.check_constraint "status::text = ANY (ARRAY['created'::character varying, 'to_do'::character varying, 'in_progress'::character varying, 'blocked'::character varying, 'completed'::character varying, 'canceled'::character varying]::text[])", name: "tasks_status_check"
+    t.check_constraint "wizard_status IS NULL OR (wizard_status::text = ANY (ARRAY['to_do'::character varying, 'in_progress'::character varying, 'blocked'::character varying, 'completed'::character varying]::text[]))", name: "tasks_wizard_status_check"
+    t.check_constraint "wizard_step IS NULL OR (wizard_step::text = ANY (ARRAY['repositories'::character varying, 'details'::character varying, 'classification'::character varying, 'assignee'::character varying]::text[]))", name: "tasks_wizard_step_check"
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
