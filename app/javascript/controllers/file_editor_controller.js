@@ -12,6 +12,7 @@ export default class extends Controller {
     "indentWidth",
     "commitDialog",
     "newBranch",
+    "newBranchField",
   ];
   static values = { previewUrl: String };
 
@@ -142,6 +143,8 @@ export default class extends Controller {
   }
 
   toggleNewBranch(event) {
-    this.newBranchTarget.disabled = event.target.value !== "new_branch";
+    const newBranch = event.target.value === "new_branch";
+    this.newBranchTarget.disabled = !newBranch;
+    this.newBranchFieldTarget.hidden = !newBranch;
   }
 }
