@@ -1,5 +1,5 @@
 <%= form_with url: submit_url, method: (new_file? ? :post : :patch), scope: :file_edit, id: "file_editor", class: "flex w-full min-w-0 flex-col gap-4",
-      data: { controller: "file-editor", "file-editor-preview-url-value": preview_url } do |f| %>
+      data: { controller: "file-editor", "file-editor-preview-url-value": preview_url, "file-editor-content-value": form[:content] } do |f| %>
   <%= f.hidden_field :base_commit, value: form[:base_commit] %>
 
   <header class="flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-raised px-4 py-3 text-[15px]">
@@ -56,7 +56,7 @@
 
     <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-stretch overflow-hidden font-mono text-[13px] leading-[21px]">
       <div aria-hidden="true" data-file-editor-target="gutter" data-action="wheel->file-editor#forwardWheel" class="select-none overflow-hidden pt-2.5 pb-10 pr-3 pl-4 text-right whitespace-pre text-forest-muted"></div>
-      <%= f.text_area :content, value: "\n#{form[:content]}", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
+      <%= f.text_area :content, value: "", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
             class: "h-full min-w-0 flex-1 bg-transparent pt-2.5 pb-10 pr-4 whitespace-pre text-ink outline-none",
             data: { file_editor_target: "textarea", action: "input->file-editor#update scroll->file-editor#syncScroll keydown->file-editor#keydown" } %>
     </div>

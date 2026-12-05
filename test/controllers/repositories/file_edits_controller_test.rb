@@ -22,7 +22,7 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "#file_edit_path[value=?]", "README.md"
-      assert_select "#file_edit_content", "# Meelting\n"
+      assert_equal "# Meelting\n", css_select("#file_editor").first["data-file-editor-content-value"]
       assert_select "#file_edit_base_commit[value=?]", repositories(:meelting).head_sha
       assert_select "#file_edit_show_preview", 1
     end
@@ -140,7 +140,7 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
       assert_response :unprocessable_entity
       assert_select "#file_edit_error"
       assert_select "#file_edit_conflict"
-      assert_select "#file_edit_content", "My version\n"
+      assert_equal "My version\n", css_select("#file_editor").first["data-file-editor-content-value"]
       assert_select "#file_edit_base_commit[value=?]", repository.head_sha
       assert_select "#file_edit_conflict", /Changed upstream/
     end

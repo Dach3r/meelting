@@ -14,10 +14,11 @@ export default class extends Controller {
     "newBranch",
     "newBranchField",
   ];
-  static values = { previewUrl: String };
+  static values = { previewUrl: String, content: String };
 
   connect() {
     this.tabMovesFocus = false;
+    this.textareaTarget.value = this.contentValue;
     this.updateGutter();
   }
 
