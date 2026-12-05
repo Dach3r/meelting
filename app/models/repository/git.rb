@@ -119,6 +119,32 @@ class Repository
       git("update-ref", "-d", ref, expected_sha)
     end
 
+    def move_branch(name, sha, expected_sha)
+      git("update-ref", "refs/heads/#{name}", sha, expected_sha)
+    end
+
+    # Builds a tree from base (a full object ID) with files written (path => [mode, content]) and
+    # paths removed. Removal goes through --index-info because bare repositories have no work tree.
+    def tree_with_files(base, writes: {}, removals: [])
+      Dir.mktmpdir("meelting-edit") do |directory|
+        env = { "GIT_INDEX_FILE" => File.join(directory, "index") }
+        git("read-tree", base, env: env)
+        if removals.any?
+          null_sha = "0" * base.length
+          git("update-index", "--index-info", env: env, stdin: removals.map { |file_path_| "0 #{null_sha}\t#{file_path_}\n" }.join)
+        end
+        writes.each do |file_path_, (mode_, content_)|
+          git("update-index", "--add", "--cacheinfo", "#{mode_},#{hash_object(content_)},#{file_path_}", env: env)
+        end
+        git("write-tree", env: env).strip
+      end
+    end
+
+    def file_mode(commit, file_path)
+      mode = git("ls-tree", commit, "--", file_path).split.first
+      %w[100644 100755].include?(mode) ? mode : "100644"
+    end
+
     def resolve(ref)
       if ref.to_s.start_with?(SNAPSHOT_PREFIX)
         snapshot = SNAPSHOT_REF.match(ref) or return

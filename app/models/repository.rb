@@ -88,6 +88,11 @@ class Repository < ApplicationRecord
     head_sha.present?
   end
 
+  # Only the owner can write until repositories have collaborators.
+  def writable_by?(viewer)
+    viewer.present? && viewer == user
+  end
+
   private
 
   def create_default_labels

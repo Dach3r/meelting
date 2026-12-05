@@ -107,4 +107,12 @@ class RepositoryTest < ActiveSupport::TestCase
 
     assert_equal Rails.configuration.x.git_root.join("#{repository.id}.git"), repository.git_path
   end
+
+  test "only the owner can write" do
+    repository = repositories(:meelting)
+
+    assert repository.writable_by?(users(:one))
+    assert_not repository.writable_by?(users(:two))
+    assert_not repository.writable_by?(nil)
+  end
 end
