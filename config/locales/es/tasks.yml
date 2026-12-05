@@ -13,6 +13,7 @@ es:
       discard: "Cancelar tarea"
       discard_title: "¿Cancelar esta tarea?"
       discard_confirm: "El borrador se eliminará y no se puede recuperar."
+      lede: "Tareas a medias que puedes retomar o cancelar cuando quieras."
     configure_agent_provider: "Configurar proveedor de IA"
     all_repositories: "Todas las tareas"
     title: "Tareas"
