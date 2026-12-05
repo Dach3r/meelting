@@ -119,4 +119,30 @@ class Repositories::BlobsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "offers editing to the owner on a branch and hides it on snapshots" do
+    with_git_root do
+      repository = repositories(:meelting)
+      create_bare_repository(repository, files: { "docs/notes.txt" => "hi\n" })
+
+      get repository_blob_path("ada", "meelting", "docs/notes.txt")
+      assert_select "#blob_edit[href=?]", repository_edit_file_path("ada", "meelting", "docs/notes.txt", ref: repository.default_branch)
+
+      get repository_commit_blob_path("ada", "meelting", repository.head_sha, "docs/notes.txt")
+      assert_response :success
+      assert_select "#blob_edit", 0
+    end
+  end
+
+  test "does not offer editing to visitors who cannot write the repository" do
+    with_git_root do
+      create_bare_repository(repositories(:public_notes), files: { "README.md" => "Notes\n" })
+      sign_out
+
+      get repository_blob_path("alan", "notes", "README.md")
+
+      assert_response :success
+      assert_select "#blob_edit", 0
+    end
+  end
 end

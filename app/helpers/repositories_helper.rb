@@ -78,6 +78,15 @@ module RepositoriesHelper
     repository_code_path(repository, ref: ref, path: (path if kind.to_s == "tree"))
   end
 
+  def repository_editable_ref?(repository, refs, ref)
+    repository.writable_by?(Current.user) && refs.any? { |candidate_| !candidate_.tag? && candidate_.name == ref }
+  end
+
+  def repository_new_file_link_path(repository, ref:, directory: nil)
+    owner_and_slug = [repository.user.username, repository.slug]
+    directory.present? ? repository_new_file_path(*owner_and_slug, directory, ref: ref) : repository_new_file_path(*owner_and_slug, ref: ref)
+  end
+
   def repository_file_path(repository, path, ref:)
     repository_revision_path(repository, ref, :repository_blob_path, :repository_commit_blob_path, path)
   end

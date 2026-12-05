@@ -1,15 +1,16 @@
 module Organisms
   module BlobViewer
     class Component < ViewComponent::Base
-      def initialize(repository:, blob:, ref:)
+      def initialize(repository:, blob:, ref:, editable: false)
         @repository = repository
         @blob = blob
         @ref = ref
+        @editable = editable
       end
 
       private
 
-      attr_reader :repository, :blob, :ref
+      attr_reader :repository, :blob, :ref, :editable
 
       def raw_path
         helpers.repository_raw_file_path(repository, blob.path, ref: ref)

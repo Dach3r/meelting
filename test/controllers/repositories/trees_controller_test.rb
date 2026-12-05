@@ -40,4 +40,14 @@ class Repositories::TreesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "offers adding a file in the current folder to the owner" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "app/models/user.rb" => "class User; end\n" })
+
+      get repository_tree_path("ada", "meelting", "app")
+
+      assert_select "#new_file[href=?]", repository_new_file_path("ada", "meelting", "app", ref: "main")
+    end
+  end
 end

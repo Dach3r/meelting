@@ -1,0 +1,4 @@
+<% content_for :app_shell, "1" %>
+<%= render "repositories/tabs", current: :code %>
+<% content_for :title, t("file_edits.edit") %>
+<%= render Organisms::FileEditor::Component.new(repository: @repository, branch: @branch, form: @form) %>

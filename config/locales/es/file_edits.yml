@@ -1,0 +1,43 @@
+es:
+  file_edits:
+    edit: Editar este archivo
+    new: Añadir archivo
+    commit: Confirmar cambios…
+    commit_action: Confirmar cambios
+    commit_title: Confirmar cambios
+    cancel: Cancelar cambios
+    saved: Cambios confirmados.
+    in_branch: en
+    path_label: Nombre del archivo
+    path_placeholder: Nombre del archivo, por ejemplo docs/guia.md
+    content_label: Contenido del archivo
+    view_mode: Modo de vista
+    edit_tab: Editar
+    preview_tab: Vista previa
+    indent_style: Sangría
+    indent_spaces: Espacios
+    indent_tabs: Tabulaciones
+    indent_width: Ancho
+    tab_hint: "Usa Control + Mayús + M para activar o desactivar que la tecla Tab mueva el foco."
+    summary: Mensaje del commit
+    description: Descripción extendida
+    commit_to: Elige dónde confirmar
+    commit_to_branch: Confirmar directamente en la rama %{branch}
+    commit_to_new_branch: Crear una rama nueva para este commit y abrir un pull request
+    new_branch: Nombre de la rama nueva
+    default_summary:
+      create: Crear %{path}
+      update: Actualizar %{path}
+      rename: Renombrar %{from} a %{to}
+    errors:
+      invalid_path: Escribe un nombre de archivo válido, sin carpetas vacías, "." ni "..".
+      invalid_branch: El nombre de la rama nueva no es válido.
+      branch_taken: Ya existe una rama con ese nombre.
+      path_taken: Ya existe un archivo en esa ruta.
+      unknown_branch: La rama ya no existe.
+      no_changes: No hay cambios. Edita el archivo antes de confirmar.
+      conflict: El archivo cambió en la rama después de que lo abriste. Revisa el cambio de abajo, vuelve a aplicar tu edición si hace falta y confirma de nuevo.
+      failed: No se pudo guardar el commit. Inténtalo de nuevo.
+    conflict:
+      title: Cambios en la rama desde que abriste este archivo
+      body: Tu texto sigue en el editor. Compáralo con el cambio de abajo y confirma de nuevo cuando esté correcto.

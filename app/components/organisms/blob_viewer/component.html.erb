@@ -1,5 +1,5 @@
 <article id="blob" data-kind="<%= blob.kind %>" class="group overflow-hidden rounded-[14px] border border-line">
-  <%= render Molecules::BlobHeader::Component.new(repository: repository, blob: blob, ref: ref) %>
+  <%= render Molecules::BlobHeader::Component.new(repository: repository, blob: blob, ref: ref, editable: editable) %>
   <% case blob.kind %>
   <% when :image %>
     <div class="flex justify-center bg-[repeating-conic-gradient(var(--color-line-soft)_0_25%,transparent_0_50%)] bg-[length:16px_16px] p-6">

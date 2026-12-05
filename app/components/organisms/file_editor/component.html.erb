@@ -1,0 +1,98 @@
+<%= form_with url: submit_url, method: (new_file? ? :post : :patch), scope: :file_edit, id: "file_editor", class: "flex flex-col gap-4",
+      data: { controller: "file-editor", "file-editor-preview-url-value": preview_url } do |f| %>
+  <%= f.hidden_field :base_commit, value: form[:base_commit] %>
+
+  <header class="flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-raised px-4 py-3 text-[15px]">
+    <span class="text-muted"><%= repository.name %> /</span>
+    <%= f.text_field :path, value: form[:path], id: "file_edit_path", required: true, autocomplete: "off", spellcheck: false,
+          placeholder: t("file_edits.path_placeholder"), "aria-label": t("file_edits.path_label"), maxlength: 1024,
+          class: "h-9 min-w-[16rem] flex-1 rounded-lg border border-line bg-field px-3 font-mono text-sm text-ink focus-visible:ring-2 focus-visible:ring-ring",
+          data: { file_editor_target: "path" } %>
+    <span class="text-muted"><%= t("file_edits.in_branch") %> <code class="rounded-md bg-field px-1.5 py-0.5 font-mono text-[13px] text-link"><%= branch %></code></span>
+    <div class="ml-auto flex items-center gap-2">
+      <%= link_to t("file_edits.cancel"), cancel_url, class: helpers.repository_header_action_class %>
+      <button type="button" id="file_edit_commit_open" class="nb-btn h-9 bg-lime px-4 text-sm text-on-lime hover:bg-lime/85" data-action="file-editor#openCommit"><%= t("file_edits.commit") %></button>
+    </div>
+  </header>
+
+  <% if error_key %>
+    <%= render Molecules::Notice::Component.new(tone: :alert, id: "file_edit_error") do %><%= error_key %><% end %>
+  <% end %>
+
+  <% if conflict_lines %>
+    <section id="file_edit_conflict" class="flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4">
+      <h2 class="text-base font-bold"><%= t("file_edits.conflict.title") %></h2>
+      <p class="text-sm text-muted"><%= t("file_edits.conflict.body") %></p>
+      <pre class="max-h-[40vh] overflow-auto rounded-lg bg-field py-2 font-mono text-[13px] leading-[20px]"><% conflict_lines.each do |line| %><span class="block px-3 whitespace-pre <%= line_classes(line.kind) %>"><%= line.text %></span><% end %></pre>
+    </section>
+  <% end %>
+
+  <div class="overflow-hidden rounded-[14px] border border-line bg-surface">
+    <div class="flex flex-wrap items-center gap-2 border-b border-line bg-raised px-3 py-2 text-[13px]">
+      <div role="group" aria-label="<%= t("file_edits.view_mode") %>" class="flex rounded-lg border border-line bg-field p-0.5">
+        <button type="button" id="file_edit_show_edit" aria-pressed="true" class="rounded-md px-2.5 py-1 font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-ink" data-action="file-editor#showEdit"><%= t("file_edits.edit_tab") %></button>
+        <% if markdown? %>
+          <button type="button" id="file_edit_show_preview" aria-pressed="false" class="rounded-md px-2.5 py-1 font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-ink" data-action="file-editor#showPreview"><%= t("file_edits.preview_tab") %></button>
+        <% end %>
+      </div>
+      <div class="ml-auto flex items-center gap-2 text-muted">
+        <label class="flex items-center gap-1.5">
+          <span><%= t("file_edits.indent_style") %></span>
+          <select class="h-8 rounded-lg border border-line bg-field px-2 text-ink" data-file-editor-target="indentStyle">
+            <option value="spaces"><%= t("file_edits.indent_spaces") %></option>
+            <option value="tabs"><%= t("file_edits.indent_tabs") %></option>
+          </select>
+        </label>
+        <label class="flex items-center gap-1.5">
+          <span><%= t("file_edits.indent_width") %></span>
+          <select class="h-8 rounded-lg border border-line bg-field px-2 text-ink" data-file-editor-target="indentWidth">
+            <% indent_options.each do |width| %>
+              <option value="<%= width %>" <%= "selected" if width == 2 %>><%= width %></option>
+            <% end %>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div data-file-editor-target="editPane" class="flex min-h-[420px] items-stretch font-mono text-[13px] leading-[21px]">
+      <div aria-hidden="true" data-file-editor-target="gutter" class="select-none overflow-hidden py-2.5 pr-3 pl-4 text-right whitespace-pre text-forest-muted"></div>
+      <%= f.text_area :content, value: "\n#{form[:content]}", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
+            class: "min-h-[420px] flex-1 resize-y bg-transparent py-2.5 pr-4 whitespace-pre text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            data: { file_editor_target: "textarea", action: "input->file-editor#update scroll->file-editor#syncScroll keydown->file-editor#keydown" } %>
+    </div>
+
+    <div data-file-editor-target="previewPane" hidden class="markdown-body min-h-[420px] px-8 pt-7 pb-8"></div>
+
+    <p class="border-t border-line px-4 py-2 text-xs text-muted"><%= t("file_edits.tab_hint") %></p>
+  </div>
+
+  <%= render Molecules::Modal::Component.new(id: "file_edit_commit_dialog", title: t("file_edits.commit_title"), data: { file_editor_target: "commitDialog" }) do %>
+    <div class="flex flex-col gap-5 p-6 sm:p-8">
+      <%= f.text_field :summary, value: summary, id: "file_edit_summary", required: true, maxlength: 200, "aria-label": t("file_edits.summary"),
+            placeholder: default_summary, class: "h-10 rounded-lg border border-line bg-field px-3 text-sm text-ink" %>
+      <%= f.text_area :description, value: form[:description], rows: 3, id: "file_edit_description", "aria-label": t("file_edits.description"),
+            placeholder: t("file_edits.description"), class: "rounded-lg border border-line bg-field px-3 py-2 text-sm text-ink" %>
+
+      <fieldset class="flex flex-col gap-3 text-sm">
+        <legend class="mb-1 font-semibold"><%= t("file_edits.commit_to") %></legend>
+        <label class="flex items-start gap-2">
+          <%= f.radio_button :commit_to, "branch", checked: !commit_to_new_branch?, class: "mt-1", data: { action: "file-editor#toggleNewBranch" } %>
+          <span><%= t("file_edits.commit_to_branch", branch: branch) %></span>
+        </label>
+        <label class="flex items-start gap-2">
+          <%= f.radio_button :commit_to, "new_branch", checked: commit_to_new_branch?, class: "mt-1", data: { action: "file-editor#toggleNewBranch" } %>
+          <span class="flex flex-col gap-2">
+            <%= t("file_edits.commit_to_new_branch") %>
+            <%= f.text_field :new_branch, value: new_branch_name, id: "file_edit_new_branch", disabled: !commit_to_new_branch?, "aria-label": t("file_edits.new_branch"),
+                  class: "h-9 rounded-lg border border-line bg-field px-3 font-mono text-sm text-ink disabled:opacity-50", data: { file_editor_target: "newBranch" } %>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="grid gap-2 sm:grid-cols-2 [&>.nb-btn]:h-12">
+        <button type="button" class="nb-btn bg-field px-4 text-sm text-ink hover:bg-cream-line" data-action="file-editor#closeCommit"><%= t("file_edits.cancel") %></button>
+        <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t("file_edits.commit_action") %></button>
+      </div>
+    </div>
+  <% end %>
+<% end %>

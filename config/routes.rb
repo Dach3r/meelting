@@ -81,6 +81,11 @@ Rails.application.routes.draw do
       get "tree_nodes", to: "repositories/tree_nodes#index", as: :tree_nodes
       get "paths", to: "repositories/paths#index", as: :paths, defaults: { format: :json }
       get "archive/*ref", to: "repositories/archives#show", as: :archive, format: false
+      get "new(/*directory)", to: "repositories/file_edits#new", as: :new_file, format: false
+      post "new(/*directory)", to: "repositories/file_edits#create", format: false
+      get "edit/*path", to: "repositories/file_edits#edit", as: :edit_file, format: false
+      patch "edit/*path", to: "repositories/file_edits#update", format: false
+      post "edit_preview", to: "repositories/file_edits#preview", as: :file_edit_preview
       resources :tasks, only: %i[index new create show], module: :users do
         patch :cancel, on: :member
         resources :comments, only: :create, controller: "task_comments"

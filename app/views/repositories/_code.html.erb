@@ -19,6 +19,9 @@
       <%= render Atoms::CopyButton::Component.new(text: tree.path, label: t("repositories.code.copy_path"), copied: t("repositories.code.path_copied"), id: "copy_path") %>
     <% end %>
     <%= render "repositories/history_link", repository: repository, ref: tree.ref, path: tree.path %>
+    <% if repository_editable_ref?(repository, refs, tree.ref) %>
+      <%= link_to t("file_edits.new"), repository_new_file_link_path(repository, ref: tree.ref, directory: (tree.path unless tree.root?)), id: "new_file", class: repository_header_action_class %>
+    <% end %>
     <% if tree.root? %>
       <%= render Molecules::CloneMenu::Component.new(repository: repository, ref: tree.ref, git_token: git_token, owner: repository_owner?) %>
     <% end %>

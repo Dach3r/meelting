@@ -27,6 +27,12 @@
       </button>
     </span>
   <% end %>
+  <% if editable %>
+    <%= link_to helpers.repository_edit_file_path(repository.user.username, repository.slug, blob.path, ref: ref), id: "blob_edit", title: t("file_edits.edit"), class: "grid size-8 place-items-center rounded-lg text-muted hover:bg-field hover:text-ink" do %>
+      <%= render Atoms::Icon::Component.new(name: :pencil, class: "size-[15px]", "stroke-width": 2) %>
+      <span class="sr-only"><%= t("file_edits.edit") %></span>
+    <% end %>
+  <% end %>
   <%= link_to t("repositories.blob.raw"), helpers.repository_raw_file_path(repository, blob.path, ref: ref), id: "blob_raw", class: "rounded-lg px-2.5 py-1.5 font-semibold text-muted hover:bg-field hover:text-ink", target: "_blank", rel: "noopener" %>
   <%= link_to helpers.repository_raw_file_path(repository, blob.path, ref: ref, download: true), id: "blob_download", title: t("repositories.blob.download"), class: "grid size-8 place-items-center rounded-lg text-muted hover:bg-field hover:text-ink", data: { turbo: false } do %>
     <%= render Atoms::Icon::Component.new(name: :download, class: "size-[15px]", "stroke-width": 2) %>

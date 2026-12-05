@@ -1,0 +1,43 @@
+en:
+  file_edits:
+    edit: Edit this file
+    new: Add file
+    commit: Commit changes…
+    commit_action: Commit changes
+    commit_title: Commit changes
+    cancel: Cancel changes
+    saved: Changes committed.
+    in_branch: in
+    path_label: File name
+    path_placeholder: File name, for example docs/guide.md
+    content_label: File content
+    view_mode: View mode
+    edit_tab: Edit
+    preview_tab: Preview
+    indent_style: Indentation
+    indent_spaces: Spaces
+    indent_tabs: Tabs
+    indent_width: Width
+    tab_hint: "Use Control + Shift + M to toggle whether the Tab key moves focus."
+    summary: Commit message
+    description: Extended description
+    commit_to: Choose where to commit
+    commit_to_branch: Commit directly to the %{branch} branch
+    commit_to_new_branch: Create a new branch for this commit and start a pull request
+    new_branch: New branch name
+    default_summary:
+      create: Create %{path}
+      update: Update %{path}
+      rename: Rename %{from} to %{to}
+    errors:
+      invalid_path: Enter a valid file name without empty folders, "." or "..".
+      invalid_branch: The new branch name is not valid.
+      branch_taken: A branch with that name already exists.
+      path_taken: A file already exists at that path.
+      unknown_branch: The branch no longer exists.
+      no_changes: Nothing changed. Edit the file before committing.
+      conflict: The file changed on the branch after you opened it. Review the change below, apply your edit again if needed, then commit.
+      failed: The commit could not be saved. Try again.
+    conflict:
+      title: Changes on the branch since you opened this file
+      body: Your text is still in the editor. Compare it with the change below and commit again when it is right.

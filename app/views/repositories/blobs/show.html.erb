@@ -19,5 +19,6 @@
   <% if @license %>
     <%= render Molecules::LicenseSummary::Component.new(license: @license) %>
   <% end %>
-  <%= render Organisms::BlobViewer::Component.new(repository: @repository, blob: @blob, ref: @ref) %>
+  <%= render Organisms::BlobViewer::Component.new(repository: @repository, blob: @blob, ref: @ref,
+    editable: repository_editable_ref?(@repository, @refs, @ref)) %>
 <% end %>
