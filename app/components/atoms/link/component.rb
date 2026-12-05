@@ -3,7 +3,7 @@ module Atoms
     class Component < ViewComponent::Base
       TONES = {
         menu: "block rounded-xl px-4 py-2.5 font-semibold text-ink hover:bg-field",
-        underline: "font-semibold text-muted underline underline-offset-3 hover:text-ink"
+        underline: "font-semibold text-muted hover:text-ink"
       }.freeze
 
       def initialize(href:, tone:, **html_options)

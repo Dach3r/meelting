@@ -4,7 +4,7 @@
 <section class="grid gap-5">
   <header class="flex flex-wrap items-center gap-4">
     <h1 class="text-2xl font-semibold"><%= t("tasks.drafts.title") %></h1>
-    <%= link_to t("tasks.title"), user_tasks_path(@owner.username), class: "underline" %>
+    <%= link_to t("tasks.title"), user_tasks_path(@owner.username) %>
   </header>
   <% if @drafts.empty? %>
     <p class="text-muted"><%= t("tasks.drafts.empty") %></p>
@@ -13,7 +13,7 @@
       <% @drafts.each do |draft| %>
         <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
           <%= link_to draft.title.presence || t("tasks.drafts.untitled"),
-            user_task_wizard_path(@owner.username, draft, draft.wizard_step), class: "font-semibold hover:underline" %>
+            user_task_wizard_path(@owner.username, draft, draft.wizard_step), class: "font-semibold" %>
           <span class="text-sm text-muted">
             <%= t("tasks.sections.#{draft.wizard_step}") %>
             <% if (next_step = draft.wizard_next_step) %>

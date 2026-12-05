@@ -20,7 +20,7 @@
         <span class="<%= name_classes(entry) %>"><%= entry.name %></span>
       <% end %>
       <% if entry.commit %>
-        <%= link_to helpers.repository_changes_path(repository, entry.commit.sha), class: "hidden truncate text-muted hover:underline sm:block" do %>
+        <%= link_to helpers.repository_changes_path(repository, entry.commit.sha), class: "hidden truncate text-muted sm:block" do %>
           <%= render Molecules::CommitSubject::Component.new(commit: entry.commit) %>
         <% end %>
       <% else %>

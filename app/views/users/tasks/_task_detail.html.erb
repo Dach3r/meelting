@@ -22,7 +22,7 @@
           <% if repository.archived_at? %>
             <%= repository.name %>
           <% else %>
-            <%= link_to repository.name, user_tasks_path(@owner.username, repository: repository.slug), class: "hover:underline" %>
+            <%= link_to repository.name, user_tasks_path(@owner.username, repository: repository.slug) %>
           <% end %>
         </li>
       <% end %>

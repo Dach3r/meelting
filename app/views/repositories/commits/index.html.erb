@@ -32,14 +32,14 @@
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <div class="flex min-w-0 items-center gap-2">
                 <%= render "repositories/merge_badge" if commit.merge? %>
-                <%= link_to diff_path, class: "min-w-0 truncate hover:underline" do %>
+                <%= link_to diff_path, class: "min-w-0 truncate" do %>
                   <%= render Molecules::CommitSubject::Component.new(commit: commit) %>
                 <% end %>
               </div>
               <span class="text-[12.5px] text-muted"><strong class="font-semibold text-ink"><%= author %></strong> · <time datetime="<%= commit.authored_at.iso8601 %>"><%= repository_commit_age(commit.authored_at) %></time></span>
             </div>
-            <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted hover:underline" %>
-            <%= link_to t("repositories.commit_diffs.show.browse"), snapshot_path, class: "text-xs font-medium text-muted hover:underline" %>
+            <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted" %>
+            <%= link_to t("repositories.commit_diffs.show.browse"), snapshot_path, class: "text-xs font-medium text-muted" %>
             <%= render Atoms::CopyButton::Component.new(text: commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied")) %>
           </li>
         <% end %>

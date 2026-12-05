@@ -478,7 +478,6 @@
     & h3 { font-size: 1.125rem; }
     & :is(h4, h5, h6) { font-size: 1rem; }
     & a { color: var(--color-link); }
-    & a:hover { text-decoration: underline; }
     & :is(ul, ol) { padding-left: 2em; }
     & ul { list-style: disc; }
     & ol { list-style: decimal; }

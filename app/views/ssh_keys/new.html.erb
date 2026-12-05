@@ -2,7 +2,7 @@
 
 <section aria-labelledby="settings-title" class="w-full">
   <% if @back_url %>
-    <%= link_to @back_url, class: "mb-6 inline-flex items-center gap-2 text-sm font-medium text-lime-deep hover:underline dark:text-lime" do %>
+    <%= link_to @back_url, class: "mb-6 inline-flex items-center gap-2 text-sm font-medium text-lime-deep dark:text-lime" do %>
       <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4") %><%= t("ssh_keys.index.back") %>
     <% end %>
   <% end %>

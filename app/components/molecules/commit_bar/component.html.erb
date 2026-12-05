@@ -1,10 +1,10 @@
 <div id="last_commit" class="<%= class_names("flex min-w-0 items-center", variant[:box]) %>">
   <span class="grid size-6 flex-none place-items-center rounded-full bg-lime text-[11px] font-bold text-on-lime" aria-hidden="true"><%= author.first.upcase %></span>
   <strong class="font-semibold"><%= author %></strong>
-  <%= link_to diff_path, class: "min-w-0 flex-1 truncate text-muted hover:underline" do %>
+  <%= link_to diff_path, class: "min-w-0 flex-1 truncate text-muted" do %>
     <%= render Molecules::CommitSubject::Component.new(commit: commit) %>
   <% end %>
-  <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted hover:underline" %>
+  <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted" %>
   <time class="whitespace-nowrap text-muted" datetime="<%= commit.authored_at.iso8601 %>"><%= ago %></time>
   <%= link_to history_path, class: "inline-flex items-center gap-1.5 font-semibold whitespace-nowrap hover:text-lime-deep dark:hover:text-lime" do %>
     <%= render Atoms::Icon::Component.new(name: variant[:icon], class: "size-[15px]", "stroke-width": 2) %><%= t("repositories.code.commits", count: count) %>

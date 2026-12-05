@@ -20,7 +20,7 @@
               <div class="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
                 <div class="flex min-w-0 items-center gap-2">
                   <%= render "repositories/merge_badge" if commit.merge? %>
-                  <%= link_to diff_path, class: "min-w-0 font-semibold hover:underline" do %>
+                  <%= link_to diff_path, class: "min-w-0 font-semibold" do %>
                     <%= render Molecules::CommitSubject::Component.new(commit: commit, class: "break-words") %>
                   <% end %>
                 </div>
@@ -30,9 +30,9 @@
                 </div>
               </div>
               <div class="flex items-center gap-3">
-                <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted hover:underline" %>
+                <%= link_to commit.short_sha, diff_path, class: "font-mono text-xs text-forest-muted" %>
                 <%= render Atoms::CopyButton::Component.new(text: commit.sha, label: t("repositories.commits.index.copy_sha"), copied: t("repositories.commits.index.copied")) %>
-                <%= link_to t("repositories.commit_diffs.show.browse"), repository_snapshot_path(@repository, commit, path: nil, kind: :tree), class: "text-xs font-medium text-muted hover:underline" %>
+                <%= link_to t("repositories.commit_diffs.show.browse"), repository_snapshot_path(@repository, commit, path: nil, kind: :tree), class: "text-xs font-medium text-muted" %>
               </div>
             </li>
           <% end %>

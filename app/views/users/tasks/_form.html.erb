@@ -39,7 +39,7 @@
       else
         user_tasks_path(@owner.username, repository: @filtered_repository&.slug)
       end %>
-      <%= link_to t("tasks.cancel"), cancel_path, data: (@wizard ? { turbo_method: :delete } : {}), class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring" %>
+      <%= link_to t("tasks.cancel"), cancel_path, data: (@wizard ? { turbo_method: :delete } : {}), class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ring" %>
     </div>
   <% end %>
 

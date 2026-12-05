@@ -6,13 +6,13 @@
 <main class="flex min-h-0 w-full flex-1 flex-col">
   <% if @can_manage_tasks %>
     <div class="border-b border-line px-5 py-3 text-sm">
-      <%= link_to t("tasks.drafts.title"), drafts_user_tasks_path(@owner.username), class: "font-semibold hover:underline" %>
+      <%= link_to t("tasks.drafts.title"), drafts_user_tasks_path(@owner.username), class: "font-semibold" %>
     </div>
   <% end %>
   <% if @filtered_repository %>
     <div class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 text-sm">
       <%= link_to t("tasks.all_repositories"), user_tasks_path(@owner.username), class: "text-muted hover:text-ink" %>
-      <%= link_to @filtered_repository.name, repository_path(@owner.username, @filtered_repository.slug), class: "font-semibold hover:underline" %>
+      <%= link_to @filtered_repository.name, repository_path(@owner.username, @filtered_repository.slug), class: "font-semibold" %>
     </div>
   <% end %>
   <% if @has_tasks %>

@@ -20,7 +20,7 @@
       <% else %>
         <%= link_to t("pull_requests.preview_changes"),
           new_repository_pull_request_path(@repository.user.username, @repository.slug, diff: "#{pull_request.source_branch}...#{pull_request.target_branch}"),
-          class: "text-sm font-semibold text-lime-deep hover:underline dark:text-lime",
+          class: "text-sm font-semibold text-lime-deep dark:text-lime",
           data: { turbo_action: "advance", turbo_prefetch: false } %>
       <% end %>
     </div>

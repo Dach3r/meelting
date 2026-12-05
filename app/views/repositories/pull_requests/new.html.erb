@@ -76,7 +76,7 @@
             <div data-task-wizard-target="submit">
               <%= render Atoms::SubmitButton::Component.new do %><%= t("pull_requests.open") %><% end %>
             </div>
-            <%= link_to t("tasks.cancel"), repository_pull_requests_path(@repository.user.username, @repository.slug), class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-ring" %>
+            <%= link_to t("tasks.cancel"), repository_pull_requests_path(@repository.user.username, @repository.slug), class: "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ring" %>
           </div>
         </div>
       </div>

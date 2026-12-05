@@ -46,9 +46,9 @@
     <div class="grid w-full gap-6" data-git-transport-target="panel" data-transport="<%= transport %>" <%= "hidden" if transport != transport_urls.keys.first %>>
       <p class="-mt-3 text-sm text-muted">
         <% if transport == :ssh %>
-          <%= t("repositories.transport.ssh_hint_html", keys: link_to(t("ssh_keys.index.title"), ssh_keys_path(back_url: repository_path(username, repository.slug, transport: :ssh)), class: "font-medium text-lime-deep hover:underline dark:text-lime")) %>
+          <%= t("repositories.transport.ssh_hint_html", keys: link_to(t("ssh_keys.index.title"), ssh_keys_path(back_url: repository_path(username, repository.slug, transport: :ssh)), class: "font-medium text-lime-deep dark:text-lime")) %>
         <% else %>
-          <%= t("repositories.transport.https_hint_html", tokens: link_to(t("repositories.transport.tokens"), access_tokens_path(back_url: repository_path(username, repository.slug, transport: :https)), class: "font-medium text-lime-deep hover:underline dark:text-lime")) %>
+          <%= t("repositories.transport.https_hint_html", tokens: link_to(t("repositories.transport.tokens"), access_tokens_path(back_url: repository_path(username, repository.slug, transport: :https)), class: "font-medium text-lime-deep dark:text-lime")) %>
           <%= t("repositories.push.credentials_usage") %>
         <% end %>
       </p>
