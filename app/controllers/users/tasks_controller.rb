@@ -47,7 +47,8 @@ module Users
 
         task.destroy!
       end
-      redirect_to user_tasks_path(@owner.username, repository: repository&.slug), status: :see_other
+      location = params[:return_to] == "drafts" ? drafts_user_tasks_path(@owner.username) : user_tasks_path(@owner.username, repository: repository&.slug)
+      redirect_to location, status: :see_other
     end
 
     def create

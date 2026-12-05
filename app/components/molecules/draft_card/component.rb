@@ -3,9 +3,10 @@ module Molecules
     class Component < ViewComponent::Base
       PREVIEW_BARS = %w[w-[55%] w-[80%] w-[38%] w-[66%]].freeze
 
-      def initialize(draft:, href:)
+      def initialize(draft:, href:, discard_url:)
         @draft = draft
         @href = href
+        @discard_url = discard_url
       end
 
       private

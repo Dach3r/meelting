@@ -15,9 +15,13 @@
       <h1 class="text-2xl font-semibold"><%= t("tasks.drafts.title") %></h1>
       <%= link_to t("tasks.title"), user_tasks_path(@owner.username) %>
     </header>
-    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <% @drafts.each do |draft| %>
-        <%= render Molecules::DraftCard::Component.new(draft: draft, href: user_task_wizard_path(@owner.username, draft, draft.wizard_step)) %>
+        <%= render Molecules::DraftCard::Component.new(
+          draft: draft,
+          href: user_task_wizard_path(@owner.username, draft, draft.wizard_step),
+          discard_url: draft_user_task_path(@owner.username, draft, return_to: "drafts")
+        ) %>
       <% end %>
       <li class="flex min-h-[260px]">
         <%= link_to new_user_task_path(@owner.username),

@@ -1,13 +1,11 @@
-<li class="relative flex flex-col overflow-hidden rounded-[20px] border border-line bg-field transition-colors hover:border-lime-deep dark:hover:border-lime">
+<li class="flex flex-col overflow-hidden rounded-[20px] border border-line bg-field">
   <div class="flex h-[150px] flex-col gap-2.5 border-b border-line bg-surface p-5" aria-hidden="true">
     <% self.class::PREVIEW_BARS.each_with_index do |width, index| %>
       <span class="h-2 rounded-full <%= width %> <%= index.even? ? "bg-chip" : "bg-line-soft" %>"></span>
     <% end %>
   </div>
   <div class="flex flex-1 flex-col gap-3.5 p-5">
-    <h2 class="text-lg leading-snug font-semibold">
-      <%= link_to title, @href, class: "rounded-sm after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" %>
-    </h2>
+    <h2 class="text-lg leading-snug font-semibold"><%= title %></h2>
     <span class="w-fit rounded-full bg-chip px-3 py-1 text-sm text-muted"><%= step_label %></span>
     <div class="flex items-center gap-2">
       <% segments.each do |segment| %>
@@ -15,12 +13,17 @@
       <% end %>
       <span class="sr-only"><%= t("tasks.drafts.step_progress", current: position + 1, total: Task::WIZARD_STEPS.size) %></span>
     </div>
-    <div class="mt-auto flex items-center justify-between gap-3 text-sm text-muted">
-      <span><%= next_step_label %></span>
-      <span class="inline-flex items-center gap-1.5 font-semibold text-lime-deep dark:text-lime">
+    <p class="text-sm text-muted"><%= next_step_label %></p>
+    <div class="mt-auto flex items-center justify-between gap-3 pt-2">
+      <%= render Molecules::ConfirmationDialog::Component.new(
+        id: "draft_#{@draft.id}_discard", title: t("tasks.drafts.discard_title"), message: t("tasks.drafts.discard_confirm"),
+        trigger_label: t("tasks.drafts.discard"), confirm_label: t("tasks.drafts.discard"),
+        url: @discard_url, method: :delete, destructive: true
+      ) %>
+      <%= link_to @href, class: "inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-semibold text-lime-deep hover:text-lime-deep/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-lime dark:hover:text-lime/80" do %>
         <%= t("tasks.drafts.continue") %>
         <%= render Atoms::Icon::Component.new(name: "arrow-right", class: "size-4") %>
-      </span>
+      <% end %>
     </div>
   </div>
 </li>

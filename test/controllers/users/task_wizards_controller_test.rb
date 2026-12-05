@@ -23,8 +23,8 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[data-wizard-step=classification]:not([hidden])"
 
     get drafts_user_tasks_path("ada")
-    assert_select "a[href=?]", user_task_wizard_path("ada", first, :classification), text: "First"
-    assert_select "a[href=?]", user_task_wizard_path("ada", second, :details), text: "Second"
+    assert_select "a[href=?]", user_task_wizard_path("ada", first, :classification), text: /Continuar/
+    assert_select "a[href=?]", user_task_wizard_path("ada", second, :details), text: /Continuar/
   end
 
   test "publishes the same record and blocks late autosave" do
@@ -86,6 +86,15 @@ class Users::TaskWizardsControllerTest < ActionDispatch::IntegrationTest
       delete draft_user_task_path("ada", draft)
     end
     assert_redirected_to user_tasks_path("ada")
+  end
+
+  test "cancel from drafts returns to the drafts list" do
+    draft = start_draft
+
+    assert_difference "Task.count", -1 do
+      delete draft_user_task_path("ada", draft, return_to: "drafts")
+    end
+    assert_redirected_to drafts_user_tasks_path("ada")
   end
 
   private
