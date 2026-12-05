@@ -1,5 +1,5 @@
 <%= form_with url: submit_url, method: (new_file? ? :post : :patch), scope: :file_edit, id: "file_editor", class: "flex w-full min-w-0 flex-col gap-4 lg:min-h-0 lg:flex-1",
-      data: { controller: "file-editor", "file-editor-preview-url-value": preview_url, "file-editor-content-value": form[:content] } do |f| %>
+      data: { controller: "file-editor", "file-editor-preview-url-value": preview_url, "file-editor-highlight-url-value": highlight_url, "file-editor-content-value": form[:content] } do |f| %>
   <%= f.hidden_field :base_commit, value: form[:base_commit] %>
 
   <header id="file_edit_header" class="flex flex-col gap-2 lg:shrink-0 lg:sticky lg:top-0 lg:z-20 lg:-mx-3 lg:-mt-3 lg:border-b lg:border-line lg:bg-surface lg:p-3" data-repository_header_target="header">
@@ -13,7 +13,7 @@
         <%= f.text_field :name, value: file_name, id: "file_edit_path", required: true, autocomplete: "off", spellcheck: false,
               placeholder: t("file_edits.path_placeholder"), "aria-label": t("file_edits.path_label"), maxlength: 1024,
               class: "h-[38px] min-w-[16rem] flex-1 rounded-full border border-line bg-field px-4 font-mono text-sm text-ink focus-visible:ring-2 focus-visible:ring-ring",
-              data: { file_editor_target: "name" } %>
+              data: { file_editor_target: "name", action: "input->file-editor#scheduleHighlight" } %>
         <span class="text-muted"><%= t("file_edits.in_branch") %> <code class="rounded-md bg-field px-1.5 py-0.5 font-mono text-[13px] text-link"><%= branch %></code></span>
       </div>
       <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
@@ -64,9 +64,12 @@
 
     <div data-file-editor-target="editPane" class="flex h-[70vh] min-h-[420px] items-start overflow-auto bg-surface font-mono text-[13px] leading-[21px] lg:h-auto lg:min-h-0 lg:flex-1">
       <div aria-hidden="true" data-file-editor-target="gutter" class="sticky left-0 z-10 shrink-0 bg-surface pt-2.5 pb-10 pr-3 pl-4 text-right select-none whitespace-pre text-forest-muted"></div>
-      <%= f.text_area :content, value: "", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
-            class: "min-w-0 flex-1 resize-none overflow-hidden bg-transparent [field-sizing:content] pt-2.5 pb-10 pr-4 whitespace-pre text-ink outline-none",
-            data: { file_editor_target: "textarea", action: "input->file-editor#update keydown->file-editor#keydown" } %>
+      <div class="relative flex min-w-0 flex-1">
+        <div aria-hidden="true" data-file-editor-target="highlight" class="highlight pointer-events-none absolute inset-0 overflow-hidden pt-2.5 pb-10 pr-4 whitespace-pre"></div>
+        <%= f.text_area :content, value: "", id: "file_edit_content", wrap: "off", spellcheck: false, "aria-label": t("file_edits.content_label"),
+              class: "relative min-w-0 flex-1 resize-none overflow-hidden bg-transparent [field-sizing:content] pt-2.5 pb-10 pr-4 whitespace-pre text-transparent caret-ink outline-none",
+              data: { file_editor_target: "textarea", action: "input->file-editor#update keydown->file-editor#keydown" } %>
+      </div>
     </div>
 
     <div data-file-editor-target="previewPane" hidden class="markdown-body min-h-[420px] overflow-auto px-8 pt-7 pb-8 lg:min-h-0 lg:flex-1"></div>

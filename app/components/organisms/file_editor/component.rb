@@ -52,6 +52,10 @@ module Organisms
         Repository::Blob::MARKDOWN_EXTENSIONS.include?(File.extname(form[:path].to_s).downcase)
       end
 
+      def highlight_url
+        helpers.repository_file_edit_highlight_path(owner, repository.slug, ref: branch)
+      end
+
       def default_summary
         Repositories::SaveFile.default_summary(path: form[:path].to_s, original_path: form[:original_path])
       end

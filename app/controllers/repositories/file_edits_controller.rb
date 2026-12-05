@@ -33,6 +33,11 @@ module Repositories
       render html: html, layout: false
     end
 
+    def highlight
+      lines = helpers.highlight_file_source(path: params[:path].to_s, source: params[:content].to_s)
+      render partial: "repositories/file_edits/highlight", locals: { lines: lines }, layout: false
+    end
+
     private
 
     def set_writable_repository

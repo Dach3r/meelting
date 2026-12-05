@@ -11,6 +11,13 @@ class Organisms::FileEditor::ComponentTest < ViewComponent::TestCase
     assert_equal 0, render_editor(path: "app.rb", original_path: "app.rb").css("#file_edit_show_preview").size
   end
 
+  test "lays the highlighted source behind the editable text" do
+    node = render_editor
+
+    assert_equal 1, node.css("[data-file-editor-target='highlight']").size
+    assert_match %r{/edit_highlight\?ref=main\z}, node.css("#file_editor")[0]["data-file-editor-highlight-url-value"]
+  end
+
   test "suggests the default summary and a new branch name" do
     node = render_editor
 

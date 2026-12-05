@@ -23,6 +23,7 @@ gem "thruster", require: false
 gem "turbo-rails"
 gem "tzinfo-data", platforms: %i[windows jruby]
 gem "view_component", "~> 4.25"
+gem "wicked", "~> 2.0"
 
 group :development, :test do
   gem "brakeman", require: false
@@ -34,5 +35,3 @@ end
 group :development do
   gem "web-console"
 end
-
-gem "wicked", "~> 2.0"

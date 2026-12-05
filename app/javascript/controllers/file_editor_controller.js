@@ -1,9 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Plain textarea with a line-number gutter, indentation and Enter/Tab helpers.
+// Textarea with a line-number gutter, indentation and Enter/Tab helpers.
+// The server-highlighted source sits behind the transparent textarea.
 export default class extends Controller {
   static targets = [
     "textarea",
+    "highlight",
     "gutter",
     "directory",
     "name",
@@ -15,22 +17,65 @@ export default class extends Controller {
     "newBranch",
     "newBranchField",
   ];
-  static values = { previewUrl: String, content: String };
+  static values = { previewUrl: String, highlightUrl: String, content: String };
 
   connect() {
     this.textareaTarget.value = this.contentValue;
     this.updateGutter();
+    this.showPlainText();
+    this.renderHighlight();
+  }
+
+  disconnect() {
+    clearTimeout(this.highlightTimer);
   }
 
   update() {
     this.updateGutter();
+    this.scheduleHighlight();
   }
 
   updateGutter() {
     const lines = this.textareaTarget.value.split("\n");
     const longest = Math.max(...lines.map((line) => line.length));
+    const minWidth = `calc(${longest + 2}ch + 1rem)`;
     this.gutterTarget.textContent = lines.map((_, index) => index + 1).join("\n");
-    this.textareaTarget.style.minWidth = `calc(${longest + 2}ch + 1rem)`;
+    this.textareaTarget.style.minWidth = minWidth;
+    this.highlightTarget.style.minWidth = minWidth;
+  }
+
+  scheduleHighlight() {
+    this.showPlainText();
+    clearTimeout(this.highlightTimer);
+    this.highlightTimer = setTimeout(() => this.renderHighlight(), 150);
+  }
+
+  // Until the server answers, the typed text is the only visible copy, so it must not be transparent.
+  showPlainText() {
+    this.highlightTarget.hidden = true;
+    this.textareaTarget.classList.replace("text-transparent", "text-ink");
+  }
+
+  showHighlight() {
+    this.highlightTarget.hidden = false;
+    this.textareaTarget.classList.replace("text-ink", "text-transparent");
+  }
+
+  async renderHighlight() {
+    const request = (this.highlightRequest = (this.highlightRequest ?? 0) + 1);
+    const body = new FormData();
+    body.append("content", this.textareaTarget.value);
+    body.append("path", this.directoryTarget.value + this.nameTarget.value);
+
+    const response = await fetch(this.highlightUrlValue, {
+      method: "POST",
+      body,
+      headers: { Accept: "text/html", "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content ?? "" },
+    });
+    if (request !== this.highlightRequest || !response.ok) return;
+
+    this.highlightTarget.innerHTML = await response.text();
+    this.showHighlight();
   }
 
   keydown(event) {

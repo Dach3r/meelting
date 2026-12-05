@@ -86,6 +86,7 @@ Rails.application.routes.draw do
       get "edit/*path", to: "repositories/file_edits#edit", as: :edit_file, format: false
       patch "edit/*path", to: "repositories/file_edits#update", format: false
       post "edit_preview", to: "repositories/file_edits#preview", as: :file_edit_preview
+      post "edit_highlight", to: "repositories/file_edits#highlight", as: :file_edit_highlight
       resources :tasks, only: %i[index new create show], module: :users do
         patch :cancel, on: :member
         resources :comments, only: :create, controller: "task_comments"

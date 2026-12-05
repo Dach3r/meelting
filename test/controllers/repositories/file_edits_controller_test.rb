@@ -184,4 +184,28 @@ class Repositories::FileEditsControllerTest < ActionDispatch::IntegrationTest
       assert_select "h2", "Hello"
     end
   end
+
+  test "highlights the edited source line by line" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
+
+      post repository_file_edit_highlight_path("ada", "meelting", ref: "main"), params: { content: "def hi\n  1\nend\n", path: "app.rb" }
+
+      assert_response :success
+      assert_select "span.block", 3
+      assert_select "span.k", "def"
+    end
+  end
+
+  test "escapes source that has no lexer" do
+    with_git_root do
+      create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })
+
+      post repository_file_edit_highlight_path("ada", "meelting", ref: "main"), params: { content: "<b>x</b>\n", path: "notes.zzz" }
+
+      assert_response :success
+      assert_select "b", count: 0
+      assert_includes response.body, "&lt;b&gt;x&lt;/b&gt;"
+    end
+  end
 end
