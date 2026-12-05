@@ -18,7 +18,6 @@ en:
     indent_spaces: Spaces
     indent_tabs: Tabs
     indent_width: Width
-    tab_hint: "Use Control + Shift + M to toggle whether the Tab key moves focus."
     summary: Commit message
     description: Extended description
     commit_to: Choose where to commit

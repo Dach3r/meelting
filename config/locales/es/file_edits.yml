@@ -18,7 +18,6 @@ es:
     indent_spaces: Espacios
     indent_tabs: Tabulaciones
     indent_width: Ancho
-    tab_hint: "Usa Control + Mayús + M para activar o desactivar que la tecla Tab mueva el foco."
     summary: Mensaje del commit
     description: Descripción extendida
     commit_to: Elige dónde confirmar

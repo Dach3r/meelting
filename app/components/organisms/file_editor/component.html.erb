@@ -62,8 +62,6 @@
     </div>
 
     <div data-file-editor-target="previewPane" hidden class="markdown-body min-h-[420px] px-8 pt-7 pb-8"></div>
-
-    <p class="border-t border-line px-4 py-2 text-xs text-muted"><%= t("file_edits.tab_hint") %></p>
   </div>
 
   <%= render Molecules::Modal::Component.new(id: "file_edit_commit_dialog", title: t("file_edits.commit_title"), size: :lg, data: { file_editor_target: "commitDialog" }) do %>

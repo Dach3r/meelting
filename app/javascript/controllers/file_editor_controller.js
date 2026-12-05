@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Plain textarea with a line-number gutter, indentation and an opt-in Tab that moves focus.
+// Plain textarea with a line-number gutter, indentation and Enter/Tab helpers.
 export default class extends Controller {
   static targets = [
     "textarea",
@@ -17,7 +17,6 @@ export default class extends Controller {
   static values = { previewUrl: String, content: String };
 
   connect() {
-    this.tabMovesFocus = false;
     this.textareaTarget.value = this.contentValue;
     this.updateGutter();
   }
@@ -34,13 +33,7 @@ export default class extends Controller {
   }
 
   keydown(event) {
-    if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "m") {
-      event.preventDefault();
-      this.tabMovesFocus = !this.tabMovesFocus;
-      return;
-    }
-
-    if (event.key === "Tab" && !this.tabMovesFocus && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
       if (event.shiftKey) {
         this.outdentLine();
