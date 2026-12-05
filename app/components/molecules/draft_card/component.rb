@@ -15,6 +15,10 @@ module Molecules
         @draft.title.presence || t("tasks.drafts.untitled")
       end
 
+      def creator_name
+        @draft.user.full_name.presence || "@#{@draft.user.username}"
+      end
+
       def position
         @draft.wizard_step_position
       end

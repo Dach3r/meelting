@@ -15,6 +15,7 @@ en:
       discard_confirm: "The draft will be deleted and cannot be recovered."
       lede: "Unfinished tasks you can pick up or cancel anytime."
       back: "Back"
+      created_by: "Created by %{user}"
     configure_agent_provider: "Configure AI provider"
     all_repositories: "All tasks"
     title: "Tasks"

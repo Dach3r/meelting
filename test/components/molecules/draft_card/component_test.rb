@@ -25,6 +25,12 @@ class Molecules::DraftCard::ComponentTest < ViewComponent::TestCase
     assert_includes page.text, "Cancelar tarea"
   end
 
+  test "shows the user who created the draft" do
+    page = render_inline(Molecules::DraftCard::Component.new(draft: @draft, href: "/drafts/1", discard_url: "/drafts/1"))
+
+    assert_includes page.text, "Creada por #{@user.full_name.presence || "@#{@user.username}"}"
+  end
+
   test "shows the current step and the next step" do
     page = render_inline(Molecules::DraftCard::Component.new(draft: @draft, href: "/drafts/1", discard_url: "/drafts/1"))
 

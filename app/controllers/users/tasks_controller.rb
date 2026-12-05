@@ -36,7 +36,7 @@ module Users
     end
 
     def drafts
-      @drafts = @owner.tasks.created.order(updated_at: :desc)
+      @drafts = @owner.tasks.created.includes(:user).order(updated_at: :desc)
     end
 
     def discard_draft

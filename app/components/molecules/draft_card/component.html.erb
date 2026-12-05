@@ -6,6 +6,10 @@
   </div>
   <div class="flex flex-1 flex-col gap-3.5 p-5">
     <h2 class="text-lg leading-snug font-semibold"><%= title %></h2>
+    <div class="-mt-1.5 flex items-center gap-2 text-sm text-muted">
+      <%= render Atoms::Avatar::Component.new(name: @draft.user.full_name.presence || @draft.user.username, label: "@#{@draft.user.username}", class: "size-6 text-[11px]") %>
+      <span><%= t("tasks.drafts.created_by", user: creator_name) %></span>
+    </div>
     <span class="w-fit rounded-full bg-chip px-3 py-1 text-sm text-muted"><%= step_label %></span>
     <div class="flex items-center gap-2">
       <% segments.each do |segment| %>
