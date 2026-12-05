@@ -2,16 +2,20 @@
       data: { controller: "file-editor", "file-editor-preview-url-value": preview_url, "file-editor-content-value": form[:content] } do |f| %>
   <%= f.hidden_field :base_commit, value: form[:base_commit] %>
 
-  <header class="flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-raised px-4 py-3 text-[15px]">
-    <span class="text-muted"><%= repository.name %> /</span>
-    <%= f.text_field :path, value: form[:path], id: "file_edit_path", required: true, autocomplete: "off", spellcheck: false,
-          placeholder: t("file_edits.path_placeholder"), "aria-label": t("file_edits.path_label"), maxlength: 1024,
-          class: "h-9 min-w-[16rem] flex-1 rounded-lg border border-line bg-field px-3 font-mono text-sm text-ink focus-visible:ring-2 focus-visible:ring-ring",
-          data: { file_editor_target: "path" } %>
-    <span class="text-muted"><%= t("file_edits.in_branch") %> <code class="rounded-md bg-field px-1.5 py-0.5 font-mono text-[13px] text-link"><%= branch %></code></span>
-    <div class="ml-auto flex items-center gap-2">
-      <%= link_to t("file_edits.cancel"), cancel_url, class: helpers.repository_header_action_class %>
-      <button type="button" id="file_edit_commit_open" class="nb-btn h-9 bg-lime px-4 text-sm text-on-lime hover:bg-lime/85" data-action="file-editor#openCommit"><%= t("file_edits.commit") %></button>
+  <header id="file_edit_header" class="flex flex-col gap-2 lg:sticky lg:top-0 lg:z-20 lg:-m-3 lg:border-b lg:border-line lg:bg-surface lg:p-3" data-repository_header_target="header">
+    <div class="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div class="flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
+        <span class="text-muted"><%= repository.name %> /</span>
+        <%= f.text_field :path, value: form[:path], id: "file_edit_path", required: true, autocomplete: "off", spellcheck: false,
+              placeholder: t("file_edits.path_placeholder"), "aria-label": t("file_edits.path_label"), maxlength: 1024,
+              class: "h-[38px] min-w-[16rem] flex-1 rounded-full border border-line bg-field px-4 font-mono text-sm text-ink focus-visible:ring-2 focus-visible:ring-ring",
+              data: { file_editor_target: "path" } %>
+        <span class="text-muted"><%= t("file_edits.in_branch") %> <code class="rounded-md bg-field px-1.5 py-0.5 font-mono text-[13px] text-link"><%= branch %></code></span>
+      </div>
+      <div class="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <%= link_to t("file_edits.cancel"), cancel_url, class: helpers.repository_header_action_class %>
+        <button type="button" id="file_edit_commit_open" class="inline-flex h-[38px] items-center gap-2 rounded-full border border-line bg-lime px-4 text-sm font-semibold whitespace-nowrap text-on-lime hover:bg-lime/85" data-action="file-editor#openCommit"><%= t("file_edits.commit") %></button>
+      </div>
     </div>
   </header>
 
