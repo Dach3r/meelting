@@ -25,6 +25,6 @@ class Molecules::ContributionGraph::ComponentTest < ViewComponent::TestCase
     assert_equal %w[5 2 2], node.css("dd").map { it.text.strip }
     assert_equal 1, node.css("span[role=img].bg-lime\\/80").size
     assert_equal 1, node.css("span[role=img].bg-lime\\/30").size
-    assert_equal "4 contributions on November 27, 2026", node.css("span[title='4 contributions on November 27, 2026']").first["aria-label"]
+    assert_equal "4 contributions on November 27, 2026", node.css("span[data-tooltip='4 contributions on November 27, 2026']").first["aria-label"]
   end
 end
