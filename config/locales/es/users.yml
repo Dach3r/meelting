@@ -34,6 +34,7 @@ es:
         one: "1 contribución el %{date}"
         other: "%{count} contribuciones el %{date}"
       activity:
+        eyebrow: "Actividad del día"
         close: "Cerrar"
         empty: "Sin contribuciones este día"
         commits:

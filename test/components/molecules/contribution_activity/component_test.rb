@@ -33,5 +33,16 @@ class Molecules::ContributionActivity::ComponentTest < ViewComponent::TestCase
     node = render_inline(Molecules::ContributionActivity::Component.new(calendar: calendar, date: today, profile: users(:one)))
 
     assert_equal 1, node.css("a[href='/ada#contributions']").size
+    assert_equal 1, node.css("a[href='/ada#contributions'][aria-label='Close']").size
+  end
+
+  test "highlights the selected day above its activity" do
+    today = Date.new(2026, 11, 27)
+    calendar = Contributions::Calendar.call(users(:one), today:)
+
+    node = render_inline(Molecules::ContributionActivity::Component.new(calendar: calendar, date: today, profile: users(:one)))
+
+    assert_includes node.text, "Day activity"
+    assert_equal "November 27, 2026", node.css("h3").text.strip
   end
 end

@@ -34,6 +34,7 @@ en:
         one: "1 contribution on %{date}"
         other: "%{count} contributions on %{date}"
       activity:
+        eyebrow: "Day activity"
         close: "Close"
         empty: "No contributions on this day"
         commits:
