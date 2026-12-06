@@ -29,7 +29,7 @@
                 <% if date > calendar.today %>
                   <span class="h-[14px] rounded-[4px] invisible"></span>
                 <% else %>
-                  <span class="relative h-[14px] rounded-[4px] <%= LEVEL_CLASSES[calendar.level(date)] %> after:pointer-events-none after:invisible after:absolute after:bottom-full after:left-1/2 after:z-10 after:mb-2 after:-translate-x-1/2 after:rounded-md after:bg-forest after:px-2 after:py-1 after:text-xs after:whitespace-nowrap after:text-cream after:content-[attr(data-tooltip)] hover:after:visible" role="img" data-tooltip="<%= cell_title(date) %>" aria-label="<%= cell_title(date) %>"></span>
+                  <span class="relative h-[14px] rounded-[4px] <%= LEVEL_CLASSES[calendar.level(date)] %> after:pointer-events-none after:hidden after:absolute after:bottom-full after:left-1/2 after:z-10 after:mb-2 after:-translate-x-1/2 after:rounded-md after:bg-forest after:px-2 after:py-1 after:text-xs after:whitespace-nowrap after:text-cream after:content-[attr(data-tooltip)] hover:after:block" role="img" data-tooltip="<%= cell_title(date) %>" aria-label="<%= cell_title(date) %>"></span>
                 <% end %>
               <% end %>
             </div>
