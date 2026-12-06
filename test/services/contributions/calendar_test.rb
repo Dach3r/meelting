@@ -36,6 +36,24 @@ class Contributions::CalendarTest < ActiveSupport::TestCase
     end
   end
 
+  test "hides private repository names and task titles from visitors" do
+    with_git_root do
+      users(:two).update!(email_address: "test@example.com")
+      create_bare_repository(repositories(:public_notes), files: { "README.md" => "# Notes\n" })
+      create_bare_repository(repositories(:secret_notes), files: { "README.md" => "# Secret\n" })
+      Task.create!(user: users(:two), title: "Secret task", status: :to_do, repositories: [repositories(:secret_notes)])
+      today = Time.zone.today
+
+      visitor = Contributions::Calendar.call(users(:two), public_only: true).activity_on(today)
+      owner = Contributions::Calendar.call(users(:two)).activity_on(today)
+
+      assert_equal ["Notes"], visitor[:commits].keys
+      assert_empty visitor[:tasks]
+      assert_equal ["Secret notes", "Notes"].sort, owner[:commits].keys.sort
+      assert_equal ["Secret task"], owner[:tasks]
+    end
+  end
+
   test "ranks days with contributions into quartile levels" do
     today = Date.new(2026, 11, 27)
     weeks = Contributions::Calendar.call(users(:one), today:).weeks
