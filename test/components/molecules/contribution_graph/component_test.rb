@@ -7,7 +7,7 @@ class Molecules::ContributionGraph::ComponentTest < ViewComponent::TestCase
 
     days = node.css("span.rounded-\\[4px\\].bg-surface").size - 1
     assert_equal 370, days
-    assert_equal 1, node.css("span.invisible").size
+    assert_empty node.css("span.invisible")
     labels = node.css("span.whitespace-nowrap").map(&:text).reject(&:blank?)
     assert_equal %w[Dec Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov], labels
     assert_equal %w[0 0 0], node.css("dd").map { it.text.strip }
