@@ -32,10 +32,6 @@
             </div>
           <% end %>
         </div>
-        <div class="flex w-10 flex-col gap-[5px] text-right text-xs leading-[14px] text-muted" aria-hidden="true">
-          <span class="h-4"></span>
-          <% DAY_LABELS.each do |day| %><span class="h-[14px]"><%= t("users.contributions.days.#{day}") %></span><% end %>
-        </div>
       </div>
       <div class="flex items-center justify-center gap-1.5 text-xs text-muted" aria-hidden="true">
         <span class="mr-1"><%= t("users.contributions.less") %></span>
