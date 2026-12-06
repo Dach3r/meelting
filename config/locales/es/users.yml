@@ -36,9 +36,13 @@ es:
       less: "Menos"
       more: "Más"
       days:
+        sun: "Dom"
         mon: "Lun"
+        tue: "Mar"
         wed: "Mié"
+        thu: "Jue"
         fri: "Vie"
+        sat: "Sáb"
     show:
       private_activity: "La actividad de este perfil es privada"
       popular: "Repositorios populares"

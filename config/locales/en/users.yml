@@ -36,9 +36,13 @@ en:
       less: "Less"
       more: "More"
       days:
+        sun: "Sun"
         mon: "Mon"
+        tue: "Tue"
         wed: "Wed"
+        thu: "Thu"
         fri: "Fri"
+        sat: "Sat"
     show:
       private_activity: "This profile’s activity is private"
       popular: "Popular repositories"

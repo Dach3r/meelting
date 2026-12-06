@@ -1,7 +1,7 @@
 module Molecules
   module ContributionGraph
     class Component < ViewComponent::Base
-      DAY_LABELS = { 1 => :mon, 3 => :wed, 5 => :fri }.freeze
+      DAY_LABELS = %i[sun mon tue wed thu fri sat].freeze
       LEVEL_CLASSES = %w[bg-surface bg-lime/30 bg-lime/55 bg-lime/80 bg-lime].freeze
 
       def initialize(calendar:)
