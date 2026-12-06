@@ -26,11 +26,8 @@
             <div class="flex min-w-0 flex-1 flex-col gap-[5px] <%= month_gap(index, week) %>">
               <span class="h-4 overflow-visible text-xs leading-4 whitespace-nowrap text-muted" aria-hidden="true"><%= month_label(week) %></span>
               <% week.each do |date| %>
-                <% if date > calendar.today %>
-                  <span class="h-[14px] rounded-[4px] invisible"></span>
-                <% else %>
+                <% next if date > calendar.today %>
                   <span class="relative h-[14px] rounded-[4px] <%= LEVEL_CLASSES[calendar.level(date)] %> after:pointer-events-none after:hidden after:absolute after:bottom-full after:z-10 after:mb-2 <%= tooltip_alignment(index) %> after:rounded-md after:bg-forest after:px-2 after:py-1 after:text-xs after:whitespace-nowrap after:text-cream after:content-[attr(data-tooltip)] hover:after:block" role="img" data-tooltip="<%= cell_title(date) %>" aria-label="<%= cell_title(date) %>"></span>
-                <% end %>
               <% end %>
             </div>
           <% end %>
