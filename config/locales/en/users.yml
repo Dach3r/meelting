@@ -33,6 +33,20 @@ en:
         zero: "No contributions on %{date}"
         one: "1 contribution on %{date}"
         other: "%{count} contributions on %{date}"
+      activity:
+        empty: "No contributions on this day"
+        commits:
+          one: "Created 1 commit"
+          other: "Created %{count} commits"
+        commit_count:
+          one: "1 commit"
+          other: "%{count} commits"
+        tasks:
+          one: "Created 1 task"
+          other: "Created %{count} tasks"
+        pull_requests:
+          one: "Opened 1 pull request"
+          other: "Opened %{count} pull requests"
       less: "Less"
       more: "More"
       days:

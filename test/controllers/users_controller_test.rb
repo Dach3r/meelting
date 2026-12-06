@@ -18,6 +18,20 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "header a[href=?]", new_session_path
   end
 
+  test "shows the activity of the selected day" do
+    get user_path("alan", date: "2026-11-27")
+
+    assert_response :success
+    assert_select "#contribution_activity h3", "November 27, 2026"
+  end
+
+  test "ignores an invalid date" do
+    get user_path("alan", date: "not-a-date")
+
+    assert_response :success
+    assert_select "#contribution_activity", count: 0
+  end
+
   test "shows all repositories and the edit link to the owner" do
     sign_in_as users(:two)
     get user_path("alan")

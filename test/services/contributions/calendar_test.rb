@@ -18,6 +18,10 @@ class Contributions::CalendarTest < ActiveSupport::TestCase
 
       assert_equal 3, calendar.count(Time.zone.today)
       assert_equal 3, calendar.total
+      activity = calendar.activity_on(Time.zone.today)
+      assert_equal({ repository.name => 1 }, activity[:commits])
+      assert_equal ["Published"], activity[:tasks]
+      assert_equal ["Change"], activity[:pull_requests]
     end
   end
 
@@ -36,7 +40,7 @@ class Contributions::CalendarTest < ActiveSupport::TestCase
     today = Date.new(2026, 11, 27)
     weeks = Contributions::Calendar.call(users(:one), today:).weeks
     counts = { today => 1, today - 1 => 2, today - 2 => 3, today - 3 => 9 }
-    calendar = Contributions::Calendar::Result.new(weeks:, today:, counts:, quartiles: [1, 2, 3])
+    calendar = Contributions::Calendar::Result.new(weeks:, today:, counts:, quartiles: [1, 2, 3], activity: {})
 
     assert_equal [0, 1, 2, 3, 4], [calendar.level(today - 9), calendar.level(today), calendar.level(today - 1), calendar.level(today - 2), calendar.level(today - 3)]
   end
@@ -45,7 +49,7 @@ class Contributions::CalendarTest < ActiveSupport::TestCase
     today = Date.new(2026, 11, 27)
     weeks = Contributions::Calendar.call(users(:one), today:).weeks
     counts = { today - 10 => 1, today - 4 => 2, today - 3 => 1, today - 2 => 5, today => 1 }
-    calendar = Contributions::Calendar::Result.new(weeks:, today:, counts:, quartiles: [1, 2, 3])
+    calendar = Contributions::Calendar::Result.new(weeks:, today:, counts:, quartiles: [1, 2, 3], activity: {})
 
     assert_equal 5, calendar.active_days
     assert_equal 3, calendar.longest_streak
