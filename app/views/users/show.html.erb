@@ -31,6 +31,6 @@
 <% else %>
   <%= render Molecules::ContributionGraph::Component.new(calendar: @contributions, profile: @profile, selected_date: @selected_date) %>
   <% if @selected_date %>
-    <%= render Molecules::ContributionActivity::Component.new(calendar: @contributions, date: @selected_date) %>
+    <%= render Molecules::ContributionActivity::Component.new(calendar: @contributions, date: @selected_date, profile: @profile) %>
   <% end %>
 <% end %>

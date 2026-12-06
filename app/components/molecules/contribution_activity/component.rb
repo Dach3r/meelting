@@ -1,14 +1,19 @@
 module Molecules
   module ContributionActivity
     class Component < ViewComponent::Base
-      def initialize(calendar:, date:)
+      def initialize(calendar:, date:, profile:)
         @calendar = calendar
         @date = date
+        @profile = profile
       end
 
       private
 
-      attr_reader :calendar, :date
+      attr_reader :calendar, :date, :profile
+
+      def close_path
+        helpers.user_path(profile.username, anchor: "contributions")
+      end
 
       def activity
         @activity ||= calendar.activity_on(date)

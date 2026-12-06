@@ -1,5 +1,11 @@
 <section class="flex flex-col gap-5 rounded-[22px] border border-line bg-field p-6" aria-labelledby="contribution_activity_title" id="contribution_activity">
-  <h3 class="text-base font-bold" id="contribution_activity_title"><%= l(date, format: :day) %></h3>
+  <div class="flex items-center justify-between gap-4">
+    <h3 class="text-base font-bold" id="contribution_activity_title"><%= l(date, format: :day) %></h3>
+    <a href="<%= close_path %>" class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-lime-deep dark:hover:text-lime">
+      <%= render Atoms::Icon::Component.new(name: :x, class: "size-4") %>
+      <%= t("users.contributions.activity.close") %>
+    </a>
+  </div>
   <% if empty? %>
     <p class="text-sm text-muted"><%= t("users.contributions.activity.empty") %></p>
   <% else %>

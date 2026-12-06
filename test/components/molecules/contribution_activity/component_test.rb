@@ -7,7 +7,7 @@ class Molecules::ContributionActivity::ComponentTest < ViewComponent::TestCase
     activity = { today => { commits: { "meelting" => 2 }, tasks: ["Write the spec"], pull_requests: ["Fix tooltip"] } }
     calendar = Contributions::Calendar::Result.new(weeks:, today:, counts: { today => 4 }, quartiles: [1, 2, 4], activity:)
 
-    node = render_inline(Molecules::ContributionActivity::Component.new(calendar: calendar, date: today))
+    node = render_inline(Molecules::ContributionActivity::Component.new(calendar: calendar, date: today, profile: users(:one)))
 
     assert_includes node.text, "Created 2 commits"
     assert_includes node.text, "meelting"
@@ -21,8 +21,17 @@ class Molecules::ContributionActivity::ComponentTest < ViewComponent::TestCase
     today = Date.new(2026, 11, 27)
     calendar = Contributions::Calendar.call(users(:one), today:)
 
-    node = render_inline(Molecules::ContributionActivity::Component.new(calendar: calendar, date: today))
+    node = render_inline(Molecules::ContributionActivity::Component.new(calendar: calendar, date: today, profile: users(:one)))
 
     assert_includes node.text, "No contributions on this day"
+  end
+
+  test "closes the panel by returning to the graph without a selected day" do
+    today = Date.new(2026, 11, 27)
+    calendar = Contributions::Calendar.call(users(:one), today:)
+
+    node = render_inline(Molecules::ContributionActivity::Component.new(calendar: calendar, date: today, profile: users(:one)))
+
+    assert_equal 1, node.css("a[href='/ada#contributions']").size
   end
 end
