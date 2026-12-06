@@ -1,4 +1,4 @@
-<section class="flex flex-col gap-6" aria-labelledby="contributions_title" id="contributions">
+<section class="flex min-w-0 flex-col gap-6" aria-labelledby="contributions_title" id="contributions">
   <h2 class="text-lg font-bold" id="contributions_title"><%= t("users.contributions.title") %></h2>
   <div class="flex flex-col gap-6 rounded-[22px] border border-line bg-field p-6">
     <dl class="grid grid-cols-3 divide-x divide-line border-b border-line pb-6 text-center">
@@ -21,7 +21,7 @@
           <span class="h-4"></span>
           <% 7.times do |day_| %><span class="h-[14px]"><%= t("users.contributions.days.#{DAY_LABELS[day_]}") if DAY_LABELS[day_] %></span><% end %>
         </div>
-        <div class="flex flex-1 gap-[5px]">
+        <div class="flex min-w-0 flex-1 gap-[5px]">
           <% calendar.weeks.each do |week| %>
             <div class="flex min-w-0 flex-1 flex-col gap-[5px]">
               <span class="h-4 overflow-visible text-xs leading-4 whitespace-nowrap text-muted" aria-hidden="true"><%= month_label(week) %></span>
