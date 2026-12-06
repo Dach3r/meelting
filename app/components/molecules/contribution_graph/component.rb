@@ -17,6 +17,10 @@ module Molecules
         l(first, format: :month_abbr) if first
       end
 
+      def tooltip_alignment(index)
+        index < calendar.weeks.size / 2 ? "after:left-1/2 after:-translate-x-1/2" : "after:right-0"
+      end
+
       def cell_title(date)
         t("users.contributions.tooltip", count: calendar.count(date), date: l(date, format: :day))
       end
