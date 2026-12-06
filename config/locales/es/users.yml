@@ -25,10 +25,10 @@ es:
       other: "%{username} no tiene repositorios públicos."
     contributions:
       title: "Contribuciones"
-      total:
-        zero: "Sin contribuciones en el último año"
-        one: "1 contribución en el último año"
-        other: "%{count} contribuciones en el último año"
+      stats:
+        total: "contribuciones en el último año"
+        active_days: "días activos"
+        longest_streak: "racha más larga (días)"
       tooltip:
         zero: "Sin contribuciones el %{date}"
         one: "1 contribución el %{date}"

@@ -5,12 +5,13 @@ class Molecules::ContributionGraph::ComponentTest < ViewComponent::TestCase
     calendar = Contributions::Calendar.call(users(:one), today: Date.new(2026, 11, 27))
     node = render_inline(Molecules::ContributionGraph::Component.new(calendar: calendar))
 
-    days = node.css("span.rounded-\\[3px\\].bg-surface").size - 1
+    days = node.css("span.rounded-\\[4px\\].bg-surface").size - 1
     assert_equal 370, days
     assert_equal 1, node.css("span.invisible").size
     labels = node.css("span.whitespace-nowrap").map(&:text).reject(&:blank?)
     assert_equal %w[Dec Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov], labels
-    assert_includes node.text, "No contributions in the last year"
+    assert_equal %w[0 0 0], node.css("dd").map { it.text.strip }
+    assert_includes node.text, "contributions in the last year"
   end
 
   test "colors days by level and describes them on hover" do
@@ -21,7 +22,7 @@ class Molecules::ContributionGraph::ComponentTest < ViewComponent::TestCase
 
     node = render_inline(Molecules::ContributionGraph::Component.new(calendar: calendar))
 
-    assert_includes node.text, "5 contributions in the last year"
+    assert_equal %w[5 2 2], node.css("dd").map { it.text.strip }
     assert_equal 1, node.css("span[role=img].bg-lime\\/80").size
     assert_equal 1, node.css("span[role=img].bg-lime\\/30").size
     assert_equal "4 contributions on November 27, 2026", node.css("span[title='4 contributions on November 27, 2026']").first["aria-label"]
