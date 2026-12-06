@@ -40,4 +40,14 @@ class Contributions::CalendarTest < ActiveSupport::TestCase
 
     assert_equal [0, 1, 2, 3, 4], [calendar.level(today - 9), calendar.level(today), calendar.level(today - 1), calendar.level(today - 2), calendar.level(today - 3)]
   end
+
+  test "counts active days and the longest streak up to today" do
+    today = Date.new(2026, 11, 27)
+    weeks = Contributions::Calendar.call(users(:one), today:).weeks
+    counts = { today - 10 => 1, today - 4 => 2, today - 3 => 1, today - 2 => 5, today => 1 }
+    calendar = Contributions::Calendar::Result.new(weeks:, today:, counts:, quartiles: [1, 2, 3])
+
+    assert_equal 5, calendar.active_days
+    assert_equal 3, calendar.longest_streak
+  end
 end

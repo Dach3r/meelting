@@ -16,6 +16,21 @@ module Contributions
         counts.values.sum
       end
 
+      def active_days
+        counts.values.count(&:positive?)
+      end
+
+      def longest_streak
+        best = current = 0
+        weeks.flatten.each do |date|
+          break if date > today
+
+          current = count(date).positive? ? current + 1 : 0
+          best = [best, current].max
+        end
+        best
+      end
+
       def level(date)
         value = count(date)
         return 0 if value.zero?
