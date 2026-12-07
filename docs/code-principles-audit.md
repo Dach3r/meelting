@@ -32,7 +32,7 @@
 
 Done on 2026-11-28: removed `Atoms::PillButton`, `Atoms::AgentAvatar`, `LinkButton` `danger`, `Link` `light` (`tone:` is now required), `Repository#archive!`/`#unarchive!`/`#archived?`/`.archived` (the `archived_at` column and `.active` stay), `StatusChip` tones `ok` and `run`, `LinkButton` `accent`, `AccessToken#active?`, `Workspace::State#preview?`, `#completed_steps` and `#current_step` (they duplicated `Organisms::SetupChecklist`), and replaced `ApplicationHelper::CONFIG` with `ApplicationHelper::APP_NAME`. `Button` `pill` stays: `Molecules::PushCommands` uses it.
 
-**Resolved**: `Repository#touch_pushed` and `AccessToken.authenticate` are now called by `Repositories::GitHttpController`, the Smart HTTP endpoint.
+**Resolved**: `Repository#record_push` and `AccessToken.authenticate` are now called by `Repositories::GitHttpController`, the Smart HTTP endpoint.
 
 ## Tell, Don't Ask
 

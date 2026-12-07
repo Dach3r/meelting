@@ -287,7 +287,7 @@ The hosting features are implemented. The remaining acceptance check is to run t
 - [x] Navigation sidebar and Inbox home with placeholder data (see "Authenticated home and navigation")
 - [x] Create bare repositories on disk
 - [x] License on repository creation and license detection: "Add a license" selector on the new repository form (13 licenses from `licensee`), an "Initial commit" with `LICENSE` built with git plumbing, and the detected license shown in the Code view and above a recognized license file (see the "License templates and detection" decision)
-- [x] Push and clone over HTTPS with a token (`git http-backend`) at `/:username/:slug.git`. The Rails wrapper calls `Repository#touch_pushed` after a successful push, so the repository page stops showing its empty state
+- [x] Push and clone over HTTPS with a token (`git http-backend`) at `/:username/:slug.git`. The Rails wrapper calls `Repository#record_push` after a successful push: it sets `pushed_at`, and when the repository has no branches it points `default_branch` at the first pushed branch, so the repository page stops showing its empty state
 - [x] File browser with syntax highlighting, Markdown previews, file search, branch navigation, commit history, commit snapshots and per-commit diffs. See [repository commit navigation](repository-commit-navigation.md).
 - [x] Model key settings for the six supported providers with encrypted storage and validation on save
 
