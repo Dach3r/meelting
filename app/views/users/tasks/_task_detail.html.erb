@@ -27,19 +27,12 @@
         </dd>
       </div>
       <div class="flex min-w-0 flex-col gap-2.5">
-        <dt class="text-[13px] text-faint"><%= t("tasks.detail.labels") %></dt>
-        <dd class="flex min-w-0 items-start gap-3 text-[15px]">
-          <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 pt-0.5">
-            <% if task.labels.any? %>
-              <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= label.name %></span><% end %>
-            <% else %>
-              <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
-            <% end %>
-          </div>
+        <div class="flex min-w-0 items-center justify-between gap-3">
+          <dt class="text-[13px] text-faint"><%= t("tasks.detail.labels") %></dt>
           <% if @can_manage_tasks %>
             <% options = task.selectable_labels %>
-            <details class="relative shrink-0" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
-              <summary class="grid size-8 cursor-pointer list-none place-items-center rounded-full text-muted hover:bg-field hover:text-ink [&::-webkit-details-marker]:hidden" aria-label="<%= t("tasks.detail.edit_labels") %>" title="<%= t("tasks.detail.edit_labels") %>">
+            <details class="relative -my-1 shrink-0" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
+              <summary class="grid size-7 cursor-pointer list-none place-items-center rounded-full text-muted hover:bg-field hover:text-ink [&::-webkit-details-marker]:hidden" aria-label="<%= t("tasks.detail.edit_labels") %>" title="<%= t("tasks.detail.edit_labels") %>">
                 <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-4") %>
               </summary>
               <div class="absolute top-full right-0 z-20 mt-2 grid w-72 gap-2 rounded-2xl border border-line bg-field p-2 shadow-xl">
@@ -65,6 +58,13 @@
                 <% end %>
               </div>
             </details>
+          <% end %>
+        </div>
+        <dd class="flex min-w-0 flex-wrap items-center gap-1.5 text-[15px]">
+          <% if task.labels.any? %>
+            <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= label.name %></span><% end %>
+          <% else %>
+            <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
           <% end %>
         </dd>
       </div>
