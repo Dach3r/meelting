@@ -17,12 +17,12 @@
   <%= javascript_importmap_tags %>
 </head>
 <% if authenticated? || content_for?(:app_shell) %>
-  <body class="<%= class_names("group/shell min-h-svh bg-shell text-ink lg:py-[1.375rem]", "lg:h-svh lg:overflow-hidden" => !content_for?(:page_scroll)) %>" <%= "data-sidebar-expanded" if sidebar_expanded? %>>
+  <body class="group/shell min-h-svh bg-shell text-ink lg:h-svh lg:overflow-hidden lg:py-[1.375rem]" <%= "data-sidebar-expanded" if sidebar_expanded? %>>
     <%= render Organisms::Sidebar::Component.new(workspace: (workspace if authenticated?), user: Current.user) %>
-    <div class="<%= class_names("mx-3 mb-3 flex min-h-[calc(100svh-0.75rem)] flex-col gap-[22px] lg:my-0 lg:mr-[1.375rem] lg:ml-[8.125rem] lg:transition-[margin-left] lg:duration-200 lg:ease-out lg:group-data-sidebar-expanded/shell:ml-[19.25rem] motion-reduce:transition-none", "lg:h-[calc(100svh-2.75rem)] lg:min-h-0" => !content_for?(:page_scroll)) %>">
+    <div class="mx-3 mb-3 flex min-h-[calc(100svh-0.75rem)] flex-col gap-[22px] lg:my-0 lg:mr-[1.375rem] lg:ml-[8.125rem] lg:h-[calc(100svh-2.75rem)] lg:min-h-0 lg:transition-[margin-left] lg:duration-200 lg:ease-out lg:group-data-sidebar-expanded/shell:ml-[19.25rem] motion-reduce:transition-none">
       <%= render Organisms::Navbar::Component.new(authenticated: authenticated?, shell: true) %>
       <%= yield :repository_nav if content_for?(:repository_nav) %>
-      <main class="<%= class_names("min-h-0 min-w-0 flex-1", { "rounded-[28px] border border-line bg-surface p-6 sm:p-9" => !content_for?(:main_bare), "lg:overflow-y-auto lg:overscroll-contain" => !content_for?(:main_bare) && !content_for?(:page_scroll) }, content_for(:main_class) || "flex w-full") %>">
+      <main class="<%= class_names("min-h-0 min-w-0 flex-1", { "rounded-[28px] border border-line bg-surface p-6 sm:p-9 lg:overflow-y-auto lg:overscroll-contain" => !content_for?(:main_bare) }, content_for(:main_class) || "flex w-full") %>">
         <%= content_for?(:content) ? yield(:content) : yield %>
       </main>
     </div>
