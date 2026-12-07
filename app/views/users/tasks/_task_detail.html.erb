@@ -1,17 +1,4 @@
 <%= render layout: "users/tasks/task_frame", locals: { task: task, current: :details } do %>
-  <% if task.repositories.any? %>
-    <ul class="flex flex-wrap gap-3 text-sm text-muted" aria-label="<%= t("tasks.fields.repositories") %>">
-      <% task.repositories.each do |repository| %>
-        <li>
-          <% if repository.archived_at? %>
-            <%= repository.name %>
-          <% else %>
-            <%= link_to repository.name, user_tasks_path(@owner.username, repository: repository.slug) %>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  <% end %>
   <p class="max-w-[62ch] text-base leading-[1.65] text-muted"><%= task.description.presence || t("tasks.no_description") %></p>
   <div class="h-px bg-line"></div>
   <dl class="grid grid-cols-[140px_minmax(0,1fr)] items-center gap-x-4 gap-y-4 text-[15px]">
