@@ -1,20 +1,22 @@
 <article class="flex min-h-0 min-w-0 flex-col overflow-y-auto gap-6 bg-surface px-10 py-9">
-  <div>
-    <span class="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full bg-field px-3.5 text-sm font-semibold">
-      <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 16) %><%= t("tasks.statuses.#{task.status}") %>
-    </span>
-  </div>
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <h1 class="text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= task.title %></h1>
-    <% if @can_manage_tasks && !task.canceled? %>
-      <%= render Molecules::ConfirmationDialog::Component.new(
-        id: dom_id(task, :cancel), title: t("tasks.cancel_task"), message: t("tasks.cancel_confirm"),
-        trigger_label: t("tasks.cancel_task"), confirm_label: t("tasks.cancel_task"),
-        url: cancel_user_task_path(@owner.username, task),
-        method: :patch, destructive: true
-      ) %>
-    <% end %>
-  </div>
+  <header class="flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <span class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-muted">
+        <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 16) %>
+        <%= t("tasks.statuses.#{task.status}") %>
+      </span>
+      <% if @can_manage_tasks && !task.canceled? %>
+        <%= render Molecules::ConfirmationDialog::Component.new(
+          id: dom_id(task, :cancel), title: t("tasks.cancel_task"), message: t("tasks.cancel_confirm"),
+          trigger_label: t("tasks.cancel_task"), confirm_label: t("tasks.cancel_task"),
+          url: cancel_user_task_path(@owner.username, task),
+          method: :patch, destructive: true,
+          trigger_class: "cursor-pointer text-sm font-semibold text-danger underline-offset-4 hover:text-danger-deep hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        ) %>
+      <% end %>
+    </div>
+    <h1 class="text-3xl font-bold leading-tight tracking-tight text-balance"><%= task.title %></h1>
+  </header>
   <%= render Molecules::TaskTabs::Component.new(owner: @owner, task: task, current: current, manage: @can_manage_tasks) %>
   <%= yield %>
 </article>
