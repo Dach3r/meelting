@@ -75,8 +75,13 @@ module Users
     def update_labels
       task = @owner.tasks.published.find(params[:id])
       label_ids = params.expect(task: [label_ids: []]).fetch(:label_ids, [])
-      message = task.assign_labels(label_ids) ? { notice: t("tasks.detail.labels_updated") } : { alert: t("tasks.detail.labels_invalid") }
-      redirect_to user_task_path(@owner.username, task), status: :see_other, **message
+      saved = task.assign_labels(label_ids)
+      streams = [turbo_stream.replace("task_labels", partial: "users/tasks/task_labels", locals: { task: task, editable: true, open: true })]
+      unless saved
+        flash.now[:alert] = t("tasks.detail.labels_invalid")
+        streams << turbo_stream.replace("flash_toasts", partial: "shared/flash_toasts")
+      end
+      render turbo_stream: streams, status: (saved ? :ok : :unprocessable_entity)
     end
 
     def cancel

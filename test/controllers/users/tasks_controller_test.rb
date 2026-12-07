@@ -120,17 +120,21 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action=?]", labels_user_task_path("ada", task) do
       assert_select "input[name='task[label_ids][]'][value=?]", label.id
+      assert_select "button[type=submit], input[type=submit]", count: 0
     end
 
-    patch labels_user_task_path("ada", task), params: { task: { label_ids: [label.id, ""] } }
+    patch labels_user_task_path("ada", task), params: { task: { label_ids: [label.id, ""] } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
-    assert_redirected_to user_task_path("ada", task)
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, %(target="task_labels")
     assert_equal [label], task.reload.labels.to_a
 
-    patch labels_user_task_path("ada", task), params: { task: { label_ids: [other_label.id, ""] } }
+    patch labels_user_task_path("ada", task), params: { task: { label_ids: [other_label.id, ""] } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
+    assert_response :unprocessable_entity
+    assert_includes response.body, %(target="flash_toasts")
     assert_equal [label], task.reload.labels.to_a
-    assert_equal I18n.t("tasks.detail.labels_invalid", locale: :es), flash[:alert]
   end
 
   test "labels can only be changed by the task owner" do
