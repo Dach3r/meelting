@@ -1,5 +1,5 @@
-<nav class="h-[54px] w-full shrink-0 overflow-x-auto rounded-full border border-line bg-surface p-1" aria-label="<%= t("tasks.tabs.label") %>">
-  <ul class="m-0 flex h-full min-w-max list-none items-center gap-0.5 p-0">
+<nav class="w-full shrink-0 overflow-x-auto border-b border-line" aria-label="<%= t("tasks.tabs.label") %>">
+  <ul class="m-0 flex min-w-max list-none items-end gap-7 p-0">
     <% tabs.each do |tab| %>
       <li>
         <%= link_to tab.href, class: link_classes(tab), "aria-current": ("page" if tab.key == current) do %>

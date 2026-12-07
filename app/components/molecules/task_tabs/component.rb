@@ -30,8 +30,8 @@ module Molecules
 
       def link_classes(tab)
         class_names(
-          "flex h-11 items-center gap-2 rounded-full px-[18px] text-[15px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-          tab.key == current ? "bg-lime font-semibold text-on-lime" : "font-medium text-muted hover:bg-field hover:text-ink"
+          "-mb-px flex h-12 items-center gap-2 whitespace-nowrap border-b-2 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          tab.key == current ? "border-lime-deep font-semibold text-ink dark:border-lime" : "border-transparent font-medium text-muted hover:border-line hover:text-ink"
         )
       end
     end
