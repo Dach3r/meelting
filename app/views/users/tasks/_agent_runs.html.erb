@@ -23,7 +23,7 @@
     <%= link_to t("agent_runs.refresh"), user_task_path(@owner.username, task), class: "w-fit text-sm underline", data: { turbo_action: "replace" } %>
   <% elsif !task.canceled? && task.repositories.one? && @selected_account_agent_ids.any? %>
     <% if !@agent_provider_configured %>
-      <p class="text-sm text-muted"><%= t("agent_runs.errors.missing_credential") %> <%= link_to t("tasks.configure_agent_provider"), provider_credentials_path(back_url: user_task_path(@owner.username, task, anchor: "agent-runs")) %></p>
+      <p class="text-sm text-danger"><%= t("agent_runs.errors.missing_credential") %> <%= link_to t("agent_runs.errors.missing_credential_link"), provider_credentials_path(back_url: user_task_path(@owner.username, task, anchor: "agent-runs")), class: "font-semibold underline text-danger hover:!text-danger-deep" %></p>
     <% else %>
       <%= form_with scope: :agent_run, url: user_task_runs_path(@owner.username, task), class: "grid gap-2" do |form| %>
         <%= form.label :test_command, t("agent_runs.test_command"), class: "text-sm font-semibold" %>

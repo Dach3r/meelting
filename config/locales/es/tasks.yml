@@ -16,7 +16,6 @@ es:
       lede: "Tareas a medias que puedes retomar o cancelar cuando quieras."
       back: "Volver"
       created_by: "Creada por %{user}"
-    configure_agent_provider: "Configurar proveedor de IA"
     all_repositories: "Todas las tareas"
     title: "Tareas"
     search: "Buscar tareas"

@@ -43,6 +43,7 @@
   --color-danger: #bb3a30;
   --color-danger-soft: #f9e9e6;
   --color-danger-bright: #ff7a66;
+  --color-danger-deep: #8e2a22;
   --color-info: #2366bd;
   --color-info-soft: #7cc4ff;
   --color-warn: #9c5f05;
@@ -100,6 +101,7 @@
       --color-dashed: #585e66;
       --color-danger: #f08b80;
       --color-danger-soft: #372424;
+      --color-danger-deep: #ff5c4a;
       --color-info: #67b0f9;
       --color-warn: #f6b84d;
       --color-shell: #080a0e;
