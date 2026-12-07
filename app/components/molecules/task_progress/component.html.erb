@@ -1,12 +1,12 @@
 <% if track? %>
   <div class="flex flex-col gap-3" role="group" aria-label="<%= t("tasks.progress.label") %>">
     <div class="relative">
-      <div class="absolute inset-x-[16.67%] top-[5px] h-0.5 rounded-full bg-chip"></div>
-      <div class="absolute left-[16.67%] top-[5px] h-0.5 rounded-full bg-lime transition-[width] duration-500" style="width: <%= fill_width %>"></div>
+      <div class="absolute left-[5px] right-[5px] top-[4px] h-0.5 rounded-full bg-chip"></div>
+      <div class="absolute left-[5px] top-[4px] h-0.5 rounded-full bg-lime transition-[width] duration-500" style="width: <%= fill_width %>"></div>
       <ol class="relative grid grid-cols-3">
-        <% STEPS.each do |step| %>
+        <% STEPS.each_with_index do |step, index| %>
           <% state = step_state(step) %>
-          <%= tag.li class: class_names("flex flex-col items-center gap-2.5 text-center text-[13px]", label_classes(state)), "aria-current": ("step" if state == :current) do %>
+          <%= tag.li class: class_names("flex flex-col gap-2.5 text-[13px]", alignment(index), label_classes(state)), "aria-current": ("step" if state == :current) do %>
             <span class="size-2.5 rounded-full <%= dot_classes(state) %>" aria-hidden="true"></span>
             <%= t("tasks.statuses.#{step}") %>
           <% end %>

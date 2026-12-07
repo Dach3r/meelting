@@ -15,7 +15,7 @@ class Molecules::TaskProgress::ComponentTest < ViewComponent::TestCase
   test "fills the track up to the current step" do
     node = render_inline(Molecules::TaskProgress::Component.new(status: "completed"))
 
-    assert_includes node.css("div[style]").first["style"], "width: 66.66"
+    assert_includes node.css("div[style]").first["style"], "calc((100% - 10px) * 1.0)"
   end
 
   test "shows only the status for blocked tasks" do

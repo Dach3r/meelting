@@ -40,8 +40,16 @@ module Molecules
         state == :current ? "font-semibold text-ink" : "font-medium text-muted"
       end
 
+      # The track runs between the centres of the first and last dots, which sit on the container edges.
       def fill_width
-        "#{current_index * 100.0 / STEPS.size}%"
+        "calc((100% - 10px) * #{current_index.fdiv(STEPS.size - 1)})"
+      end
+
+      def alignment(index)
+        if index.zero? then "items-start text-left"
+        elsif index == STEPS.size - 1 then "items-end text-right"
+        else "items-center text-center"
+        end
       end
     end
   end
