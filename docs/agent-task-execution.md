@@ -10,19 +10,31 @@ The single-repository Phase 3 workflow was validated on the target Meelting inst
 
 ## Run the first implementation
 
-Build the runner image on the machine that executes the Rails jobs, and apply the database migrations:
+Apply the database migrations on the machine that executes the Rails jobs:
 
 ```sh
-docker build -t meelting-agent:local docker/agent
 bin/rails db:migrate
 bin/rails db:seed
 ```
 
-The worker needs access to Docker, the configured bare Git storage and the Rails application database and encryption settings. Development uses Rails' in-process job adapter. In a native production installation, run a Solid Queue worker using `RAILS_ENV=production bin/jobs` where those dependencies are available. If Puma already runs Solid Queue there, use that worker or disable its in-process queue before starting a standalone worker. The default Compose web container does not include a Docker CLI. Set `MEELTING_AGENT_IMAGE` on the worker to use a different locally built image with the same runner entrypoint.
+The worker needs access to Docker, the configured bare Git storage and the Rails application database and encryption settings. Development uses Rails' in-process job adapter. In a native production installation, run a Solid Queue worker using `RAILS_ENV=production bin/jobs` where those dependencies are available. If Puma already runs Solid Queue there, use that worker or disable its in-process queue before starting a standalone worker. The default Compose web container does not include a Docker CLI.
+
+### Runner images
+
+Each run builds its runner image from the toolchain detected at the run's base commit, so no manual `docker build` is needed. Detection reads only root-level manifests and lockfiles, in this order: Ruby (`Gemfile`), Python (`uv.lock`, `requirements.txt`, `pyproject.toml`), Node.js (`package.json`), Go (`go.mod`), Rust (`Cargo.toml`), Elixir (`mix.exs`), PHP (`composer.json`). A repository with none of them gets the generic runner, which only runs OpenCode and the test command.
+
+- **Version:** `.ruby-version`, `.python-version`, `.nvmrc`/`.node-version` or `engines.node`, `go.mod`, `rust-toolchain(.toml)`, `.tool-versions`, the PHP constraint in `composer.json`. Values that are not plain versions fall back to a default.
+- **Dependencies:** installed during the image build from the lockfile at the base commit, with network access limited to the approved registries: rubygems.org, registry.npmjs.org, pypi.org and files.pythonhosted.org, crates.io, proxy.golang.org, hex.pm and packagist.org. The runtime container keeps `--network=none`.
+- **Services:** PostgreSQL runs inside the container when the project uses it (`pg` gem, `psycopg`/`asyncpg`, `pg` npm package, `postgrex`, `pdo_pgsql`). Ruby projects run `bin/rails db:prepare` before the test command.
+- **Cache:** the image tag is `meelting-agent:<ecosystem>-<hash>`, where the hash covers the generated Dockerfile, the runner and the dependency manifests. An existing image is reused, and a change to any of those inputs builds a new one. Builds time out after 30 minutes.
+
+Ruby test runs install gems with `BUNDLE_WITHOUT=development`, so development-only Git sources are not fetched during the build.
+
+The build runs repository-controlled install steps. npm, pnpm and Yarn run with `--ignore-scripts`, Composer with `--no-scripts`, and Go with `GOSUMDB=off` (the `go.sum` entries still verify module contents). Bundler native extensions and Cargo build scripts still run.
 
 In Meelting, activate profiles from the Agents catalog, save a DeepSeek key, and link a task to one initialized test repository. Select and save one or more active profiles in the task, provide a test command, and start the run. The task displays the base commit, profiles, summary, downloadable patch, test output and exit code. A failed test keeps the proposal visible and marks the run failed. A second run can start after the first finishes.
 
-The worker packs the pinned Git commit without writing to the source repository. Docker runs with no external network, no host mounts and a temporary working directory. The worker forwards authenticated model requests over the container's standard I/O to the fixed DeepSeek endpoint. The initial runner expects the test toolchain and dependencies to be baked into the image. Access to approved registries and live event streaming are later parts of the design.
+The worker packs the pinned Git commit without writing to the source repository. Docker runs with no external network, no host mounts and a temporary working directory. The worker forwards authenticated model requests over the container's standard I/O to the fixed DeepSeek endpoint. The runner image is built per repository toolchain and its dependencies are installed at build time (see Runner images). Live event streaming is a later part of the design.
 
 ### Agent profiles
 
@@ -60,7 +72,7 @@ Meelting stores the proposed changes and evidence outside the workspace before d
 
 Rails records the task and enqueues the execution through Solid Queue. A worker runs OpenCode in headless mode and reports progress to Meelting. The runner can live on the same machine as Meelting or on a separate machine. The Meelting web application can run natively while the worker uses Docker.
 
-For the initial Docker runner, each execution has its own temporary container started from a reusable image. All repositories required by the task can be available in that one workspace. Creating or assigning a task does not start a container by itself. The sandbox gets resource limits, a deadline and restricted network access. A dedicated worker or restricted Docker socket proxy keeps Docker control out of the web process. Native execution of the agent would leave the workspace isolation and network restrictions untested.
+For the initial Docker runner, each execution has its own temporary container started from a cached image built for the repository's toolchain. All repositories required by the task can be available in that one workspace. Creating or assigning a task does not start a container by itself. The sandbox gets resource limits, a deadline and restricted network access. A dedicated worker or restricted Docker socket proxy keeps Docker control out of the web process. Native execution of the agent would leave the workspace isolation and network restrictions untested.
 
 This follows the runner pattern used by GitHub Actions and GitLab CI/CD. A runner accepts a job and prepares an execution environment. GitHub-hosted jobs normally receive fresh VMs, while GitLab Runner's Docker executor uses a container per job. A Meelting job gives OpenCode a task and a set of authorized repositories, and OpenCode chooses the edits and relevant test commands within that scope.
 
