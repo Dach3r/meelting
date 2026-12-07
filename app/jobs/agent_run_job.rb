@@ -35,7 +35,7 @@ class AgentRunJob < ApplicationJob
     rescue AgentRuns::Sandbox::Failure => error
       run.update!(status: :failed, failure_reason: error.message, finished_at: Time.current)
     rescue StandardError => error
-      Rails.logger.error("Agent run #{run_id} failed (#{error.class})")
+      Rails.logger.error("Agent run #{run_id} failed (#{error.class}): #{error.message}\n#{Array(error.backtrace).join("\n")}")
       run.update!(status: :failed, failure_reason: "unexpected", finished_at: Time.current)
     end
   end
