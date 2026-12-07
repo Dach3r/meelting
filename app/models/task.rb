@@ -24,6 +24,8 @@ class Task < ApplicationRecord
 
   normalizes :title, with: ->(title_) { title_.strip }
 
+  after_update_commit -> { broadcast_refresh_to(self) }
+
   attr_readonly :user_id
 
   validates :title, presence: true, unless: :created?

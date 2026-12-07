@@ -20,7 +20,7 @@
     <% end %>
   <% end %>
   <% if runs.any? { |run| run.queued? || run.running? } %>
-    <%= button_to t("agent_runs.refresh"), user_task_path(@owner.username, task, anchor: "agent-runs"), method: :get, class: "text-sm underline" %>
+    <%= link_to t("agent_runs.refresh"), user_task_path(@owner.username, task), class: "w-fit text-sm underline", data: { turbo_action: "replace" } %>
   <% elsif !task.canceled? && task.repositories.one? && @selected_account_agent_ids.any? %>
     <% if !@agent_provider_configured %>
       <p class="text-sm text-muted"><%= t("agent_runs.errors.missing_credential") %> <%= link_to t("tasks.configure_agent_provider"), provider_credentials_path(back_url: user_task_path(@owner.username, task, anchor: "agent-runs")) %></p>

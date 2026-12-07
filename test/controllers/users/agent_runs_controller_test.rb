@@ -57,6 +57,15 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#agent-runs", text: /Updated the README.*Test output.*\+new content/m
   end
 
+  test "refreshes the task page when a run changes" do
+    run = @task.agent_runs.create!(repository: @repository, base_commit: "a" * 40, prompt: @task.title,
+      status: :queued, test_command: "bin/rails test")
+
+    assert_turbo_stream_broadcasts [@task], count: 1 do
+      run.update!(status: :running)
+    end
+  end
+
   test "publishes a tested proposal once after approval and keeps the base branch and file intact" do
     sign_in_as @owner
     with_git_root do

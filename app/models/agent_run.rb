@@ -11,6 +11,8 @@ class AgentRun < ApplicationRecord
 
   scope :active, -> { where(status: %w[queued running]) }
 
+  after_commit -> { broadcast_refresh_to(task) }
+
   def profile_names
     agent_profiles.map do |profile|
       name = profile.fetch("name")

@@ -1,6 +1,11 @@
 <% content_for :app_shell, "1" %>
 <% content_for :title, @task&.title || t("tasks.title") %>
 <% content_for :main_class, "flex w-full flex-col overflow-hidden p-0! sm:p-0!" %>
+<% content_for :head do %>
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+<% end %>
+<% if @selected_task %><%= turbo_stream_from @selected_task %><% end %>
 
 
 <main class="flex min-h-0 w-full flex-1 flex-col">
