@@ -71,7 +71,7 @@ module AgentRuns
         "docker", "run", "--rm", "--interactive", "--init", "--pull=never", "--name", @name,
         "--network=none", "--read-only", "--user=10001:10001", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--pids-limit=128", "--memory=1536m", "--memory-swap=1536m", "--cpus=2",
-        "--tmpfs", "/work:rw,exec,nosuid,nodev,size=1g,uid=10001,gid=10001",
+        "--tmpfs", "/work:rw,exec,nosuid,nodev,size=1g,mode=1777",
         "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m", "--log-driver=none",
         ENV.fetch("MEELTING_AGENT_IMAGE", "meelting-agent:local")
       ]
