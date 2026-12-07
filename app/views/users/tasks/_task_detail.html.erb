@@ -1,32 +1,32 @@
 <%= render layout: "users/tasks/task_frame", locals: { task: task, current: :details } do %>
-  <div class="grid min-w-0 flex-1 items-start gap-6 min-[1000px]:grid-cols-[minmax(0,1fr)_300px]">
-    <section class="flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-field/40 p-7">
+  <div class="grid min-w-0 flex-1 items-start gap-10 min-[1000px]:grid-cols-[minmax(0,1fr)_280px]">
+    <section class="flex min-w-0 flex-col gap-4">
       <h2 class="text-sm font-semibold uppercase tracking-wider text-faint"><%= t("tasks.detail.description") %></h2>
       <p class="text-[17px] leading-[1.75] text-ink/90"><%= task.description.presence || t("tasks.no_description") %></p>
     </section>
-    <dl class="flex flex-col rounded-xl border border-line bg-field/40 px-6 text-[15px]">
-      <div class="flex flex-col gap-2 border-b border-line py-4">
+    <dl class="flex flex-col text-[15px] min-[1000px]:border-l min-[1000px]:border-line min-[1000px]:pl-10">
+      <div class="flex flex-col gap-2 py-4 first:pt-0">
         <dt class="text-[13px] font-medium text-faint"><%= t("tasks.detail.status") %></dt>
         <dd class="flex flex-wrap items-center gap-2 font-medium">
           <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 16) %>
           <%= t("tasks.statuses.#{task.status}") %>
         </dd>
       </div>
-      <div class="flex flex-col gap-2 border-b border-line py-4">
+      <div class="flex flex-col gap-2 py-4 first:pt-0">
         <dt class="text-[13px] font-medium text-faint"><%= t("tasks.detail.priority") %></dt>
         <dd class="flex flex-wrap items-center gap-2 font-medium">
           <%= render Atoms::PriorityBars::Component.new(priority: task.priority) %>
           <%= t("tasks.priorities.#{task.priority}") %>
         </dd>
       </div>
-      <div class="flex flex-col gap-2 border-b border-line py-4">
+      <div class="flex flex-col gap-2 py-4 first:pt-0">
         <dt class="text-[13px] font-medium text-faint"><%= t("tasks.detail.assignee") %></dt>
         <dd class="flex flex-wrap items-center gap-2 font-medium">
           <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 24) %>
           <%= task.assignee&.try(:name) || task.assignee&.try(:full_name) || t("tasks.unassigned") %>
         </dd>
       </div>
-      <div class="flex flex-col gap-2 border-b border-line py-4">
+      <div class="flex flex-col gap-2 py-4 first:pt-0">
         <dt class="text-[13px] font-medium text-faint"><%= t("tasks.detail.labels") %></dt>
         <dd class="flex flex-wrap items-center gap-2">
           <% if task.labels.any? %>
@@ -36,7 +36,7 @@
           <% end %>
         </dd>
       </div>
-      <div class="flex flex-col gap-2 py-4">
+      <div class="flex flex-col gap-2 py-4 last:pb-0">
         <dt class="text-[13px] font-medium text-faint"><%= t("tasks.detail.created") %></dt>
         <dd class="font-medium"><%= t("tasks.ago", time: time_ago_in_words(task.created_at)) %></dd>
       </div>
