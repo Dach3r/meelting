@@ -1,10 +1,28 @@
 <article class="flex min-h-0 min-w-0 flex-col overflow-y-auto gap-6 bg-surface px-10 py-9">
   <header class="flex flex-col gap-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <span class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-muted">
-        <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 16) %>
-        <%= t("tasks.statuses.#{task.status}") %>
-      </span>
+      <div class="flex flex-wrap items-center gap-3">
+        <% if task.repositories.any? %>
+          <ul class="flex flex-wrap gap-2" aria-label="<%= t("tasks.fields.repositories") %>">
+            <% task.repositories.each do |repository| %>
+              <% chip = "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-field px-3 text-[13px] font-medium text-muted" %>
+              <li>
+                <% if repository.archived_at? %>
+                  <span class="<%= chip %>"><%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-3.5") %><%= repository.name %></span>
+                <% else %>
+                  <%= link_to user_tasks_path(@owner.username, repository: repository.slug), class: "#{chip} transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" do %>
+                    <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-3.5") %><%= repository.name %>
+                  <% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+        <span class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-muted">
+          <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 16) %>
+          <%= t("tasks.statuses.#{task.status}") %>
+        </span>
+      </div>
       <% if @can_manage_tasks && !task.canceled? %>
         <%= render Molecules::ConfirmationDialog::Component.new(
           id: dom_id(task, :cancel), title: t("tasks.cancel_task"), message: t("tasks.cancel_confirm"),
@@ -16,22 +34,6 @@
       <% end %>
     </div>
     <h1 class="text-3xl font-bold leading-tight tracking-tight text-balance"><%= task.title %></h1>
-    <% if task.repositories.any? %>
-      <ul class="flex flex-wrap gap-2" aria-label="<%= t("tasks.fields.repositories") %>">
-        <% task.repositories.each do |repository| %>
-          <li>
-            <% chip = "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-field px-3 text-[13px] font-medium text-muted" %>
-            <% if repository.archived_at? %>
-              <span class="<%= chip %>"><%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-3.5") %><%= repository.name %></span>
-            <% else %>
-              <%= link_to user_tasks_path(@owner.username, repository: repository.slug), class: "#{chip} transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" do %>
-                <%= render Atoms::Icon::Component.new(name: :git_branch, class: "size-3.5") %><%= repository.name %>
-              <% end %>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
   </header>
   <%= render Molecules::TaskTabs::Component.new(owner: @owner, task: task, current: current, manage: @can_manage_tasks) %>
   <%= yield %>
