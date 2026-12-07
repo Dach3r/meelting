@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+.turbo-progress-bar {
+  background: var(--color-lime);
+}
+
 @media (hover: hover) {
   a[href]:hover {
     color: var(--color-link-hover);
