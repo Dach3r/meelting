@@ -1,6 +1,9 @@
 en:
   agent_runs:
     title: "Agent runs"
+    agents_title: "Agents"
+    back_to_task: "Back to task"
+    open_agents: "Configure agents"
     submitted: "Agent run queued."
     refresh: "Refresh run status"
     requirements: "Link one repository to start a run."
@@ -39,6 +42,7 @@ en:
       succeeded: "Completed"
       failed: "Failed"
     errors:
+      task_canceled: "This task is canceled."
       invalid_profiles: "Select profiles activated on this account."
       profiles_required: "Select at least one agent profile."
       publication_unavailable: "This run is unavailable for publication."

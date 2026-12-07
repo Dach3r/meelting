@@ -1,0 +1,26 @@
+<% content_for :title, t("agent_runs.agents_title") %>
+<article class="flex min-h-0 min-w-0 flex-col gap-6 bg-surface px-10 py-9">
+  <%= link_to user_task_path(@owner.username, @task), class: "inline-flex w-fit items-center gap-2 text-sm font-semibold hover:text-lime-deep dark:hover:text-lime" do %>
+    <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4", "aria-hidden": true) %><%= t("agent_runs.back_to_task") %>
+  <% end %>
+  <h1 class="text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= t("agent_runs.agents_title") %></h1>
+  <% if @task.canceled? %>
+    <p class="text-sm text-muted"><%= t("agent_runs.errors.task_canceled") %></p>
+  <% elsif @account_agents.any? %>
+    <%= form_with scope: :task, url: agents_user_task_path(@owner.username, @task), method: :patch, class: "grid gap-2" do |form| %>
+      <fieldset class="flex flex-wrap gap-3">
+        <legend class="mb-2 text-sm font-semibold"><%= t("agent_runs.profiles") %></legend>
+        <%= hidden_field_tag "task[account_agent_ids][]", "", id: nil %>
+        <% @account_agents.each do |activation| %>
+          <label class="flex items-center gap-2 text-sm">
+            <%= check_box_tag "task[account_agent_ids][]", activation.id, @selected_account_agent_ids.include?(activation.id), id: dom_id(activation) %>
+            <%= activation.agent.display_name %>
+          </label>
+        <% end %>
+      </fieldset>
+      <%= form.submit t("agent_runs.save_profiles"), class: "w-fit cursor-pointer text-sm underline" %>
+    <% end %>
+  <% else %>
+    <%= link_to t("agent_runs.configure_profiles"), agents_path, class: "w-fit text-sm" %>
+  <% end %>
+</article>

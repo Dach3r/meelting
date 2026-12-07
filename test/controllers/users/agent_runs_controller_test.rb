@@ -33,7 +33,7 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
       @owner.account_agents.destroy_all
       assert_empty @task.reload.account_agents
       assert_equal %w[backend frontend], run.reload.agent_profiles.pluck("name")
-      assert_redirected_to user_task_path(@owner.username, @task, anchor: "agent-runs")
+      assert_redirected_to user_task_runs_path(@owner.username, @task)
     end
   end
 
@@ -52,7 +52,7 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
       status: :failed, test_command: "false", test_exit_code: 1, summary: "Updated the README",
       test_output: "Test output", diff: "+new content", failure_reason: "tests_failed")
 
-    get user_task_path(@owner.username, @task)
+    get user_task_runs_path(@owner.username, @task)
     assert_response :success
     assert_select "#agent-runs", text: /Updated the README.*Test output.*\+new content/m
   end
@@ -71,7 +71,7 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
     @task.agent_runs.create!(repository: @repository, base_commit: "a" * 40, prompt: @task.title,
       status: :failed, test_command: "bin/rails test", failure_reason: "runner_unavailable")
 
-    get user_task_path(@owner.username, @task)
+    get user_task_runs_path(@owner.username, @task)
     assert_select "form[action=?] input[name=?][value=?]", @path, "agent_run[test_command]", "bin/rails test"
     assert_select "form[action=?] button", @path, text: I18n.t("agent_runs.retry", locale: :es)
   end
@@ -87,12 +87,12 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
       approval_path = approve_user_task_run_path(@owner.username, @task, run)
       assert_not @repository.git.branch?("agent/#{run.id}")
 
-      get user_task_path(@owner.username, @task)
+      get user_task_runs_path(@owner.username, @task)
       assert_select "form[action=?]", approval_path
 
       assert_difference "PullRequest.count", 1 do
         post approval_path
-        assert_redirected_to user_task_path(@owner.username, @task, anchor: "agent-runs")
+        assert_redirected_to user_task_runs_path(@owner.username, @task)
       end
 
       pull_request = run.reload.pull_request

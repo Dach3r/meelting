@@ -1,6 +1,9 @@
 es:
   agent_runs:
     title: "Ejecuciones del agente"
+    agents_title: "Agentes"
+    back_to_task: "Volver a la tarea"
+    open_agents: "Configurar agentes"
     submitted: "Ejecución en cola."
     refresh: "Actualizar estado"
     requirements: "Vincula un repositorio para iniciar una ejecución."
@@ -39,6 +42,7 @@ es:
       succeeded: "Completada"
       failed: "Fallida"
     errors:
+      task_canceled: "Esta tarea está cancelada."
       invalid_profiles: "Selecciona perfiles activados en esta cuenta."
       profiles_required: "Selecciona al menos un perfil de agente."
       publication_unavailable: "Esta ejecución no está disponible para publicar."

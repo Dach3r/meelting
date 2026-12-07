@@ -15,12 +15,6 @@ module Users
       @task = find_task(params[:id])
       return redirect_to user_task_path(@owner.username, @task, **filter_params.merge(repository: @repository.slug)) if @repository
 
-      @agent_runs = @task.agent_runs.includes(pull_request: :repository).order(created_at: :desc).limit(10).to_a if task_owner?
-      if task_owner?
-        @agent_provider_configured = agent_provider_configured?
-        @account_agents = @owner.account_agents.joins(:agent).includes(:agent).order("agents.name")
-        @selected_account_agent_ids = @task.account_agent_ids
-      end
       @selected_task = @task
       load_task_list
       render :index
@@ -74,7 +68,7 @@ module Users
         end
       end
       message = saved ? { notice: t("agent_runs.profiles_saved") } : { alert: t("agent_runs.errors.invalid_profiles") }
-      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other, **message
+      redirect_to user_task_agents_path(@owner.username, task), status: :see_other, **message
     end
 
     def cancel

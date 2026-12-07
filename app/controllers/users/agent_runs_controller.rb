@@ -4,6 +4,13 @@ module Users
 
     before_action :require_task_owner
 
+    def index
+      @task = find_task(params[:user_task_id])
+      @agent_runs = @task.agent_runs.includes(pull_request: :repository).order(created_at: :desc).limit(10).to_a
+      @agent_provider_configured = @owner.provider_credentials.deepseek.exists?
+      @selected_account_agent_ids = @task.account_agent_ids
+    end
+
     def diff
       run = find_task(params[:user_task_id]).agent_runs.find(params[:id])
       raise ActiveRecord::RecordNotFound if run.diff.blank?
@@ -15,9 +22,9 @@ module Users
       task = find_task(params[:user_task_id])
       run = task.agent_runs.find(params[:id])
       AgentRuns::Publish.call(run, user: Current.user)
-      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other, notice: t("agent_runs.published")
+      redirect_to user_task_runs_path(@owner.username, task), status: :see_other, notice: t("agent_runs.published")
     rescue AgentRuns::Publish::Rejected => error
-      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other,
+      redirect_to user_task_runs_path(@owner.username, task), status: :see_other,
         alert: t("agent_runs.errors.#{error.message}")
     end
 
@@ -25,9 +32,9 @@ module Users
       task = find_task(params[:user_task_id])
       run = AgentRuns::Submit.call(task, test_command: params.expect(agent_run: [:test_command])[:test_command])
       status_message = run.failed? ? { alert: t("agent_runs.errors.queue_unavailable") } : { notice: t("agent_runs.submitted") }
-      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other, **status_message
+      redirect_to user_task_runs_path(@owner.username, task), status: :see_other, **status_message
     rescue AgentRuns::Submit::Rejected => error
-      redirect_to user_task_path(@owner.username, task, anchor: "agent-runs"), status: :see_other,
+      redirect_to user_task_runs_path(@owner.username, task), status: :see_other,
         alert: t("agent_runs.errors.#{error.message}")
     end
   end

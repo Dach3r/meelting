@@ -69,7 +69,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
     patch path, params: { task: { account_agent_ids: ["", backend.id, frontend.id] } }
 
-    assert_redirected_to user_task_path("ada", task, anchor: "agent-runs")
+    assert_redirected_to user_task_agents_path("ada", task)
     assert_equal [backend.id, frontend.id].sort, task.reload.account_agent_ids.sort
     assert_equal owner, task.assignee
 
@@ -208,7 +208,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
     patch agents_user_task_path("ada", task), params: { task: { account_agent_ids: [other.id] } }
 
-    assert_redirected_to user_task_path("ada", task, anchor: "agent-runs")
+    assert_redirected_to user_task_agents_path("ada", task)
     assert_equal [backend.id], task.reload.account_agent_ids
   end
 
