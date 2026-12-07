@@ -4,7 +4,7 @@
       <p class="text-xs font-semibold tracking-wider text-muted uppercase"><%= t("users.contributions.activity.eyebrow") %></p>
       <h3 class="text-2xl font-bold" id="contribution_activity_title"><%= l(date, format: :day) %></h3>
     </div>
-    <a href="<%= close_path %>" aria-label="<%= t("users.contributions.activity.close") %>" class="inline-flex size-8 items-center justify-center rounded-full bg-line/40 text-muted hover:text-lime-deep dark:hover:text-lime">
+    <a href="<%= close_path %>" data-turbo-frame="contributions_frame" data-turbo-action="advance" aria-label="<%= t("users.contributions.activity.close") %>" class="inline-flex size-8 items-center justify-center rounded-full bg-line/40 text-muted hover:text-lime-deep dark:hover:text-lime">
       <%= render Atoms::Icon::Component.new(name: :x, class: "size-4") %>
     </a>
   </div>

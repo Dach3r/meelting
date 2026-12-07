@@ -25,6 +25,13 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#contribution_activity h3", "November 27, 2026"
   end
 
+  test "renders the contributions and the selected day inside a turbo frame" do
+    get user_path("alan", date: "2026-11-27")
+
+    assert_select "turbo-frame#contributions_frame #contribution_activity"
+    assert_select "turbo-frame#contributions_frame a[data-turbo-frame=contributions_frame][data-turbo-action=advance]"
+  end
+
   test "ignores an invalid date" do
     get user_path("alan", date: "not-a-date")
 
