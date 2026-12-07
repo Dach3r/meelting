@@ -1,0 +1,21 @@
+<%= render layout: "users/tasks/subpage", locals: { owner: @owner, task: @task, current: :conversations } do %>
+  <section id="comments" class="flex flex-col gap-6">
+    <h2 class="flex items-center gap-2 text-[17px] font-bold"><%= t("tasks.comments.title") %> <span class="inline-grid h-6 min-w-6 place-items-center rounded-full border border-line bg-field px-2 text-xs font-semibold text-muted"><%= @task.comments.size %></span></h2>
+    <% if @task.comments.any? %>
+      <% @task.comments.each do |comment| %>
+        <article class="flex gap-3">
+          <%= render Atoms::AssigneeAvatar::Component.new(assignee: comment.user, size: 32) %>
+          <div class="flex-1 rounded-[14px] border border-line bg-field px-4 py-3 text-[15px]"><small class="mb-0.5 block text-faint"><%= comment.user.full_name %> · <%= t("tasks.ago", time: time_ago_in_words(comment.created_at)) %></small><span class="whitespace-pre-wrap"><%= comment.body %></span></div>
+        </article>
+      <% end %>
+    <% else %>
+      <span class="text-[15px] text-muted"><%= t("tasks.comments.none") %></span>
+    <% end %>
+    <% if @can_manage_tasks %>
+      <%= form_with model: TaskComment.new, url: user_task_comments_path(@owner.username, @task), class: "flex h-12 items-center gap-2 rounded-full border border-line bg-field pl-5 pr-2" do |form| %>
+        <%= form.text_field :body, required: true, maxlength: 10_000, placeholder: t("tasks.comments.add"), "aria-label": t("tasks.comments.add"), class: "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint" %>
+        <%= form.submit t("tasks.comments.submit"), class: "inline-flex h-9 cursor-pointer items-center whitespace-nowrap rounded-full border border-lime bg-lime px-4 text-sm font-bold text-on-lime hover:brightness-95" %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

@@ -54,6 +54,7 @@ Rails.application.routes.draw do
       resources :wizards, only: %i[show update], controller: "task_wizards" do
         post :publish, on: :member
       end
+      resources :conversations, only: :index, controller: "task_conversations"
       resources :agents, only: :index, controller: "task_agents"
       resources :runs, only: %i[index create], controller: "agent_runs" do
         get :diff, on: :member

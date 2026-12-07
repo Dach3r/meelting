@@ -15,8 +15,6 @@
       ) %>
     <% end %>
   </div>
-  <% if @can_manage_tasks %>
-    <%= render Molecules::TaskTabs::Component.new(owner: @owner, task: task, current: current) %>
-  <% end %>
+  <%= render Molecules::TaskTabs::Component.new(owner: @owner, task: task, current: current, manage: @can_manage_tasks) %>
   <%= yield %>
 </article>

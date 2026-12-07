@@ -57,7 +57,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Ship Tasks"
-    assert_select "#comments h2 span", "0"
+    assert_select "#comments", count: 0
   end
 
   test "saves multiple activated profiles independently of the human assignee" do
@@ -100,7 +100,12 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
       assert_select "b", second.title
     end
     assert_select "article h1", second.title
-    assert_select "article", text: /Second body.*Looks good/m
+    assert_select "article", text: /Second body/
+    assert_select "#comments", count: 0
+
+    get user_task_conversations_path("ada", second)
+    assert_response :success
+    assert_select "#comments article", text: /Looks good/
     assert_select "article form[action=?]", user_task_comments_path("ada", second)
   end
 
@@ -188,6 +193,8 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "form[action=?]", cancel_path, count: 0
+
+    get user_task_conversations_path("ada", task)
     assert_select "#comments article", text: /Keep this context/
   end
 
@@ -219,7 +226,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
       post user_task_comments_path("ada", task), params: { task_comment: { body: "  Add an example.  " } }
     end
 
-    assert_redirected_to user_task_path("ada", task, anchor: "comments")
+    assert_redirected_to user_task_conversations_path("ada", task, anchor: "comments")
     assert_equal "Add an example.", task.comments.sole.body
 
     follow_redirect!

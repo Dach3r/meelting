@@ -8,9 +8,9 @@ module Users
       task = find_task(params[:task_id] || params[:user_task_id])
       comment = task.comments.new(comment_params.merge(user: Current.user))
       if comment.save
-        redirect_to user_task_path(@owner.username, task, anchor: "comments"), notice: t("tasks.comment_added"), status: :see_other
+        redirect_to user_task_conversations_path(@owner.username, task, anchor: "comments"), notice: t("tasks.comment_added"), status: :see_other
       else
-        redirect_to user_task_path(@owner.username, task), alert: comment.errors.full_messages.to_sentence, status: :see_other
+        redirect_to user_task_conversations_path(@owner.username, task), alert: comment.errors.full_messages.to_sentence, status: :see_other
       end
     end
 
