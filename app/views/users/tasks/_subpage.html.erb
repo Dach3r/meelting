@@ -1,0 +1,13 @@
+<% content_for :app_shell, "1" %>
+<% content_for :title, task.title %>
+<% content_for :main_class, "flex w-full flex-col overflow-hidden p-0! sm:p-0!" %>
+<article class="flex min-h-0 min-w-0 flex-col gap-6 bg-surface px-10 py-9">
+  <div>
+    <span class="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full bg-field px-3.5 text-sm font-semibold">
+      <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 16) %><%= t("tasks.statuses.#{task.status}") %>
+    </span>
+  </div>
+  <h1 class="text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= task.title %></h1>
+  <%= render Molecules::TaskTabs::Component.new(owner: owner, task: task, current: current) %>
+  <%= yield %>
+</article>

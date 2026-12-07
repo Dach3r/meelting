@@ -57,6 +57,22 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#agent-runs", text: /Updated the README.*Test output.*\+new content/m
   end
 
+  test "agents and runs share the task layout and tabs" do
+    sign_in_as @owner
+
+    get user_task_agents_path(@owner.username, @task)
+    assert_response :success
+    assert_select "nav[aria-label=?] a[href=?][aria-current=page]", I18n.t("tasks.tabs.label", locale: :es), user_task_agents_path(@owner.username, @task)
+    assert_select "nav[aria-label=?] a[href=?]", I18n.t("tasks.tabs.label", locale: :es), user_task_runs_path(@owner.username, @task)
+
+    get @path
+    assert_response :success
+    assert_select "nav[aria-label=?] a[href=?][aria-current=page]", I18n.t("tasks.tabs.label", locale: :es), @path
+
+    get user_task_path(@owner.username, @task)
+    assert_select "nav[aria-label=?] a[href=?]", I18n.t("tasks.tabs.label", locale: :es), user_task_agents_path(@owner.username, @task)
+  end
+
   test "refreshes the task page when a run changes" do
     run = @task.agent_runs.create!(repository: @repository, base_commit: "a" * 40, prompt: @task.title,
       status: :queued, test_command: "bin/rails test")

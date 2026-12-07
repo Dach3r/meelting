@@ -1,11 +1,6 @@
-<% content_for :title, t("agent_runs.title") %>
-<%= turbo_stream_from @task %>
-<article class="flex min-h-0 min-w-0 flex-col gap-6 bg-surface px-10 py-9">
-  <%= link_to user_task_path(@owner.username, @task), class: "inline-flex w-fit items-center gap-2 text-sm font-semibold hover:text-lime-deep dark:hover:text-lime" do %>
-    <%= render Atoms::Icon::Component.new(name: :arrow_left, class: "size-4", "aria-hidden": true) %><%= t("agent_runs.back_to_task") %>
-  <% end %>
-  <h1 class="text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= t("agent_runs.title") %></h1>
-  <%= link_to t("agent_runs.open_agents"), user_task_agents_path(@owner.username, @task), class: "w-fit text-sm underline" %>
+<%= render layout: "users/tasks/subpage", locals: { owner: @owner, task: @task, current: :runs } do %>
+  <%= turbo_stream_from @task %>
+  <h2 class="text-lg font-semibold"><%= t("agent_runs.title") %></h2>
   <% if @agent_runs.any? { |run| run.queued? || run.running? } %>
     <%= link_to t("agent_runs.refresh"), user_task_runs_path(@owner.username, @task), class: "w-fit text-sm underline", data: { turbo_action: "replace" } %>
   <% elsif !@task.canceled? && @task.repositories.one? && @selected_account_agent_ids.any? %>
@@ -62,4 +57,4 @@
       </details>
     <% end %>
   </section>
-</article>
+<% end %>

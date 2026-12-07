@@ -15,6 +15,9 @@
       ) %>
     <% end %>
   </div>
+  <% if @can_manage_tasks %>
+    <%= render Molecules::TaskTabs::Component.new(owner: @owner, task: task, current: :details) %>
+  <% end %>
   <% if task.repositories.any? %>
     <ul class="flex flex-wrap gap-3 text-sm text-muted" aria-label="<%= t("tasks.fields.repositories") %>">
       <% task.repositories.each do |repository| %>
@@ -49,12 +52,6 @@
     <dd class="flex flex-wrap items-center gap-2"><%= t("tasks.ago", time: time_ago_in_words(task.created_at)) %></dd>
   </dl>
   <div class="h-px bg-line"></div>
-  <% if @can_manage_tasks %>
-    <nav class="flex flex-wrap gap-4 text-sm font-semibold" aria-label="<%= t("agent_runs.title") %>">
-      <%= link_to t("agent_runs.agents_title"), user_task_agents_path(@owner.username, task), class: "hover:text-lime-deep dark:hover:text-lime" %>
-      <%= link_to t("agent_runs.title"), user_task_runs_path(@owner.username, task), class: "hover:text-lime-deep dark:hover:text-lime" %>
-    </nav>
-  <% end %>
   <section id="comments" class="flex flex-col gap-6">
     <h2 class="flex items-center gap-2 text-[17px] font-bold"><%= t("tasks.comments.title") %> <span class="inline-grid h-6 min-w-6 place-items-center rounded-full border border-line bg-field px-2 text-xs font-semibold text-muted"><%= task.comments.size %></span></h2>
     <% if task.comments.any? %>

@@ -1,5 +1,10 @@
 es:
   tasks:
+    tabs:
+      label: "Secciones de la tarea"
+      details: "Detalles"
+      agents: "Agentes"
+      runs: "Corridas"
     drafts:
       next_step: "Siguiente paso %{step}"
       changed: "Este borrador cambió en otra pestaña. Recarga antes de publicarlo."

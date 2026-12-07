@@ -1,5 +1,10 @@
 en:
   tasks:
+    tabs:
+      label: "Task sections"
+      details: "Details"
+      agents: "Agents"
+      runs: "Runs"
     drafts:
       next_step: "Next step %{step}"
       changed: "This draft changed in another tab. Reload before publishing."

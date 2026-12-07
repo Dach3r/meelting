@@ -1,0 +1,12 @@
+<nav class="h-[54px] w-full shrink-0 overflow-x-auto rounded-full border border-line bg-surface p-1" aria-label="<%= t("tasks.tabs.label") %>">
+  <ul class="m-0 flex h-full min-w-max list-none items-center gap-0.5 p-0">
+    <% tabs.each do |tab| %>
+      <li>
+        <%= link_to tab.href, class: link_classes(tab), "aria-current": ("page" if tab.key == current) do %>
+          <%= render Atoms::Icon::Component.new(name: tab.icon, class: "size-[18px]", "stroke-width": 1.75) %>
+          <%= t("tasks.tabs.#{tab.key}") %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</nav>
