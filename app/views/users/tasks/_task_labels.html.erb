@@ -13,7 +13,7 @@
           <fieldset class="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
             <legend class="sr-only"><%= t("tasks.detail.labels") %></legend>
             <% options.each do |label| %>
-              <label class="group flex min-h-9 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-sm hover:bg-chip">
+              <label class="group flex min-h-9 cursor-pointer items-center gap-2.5 py-1.5 text-sm">
                 <%= check_box_tag "task[label_ids][]", label.id, task.labels.include?(label), id: "task_label_#{label.id}", class: "peer sr-only" %>
                 <span aria-hidden="true" class="grid size-5 flex-none place-items-center rounded-md border border-edge bg-surface text-on-lime transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring/40 group-has-checked:border-lime group-has-checked:bg-lime">
                   <%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5 invisible group-has-checked:visible", "stroke-width": 3) %>
