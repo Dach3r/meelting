@@ -1,44 +1,45 @@
 <%= render layout: "users/tasks/task_frame", locals: { task: task, current: :details } do %>
-  <div class="grid min-w-0 flex-1 items-start gap-12 min-[1000px]:grid-cols-[minmax(0,1fr)_320px]">
-    <section class="markdown-body min-w-0 text-[17px] leading-[1.8] text-ink/90 [&>p:first-of-type]:text-[21px] [&>p:first-of-type]:leading-[1.6] [&>p:first-of-type]:text-ink">
+  <div class="grid min-w-0 flex-1 items-start gap-12 min-[1000px]:grid-cols-[minmax(0,1fr)_300px]">
+    <section class="markdown-body min-w-0 text-[17px] leading-[1.75] text-ink/90">
       <% if task.description.present? %>
         <%= render_markdown(task.description) %>
       <% else %>
         <p><%= t("tasks.no_description") %></p>
       <% end %>
     </section>
-    <aside class="flex min-w-0 flex-col gap-8 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:pt-1">
-      <%= render Molecules::TaskProgress::Component.new(status: task.status) %>
-      <dl class="grid grid-cols-2 gap-x-6 gap-y-6 text-[15px]">
-        <div class="flex min-w-0 flex-col gap-2">
-          <dt class="text-[13px] text-faint"><%= t("tasks.detail.priority") %></dt>
-          <dd class="flex min-w-0 items-center gap-2 font-medium">
-            <%= render Atoms::PriorityBars::Component.new(priority: task.priority) %>
-            <%= t("tasks.priorities.#{task.priority}") %>
-          </dd>
-        </div>
-        <div class="flex min-w-0 flex-col gap-2">
-          <dt class="text-[13px] text-faint"><%= t("tasks.detail.assignee") %></dt>
-          <dd class="flex min-w-0 items-center gap-2 font-medium">
-            <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 22) %>
-            <span class="truncate"><%= task.assignee&.try(:name) || task.assignee&.try(:full_name) || t("tasks.unassigned") %></span>
-          </dd>
-        </div>
-        <div class="col-span-2 flex min-w-0 flex-col gap-2">
-          <dt class="text-[13px] text-faint"><%= t("tasks.detail.labels") %></dt>
-          <dd class="flex min-w-0 flex-wrap items-center gap-1.5">
-            <% if task.labels.any? %>
-              <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span><% end %>
-            <% else %>
-              <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
-            <% end %>
-          </dd>
-        </div>
-        <div class="col-span-2 flex min-w-0 flex-col gap-2 border-t border-line pt-5">
-          <dt class="text-[13px] text-faint"><%= t("tasks.detail.created") %></dt>
-          <dd class="font-medium"><%= t("tasks.ago", time: time_ago_in_words(task.created_at)) %></dd>
-        </div>
-      </dl>
-    </aside>
+    <dl class="flex min-w-0 flex-col gap-7 min-[1000px]:sticky min-[1000px]:top-6">
+      <div class="flex min-w-0 flex-col gap-2.5">
+        <dt class="text-[13px] text-faint"><%= t("tasks.progress.label") %></dt>
+        <dd><%= render Molecules::TaskProgress::Component.new(status: task.status) %></dd>
+      </div>
+      <div class="flex min-w-0 flex-col gap-2.5">
+        <dt class="text-[13px] text-faint"><%= t("tasks.detail.priority") %></dt>
+        <dd class="flex min-w-0 items-center gap-2 text-[15px] font-medium">
+          <%= render Atoms::PriorityBars::Component.new(priority: task.priority) %>
+          <%= t("tasks.priorities.#{task.priority}") %>
+        </dd>
+      </div>
+      <div class="flex min-w-0 flex-col gap-2.5">
+        <dt class="text-[13px] text-faint"><%= t("tasks.detail.assignee") %></dt>
+        <dd class="flex min-w-0 items-center gap-2 text-[15px] font-medium">
+          <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 22) %>
+          <span class="truncate"><%= task.assignee&.try(:name) || task.assignee&.try(:full_name) || t("tasks.unassigned") %></span>
+        </dd>
+      </div>
+      <div class="flex min-w-0 flex-col gap-2.5">
+        <dt class="text-[13px] text-faint"><%= t("tasks.detail.labels") %></dt>
+        <dd class="flex min-w-0 flex-wrap items-center gap-1.5 text-[15px]">
+          <% if task.labels.any? %>
+            <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span><% end %>
+          <% else %>
+            <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
+          <% end %>
+        </dd>
+      </div>
+      <div class="flex min-w-0 flex-col gap-2.5">
+        <dt class="text-[13px] text-faint"><%= t("tasks.detail.created") %></dt>
+        <dd class="text-[15px] font-medium"><%= t("tasks.ago", time: time_ago_in_words(task.created_at)) %></dd>
+      </div>
+    </dl>
   </div>
 <% end %>
