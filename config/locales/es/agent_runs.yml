@@ -53,6 +53,7 @@ es:
       invalid_test_command: "Escribe un comando de pruebas de hasta 1.000 caracteres."
       queue_unavailable: "La cola no pudo recibir la ejecución."
       runner_unavailable: "El entorno no inició o se cerró inesperadamente. Revisa Docker y la imagen del agente."
+      image_build_failed: "No se pudo construir la imagen del agente para este repositorio. Revisa el registro del servidor."
       runner_protocol: "El entorno devolvió un resultado incompleto o inválido."
       snapshot_too_large: "La copia del repositorio supera el límite del entorno."
       snapshot_failed: "El entorno no pudo leer el commit de partida."

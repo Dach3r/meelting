@@ -19,7 +19,7 @@ class AgentRunJobTest < ActiveJob::TestCase
   end
 
   test "expires a run interrupted before it could save a result" do
-    @run.update!(status: :running, started_at: 17.minutes.ago)
+    @run.update!(status: :running, started_at: (AgentRuns::Sandbox::TOTAL_DEADLINE + 1.minute).ago)
     AgentRunJob.perform_now(@run.id, expire: true)
 
     assert @run.reload.failed?

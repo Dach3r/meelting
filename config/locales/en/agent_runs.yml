@@ -53,6 +53,7 @@ en:
       invalid_test_command: "Enter a test command with at most 1,000 characters."
       queue_unavailable: "The worker queue could not accept the run."
       runner_unavailable: "The runner could not start or exited unexpectedly. Check Docker and the runner image."
+      image_build_failed: "The runner image could not be built for this repository. Check the server log."
       runner_protocol: "The runner returned an incomplete or invalid result."
       snapshot_too_large: "The repository snapshot exceeds the runner limit."
       snapshot_failed: "The runner could not read the base commit."

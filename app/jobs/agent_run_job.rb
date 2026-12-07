@@ -16,7 +16,7 @@ class AgentRunJob < ApplicationJob
     return unless claimed
 
     begin
-      expiration = AgentRuns::Sandbox::DEADLINE + 1.minute
+      expiration = AgentRuns::Sandbox::TOTAL_DEADLINE + 1.minute
       watchdog = self.class.set(wait: expiration).perform_later(run.id, expire: true)
       raise AgentRuns::Sandbox::Failure, "queue_unavailable" unless watchdog
 
@@ -44,7 +44,7 @@ class AgentRunJob < ApplicationJob
 
   def expire_interrupted_run(run)
     run.with_lock do
-      if run.running? && run.started_at <= AgentRuns::Sandbox::DEADLINE.ago
+      if run.running? && run.started_at <= AgentRuns::Sandbox::TOTAL_DEADLINE.ago
         run.update!(status: :failed, failure_reason: "timeout", finished_at: Time.current)
       end
     end

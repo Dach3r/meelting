@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import shutil
 import signal
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from threading import Thread
 
 WORK = Path("/work")
 REPO = WORK / "repo"
+POSTGRES = Path("/tmp/postgres")
 MAX_DIFF = 8 * 1024 * 1024
 MAX_REQUEST = 4 * 1024 * 1024
 
@@ -76,6 +78,52 @@ def checkout(config):
     git("checkout", "--quiet", "--detach", config["base"])
 
 
+def link_dependencies(runtime):
+    for source, target in runtime.get("seeds", {}).items():
+        shutil.copytree(source, target, symlinks=True, dirs_exist_ok=True)
+    for name, source in runtime.get("links", {}).items():
+        target = REPO / name
+        if not target.exists() and not target.is_symlink():
+            os.symlink(source, target)
+
+
+def generated_paths(runtime):
+    paths = list(runtime.get("links", {}))
+    for target in runtime.get("seeds", {}).values():
+        if Path(target).is_relative_to(REPO):
+            paths.append(str(Path(target).relative_to(REPO)))
+    return paths
+
+
+def start_postgres(env, log):
+    bin_dir = sorted(Path("/usr/lib/postgresql").glob("*/bin"))[-1]
+    data = POSTGRES / "data"
+    socket = POSTGRES / "socket"
+    socket.mkdir(parents=True)
+    commands = [
+        [bin_dir / "initdb", "-D", data, "-U", "meelting", "-A", "trust", "--encoding=UTF8", "--locale=C.UTF-8"],
+        [bin_dir / "pg_ctl", "-D", data, "-l", POSTGRES / "server.log", "-w",
+         "-o", f"-k {socket} -c fsync=off", "start"],
+    ]
+    for command in commands:
+        if subprocess.run(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT).returncode:
+            return False
+    env.update(PGHOST=str(socket), PGUSER="meelting")
+    return True
+
+
+def diff_from(base, excluded):
+    git("add", "-A", "--", ".", *(f":(exclude){path}" for path in excluded), stdout=subprocess.DEVNULL)
+    with (WORK / "proposal.diff").open("w+b") as diff:
+        git("diff", "--cached", "--no-ext-diff", "--no-textconv", "--binary", base, "--",
+            stdout=diff)
+        diff.seek(0)
+        content = diff.read(MAX_DIFF + 1)
+        if len(content) > MAX_DIFF:
+            raise ValueError("Proposed diff exceeds size limit")
+        return base64.b64encode(content).decode()
+
+
 def run_agent(config, port):
     model = config["model"]
     env = dict(os.environ, DEEPSEEK_API_KEY=config["token"],
@@ -114,24 +162,25 @@ def run_agent(config, port):
         return not failed and bool(summary.strip()), summary.strip()
 
 
-def diff_from(base):
-    git("add", "-A", stdout=subprocess.DEVNULL)
-    with (WORK / "proposal.diff").open("w+b") as diff:
-        git("diff", "--cached", "--no-ext-diff", "--no-textconv", "--binary", base, "--",
-            stdout=diff)
-        diff.seek(0)
-        content = diff.read(MAX_DIFF + 1)
-        if len(content) > MAX_DIFF:
-            raise ValueError("Proposed diff exceeds size limit")
-        return base64.b64encode(content).decode()
-
-
-def run_test(command):
+def run_test(config):
+    env = dict(os.environ)
+    runtime = config["runtime"]
     with (WORK / "tests.log").open("w+b") as log:
-        test = subprocess.run(["/bin/sh", "-c", command], cwd=REPO,
-                              stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
-        log.seek(max(0, log.tell() - 131072))
-        return test.returncode, log.read().decode(errors="replace")
+        if "postgres" in runtime.get("services", []) and not start_postgres(env, log):
+            log.write(b"PostgreSQL could not start.\n")
+            return 1, read_tail(log)
+        steps = [*runtime.get("setup", []), config["test_command"]]
+        for command in steps:
+            test = subprocess.run(["/bin/sh", "-c", command], cwd=REPO, env=env,
+                                  stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+            if test.returncode:
+                break
+        return test.returncode, read_tail(log)
+
+
+def read_tail(log):
+    log.seek(max(0, log.tell() - 131072))
+    return log.read().decode(errors="replace")
 
 
 def main():
@@ -140,12 +189,13 @@ def main():
     resource.setrlimit(resource.RLIMIT_FSIZE, (512 * 1024 * 1024, 512 * 1024 * 1024))
     Path(os.environ["HOME"]).mkdir()
     checkout(config)
+    link_dependencies(config["runtime"])
     server = HTTPServer(("127.0.0.1", 0), CompletionHandler)
     server.token = config["token"]
     Thread(target=server.serve_forever, daemon=True).start()
     agent_ok, summary = run_agent(config, server.server_port)
-    diff = diff_from(config["base"])
-    test_exit, output = run_test(config["test_command"]) if agent_ok else (None, "")
+    diff = diff_from(config["base"], generated_paths(config["runtime"]))
+    test_exit, output = run_test(config) if agent_ok else (None, "")
     send({"type": "result", "agent_ok": agent_ok, "summary": summary,
           "diff": diff, "test_exit_code": test_exit, "test_output": output})
 

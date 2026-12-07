@@ -7,6 +7,7 @@ module AgentRuns
   class Sandbox
     Failure = Class.new(StandardError)
     DEADLINE = 15.minutes
+    TOTAL_DEADLINE = BuildImage::BUILD_DEADLINE + DEADLINE
     MAX_FRAME = 32.megabytes
     MAX_PACK = 256.megabytes
 
@@ -19,10 +20,12 @@ module AgentRuns
     end
 
     def call
+      environment = Detect.call(git: @run.repository.git, commit: @run.base_commit)
+      image = BuildImage.call(environment)
       Timeout.timeout(DEADLINE) do
         Tempfile.create("meelting-agent-pack", binmode: true) do |pack|
           snapshot(pack)
-          execute(pack)
+          execute(pack, image, environment)
         end
       end
     rescue Timeout::Error
@@ -51,11 +54,12 @@ module AgentRuns
       pack.rewind
     end
 
-    def execute(pack)
+    def execute(pack, image, environment)
       @docker_invoked = true
-      with_process(*docker_command) do |input, output, process|
+      with_process(*docker_command(image)) do |input, output, process|
         input.puts({ token: @token, base: @run.base_commit, pack_size: pack.size,
-                     prompt: @run.execution_prompt, test_command: @run.test_command, model: DeepseekProxy::MODEL }.to_json)
+                     prompt: @run.execution_prompt, test_command: @run.test_command, model: DeepseekProxy::MODEL,
+                     runtime: environment.runtime_config }.to_json)
         IO.copy_stream(pack, input)
         input.flush
 
@@ -66,14 +70,14 @@ module AgentRuns
       end
     end
 
-    def docker_command
+    def docker_command(image)
       [
         "docker", "run", "--rm", "--interactive", "--init", "--pull=never", "--name", @name,
         "--network=none", "--read-only", "--user=10001:10001", "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--pids-limit=128", "--memory=1536m", "--memory-swap=1536m", "--cpus=2",
         "--tmpfs", "/work:rw,exec,nosuid,nodev,size=1g,mode=1777",
         "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m", "--log-driver=none",
-        ENV.fetch("MEELTING_AGENT_IMAGE", "meelting-agent:local")
+        image
       ]
     end
 
