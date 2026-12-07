@@ -43,6 +43,9 @@
           <p><%= t("agent_runs.profiles") %> <%= run.profile_names.to_sentence %></p>
         <% end %>
         <% if run.failure_reason %><p role="status"><%= t("agent_runs.errors.#{run.failure_reason}") %></p><% end %>
+        <% if run.failed? && !task.canceled? %>
+          <%= button_to t("agent_runs.retry"), user_task_runs_path(@owner.username, task), params: { agent_run: { test_command: run.test_command } }, class: "w-fit cursor-pointer rounded-full bg-lime px-4 py-2 text-sm font-semibold text-on-lime" %>
+        <% end %>
         <% if run.summary.present? %><p class="whitespace-pre-wrap"><%= run.summary %></p><% end %>
         <% if run.test_exit_code %>
           <div>

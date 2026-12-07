@@ -9,6 +9,7 @@ en:
     save_profiles: "Save profiles"
     profiles_saved: "Agent profiles saved."
     start: "Propose changes with AI"
+    retry: "Retry run"
     test_command: "Test command"
     base: "Base commit"
     diff: "Proposed diff"

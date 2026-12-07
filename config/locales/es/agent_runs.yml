@@ -9,6 +9,7 @@ es:
     save_profiles: "Guardar perfiles"
     profiles_saved: "Perfiles de agentes guardados."
     start: "Proponer cambios con IA"
+    retry: "Reintentar ejecución"
     test_command: "Comando de pruebas"
     base: "Commit de partida"
     diff: "Cambios propuestos"

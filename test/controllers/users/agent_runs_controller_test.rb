@@ -66,6 +66,16 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "offers to retry a failed run with its test command" do
+    sign_in_as @owner
+    @task.agent_runs.create!(repository: @repository, base_commit: "a" * 40, prompt: @task.title,
+      status: :failed, test_command: "bin/rails test", failure_reason: "runner_unavailable")
+
+    get user_task_path(@owner.username, @task)
+    assert_select "form[action=?] input[name=?][value=?]", @path, "agent_run[test_command]", "bin/rails test"
+    assert_select "form[action=?] button", @path, text: I18n.t("agent_runs.retry", locale: :es)
+  end
+
   test "publishes a tested proposal once after approval and keeps the base branch and file intact" do
     sign_in_as @owner
     with_git_root do
