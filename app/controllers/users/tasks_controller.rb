@@ -3,7 +3,7 @@ module Users
     include TaskOwnerScoped
     include TaskListing
 
-    before_action :require_task_owner, only: %i[new create cancel drafts discard_draft update_agents]
+    before_action :require_task_owner, only: %i[new create cancel drafts discard_draft update_agents update_labels]
 
     def index
       return redirect_to user_tasks_path(@owner.username, **filter_params.merge(repository: @repository.slug)) if @repository
@@ -70,6 +70,13 @@ module Users
       end
       message = saved ? { notice: t("agent_runs.profiles_saved") } : { alert: t("agent_runs.errors.invalid_profiles") }
       redirect_to user_task_agents_path(@owner.username, task), status: :see_other, **message
+    end
+
+    def update_labels
+      task = @owner.tasks.published.find(params[:id])
+      label_ids = params.expect(task: [label_ids: []]).fetch(:label_ids, [])
+      message = task.assign_labels(label_ids) ? { notice: t("tasks.detail.labels_updated") } : { alert: t("tasks.detail.labels_invalid") }
+      redirect_to user_task_path(@owner.username, task), status: :see_other, **message
     end
 
     def cancel

@@ -109,6 +109,39 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "article form[action=?]", user_task_comments_path("ada", second)
   end
 
+  test "owner assigns labels of the task's repositories from the detail" do
+    sign_in_as users(:one)
+    label = @repository.labels.create!(name: "backend")
+    other_label = repositories(:public_notes).labels.create!(name: "backend")
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Labeled later", priority: :low)
+
+    get user_task_path("ada", task)
+
+    assert_response :success
+    assert_select "form[action=?]", labels_user_task_path("ada", task) do
+      assert_select "input[name='task[label_ids][]'][value=?]", label.id
+    end
+
+    patch labels_user_task_path("ada", task), params: { task: { label_ids: [label.id, ""] } }
+
+    assert_redirected_to user_task_path("ada", task)
+    assert_equal [label], task.reload.labels.to_a
+
+    patch labels_user_task_path("ada", task), params: { task: { label_ids: [other_label.id, ""] } }
+
+    assert_equal [label], task.reload.labels.to_a
+    assert_equal I18n.t("tasks.detail.labels_invalid", locale: :es), flash[:alert]
+  end
+
+  test "labels can only be changed by the task owner" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Not yours", priority: :low)
+    sign_in_as users(:two)
+
+    patch labels_user_task_path("ada", task), params: { task: { label_ids: [""] } }
+
+    assert_response :not_found
+  end
+
   test "filters tasks by a label of their repositories" do
     sign_in_as users(:one)
     label = @repository.labels.create!(name: "backend")

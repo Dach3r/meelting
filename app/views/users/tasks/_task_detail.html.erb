@@ -28,11 +28,36 @@
       </div>
       <div class="flex min-w-0 flex-col gap-2.5">
         <dt class="text-[13px] text-faint"><%= t("tasks.detail.labels") %></dt>
-        <dd class="flex min-w-0 flex-wrap items-center gap-1.5 text-[15px]">
-          <% if task.labels.any? %>
-            <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= label.name %></span><% end %>
-          <% else %>
-            <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
+        <dd class="flex min-w-0 flex-col gap-3 text-[15px]">
+          <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+            <% if task.labels.any? %>
+              <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= label.name %></span><% end %>
+            <% else %>
+              <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
+            <% end %>
+          </div>
+          <% if @can_manage_tasks %>
+            <details class="group">
+              <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink [&::-webkit-details-marker]:hidden"><%= t("tasks.detail.edit_labels") %></summary>
+              <% options = task.selectable_labels %>
+              <% if options.any? %>
+                <%= form_with url: labels_user_task_path(@owner.username, task), method: :patch, data: { turbo_frame: "_top" }, class: "mt-3 flex flex-col gap-1" do |form| %>
+                  <fieldset class="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
+                    <legend class="sr-only"><%= t("tasks.detail.labels") %></legend>
+                    <% options.each do |label| %>
+                      <label class="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-field">
+                        <%= check_box_tag "task[label_ids][]", label.id, task.labels.include?(label), id: "task_label_#{label.id}", class: "size-4 accent-lime" %>
+                        <span class="min-w-0 truncate text-sm"><%= label.repository.name %> · <%= label.name %></span>
+                      </label>
+                    <% end %>
+                  </fieldset>
+                  <%= hidden_field_tag "task[label_ids][]", "", id: nil %>
+                  <%= form.submit t("tasks.detail.save_labels"), class: "nb-btn mt-2 w-fit cursor-pointer bg-lime px-4 text-sm text-on-lime hover:bg-lime/85" %>
+                <% end %>
+              <% else %>
+                <p class="mt-3 text-sm text-muted"><%= t("tasks.fields.no_labels") %></p>
+              <% end %>
+            </details>
           <% end %>
         </dd>
       </div>

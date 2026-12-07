@@ -69,6 +69,22 @@ class Task < ApplicationRecord
     WIZARD_STEPS[index + 1] if index
   end
 
+  def assign_labels(ids)
+    ids = Array(ids).compact_blank.uniq
+    selected = Label.where(repository_id: repository_ids, id: ids).to_a
+    if selected.length != ids.length
+      errors.add(:labels, :invalid)
+      return false
+    end
+
+    self.labels = selected
+    true
+  end
+
+  def selectable_labels
+    Label.where(repository_id: repository_ids).includes(:repository).sort_by { |label| [label.repository.name, label.name] }
+  end
+
   def save_wizard(values, step:, revision:, publish:)
     saved = false
     with_lock do
