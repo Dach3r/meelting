@@ -2,9 +2,23 @@ es:
   settings:
     nav:
       general: "General"
+      labels: "Etiquetas"
       label: "Navegación de configuración"
       preferences: "Preferencias"
       profile: "Mi perfil"
+    labels:
+      title: "Etiquetas"
+      description: "Crea etiquetas en tus repositorios para categorizar y filtrar tareas."
+      repository: "Repositorio"
+      name: "Nombre"
+      name_placeholder: "nombre_en_snake_case"
+      add: "Agregar etiqueta"
+      delete: "Eliminar"
+      delete_confirm: "¿Quieres eliminar la etiqueta «%{name}»? Se quitará de todas las tareas que la usen."
+      empty: "Todavía no hay etiquetas."
+      no_repositories: "Crea un repositorio antes de agregar etiquetas."
+      created: "Etiqueta agregada."
+      deleted: "Etiqueta eliminada."
     preferences:
       appearance: "Apariencia"
       zoom: "Escala"

@@ -30,7 +30,7 @@
         <dt class="text-[13px] text-faint"><%= t("tasks.detail.labels") %></dt>
         <dd class="flex min-w-0 flex-wrap items-center gap-1.5 text-[15px]">
           <% if task.labels.any? %>
-            <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= t("tasks.label_names.#{label.name}", default: label.name) %></span><% end %>
+            <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= label.name %></span><% end %>
           <% else %>
             <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
           <% end %>

@@ -1,5 +1,5 @@
 class SettingsController < ApplicationController
-  SECTIONS = %w[profile preferences].freeze
+  SECTIONS = %w[profile labels preferences].freeze
 
   layout "settings"
 
@@ -27,6 +27,9 @@ class SettingsController < ApplicationController
     @section = SECTIONS.find { |section_| section_ == params[:section] } || "profile"
     if @section == "preferences"
       @time_zones = TZInfo::Timezone.all_identifiers.sort
+    elsif @section == "labels"
+      @repositories = @user.repositories.active.order(:name)
+      @labels = Label.owned_by(@user).includes(:repository).order("repositories.name", :name)
     else
       @countries = Country.order(:name)
     end

@@ -38,7 +38,10 @@ Rails.application.routes.draw do
   resources :provider_credentials, only: %i[index new create destroy]
   resources :runs, only: :index
   resource :settings, only: %i[show update]
-  get "settings/:section", to: "settings#show", as: :settings_section, constraints: { section: /preferences/ }
+  get "settings/:section", to: "settings#show", as: :settings_section, constraints: { section: /preferences|labels/ }
+  namespace :settings do
+    resources :labels, only: %i[create destroy]
+  end
   resource :theme, only: :update
   resource :zoom, only: :update
   resource :locale, only: :update
@@ -93,7 +96,6 @@ Rails.application.routes.draw do
         patch :cancel, on: :member
         resources :comments, only: :create, controller: "task_comments"
       end
-      resources :labels, only: %i[index new create destroy], module: :repositories
       resources :pull_requests, only: %i[index new create show], module: :repositories do
         get :branch_check, on: :collection
         get :changes, on: :member

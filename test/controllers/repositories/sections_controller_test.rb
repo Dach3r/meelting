@@ -36,69 +36,6 @@ class Repositories::SectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#push_commands"
   end
 
-  test "repository settings links to labels before the first commit" do
-    sign_in_as users(:one)
-    settings_path = repository_section_path("ada", "meelting", "settings")
-    labels_path = repository_labels_path("ada", "meelting")
-
-    get settings_path
-
-    assert_response :success
-    assert_select "h1#settings-title", "General"
-    assert_select "a[aria-current=page][href=?]", settings_path
-    assert_select "a[href=?]", labels_path, text: "Etiquetas"
-
-    get labels_path
-
-    assert_response :success
-    assert_select "h1#settings-title", "Etiquetas"
-    assert_select "a[aria-current=page][href=?]", labels_path
-    assert_select "a[href=?]", settings_path
-    new_label_path = new_repository_label_path("ada", "meelting")
-    assert_select "header a[data-turbo-frame=label_modal][href=?]", new_label_path
-    assert_select "turbo-frame#label_modal"
-    assert_select "form[action=?]", labels_path, count: 0
-
-    get new_label_path
-
-    assert_response :success
-    assert_select "turbo-frame#label_modal[target=_top] dialog[data-controller=dialog]" do
-      assert_select "form[action=?]", labels_path
-      assert_select "a[href=?]", labels_path, text: "Cancelar"
-    end
-    assert_select "meta[name=turbo-cache-control][content=no-cache]"
-
-    headers = { "Turbo-Frame" => "label_modal" }
-    get new_label_path, headers: headers
-
-    assert_response :success
-    assert_select "turbo-frame#label_modal dialog[data-controller=dialog] form[action=?]", labels_path
-
-    post labels_path, params: { label: { name: "bad label" } }, headers: headers
-
-    assert_response :unprocessable_entity
-    assert_select "dialog#label_dialog #error_explanation"
-
-    post labels_path, params: { label: { name: "bug" } }, headers: headers
-
-    assert_response :see_other
-    assert_redirected_to labels_path
-    follow_redirect! headers: headers
-    assert_select "meta[name=turbo-visit-control][content=reload]"
-    assert_select "li h3", "Error"
-    label = repositories(:meelting).labels.find_by!(name: "bug")
-    delete_path = repository_label_path("ada", "meelting", label)
-    assert_select "button[type=button][aria-controls=?]", "delete_label_#{label.id}", text: "Eliminar"
-    assert_select "dialog#delete_label_#{label.id}" do
-      assert_select "p", "¿Quieres eliminar la etiqueta «Error» de este repositorio?"
-      assert_select "button[type=button][autofocus]", "Cancelar"
-      assert_select "form[action=?]", delete_path do
-        assert_select "input[name=_method][value=delete]"
-        assert_select "button[type=submit]", "Eliminar"
-      end
-    end
-  end
-
   test "shows the phase that builds each section other than code" do
     with_git_root do
       create_bare_repository(repositories(:meelting), files: { "README.md" => "# Meelting\n" })

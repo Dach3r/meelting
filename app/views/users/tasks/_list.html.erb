@@ -19,8 +19,29 @@
     <%= form.search_field :q, value: @task_filters[:q], placeholder: t("tasks.search"), aria: { label: t("tasks.search") }, autocomplete: "off", data: { action: "input->live-search#schedule" }, class: "w-full min-w-0 bg-transparent text-sm outline-none" %>
   <% end %>
   <%= turbo_frame_tag "task_results", target: "_top", class: "contents" do %>
-    <details class="relative z-10 mr-5" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
-      <summary class="<%= class_names("grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-field hover:bg-chip [&::-webkit-details-marker]:hidden", @task_filters[:status] ? "text-lime-deep dark:text-lime" : "text-ink") %>" aria-label="<%= t("tasks.filters.status_label") %>" title="<%= t("tasks.filters.status_label") %>">
+    <div class="relative z-10 mr-5 flex items-center gap-2">
+    <% if @filter_labels.any? %>
+      <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
+        <summary class="<%= class_names("grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-field hover:bg-chip [&::-webkit-details-marker]:hidden", @task_filters[:label_id] ? "text-lime-deep dark:text-lime" : "text-ink") %>" aria-label="<%= t("tasks.filters.label_status_label") %>" title="<%= t("tasks.filters.label_status_label") %>">
+          <%= render Atoms::Icon::Component.new(name: :tag, class: "size-5") %>
+        </summary>
+        <nav class="absolute right-0 top-full mt-2 grid max-h-[min(20rem,55vh)] w-64 gap-0.5 overflow-y-auto rounded-2xl border border-line bg-field p-2 shadow-xl" aria-label="<%= t("tasks.filters.label_status_label") %>">
+          <% ([nil] + @filter_labels).each do |label| %>
+            <% active = @task_filters[:label_id] == label&.id %>
+            <% filters = @task_filters.merge(label_id: label&.id).compact %>
+            <% path = @selected_task ? user_task_path(@owner.username, @selected_task, **filters) : user_tasks_path(@owner.username, **filters) %>
+            <%= link_to path, class: "grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-semibold hover:bg-chip focus-visible:bg-chip", aria: { current: ("page" if active) } do %>
+              <span class="truncate"><%= label ? "#{label.repository.name} · #{label.name}" : t("tasks.filters.all_labels") %></span>
+              <% if active %>
+                <%= render Atoms::Icon::Component.new(name: :check, class: "size-4 text-lime-deep dark:text-lime") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </nav>
+      </details>
+    <% end %>
+      <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#close keydown.esc@window->dropdown#close">
+        <summary class="<%= class_names("grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-field hover:bg-chip [&::-webkit-details-marker]:hidden", @task_filters[:status] ? "text-lime-deep dark:text-lime" : "text-ink") %>" aria-label="<%= t("tasks.filters.status_label") %>" title="<%= t("tasks.filters.status_label") %>">
         <%= render Atoms::Icon::Component.new(name: :list_filter, class: "size-5") %>
       </summary>
       <nav class="absolute right-0 top-full mt-2 grid w-56 gap-0.5 rounded-2xl border border-line bg-field p-2 shadow-xl" aria-label="<%= t("tasks.filters.status_label") %>">
@@ -43,7 +64,8 @@
           <% end %>
         <% end %>
       </nav>
-    </details>
+      </details>
+    </div>
     <div aria-live="polite" class="col-span-2 min-h-0 overflow-y-auto max-[859px]:max-h-[38dvh]">
       <% if @tasks.empty? %>
         <p class="border-t border-line px-5 py-4 text-sm text-muted"><%= t("tasks.no_matches") %></p>

@@ -2,9 +2,23 @@ en:
   settings:
     nav:
       general: "General"
+      labels: "Labels"
       label: "Settings navigation"
       preferences: "Preferences"
       profile: "My profile"
+    labels:
+      title: "Labels"
+      description: "Create labels in your repositories to categorize and filter tasks."
+      repository: "Repository"
+      name: "Name"
+      name_placeholder: "snake_case_name"
+      add: "Add label"
+      delete: "Delete"
+      delete_confirm: "Delete the label “%{name}”? It will be removed from every task that uses it."
+      empty: "No labels yet."
+      no_repositories: "Create a repository before adding labels."
+      created: "Label added."
+      deleted: "Label deleted."
     preferences:
       appearance: "Appearance"
       zoom: "Zoom"

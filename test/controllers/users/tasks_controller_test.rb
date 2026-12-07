@@ -109,6 +109,20 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "article form[action=?]", user_task_comments_path("ada", second)
   end
 
+  test "filters tasks by a label of their repositories" do
+    sign_in_as users(:one)
+    label = @repository.labels.create!(name: "backend")
+    labeled = users(:one).tasks.create!(repositories: [@repository], title: "Labeled task", labels: [label], priority: :low)
+    unlabeled = users(:one).tasks.create!(repositories: [@repository], title: "Unlabeled task", priority: :low)
+
+    get @path, params: { label_id: label.id }
+
+    assert_response :success
+    assert_select "nav[aria-label=?] a[aria-current=page]", I18n.t("tasks.filters.label_status_label", locale: :es), text: "#{@repository.name} · backend"
+    assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", labeled)
+    assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", unlabeled), count: 0
+  end
+
   test "searches task titles in a Turbo Frame while preserving filters and selection" do
     task = users(:one).tasks.create!(repositories: [@repository], title: "Verify 100% completion", priority: :high)
     other = users(:one).tasks.create!(repositories: [@repository], title: "Verify completion", priority: :high)

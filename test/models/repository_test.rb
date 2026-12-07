@@ -12,6 +12,13 @@ class RepositoryTest < ActiveSupport::TestCase
     assert_equal "main", repository.default_branch
   end
 
+  test "new repositories start without labels" do
+    repository = build
+    repository.save!
+
+    assert_empty repository.labels
+  end
+
   test "requires name and slug" do
     repository = Repository.new(user: users(:one))
     assert_not repository.valid?

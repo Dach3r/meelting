@@ -133,7 +133,7 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", repository_pull_request_path(@owner.username, @repository.slug, pull_request)
       get repository_pull_request_path(@owner.username, @repository.slug, pull_request)
       assert_response :success
-      assert_select "header span", text: "Revisión de código"
+      assert_select "header span", text: "code_review"
     end
   end
 
