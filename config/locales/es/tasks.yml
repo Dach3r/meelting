@@ -32,6 +32,7 @@ es:
       title_accent: "una tarea"
       body: "Elige una tarea de la lista para ver sus detalles."
     detail:
+      description: "Descripción"
       status: "Estado"
       priority: "Prioridad"
       assignee: "Asignada a"
