@@ -32,7 +32,6 @@ en:
       title_accent: "a task"
       body: "Choose a task from the list to see its details."
     detail:
-      description: "Description"
       status: "Status"
       priority: "Priority"
       assignee: "Assignee"
@@ -78,7 +77,6 @@ en:
       required: "Required"
       optional: "Optional"
       title: "Title"
-      description: "Description"
       status: "Status"
       priority: "Priority"
       assignee: "Assignee"

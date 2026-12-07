@@ -1,8 +1,11 @@
 <%= render layout: "users/tasks/task_frame", locals: { task: task, current: :details } do %>
   <div class="grid min-w-0 flex-1 items-start gap-10 min-[1000px]:grid-cols-[minmax(0,1fr)_280px]">
-    <section class="flex min-w-0 flex-col gap-4">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-faint"><%= t("tasks.detail.description") %></h2>
-      <p class="text-[17px] leading-[1.75] text-ink/90"><%= task.description.presence || t("tasks.no_description") %></p>
+    <section class="markdown-body min-w-0 text-[17px] leading-[1.75] text-ink/90">
+      <% if task.description.present? %>
+        <%= render_markdown(task.description) %>
+      <% else %>
+        <p><%= t("tasks.no_description") %></p>
+      <% end %>
     </section>
     <dl class="flex flex-col text-[15px] min-[1000px]:border-l min-[1000px]:border-line min-[1000px]:pl-10">
       <div class="flex flex-col gap-2 py-4 first:pt-0">
