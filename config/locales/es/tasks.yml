@@ -31,6 +31,8 @@ es:
       title_html: "Selecciona %{accent}"
       title_accent: "una tarea"
       body: "Elige una tarea de la lista para ver sus detalles."
+    progress:
+      label: "Progreso"
     detail:
       status: "Estado"
       priority: "Prioridad"
