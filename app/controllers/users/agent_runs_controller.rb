@@ -1,11 +1,14 @@
 module Users
   class AgentRunsController < ApplicationController
     include TaskOwnerScoped
+    include TaskListing
 
     before_action :require_task_owner
 
     def index
       @task = find_task(params[:user_task_id])
+      @selected_task = @task
+      load_task_list
       @agent_runs = @task.agent_runs.includes(pull_request: :repository).order(created_at: :desc).limit(10).to_a
       @agent_provider_configured = @owner.provider_credentials.deepseek.exists?
       @selected_account_agent_ids = @task.account_agent_ids

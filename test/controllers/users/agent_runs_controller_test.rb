@@ -69,6 +69,8 @@ class Users::AgentRunsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav[aria-label=?] a[href=?][aria-current=page]", I18n.t("tasks.tabs.label", locale: :es), @path
 
+    assert_select "aside a[href=?]", user_task_path(@owner.username, @task)
+
     get user_task_path(@owner.username, @task)
     assert_select "nav[aria-label=?] a[href=?]", I18n.t("tasks.tabs.label", locale: :es), user_task_agents_path(@owner.username, @task)
   end

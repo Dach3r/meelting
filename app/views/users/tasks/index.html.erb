@@ -8,27 +8,15 @@
 <% if @selected_task %><%= turbo_stream_from @selected_task %><% end %>
 
 
-<main class="flex min-h-0 w-full flex-1 flex-col">
-  <% if @can_manage_tasks %>
-    <div class="border-b border-line px-5 py-3 text-sm">
-      <%= link_to t("tasks.drafts.title"), drafts_user_tasks_path(@owner.username), class: "font-semibold" %>
-    </div>
-  <% end %>
-  <% if @filtered_repository %>
-    <div class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 text-sm">
-      <%= link_to t("tasks.all_repositories"), user_tasks_path(@owner.username), class: "text-muted hover:text-ink" %>
-      <%= link_to @filtered_repository.name, repository_path(@owner.username, @filtered_repository.slug), class: "font-semibold" %>
-    </div>
-  <% end %>
+<%= render layout: "users/tasks/workspace" do %>
   <% if @has_tasks %>
-    <div class="grid min-h-0 flex-1 grid-cols-1 min-[860px]:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] min-[860px]:grid-rows-[minmax(0,1fr)]">
-      <%= render "users/tasks/list" %>
+    <%= render layout: "users/tasks/split" do %>
       <% if @selected_task %>
         <%= render "users/tasks/task_detail", task: @selected_task %>
       <% else %>
         <%= render "repositories/list_selection", title_id: "tasks-select-title", icon: :clipboard_list, translation: "tasks.selection" %>
       <% end %>
-    </div>
+    <% end %>
   <% else %>
     <section class="grid min-h-[420px] flex-1 md:grid-cols-2" aria-labelledby="tasks-empty-title">
       <div class="flex flex-col items-start justify-center p-7 sm:p-10 lg:p-14 xl:p-16">
@@ -63,4 +51,4 @@
       </div>
     </section>
   <% end %>
-</main>
+<% end %>

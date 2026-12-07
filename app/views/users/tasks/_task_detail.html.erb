@@ -1,23 +1,4 @@
-<article class="flex min-h-0 min-w-0 flex-col overflow-y-auto gap-6 bg-surface px-10 py-9">
-  <div>
-    <span class="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full bg-field px-3.5 text-sm font-semibold">
-      <%= render Atoms::StatusIcon::Component.new(status: task.status, size: 16) %><%= t("tasks.statuses.#{task.status}") %>
-    </span>
-  </div>
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <h1 class="text-[28px] font-bold leading-[1.25] tracking-[-0.015em]"><%= task.title %></h1>
-    <% if @can_manage_tasks && !task.canceled? %>
-      <%= render Molecules::ConfirmationDialog::Component.new(
-        id: dom_id(task, :cancel), title: t("tasks.cancel_task"), message: t("tasks.cancel_confirm"),
-        trigger_label: t("tasks.cancel_task"), confirm_label: t("tasks.cancel_task"),
-        url: cancel_user_task_path(@owner.username, task),
-        method: :patch, destructive: true
-      ) %>
-    <% end %>
-  </div>
-  <% if @can_manage_tasks %>
-    <%= render Molecules::TaskTabs::Component.new(owner: @owner, task: task, current: :details) %>
-  <% end %>
+<%= render layout: "users/tasks/task_frame", locals: { task: task, current: :details } do %>
   <% if task.repositories.any? %>
     <ul class="flex flex-wrap gap-3 text-sm text-muted" aria-label="<%= t("tasks.fields.repositories") %>">
       <% task.repositories.each do |repository| %>
@@ -71,4 +52,4 @@
       <% end %>
     <% end %>
   </section>
-</article>
+<% end %>
