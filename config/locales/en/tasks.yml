@@ -2,7 +2,7 @@ en:
   tasks:
     tabs:
       label: "Task sections"
-      details: "Details"
+      details: "Conversations"
       agents: "Agents"
       runs: "Runs"
     drafts:

@@ -2,7 +2,7 @@ es:
   tasks:
     tabs:
       label: "Secciones de la tarea"
-      details: "Detalles"
+      details: "Conversaciones"
       agents: "Agentes"
       runs: "Corridas"
     drafts:
