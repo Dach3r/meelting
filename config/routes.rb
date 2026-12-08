@@ -65,7 +65,9 @@ Rails.application.routes.draw do
         get :diff, on: :member
         post :approve, on: :member
       end
-      resources :comments, only: :create, controller: "task_comments"
+      resources :comments, only: :create, controller: "task_comments" do
+        post :preview, on: :collection
+      end
     end
     get "stars", to: "users/stars#index", as: :user_stars
     scope "repositories/:repository_slug/commits/:commit_id", as: :repository_commit, constraints: { commit_id: /[0-9a-f]{40}|[0-9a-f]{64}/ }, format: false do

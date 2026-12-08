@@ -1,0 +1,15 @@
+en:
+  markdown_composer:
+    modes: "Comment mode"
+    write: "Write"
+    preview: "Preview"
+    toolbar: "Formatting"
+    nothing_to_preview: "Nothing to preview"
+    markdown_supported: "Markdown is supported"
+    tools:
+      bold: "Bold"
+      italic: "Italic"
+      code: "Code"
+      link: "Link"
+      quote: "Quote"
+      list: "List"

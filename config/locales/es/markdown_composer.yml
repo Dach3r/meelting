@@ -1,0 +1,15 @@
+es:
+  markdown_composer:
+    modes: "Modo del comentario"
+    write: "Escribir"
+    preview: "Vista previa"
+    toolbar: "Formato"
+    nothing_to_preview: "Nada que previsualizar"
+    markdown_supported: "Markdown es compatible"
+    tools:
+      bold: "Negrita"
+      italic: "Cursiva"
+      code: "Código"
+      link: "Enlace"
+      quote: "Cita"
+      list: "Lista"

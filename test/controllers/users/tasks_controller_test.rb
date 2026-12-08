@@ -106,7 +106,21 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     get user_task_conversations_path("ada", second)
     assert_response :success
     assert_select "#comments article", text: /Looks good/
-    assert_select "article form[action=?]", user_task_comments_path("ada", second)
+    assert_select "form[action=?] textarea[name=?]", user_task_comments_path("ada", second), "task_comment[body]"
+    assert_select "form[action=?] [data-controller=?]", user_task_comments_path("ada", second), "markdown-composer"
+  end
+
+  test "renders comment markdown and previews it for the owner" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Document behavior")
+    task.comments.create!(user: users(:one), body: "**Bold** note")
+
+    get user_task_conversations_path("ada", task)
+    assert_select "#comments .markdown-body strong", text: "Bold"
+
+    post preview_user_task_comments_path("ada", task), params: { body: "_hola_ `code`" }
+    assert_response :success
+    assert_select "em", text: "hola"
+    assert_select "code", text: "code"
   end
 
   test "owner assigns labels of the task's repositories from the detail" do

@@ -14,6 +14,10 @@ module Users
       end
     end
 
+    def preview
+      render html: helpers.render_markdown(params[:body].to_s)
+    end
+
     private
 
     def comment_params
