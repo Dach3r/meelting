@@ -12,7 +12,7 @@ en:
       repositories: "Repositories"
       edit_repositories: "Repositories"
       updated: "Repositories updated."
-      repositories_required: "Select at least one repository."
+      repositories_invalid: "Select valid repositories."
       name: "Name"
       name_placeholder: "snake_case_name"
       add: "Add label"

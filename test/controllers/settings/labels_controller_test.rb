@@ -31,15 +31,14 @@ class Settings::LabelsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to settings_section_path("labels")
   end
 
-  test "requires at least one repository" do
+  test "allows a label without repositories" do
     sign_in_as @user
 
-    assert_no_difference -> { Label.count } do
+    assert_difference -> { @user.labels.count }, 1 do
       post settings_labels_path, params: { label: { name: "backend", repository_ids: [""] } }
     end
 
-    assert_redirected_to settings_section_path("labels")
-    assert_predicate flash[:alert], :present?
+    assert_empty @user.labels.find_by!(name: "backend").repositories
   end
 
   test "rejects a repository the user does not own" do

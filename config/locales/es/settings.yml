@@ -12,7 +12,7 @@ es:
       repositories: "Repositorios"
       edit_repositories: "Repositorios"
       updated: "Repositorios actualizados."
-      repositories_required: "Selecciona al menos un repositorio."
+      repositories_invalid: "Selecciona repositorios válidos."
       name: "Nombre"
       name_placeholder: "nombre_en_snake_case"
       add: "Agregar etiqueta"
