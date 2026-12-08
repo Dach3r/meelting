@@ -46,13 +46,14 @@ class Task < ApplicationRecord
     published.where(id: linked).where.not(id: inaccessible)
   }
 
-  def self.filter(status: nil, priority: nil, assignee_id: nil, label_id: nil, q: nil)
+  def self.filter(status: nil, priority: nil, assignee_id: nil, label_ids: [], q: nil)
     scope = all
     scope = scope.where("tasks.title ILIKE ?", "%#{sanitize_sql_like(q)}%") if q.present?
     scope = scope.where(status: status) if status.in?(STATUSES)
     scope = scope.where(priority: priority) if priority.in?(PRIORITIES)
     scope = scope.where(assignee_id: assignee_id) if assignee_id.present?
-    scope = scope.joins(:labelings).where(labelings: { label_id: label_id }) if label_id.present?
+    ids = Array(label_ids).compact_blank
+    scope = scope.where(id: Labeling.where(labelable_type: name, label_id: ids).select(:labelable_id)) if ids.any?
     scope
   end
 

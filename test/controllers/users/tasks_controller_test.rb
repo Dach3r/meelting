@@ -215,12 +215,43 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     labeled = users(:one).tasks.create!(repositories: [@repository], title: "Labeled task", labels: [label], priority: :low)
     unlabeled = users(:one).tasks.create!(repositories: [@repository], title: "Unlabeled task", priority: :low)
 
-    get @path, params: { label_id: label.id }
+    get @path, params: { label_ids: [label.id] }
 
     assert_response :success
-    assert_select "nav[aria-label=?] a[aria-current=page]", I18n.t("tasks.filters.label_status_label", locale: :es), text: "backend"
+    assert_select "input[type=checkbox][name='label_ids[]'][value=?][checked]", label.id
     assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", labeled)
     assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", unlabeled), count: 0
+  end
+
+  test "filters tasks by any of several labels" do
+    sign_in_as users(:one)
+    backend = users(:one).labels.create!(name: "backend", repositories: [@repository])
+    urgent = users(:one).labels.create!(name: "urgent", repositories: [@repository])
+    idle = users(:one).labels.create!(name: "idle", repositories: [@repository])
+    backend_task = users(:one).tasks.create!(repositories: [@repository], title: "Backend task", labels: [backend], priority: :low)
+    both_task = users(:one).tasks.create!(repositories: [@repository], title: "Both task", labels: [backend, urgent], priority: :low)
+    idle_task = users(:one).tasks.create!(repositories: [@repository], title: "Idle task", labels: [idle], priority: :low)
+
+    get @path, params: { label_ids: [backend.id, urgent.id] }
+
+    assert_response :success
+    assert_select "input[type=checkbox][name='label_ids[]'][value=?][checked]", backend.id
+    assert_select "input[type=checkbox][name='label_ids[]'][value=?][checked]", urgent.id
+    assert_select "input[type=checkbox][name='label_ids[]'][value=?][checked]", idle.id, count: 0
+    assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", backend_task)
+    assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", both_task)
+    assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", idle_task), count: 0
+  end
+
+  test "keeps the other filters when a label is toggled in the Turbo Frame" do
+    label = users(:one).labels.create!(name: "backend", repositories: [@repository])
+    users(:one).tasks.create!(repositories: [@repository], title: "Labeled task", labels: [label], priority: :low)
+
+    get @path, params: { priority: "low", q: "labeled", label_ids: [label.id] }, headers: { "Turbo-Frame" => "task_results" }
+
+    assert_response :success
+    assert_select "form[data-turbo-frame=task_results] input[type=hidden][name=priority][value=low]"
+    assert_select "form[data-turbo-frame=task_results] input[type=hidden][name='label_ids[]'][value=?]", label.id
   end
 
   test "searches task titles in a Turbo Frame while preserving filters and selection" do

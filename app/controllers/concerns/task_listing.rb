@@ -33,7 +33,7 @@ module TaskListing
   end
 
   def filter_params
-    filters = params.permit(:status, :priority, :assignee_id, :label_id, :q, :repository).to_h.symbolize_keys
+    filters = params.permit(:status, :priority, :assignee_id, :q, :repository, label_ids: []).to_h.symbolize_keys
     filters.delete(:status) unless filters[:status].in?(Task::STATUSES)
     query = filters.delete(:q).to_s.strip.presence
     filters[:q] = query if query

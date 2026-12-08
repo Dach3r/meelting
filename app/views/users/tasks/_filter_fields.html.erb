@@ -1,0 +1,7 @@
+<% filters.except(*except).each do |name, value| %>
+  <% if value.is_a?(Array) %>
+    <% value.each do |item| %><%= hidden_field_tag "#{name}[]", item, id: nil %><% end %>
+  <% else %>
+    <%= hidden_field_tag name, value, id: nil %>
+  <% end %>
+<% end %>
