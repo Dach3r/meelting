@@ -15,6 +15,7 @@ class User < ApplicationRecord
   has_many :access_tokens, dependent: :destroy
   has_many :tasks, dependent: :destroy
   has_many :repositories, dependent: :destroy
+  has_many :labels, dependent: :destroy
   has_many :account_agents, dependent: :destroy
   has_many :agents, through: :account_agents
   has_many :task_comments, dependent: :destroy

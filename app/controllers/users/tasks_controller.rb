@@ -120,7 +120,7 @@ module Users
 
     def save_labels
       ids = Array(params.dig(:task, :label_ids)).reject(&:blank?).uniq
-      labels = Label.where(repository_id: @task.repository_ids, id: ids)
+      labels = Label.linked_to(@task.repository_ids).where(id: ids)
       unless labels.size == ids.size
         @task.errors.add(:labels, :invalid)
         return false
@@ -146,7 +146,7 @@ module Users
       @filtered_repository = filtered_repository
       @assignee_counts = @owner.tasks.assignee_status_counts
       @repositories = @owner.repositories.active.order(:name).select(&:initialized?)
-      @labels = Label.where(repository: @repositories).includes(:repository).order(:name)
+      @labels = Label.linked_to(@repositories).includes(:repositories).order(:name)
     end
   end
 end

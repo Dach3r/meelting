@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_015312) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_190430) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "uuid-ossp"
@@ -81,6 +81,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_015312) do
     t.index "lower((name)::text)", name: "index_countries_on_lower_name", unique: true
   end
 
+  create_table "label_repositories", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "label_id", null: false
+    t.uuid "repository_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["label_id", "repository_id"], name: "index_label_repositories_on_label_and_repository", unique: true
+    t.index ["label_id"], name: "index_label_repositories_on_label_id"
+    t.index ["repository_id"], name: "index_label_repositories_on_repository_id"
+  end
+
   create_table "labelings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "label_id", null: false
     t.string "labelable_type", null: false
@@ -94,11 +104,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_015312) do
 
   create_table "labels", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
-    t.uuid "repository_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "repository_id, lower((name)::text)", name: "index_labels_on_repository_and_lower_name", unique: true
-    t.index ["repository_id"], name: "index_labels_on_repository_id"
+    t.uuid "user_id", null: false
+    t.index "user_id, lower((name)::text)", name: "index_labels_on_user_and_lower_name", unique: true
+    t.index ["user_id"], name: "index_labels_on_user_id"
   end
 
   create_table "languages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -275,8 +285,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_015312) do
   add_foreign_key "agent_runs", "pull_requests", on_delete: :nullify
   add_foreign_key "agent_runs", "repositories", on_delete: :nullify
   add_foreign_key "agent_runs", "tasks"
+  add_foreign_key "label_repositories", "labels"
+  add_foreign_key "label_repositories", "repositories"
   add_foreign_key "labelings", "labels"
-  add_foreign_key "labels", "repositories"
+  add_foreign_key "labels", "users"
   add_foreign_key "provider_credentials", "users"
   add_foreign_key "pull_request_comments", "pull_requests"
   add_foreign_key "pull_request_comments", "users"

@@ -71,7 +71,7 @@ class Task < ApplicationRecord
 
   def assign_labels(ids)
     ids = Array(ids).compact_blank.uniq
-    selected = Label.where(repository_id: repository_ids, id: ids).to_a
+    selected = Label.linked_to(repository_ids).where(id: ids).to_a
     if selected.length != ids.length
       errors.add(:labels, :invalid)
       return false
@@ -82,7 +82,7 @@ class Task < ApplicationRecord
   end
 
   def selectable_labels
-    Label.where(repository_id: repository_ids).includes(:repository).sort_by { |label| [label.repository.name, label.name] }
+    Label.linked_to(repository_ids).includes(:repositories).order(:name)
   end
 
   def save_wizard(values, step:, revision:, publish:)
@@ -136,7 +136,7 @@ class Task < ApplicationRecord
     end
 
     label_ids = Array(values[:label_ids]).compact_blank.uniq
-    labels = Label.where(repository_id: ids, id: label_ids).to_a
+    labels = Label.linked_to(ids).where(id: label_ids).to_a
     if labels.length != label_ids.length
       errors.add(:labels, :invalid)
       return false

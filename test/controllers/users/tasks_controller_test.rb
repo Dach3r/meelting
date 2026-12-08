@@ -40,7 +40,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "creates a task with status, priority, owner assignment and repository labels" do
-    labels = %w[backend planning].map { |name_| @repository.labels.create!(name: name_) }
+    labels = %w[backend planning].map { |name_| users(:one).labels.create!(name: name_, repositories: [@repository]) }
     assert_difference "Task.count", 1 do
       post @path, params: { task: { title: " Ship Tasks ", description: "Create a usable task tracker", status: "to_do", priority: "urgent", assignee: "User:#{users(:one).id}", repository_ids: [@repository.id], label_ids: labels.map(&:id) } }
     end
@@ -111,8 +111,8 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
   test "owner assigns labels of the task's repositories from the detail" do
     sign_in_as users(:one)
-    label = @repository.labels.create!(name: "backend")
-    other_label = repositories(:public_notes).labels.create!(name: "backend")
+    label = users(:one).labels.create!(name: "backend", repositories: [@repository])
+    other_label = users(:two).labels.create!(name: "backend", repositories: [repositories(:public_notes)])
     task = users(:one).tasks.create!(repositories: [@repository], title: "Labeled later", priority: :low)
 
     get user_task_path("ada", task)
@@ -148,14 +148,14 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
 
   test "filters tasks by a label of their repositories" do
     sign_in_as users(:one)
-    label = @repository.labels.create!(name: "backend")
+    label = users(:one).labels.create!(name: "backend", repositories: [@repository])
     labeled = users(:one).tasks.create!(repositories: [@repository], title: "Labeled task", labels: [label], priority: :low)
     unlabeled = users(:one).tasks.create!(repositories: [@repository], title: "Unlabeled task", priority: :low)
 
     get @path, params: { label_id: label.id }
 
     assert_response :success
-    assert_select "nav[aria-label=?] a[aria-current=page]", I18n.t("tasks.filters.label_status_label", locale: :es), text: "#{@repository.name} · backend"
+    assert_select "nav[aria-label=?] a[aria-current=page]", I18n.t("tasks.filters.label_status_label", locale: :es), text: "backend"
     assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", labeled)
     assert_select "nav[aria-label=?] a[href^=?]", I18n.t("tasks.title", locale: :es), user_task_path("ada", unlabeled), count: 0
   end

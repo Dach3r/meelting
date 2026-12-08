@@ -149,7 +149,7 @@
               <div class="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto pr-1" data-label-picker-target="selected" aria-live="polite">
                 <% task.labels.each do |label| %>
                   <span class="inline-flex flex-none items-center gap-1.5 rounded-full border border-line bg-selected px-2.5 py-1 text-sm text-on-selected" data-label-chip="<%= label.id %>">
-                    <span><%= label.repository.name %> · <%= label.name %></span>
+                    <span><%= label.name %></span>
                     <button type="button" data-label-id="<%= label.id %>" data-action="label-picker#remove" class="cursor-pointer font-semibold" aria-label="<%= t('tasks.fields.remove_label_aria', label: label.name) %>">×</button>
                   </span>
                 <% end %>
@@ -162,9 +162,9 @@
             <div id="task_label_options" class="absolute top-[calc(100%-1rem)] left-0 z-20 hidden max-h-[min(20rem,55vh)] w-full flex-col gap-1.5 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-[0_20px_48px_-12px_rgb(23_27_32_/_0.28),0_4px_12px_-4px_rgb(23_27_32_/_0.12)] dark:shadow-[0_24px_56px_-8px_rgb(0_0_0_/_0.75),0_4px_14px_-4px_rgb(0_0_0_/_0.5)]" role="listbox" data-label-picker-target="options">
               <% @labels.each do |label| %>
                 <button type="button" role="option" aria-selected="false" class="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-3 py-2 text-left text-[15px] font-medium text-ink transition-colors hover:bg-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-active:bg-selected data-active:text-on-selected"
-                        id="label-option-<%= label.id %>" data-label-picker-target="option" data-label-id="<%= label.id %>" data-repository-id="<%= label.repository_id %>" data-label-name="<%= "#{label.repository.name} · #{label.name}" %>" data-selected="<%= task.labels.include?(label) %>" data-action="mousedown->label-picker#preventBlur click->label-picker#add">
+                        id="label-option-<%= label.id %>" data-label-picker-target="option" data-label-id="<%= label.id %>" data-repository-ids="<%= label.repository_ids.join(" ") %>" data-label-name="<%= label.name %>" data-selected="<%= task.labels.include?(label) %>" data-action="mousedown->label-picker#preventBlur click->label-picker#add">
                   <span class="grid size-8 flex-none place-items-center rounded-full bg-field text-muted transition-colors group-data-active:bg-lime group-data-active:text-on-lime"><%= render Atoms::Icon::Component.new(name: :tag, class: "size-4", "stroke-width": 2) %></span>
-                  <span class="min-w-0 flex-1 truncate"><%= label.repository.name %> · <%= label.name %></span>
+                  <span class="min-w-0 flex-1 truncate"><%= label.name %></span>
                   <%= render Atoms::Icon::Component.new(name: :plus, class: "size-4 flex-none text-muted opacity-0 transition-opacity group-hover:opacity-100 group-data-active:text-on-selected group-data-active:opacity-100", "stroke-width": 2.2) %>
                 </button>
               <% end %>

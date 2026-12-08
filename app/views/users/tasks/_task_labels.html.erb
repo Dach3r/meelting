@@ -18,7 +18,7 @@
                 <span aria-hidden="true" class="grid size-5 flex-none place-items-center rounded-md border border-edge bg-surface text-on-lime transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring/40 group-has-checked:border-lime group-has-checked:bg-lime">
                   <%= render Atoms::Icon::Component.new(name: :check, class: "size-3.5 invisible group-has-checked:visible", "stroke-width": 3) %>
                 </span>
-                <span class="min-w-0 truncate"><%= label.repository.name %> · <%= label.name %></span>
+                <span class="min-w-0 truncate"><%= label.name %></span>
               </label>
             <% end %>
           </fieldset>

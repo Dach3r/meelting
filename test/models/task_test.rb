@@ -16,12 +16,12 @@ class TaskTest < ActiveSupport::TestCase
     assert_includes task.errors.attribute_names, :assignee
   end
 
-  test "normalizes and reuses labels within a repository" do
-    repository = repositories(:meelting)
-    label = repository.labels.create!(name: "Backend")
+  test "normalizes and reuses labels per user across their repositories" do
+    user = users(:one)
+    label = user.labels.create!(name: "Backend", repositories: [repositories(:meelting)])
 
-    assert_equal label, repository.labels.find_or_create_by!(name: " backend ")
-    assert_not_equal label, repositories(:public_notes).labels.create!(name: "backend")
+    assert_raises(ActiveRecord::RecordInvalid) { user.labels.create!(name: " backend ", repositories: []) }
+    assert_equal [repositories(:meelting)], label.repositories.to_a
   end
   test "requires linked repositories to belong to the task owner" do
     task = users(:one).tasks.create!(title: "Owned task")

@@ -9,7 +9,10 @@ es:
     labels:
       title: "Etiquetas"
       description: "Crea etiquetas en tus repositorios para categorizar y filtrar tareas."
-      repository: "Repositorio"
+      repositories: "Repositorios"
+      edit_repositories: "Repositorios"
+      updated: "Repositorios actualizados."
+      repositories_required: "Selecciona al menos un repositorio."
       name: "Nombre"
       name_placeholder: "nombre_en_snake_case"
       add: "Agregar etiqueta"

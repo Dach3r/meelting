@@ -7,7 +7,8 @@ class Repository < ApplicationRecord
   has_many :task_repositories, dependent: :destroy
   has_many :tasks, through: :task_repositories
   has_many :pull_requests, dependent: :destroy
-  has_many :labels, dependent: :destroy
+  has_many :label_repositories, dependent: :destroy
+  has_many :labels, through: :label_repositories
 
   enum :visibility, { private: "private", public: "public" }, default: :private, prefix: true
 

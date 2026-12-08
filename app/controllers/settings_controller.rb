@@ -29,7 +29,7 @@ class SettingsController < ApplicationController
       @time_zones = TZInfo::Timezone.all_identifiers.sort
     elsif @section == "labels"
       @repositories = @user.repositories.active.order(:name)
-      @labels = Label.owned_by(@user).includes(:repository).order("repositories.name", :name)
+      @labels = @user.labels.includes(:repositories).order(:name)
     else
       @countries = Country.order(:name)
     end

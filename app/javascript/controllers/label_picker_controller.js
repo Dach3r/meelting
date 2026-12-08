@@ -44,19 +44,23 @@ export default class extends Controller {
 
     const repositoryIds = this.selectedRepositoryIds();
     this.optionTargets.forEach((option) => {
-      if (option.dataset.selected !== "true" || repositoryIds.has(option.dataset.repositoryId)) return;
+      if (option.dataset.selected !== "true" || this.appliesTo(option, repositoryIds)) return;
 
       this.selectedTarget.querySelector(`[data-label-chip="${option.dataset.labelId}"] button`)?.click();
     });
+  }
+
+  appliesTo(option, repositoryIds) {
+    return option.dataset.repositoryIds.split(" ").some((id) => repositoryIds.has(id));
   }
 
   filter() {
     this.openIfClosed();
     const query = this.inputTarget.value.trim().toLocaleLowerCase();
     const repositoryIds = this.selectedRepositoryIds();
-    const options = this.optionTargets.filter((option) => repositoryIds.has(option.dataset.repositoryId));
+    const options = this.optionTargets.filter((option) => this.appliesTo(option, repositoryIds));
     this.visibleOptions = this.optionTargets.filter((option) => {
-      const visible = repositoryIds.has(option.dataset.repositoryId) && option.dataset.selected !== "true" && option.dataset.labelName.toLocaleLowerCase().includes(query);
+      const visible = this.appliesTo(option, repositoryIds) && option.dataset.selected !== "true" && option.dataset.labelName.toLocaleLowerCase().includes(query);
       option.hidden = !visible;
       return visible;
     });

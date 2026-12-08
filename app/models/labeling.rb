@@ -9,6 +9,6 @@ class Labeling < ApplicationRecord
 
   def label_belongs_to_labelable_repository
     return unless labelable.respond_to?(:repository) && labelable.repository_id.present?
-    errors.add(:label, :invalid) unless label.repository_id == labelable.repository_id
+    errors.add(:label, :invalid) unless label.label_repositories.exists?(repository_id: labelable.repository_id)
   end
 end

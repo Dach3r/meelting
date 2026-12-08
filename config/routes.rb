@@ -40,7 +40,7 @@ Rails.application.routes.draw do
   resource :settings, only: %i[show update]
   get "settings/:section", to: "settings#show", as: :settings_section, constraints: { section: /preferences|labels/ }
   namespace :settings do
-    resources :labels, only: %i[create destroy]
+    resources :labels, only: %i[create update destroy]
   end
   resource :theme, only: :update
   resource :zoom, only: :update

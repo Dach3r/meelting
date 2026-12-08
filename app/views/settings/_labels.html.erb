@@ -8,14 +8,19 @@
   <p class="mb-6 text-sm text-muted"><%= t("settings.labels.description") %></p>
 
   <% if @repositories.any? %>
-    <%= form_with model: Label.new, url: settings_labels_path, class: "mb-6 grid gap-6 @lg:grid-cols-2" do |form| %>
-      <%= render Molecules::FormField::Component.new(form: form, attribute: :repository_id, label: t("settings.labels.repository"), icon: :book) do |field| %>
-        <% field.with_control do %>
-          <%= form.collection_select :repository_id, @repositories, :id, :name, {}, { class: "nb-field-shell-input appearance-auto" } %>
-        <% end %>
-      <% end %>
+    <%= form_with model: Label.new, url: settings_labels_path, class: "mb-6 grid gap-6" do |form| %>
       <%= render Molecules::FormField::Component.new(form: form, attribute: :name, label: t("settings.labels.name"), icon: :tag, maxlength: 40, pattern: "[a-z0-9]+(_[a-z0-9]+)*", placeholder: t("settings.labels.name_placeholder"), required: true) %>
-      <div class="@lg:col-span-2 flex justify-end">
+      <fieldset class="grid gap-2">
+        <legend class="pl-1 text-base font-semibold text-muted"><%= t("settings.labels.repositories") %></legend>
+        <%= hidden_field_tag "label[repository_ids][]", "", id: nil %>
+        <% @repositories.each do |repository| %>
+          <label class="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm">
+            <%= check_box_tag "label[repository_ids][]", repository.id, false, id: nil, class: "nb-checkbox" %>
+            <span class="min-w-0 truncate"><%= repository.name %></span>
+          </label>
+        <% end %>
+      </fieldset>
+      <div class="flex justify-end">
         <button type="submit" class="nb-btn bg-lime px-4 text-sm text-on-lime hover:bg-lime/85"><%= t("settings.labels.add") %></button>
       </div>
     <% end %>
@@ -26,24 +31,7 @@
   <% if @labels.any? %>
     <ul class="grid gap-3">
       <% @labels.each do |label| %>
-        <li id="<%= dom_id(label) %>" class="grid min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center">
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-field text-muted">
-              <%= render Atoms::Icon::Component.new(name: :tag, class: "size-4") %>
-            </span>
-            <div class="min-w-0">
-              <h3 class="font-semibold break-words"><%= label.name %></h3>
-              <p class="truncate text-sm text-muted"><%= label.repository.name %></p>
-            </div>
-          </div>
-          <div class="pl-12 @2xl:pl-0">
-            <%= render Molecules::ConfirmationDialog::Component.new(
-              id: dom_id(label, :delete), title: t("settings.labels.delete"),
-              message: t("settings.labels.delete_confirm", name: label.name),
-              trigger_label: t("settings.labels.delete"), confirm_label: t("settings.labels.delete"), trigger_icon: :trash_2,
-              url: settings_label_path(label), method: :delete, destructive: true, icon: :trash_2) %>
-          </div>
-        </li>
+        <%= render "settings/label", label: label, repositories: @repositories, open: false %>
       <% end %>
     </ul>
   <% else %>

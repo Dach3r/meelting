@@ -9,7 +9,10 @@ en:
     labels:
       title: "Labels"
       description: "Create labels in your repositories to categorize and filter tasks."
-      repository: "Repository"
+      repositories: "Repositories"
+      edit_repositories: "Repositories"
+      updated: "Repositories updated."
+      repositories_required: "Select at least one repository."
       name: "Name"
       name_placeholder: "snake_case_name"
       add: "Add label"

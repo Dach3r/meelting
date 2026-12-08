@@ -12,7 +12,7 @@ module TaskListing
     @task_status_counts = matching_tasks.group(:status).count
     @tasks = matching_tasks.includes(:assignee, :labels, :repositories).ordered
     @tasks = @tasks.where(status: @task_filters[:status]) if @task_filters[:status]
-    @filter_labels = Label.where(repository_id: @owner.repositories_visible_to(Current.user).select(:id)).includes(:repository).sort_by { |label| [label.repository.name, label.name] }
+    @filter_labels = Label.linked_to(@owner.repositories_visible_to(Current.user)).order(:name).to_a
     @has_tasks = @selected_task.present? || @tasks.load.any? || (@task_filters.any? && base_tasks.exists?)
     @can_manage_tasks = task_owner?
   end

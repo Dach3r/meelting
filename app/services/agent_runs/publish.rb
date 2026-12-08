@@ -59,7 +59,9 @@ module AgentRuns
 
       pull_request = @repository.pull_requests.create!(user: @user, title: @task.title,
         description: description, source_branch: @branch, target_branch: target)
-      pull_request.labels << @repository.labels.find_or_create_by!(name: REVIEW_LABEL)
+      review_label = @user.labels.find_or_create_by!(name: REVIEW_LABEL)
+      review_label.repositories << @repository unless review_label.repositories.include?(@repository)
+      pull_request.labels << review_label
       @run.update!(pull_request: pull_request)
       pull_request
     end
