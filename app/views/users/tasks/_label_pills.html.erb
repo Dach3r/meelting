@@ -1,0 +1,9 @@
+<div class="flex min-w-0 flex-wrap items-center gap-1.5 text-[15px]">
+  <% if task.labels.any? %>
+    <% task.labels.each do |label| %>
+      <span class="inline-flex flex-none items-center whitespace-nowrap rounded-full border border-line bg-selected px-2.5 py-1 text-sm text-on-selected"><%= label.name %></span>
+    <% end %>
+  <% else %>
+    <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
+  <% end %>
+</div>

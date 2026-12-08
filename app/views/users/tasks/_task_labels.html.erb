@@ -1,11 +1,14 @@
 <div id="task_labels" class="flex min-w-0 flex-col gap-2.5">
   <% if editable %>
-    <details class="peer min-w-0" <%= "open" if local_assigns.fetch(:open, false) %>>
-      <summary class="flex min-h-7 cursor-pointer list-none items-center justify-between gap-3 text-[13px] text-faint [&::-webkit-details-marker]:hidden">
-        <span><%= t("tasks.detail.labels") %></span>
-        <span class="grid size-7 place-items-center rounded-full transition-colors hover:bg-field hover:text-ink" aria-hidden="true">
-          <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-4") %>
+    <details class="min-w-0" <%= "open" if local_assigns.fetch(:open, false) %>>
+      <summary class="flex cursor-pointer list-none flex-col gap-2.5 [&::-webkit-details-marker]:hidden">
+        <span class="flex min-h-7 items-center justify-between gap-3 text-[13px] text-faint">
+          <span><%= t("tasks.detail.labels") %></span>
+          <span class="grid size-7 place-items-center rounded-full transition-colors hover:bg-field hover:text-ink" aria-hidden="true">
+            <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-4") %>
+          </span>
         </span>
+        <%= render "users/tasks/label_pills", task: task %>
       </summary>
       <% options = task.selectable_labels %>
       <% if options.any? %>
@@ -30,12 +33,6 @@
     </details>
   <% else %>
     <dt class="text-[13px] text-faint"><%= t("tasks.detail.labels") %></dt>
+    <dd class="min-w-0"><%= render "users/tasks/label_pills", task: task %></dd>
   <% end %>
-  <dd class="flex min-w-0 flex-wrap items-center gap-1.5 text-[15px] peer-open:hidden">
-    <% if task.labels.any? %>
-      <% task.labels.each do |label| %><span class="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-chip px-2 text-[13px] font-medium text-muted"><%= label.name %></span><% end %>
-    <% else %>
-      <span class="text-muted"><%= t("tasks.detail.no_labels") %></span>
-    <% end %>
-  </dd>
 </div>
