@@ -153,6 +153,7 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_includes response.body, %(target="task_assignee")
+    assert_includes response.body, %(target="#{ActionView::RecordIdentifier.dom_id(task, :item)}")
     assert_equal users(:one), task.reload.assignee
 
     patch assignee_user_task_path("ada", task), params: { task: { assignee: "" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }

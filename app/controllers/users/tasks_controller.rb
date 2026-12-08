@@ -88,7 +88,11 @@ module Users
       task = @owner.tasks.published.find(params[:id])
       value = params.expect(task: [:assignee]).fetch(:assignee, "")
       saved = task.assign_assignee(value)
-      streams = [turbo_stream.replace("task_assignee", partial: "users/tasks/task_assignee", locals: { task: task, editable: true, open: true })]
+      @task_filters = filter_params
+      streams = [
+        turbo_stream.replace("task_assignee", partial: "users/tasks/task_assignee", locals: { task: task, editable: true, open: true }),
+        turbo_stream.replace(ActionView::RecordIdentifier.dom_id(task, :item), partial: "users/tasks/task_item", locals: { task: task, selected: true })
+      ]
       unless saved
         flash.now[:alert] = t("tasks.detail.assignee_invalid")
         streams << turbo_stream.replace("flash_toasts", partial: "shared/flash_toasts")
