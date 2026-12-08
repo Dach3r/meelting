@@ -17,7 +17,7 @@ class Task < ApplicationRecord
   has_many :task_agents, dependent: :destroy
   has_many :account_agents, through: :task_agents
   has_many :agents, through: :account_agents
-  has_many :comments, class_name: "TaskComment", dependent: :destroy
+  has_many :comments, -> { order(:created_at, :id) }, class_name: "TaskComment", dependent: :destroy
 
   enum :status, (STATUSES + %w[created]).index_with(&:itself), default: :to_do, validate: true
   enum :priority, PRIORITIES.index_with(&:itself), default: :medium, validate: true

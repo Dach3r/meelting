@@ -52,7 +52,6 @@ es:
     cancel_confirm: "¿Cancelar esta tarea? Sus detalles y comentarios seguirán visibles."
     created: "Tarea creada."
     canceled: "Tarea cancelada."
-    comment_added: "Comentario añadido."
     no_description: "Sin descripción."
     unassigned: "Sin asignar"
     assignee_picker:

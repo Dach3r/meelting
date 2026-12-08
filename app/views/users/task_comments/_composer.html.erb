@@ -1,0 +1,7 @@
+<%= form_with model: TaskComment.new, url: user_task_comments_path(owner.username, task), id: "task_comment_composer" do |form| %>
+  <%= render Molecules::MarkdownComposer::Component.new(
+    form: form, attribute: :body, preview_url: preview_user_task_comments_path(owner.username, task),
+    label: t("tasks.comments.add"), placeholder: t("tasks.comments.add"), submit_label: t("tasks.comments.submit"),
+    rows: 4, maxlength: 10_000
+  ) %>
+<% end %>

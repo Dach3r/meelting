@@ -396,6 +396,46 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "appends a new comment with turbo without a success toast" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Document behavior")
+    task.comments.create!(user: users(:one), body: "First note")
+
+    assert_difference "TaskComment.count", 1 do
+      post user_task_comments_path("ada", task), params: { task_comment: { body: "Second note" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    end
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, %(target="task_comments_list")
+    assert_includes response.body, %(target="task_comments_count")
+    assert_includes response.body, %(target="task_comment_composer")
+    assert_not_includes response.body, %(target="flash_toasts")
+    assert_includes response.body, "Second note"
+  end
+
+  test "shows a turbo toast when a comment cannot be saved" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Document behavior")
+
+    assert_no_difference "TaskComment.count" do
+      post user_task_comments_path("ada", task), params: { task_comment: { body: " " } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    end
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, %(target="flash_toasts")
+    assert_includes response.body, %(id="alert")
+  end
+
+  test "lists comments oldest first" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Document behavior")
+    newer = task.comments.create!(user: users(:one), body: "Newer note", created_at: 1.minute.from_now)
+    older = task.comments.create!(user: users(:one), body: "Older note", created_at: 1.minute.ago)
+
+    get user_task_conversations_path("ada", task)
+
+    assert_equal [older, newer], task.reload.comments.to_a
+    assert_select "#task_comments_list article", count: 2
+  end
+
   test "allows users to view another owner's public repository tasks" do
     sign_in_as users(:one)
     task = users(:two).tasks.create!(title: "Public work", repositories: [repositories(:public_notes)])

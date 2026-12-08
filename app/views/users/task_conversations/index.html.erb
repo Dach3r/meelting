@@ -1,28 +1,18 @@
 <%= render layout: "users/tasks/subpage", locals: { owner: @owner, task: @task, current: :conversations } do %>
   <section id="comments" class="flex flex-col gap-6">
-    <h2 class="flex items-center gap-2 text-[17px] font-bold"><%= t("tasks.comments.title") %> <span class="inline-grid h-6 min-w-6 place-items-center rounded-full border border-line bg-field px-2 text-xs font-semibold text-muted"><%= @task.comments.size %></span></h2>
-    <% if @task.comments.any? %>
-      <% @task.comments.each do |comment| %>
-        <article class="flex min-w-0 gap-3">
-          <%= render Atoms::AssigneeAvatar::Component.new(assignee: comment.user, size: 32) %>
-          <div class="min-w-0 flex-1 rounded-[14px] border border-line bg-field px-4 py-3 text-[15px]"><small class="mb-0.5 block text-faint"><%= comment.user.full_name %> · <%= t("tasks.ago", time: time_ago_in_words(comment.created_at)) %></small><div class="markdown-body break-words"><%= render_markdown(comment.body) %></div></div>
-        </article>
-      <% end %>
-    <% else %>
-      <span class="text-[15px] text-muted"><%= t("tasks.comments.none") %></span>
+    <h2 class="flex items-center gap-2 text-[17px] font-bold"><%= t("tasks.comments.title") %> <span id="task_comments_count" class="inline-grid h-6 min-w-6 place-items-center rounded-full border border-line bg-field px-2 text-xs font-semibold text-muted"><%= @task.comments.size %></span></h2>
+    <div id="task_comments_list" class="flex flex-col gap-6">
+      <%= render partial: "users/task_comments/comment", collection: @task.comments %>
+    </div>
+    <% if @task.comments.none? %>
+      <span id="task_comments_empty" class="text-[15px] text-muted"><%= t("tasks.comments.none") %></span>
     <% end %>
   </section>
 
   <% if @can_manage_tasks %>
     <% content_for :task_footer do %>
       <div class="flex-none pb-9">
-        <%= form_with model: TaskComment.new, url: user_task_comments_path(@owner.username, @task) do |form| %>
-          <%= render Molecules::MarkdownComposer::Component.new(
-            form: form, attribute: :body, preview_url: preview_user_task_comments_path(@owner.username, @task),
-            label: t("tasks.comments.add"), placeholder: t("tasks.comments.add"), submit_label: t("tasks.comments.submit"),
-            rows: 4, maxlength: 10_000
-          ) %>
-        <% end %>
+        <%= render "users/task_comments/composer", owner: @owner, task: @task %>
       </div>
     <% end %>
   <% end %>

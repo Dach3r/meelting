@@ -1,0 +1,4 @@
+<article class="flex min-w-0 gap-3">
+  <%= render Atoms::AssigneeAvatar::Component.new(assignee: comment.user, size: 32) %>
+  <div class="min-w-0 flex-1 rounded-[14px] border border-line bg-field px-4 py-3 text-[15px]"><small class="mb-0.5 block text-faint"><%= comment.user.full_name %> · <%= t("tasks.ago", time: time_ago_in_words(comment.created_at)) %></small><div class="markdown-body break-words"><%= render_markdown(comment.body) %></div></div>
+</article>
