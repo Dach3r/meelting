@@ -6,8 +6,7 @@ module TaskListing
   def load_task_list
     @filtered_repository = filtered_repository
     @task_filters = filter_params
-    base_tasks = visible_tasks
-    base_tasks = base_tasks.where(id: @filtered_repository.task_repositories.select(:task_id)) if @filtered_repository
+    base_tasks = base_task_scope
     matching_tasks = base_tasks.merge(Task.filter(**@task_filters.except(:status, :repository)))
     @task_status_counts = matching_tasks.group(:status).count
     @tasks = matching_tasks.includes(:assignee, :labels, :repositories).ordered
@@ -15,6 +14,17 @@ module TaskListing
     @filter_labels = Label.linked_to(@owner.repositories_visible_to(Current.user)).order(:name).to_a
     @has_tasks = @selected_task.present? || @tasks.load.any? || (@task_filters.any? && base_tasks.exists?)
     @can_manage_tasks = task_owner?
+  end
+
+  def base_task_scope
+    tasks = visible_tasks
+    tasks = tasks.where(id: @filtered_repository.task_repositories.select(:task_id)) if @filtered_repository
+    tasks
+  end
+
+  def listed_task_scope
+    scope = base_task_scope.merge(Task.filter(**@task_filters.except(:status, :repository)))
+    @task_filters[:status] ? scope.where(status: @task_filters[:status]) : scope
   end
 
   def filtered_repository

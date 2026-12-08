@@ -162,6 +162,25 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_nil task.reload.assignee
   end
 
+  test "removes a task from the filtered list when its new assignee no longer matches" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Filtered out", priority: :low, assignee: users(:one))
+    item_id = ActionView::RecordIdentifier.dom_id(task, :item)
+
+    patch assignee_user_task_path("ada", task, assignee_id: users(:one).id), params: { task: { assignee: "" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_response :success
+    assert_includes response.body, %(action="remove" target="#{item_id}")
+  end
+
+  test "keeps a task in the filtered list when its assignee still matches" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Still matches", priority: :low)
+
+    patch assignee_user_task_path("ada", task, assignee_id: users(:one).id), params: { task: { assignee: "User:#{users(:one).id}" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_response :success
+    assert_includes response.body, %(action="replace" target="#{ActionView::RecordIdentifier.dom_id(task, :item)}")
+  end
+
   test "rejects assignees other than the task owner" do
     task = users(:one).tasks.create!(repositories: [@repository], title: "Not for two", priority: :low)
 
