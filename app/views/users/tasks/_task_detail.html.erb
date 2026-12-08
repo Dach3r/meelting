@@ -19,13 +19,7 @@
           <%= t("tasks.priorities.#{task.priority}") %>
         </dd>
       </div>
-      <div class="flex min-w-0 flex-col gap-2.5">
-        <dt class="text-[13px] text-faint"><%= t("tasks.detail.assignee") %></dt>
-        <dd class="flex min-w-0 items-center gap-2 text-[15px] font-medium">
-          <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 22) %>
-          <span class="truncate"><%= task.assignee&.try(:name) || task.assignee&.try(:full_name) || t("tasks.unassigned") %></span>
-        </dd>
-      </div>
+      <%= render "users/tasks/task_assignee", task: task, editable: @can_manage_tasks %>
       <%= render "users/tasks/task_labels", task: task, editable: @can_manage_tasks %>
       <div class="flex min-w-0 flex-col gap-2.5">
         <dt class="text-[13px] text-faint"><%= t("tasks.detail.created") %></dt>

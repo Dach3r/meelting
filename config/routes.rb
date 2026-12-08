@@ -55,6 +55,7 @@ Rails.application.routes.draw do
       patch :cancel, on: :member
       patch :agents, on: :member, action: :update_agents
       patch :labels, on: :member, action: :update_labels
+      patch :assignee, on: :member, action: :update_assignee
       resources :wizards, only: %i[show update], controller: "task_wizards" do
         post :publish, on: :member
       end

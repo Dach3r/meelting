@@ -81,6 +81,18 @@ class Task < ApplicationRecord
     true
   end
 
+  def assign_assignee(value)
+    value = value.to_s
+    kind, id = value.split(":", 2)
+    candidate = user if kind == "User" && id == user_id.to_s
+    if value.present? && candidate.nil?
+      errors.add(:assignee, :invalid)
+      return false
+    end
+
+    update(assignee: candidate)
+  end
+
   def selectable_labels
     Label.linked_to(repository_ids).includes(:repositories).order(:name)
   end

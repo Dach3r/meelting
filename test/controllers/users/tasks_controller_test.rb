@@ -137,6 +137,49 @@ class Users::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [label], task.reload.labels.to_a
   end
 
+  test "owner assigns or unassigns the task from the detail" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Assigned later", priority: :low)
+
+    get user_task_path("ada", task)
+
+    assert_response :success
+    assert_select "form[action=?]", assignee_user_task_path("ada", task) do
+      assert_select "input[type=radio][name='task[assignee]'][value=?]", "User:#{users(:one).id}"
+      assert_select "input[type=radio][name='task[assignee]'][value='']"
+    end
+
+    patch assignee_user_task_path("ada", task), params: { task: { assignee: "User:#{users(:one).id}" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, %(target="task_assignee")
+    assert_equal users(:one), task.reload.assignee
+
+    patch assignee_user_task_path("ada", task), params: { task: { assignee: "" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_response :success
+    assert_nil task.reload.assignee
+  end
+
+  test "rejects assignees other than the task owner" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Not for two", priority: :low)
+
+    patch assignee_user_task_path("ada", task), params: { task: { assignee: "User:#{users(:two).id}" } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, %(target="flash_toasts")
+    assert_nil task.reload.assignee
+  end
+
+  test "assignee can only be changed by the task owner" do
+    task = users(:one).tasks.create!(repositories: [@repository], title: "Not yours", priority: :low)
+    sign_in_as users(:two)
+
+    patch assignee_user_task_path("ada", task), params: { task: { assignee: "" } }
+
+    assert_response :not_found
+  end
+
   test "labels can only be changed by the task owner" do
     task = users(:one).tasks.create!(repositories: [@repository], title: "Not yours", priority: :low)
     sign_in_as users(:two)

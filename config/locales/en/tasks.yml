@@ -44,6 +44,7 @@ en:
       save_labels: "Save labels"
       labels_updated: "Labels updated."
       labels_invalid: "Labels could not be saved."
+      assignee_invalid: "The assignee could not be saved."
     new: "New task"
     create: "Create task"
     cancel: "Cancel"

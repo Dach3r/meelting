@@ -44,6 +44,7 @@ es:
       save_labels: "Guardar etiquetas"
       labels_updated: "Etiquetas actualizadas."
       labels_invalid: "No se pudieron guardar las etiquetas."
+      assignee_invalid: "No se pudo guardar el responsable."
     new: "Nueva tarea"
     create: "Crear tarea"
     cancel: "Cancelar"

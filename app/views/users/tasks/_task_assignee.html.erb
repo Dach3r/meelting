@@ -1,0 +1,43 @@
+<% assignee_name = task.assignee&.try(:name) || task.assignee&.try(:full_name) || t("tasks.unassigned") %>
+<div id="task_assignee" class="flex min-w-0 flex-col gap-2.5">
+  <% if editable %>
+    <details class="min-w-0" <%= "open" if local_assigns.fetch(:open, false) %>>
+      <summary class="flex cursor-pointer list-none flex-col gap-2.5 [&::-webkit-details-marker]:hidden">
+        <span class="flex min-h-7 items-center justify-between gap-3 text-[13px] text-faint">
+          <span><%= t("tasks.detail.assignee") %></span>
+          <span class="grid size-7 place-items-center rounded-full transition-colors hover:bg-field hover:text-ink" aria-hidden="true">
+            <%= render Atoms::Icon::Component.new(name: :settings_2, class: "size-4") %>
+          </span>
+        </span>
+        <span class="flex min-w-0 items-center gap-2 text-[15px] font-medium">
+          <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 22) %>
+          <span class="truncate"><%= assignee_name %></span>
+        </span>
+      </summary>
+      <%= form_with url: assignee_user_task_path(@owner.username, task), method: :patch, class: "mt-3", data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
+        <fieldset class="flex flex-col gap-0.5">
+          <legend class="sr-only"><%= t("tasks.detail.assignee") %></legend>
+          <% [nil, task.user].each do |candidate| %>
+            <% checked = task.assignee == candidate %>
+            <label class="group flex min-h-9 cursor-pointer items-center gap-2.5 py-1.5 text-sm">
+              <%= radio_button_tag "task[assignee]", candidate ? "User:#{candidate.id}" : "", checked, id: "task_assignee_#{candidate ? "user_#{candidate.id}" : "none"}", class: "peer sr-only" %>
+              <span aria-hidden="true" class="grid size-5 flex-none place-items-center rounded-full border border-edge bg-surface transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring/40 group-has-checked:border-lime group-has-checked:bg-lime">
+                <span class="size-2 rounded-full bg-on-lime invisible group-has-checked:visible"></span>
+              </span>
+              <span class="flex min-w-0 items-center gap-2">
+                <span class="truncate"><%= candidate ? candidate.full_name : t("tasks.unassigned") %></span>
+                <% if candidate %><span class="rounded-full border border-lime-deep px-2 py-px text-[11px] font-semibold text-lime-deep dark:border-lime dark:text-lime"><%= t("tasks.assignee_picker.you") %></span><% end %>
+              </span>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+    </details>
+  <% else %>
+    <dt class="text-[13px] text-faint"><%= t("tasks.detail.assignee") %></dt>
+    <dd class="flex min-w-0 items-center gap-2 text-[15px] font-medium">
+      <%= render Atoms::AssigneeAvatar::Component.new(assignee: task.assignee, size: 22) %>
+      <span class="truncate"><%= assignee_name %></span>
+    </dd>
+  <% end %>
+</div>

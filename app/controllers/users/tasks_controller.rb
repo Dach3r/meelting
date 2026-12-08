@@ -3,7 +3,7 @@ module Users
     include TaskOwnerScoped
     include TaskListing
 
-    before_action :require_task_owner, only: %i[new create cancel drafts discard_draft update_agents update_labels]
+    before_action :require_task_owner, only: %i[new create cancel drafts discard_draft update_agents update_labels update_assignee]
 
     def index
       return redirect_to user_tasks_path(@owner.username, **filter_params.merge(repository: @repository.slug)) if @repository
@@ -79,6 +79,18 @@ module Users
       streams = [turbo_stream.replace("task_labels", partial: "users/tasks/task_labels", locals: { task: task, editable: true, open: true })]
       unless saved
         flash.now[:alert] = t("tasks.detail.labels_invalid")
+        streams << turbo_stream.replace("flash_toasts", partial: "shared/flash_toasts")
+      end
+      render turbo_stream: streams, status: (saved ? :ok : :unprocessable_entity)
+    end
+
+    def update_assignee
+      task = @owner.tasks.published.find(params[:id])
+      value = params.expect(task: [:assignee]).fetch(:assignee, "")
+      saved = task.assign_assignee(value)
+      streams = [turbo_stream.replace("task_assignee", partial: "users/tasks/task_assignee", locals: { task: task, editable: true, open: true })]
+      unless saved
+        flash.now[:alert] = t("tasks.detail.assignee_invalid")
         streams << turbo_stream.replace("flash_toasts", partial: "shared/flash_toasts")
       end
       render turbo_stream: streams, status: (saved ? :ok : :unprocessable_entity)
